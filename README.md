@@ -48,7 +48,7 @@
 
 | 层 | 选型 |
 |----|------|
-| 后端 | PHP 8.3 + Laravel（最新稳定版）+ Filament + Filament Shield + Laravel Sanctum |
+| 后端 | PHP 8.5 + Laravel（最新稳定版）+ Filament + Filament Shield + Laravel Sanctum |
 | PC 管理端 | Filament（Livewire/Blade）+ Widgets + ECharts |
 | 移动端 | Vue 3 + TypeScript + Vite + PWA（响应式 H5，可添加到主屏） |
 | 数据库 | PostgreSQL 16（13 张核心业务表 + 14 张支撑/基础表） |
