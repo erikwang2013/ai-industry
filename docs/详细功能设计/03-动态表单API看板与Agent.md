@@ -96,11 +96,12 @@
 
 ### 3.1 约定
 
-- Base：`/api/v1`；认证：H5 使用 `Authorization: Bearer <sanctum-token>`；管理端（Filament）走 session（独立 `/admin` 路由）；所有请求带 `X-Request-Id`（可自动生成），写请求建议带 `Idempotency-Key`。
+- Base：`/api/v1`；认证：H5 使用 `Authorization: Bearer <sanctum-token>`；管理端（Filament）走 session（独立 `/admin` 路由）；所有请求带 `X-Request-Id`（可自动生成），写请求带 `Idempotency-Key`。
+- 幂等：同租户+同操作+同键重复提交返回首次结果；执行中返回 409 `IDEMPOTENCY_IN_PROGRESS`；同键不同请求体返回 422；规则见 00 文档 2.4。
 - 响应：`{"code":0,"message":"ok","data":...,"request_id":"..."}`；错误 `{"code":"ERROR_CODE","message":"...","errors":{...},"request_id":"..."}` + HTTP 状态。
 - 分页：`?page=1&page_size=20`（≤100）；返回 `{items:[],total,page,page_size}`。
 - 时间：ISO 8601 带时区；展示用租户时区。
-- 通用错误码：`UNAUTHENTICATED(401)`、`FORBIDDEN(403)`、`NOT_FOUND(404)`、`VALIDATION_FAILED(422)`、`INVALID_TRANSITION(409)`、`CONFLICT(409)`、`TENANT_FROZEN(423)`、`RATE_LIMITED(429)`、`INTERNAL(500)`。
+- 通用错误码：`UNAUTHENTICATED(401)`、`FORBIDDEN(403)`、`NOT_FOUND(404)`、`VALIDATION_FAILED(422)`、`INVALID_TRANSITION(409)`、`CONFLICT(409)`、`IDEMPOTENCY_IN_PROGRESS(409)`、`TENANT_FROZEN(423)`、`RATE_LIMITED(429)`、`INTERNAL(500)`。
 
 ### 3.2 认证与个人
 
