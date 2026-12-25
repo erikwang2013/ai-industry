@@ -1,10 +1,12 @@
-# 通用协同管理 AI Agent 工作流 — 自建系统方案（通用底座 + 行业包）
+# AI Industry — 多行业协同管理平台（自建版：通用底座 + 行业包）
 
 > 自主建设的多行业全流程协同管理系统：通用底座 + 可插拔行业包；后台选行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板
+>
+> 在线站点：[中文](https://package.erik.xyz/ai-industry/) · [English](https://package.erik.xyz/ai-industry/en/)
 
 ## 简介
 
-本仓库为**方案 B（自建版）**的规划与设计仓库，对应多平台版 `../ai-mold-saas`（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限、Agent 工具网关全部自建，形成独立可控的业务系统。
+本仓库为**方案 B（自建版）**的规划与设计仓库，对应多平台版 `../ai-industry-saas`（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限、Agent 工具网关全部自建，形成独立可控的业务系统。
 
 采用「**通用底座 + 行业包**」架构：
 
@@ -28,7 +30,7 @@
             │  通知 / 审批 / Agent 工具网关 / 看板查询服务       │
             └───────┬──────────────────┬───────────────┘
                     │                  │
-     PostgreSQL 16（core + tenant_<id> schema）   附件本地卷 / MinIO
+     PostgreSQL 16（core + tenant_<id> schema）   附件本地卷 / oss
                     │
           [Queue Worker + Laravel Schedule]
             定时扫描 / 通知发送 / Agent 运行 / 行业包安装与迁移
@@ -40,8 +42,8 @@
 
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务
 - **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema
-- **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + minio），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）
-- **文件**：表单附件（≤20MB）存本地挂载卷；设计/大文件走 MinIO（S3 兼容），签名鉴权下载、版本可追溯
+- **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）
+- **文件**：表单附件（≤20MB）存本地挂载卷；设计/大文件走 [oss](https://github.com/erikwang2013/oss)（S3 兼容，自研对象存储），签名鉴权下载、版本可追溯
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚
 
 ### 技术选型
@@ -52,7 +54,7 @@
 | PC 管理端 | Filament（Livewire/Blade）+ Widgets + ECharts |
 | 移动端 | Vue 3 + TypeScript + Vite + PWA（响应式 H5，可添加到主屏） |
 | 数据库 | PostgreSQL 16（`core` schema 通用表 B1-B20 + 租户 schema 行业包业务表） |
-| 对象存储 | MinIO（S3 兼容） |
+| 对象存储 | [oss](https://github.com/erikwang2013/oss)（S3 兼容，自研） |
 | 认证与权限 | 会话登录（后台）/ Sanctum 令牌（H5）+ RBAC + 服务层行级数据范围 + 动态授权 |
 | 定时与队列 | Laravel Schedule + database queue + Supervisor 常驻 worker |
 | 通知 | 通道适配器：企业微信 webhook / 微信服务号模板消息 / SMTP 邮件 / 短信（降级） |
@@ -86,6 +88,19 @@
 | 看板 | Filament Widgets + ECharts 动态看板查询 |
 | 数据治理与安全 | 附件与设计文件保护（鉴权下载/水印/审计）、数据分级与脱敏、留存与销毁、备份恢复、主机与数据库加固、LLM 数据最小化、提示词注入防护 |
 | 移动端 H5/PWA | 元数据驱动动态表单/任务卡、我的待办、站内消息中心、扫码、拍照上传、补录、个人中心与账号安全 |
+
+## 项目宠物 · 小业（Xiaoye）
+
+<img src="site/assets/img/zh/pet/xiaoye-onduty.svg" width="150" alt="小业（Xiaoye）值守形态">
+
+**小业（Xiaoye）** 是 AI Industry 的项目宠物，一只在蜂巢里值班的小蜜蜂：通用底座是巢，行业包是蜂房，七个行业流程围着同一个中心转。五种状态跟着平台场景切换，十二种表情跟着你点；在[项目站点](https://package.erik.xyz/ai-industry/)里它还担任首屏主角、404 页的巡检员，以及「只有宠物图片、没有文字」的返回顶部按钮。中英文各有一套独立图集（`site/assets/img/zh/pet/` 与 `site/assets/img/en/pet/`）。
+
+| 值守 `(⌐■_■)` | 选型 `(・_・)?` | 巡检 `(⊙_⊙)` | 迁移 `(￣▽￣)ノ` | 警觉 `(>_<)!` |
+|---|---|---|---|---|
+| <img src="site/assets/img/zh/pet/xiaoye-onduty.svg" width="80" alt="值守"> | <img src="site/assets/img/zh/pet/xiaoye-selecting.svg" width="80" alt="选型"> | <img src="site/assets/img/zh/pet/xiaoye-inspecting.svg" width="80" alt="巡检"> | <img src="site/assets/img/zh/pet/xiaoye-migrating.svg" width="80" alt="迁移"> | <img src="site/assets/img/zh/pet/xiaoye-alarmed.svg" width="80" alt="警觉"> |
+| 平台待命，底座与包绑定一致 | 后台选行业，预览后套用 | 核对租户 schema、权限与审计 | 受控切换，旧 schema 归档只读 | 拦截非法迁移与越权写回 |
+
+十二种表情：笑、欢乐、哭、沮丧、惊恐、愤怒、撒娇、卖萌、讨好、敲打、捂脸、吐舌头（`site/assets/img/zh/pet/expressions/`）。
 
 ## 适用行业
 
@@ -121,4 +136,4 @@
 - `docs/行业包/01-模具行业包.md` ~ `docs/行业包/07-设计行业包.md`：首批 7 个行业包完整配置
 - [`docs/详细功能设计/`](docs/详细功能设计/)：可开发级详细功能设计（总体架构与数据模型、行业包引擎与选行业/切换、权限审批与流程自动化、动态表单/API/看板与 Agent、安全测试与 7 包配置开发，含服务与接口中断的事务回滚、幂等与一致性设计）
 - [`docs/开发任务规划.md`](docs/开发任务规划.md)：分阶段任务清单（0.5-5 人天粒度）、依赖、里程碑、Sprint 排期、角色分配与验收门禁
-- 关联仓库：[`../ai-mold-saas`](../ai-mold-saas)（多平台版：钉钉 / 企业微信 / 飞书）
+- 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）
