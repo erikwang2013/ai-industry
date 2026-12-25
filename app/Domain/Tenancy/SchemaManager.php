@@ -18,19 +18,23 @@ use RuntimeException;
  * from a positive tenant id (tenant_<id>), archives from tenant id + UTC
  * timestamp (archive_<id>_YYYYMMDDTHHMMSSZ), and all identifiers are validated
  * against strict lowercase regexes before quoting. Administrative DDL runs on
- * the configured schema admin connection (database.schema_admin_connection,
- * default connection when unset). core, public, pg_* and information_schema
- * are refused by every managed-schema operation.
+ * the configured schema admin connection (database.schema_admin_connection, the
+ * env-driven "schema_admin" connection by default; empty falls back to the
+ * default connection). core, public, pg_* and information_schema are refused by
+ * every managed-schema operation.
  *
  * Archive read-only enforcement (design T-ENG-11) relies on role separation:
- * the DDL/admin connection role owns schemas, while database.schema_runtime_role
+ * the admin connection logs in as the schema owner (needs CREATE on the database
+ * and CREATEROLE to create/harden archive_reader), while database.schema_runtime_role
  * (a non-owner, non-SUPERUSER/BYPASSRLS role, not a member of the owner) is
- * granted DML on active tenant schemas and only USAGE+SELECT after rename.
- * When no runtime role is configured (local default-connection fallback), the
- * application/owner role keeps owner privileges over archived schemas, so only
- * archive_reader is read-only; production requires both DB_SCHEMA_ADMIN_CONNECTION
- * and DB_SCHEMA_RUNTIME_ROLE (renameTenantSchema refuses to archive in production
- * without a configured runtime role).
+ * granted DML on active tenant schemas and only USAGE+SELECT after rename. In
+ * production the default application connection must authenticate as that
+ * runtime role (or SET ROLE to it), which renameTenantSchema asserts; rename and
+ * privilege/default-privilege rewrites run in one transaction. When no runtime
+ * role is configured (local default-connection fallback), the application/owner
+ * role keeps owner privileges over archived schemas, so only archive_reader is
+ * read-only; production renameTenantSchema refuses to archive without a runtime
+ * role and a separate admin connection.
  */
 class SchemaManager
 {
@@ -194,6 +198,10 @@ class SchemaManager
             $connection = $this->admin();
             $this->assertRuntimeRoleSeparate($connection, $this->runtimeRole, $this->currentUser($connection));
 
+            if (config('app.env') === 'production') {
+                $this->assertRuntimeConnectionRole($this->runtimeRole);
+            }
+
             return true;
         } catch (RuntimeException) {
             return false;
@@ -234,7 +242,9 @@ class SchemaManager
      * Renames tenant_<id> to its archive schema; the target must belong to the
      * same tenant and match archive_<id>_<UTC timestamp>. With a runtime role
      * configured, runtime write privileges (and defaults) are revoked so only
-     * USAGE+SELECT remain; archive_reader is granted read-only as well.
+     * USAGE+SELECT remain; archive_reader is granted read-only as well. The
+     * rename and privilege rewrite run in one transaction. In production the
+     * default connection must authenticate as the configured runtime role.
      */
     public function renameTenantSchema(int $tenantId, string $archiveSchema): void
     {
@@ -258,25 +268,33 @@ class SchemaManager
         $connection = $this->admin();
         $owner = $this->schemaOwner($connection, $source);
         $runtimeRole = $this->runtimeRole;
+        $production = config('app.env') === 'production';
 
         if ($runtimeRole !== null && $this->adminConnection !== null) {
+            if ($production) {
+                $this->assertRuntimeConnectionRole($runtimeRole);
+            }
+
             $this->assertRuntimeRoleSeparate($connection, $runtimeRole, $owner);
-        } elseif (config('app.env') === 'production') {
+        } elseif ($production) {
             throw new RuntimeException(
-                'DB_SCHEMA_ADMIN_CONNECTION and DB_SCHEMA_RUNTIME_ROLE must be configured with a separate '
-                .'non-owner runtime role in production so archive schemas are read-only for the application role.'
+                'DB_SCHEMA_RUNTIME_ROLE and a separate schema admin connection (DB_SCHEMA_ADMIN_CONNECTION / '
+                .'DB_SCHEMA_ADMIN_*) must be configured in production with a non-owner runtime role so archive '
+                .'schemas are read-only for the application role.'
             );
         }
 
-        $connection->statement(
-            'alter schema '.$this->quote($source, $connection).' rename to '.$this->quote($archiveSchema, $connection)
-        );
+        $connection->transaction(function () use ($connection, $source, $archiveSchema, $owner, $runtimeRole): void {
+            $connection->statement(
+                'alter schema '.$this->quote($source, $connection).' rename to '.$this->quote($archiveSchema, $connection)
+            );
 
-        if ($runtimeRole !== null) {
-            $this->restrictArchivePrivileges($connection, $archiveSchema, $owner, $runtimeRole);
-        }
+            if ($runtimeRole !== null) {
+                $this->restrictArchivePrivileges($connection, $archiveSchema, $owner, $runtimeRole);
+            }
 
-        $this->grantReadOnly($archiveSchema);
+            $this->grantReadOnly($archiveSchema);
+        });
 
         if ($runtimeRole === null || $this->adminConnection === null) {
             Log::warning(
@@ -353,7 +371,8 @@ class SchemaManager
      * role when absent) and revokes existing write privileges. An existing role
      * with unsafe attributes is altered to NOLOGIN/NOSUPERUSER/... or rejected
      * by PostgreSQL if the admin connection cannot change those attributes.
-     * Default privileges for the schema owner are set to SELECT-only too. Idempotent.
+     * Default privileges for the schema owner are set to SELECT-only too.
+     * Requires the schema admin role to have CREATEROLE. Idempotent.
      */
     public function grantReadOnly(string $schema, string $role = 'archive_reader'): void
     {
@@ -518,7 +537,7 @@ class SchemaManager
         if ($runtimeRole === $owner) {
             throw new RuntimeException(
                 "Runtime role [{$runtimeRole}] must be separate from the schema admin/owner role [{$owner}] "
-                .'to enforce archive read-only.'
+                .'to enforce archive read-only. Set DB_SCHEMA_ADMIN_USERNAME/PASSWORD to a separate schema owner login.'
             );
         }
 
@@ -550,6 +569,20 @@ class SchemaManager
         $row = $connection->selectOne('select pg_has_role(?, ?, ?) as is_member', [$role, $owner, 'MEMBER']);
 
         return is_object($row) && (bool) ($row->is_member ?? false);
+    }
+
+    private function assertRuntimeConnectionRole(string $runtimeRole): void
+    {
+        $actual = $this->currentUser($this->connection());
+
+        if ($actual !== $runtimeRole) {
+            throw new RuntimeException(
+                "Default database connection user [{$actual}] must match DB_SCHEMA_RUNTIME_ROLE [{$runtimeRole}] "
+                .'in production so the application credential cannot write archive schemas. Authenticate the app '
+                .'as the non-owner runtime role (or SET ROLE to it) and set DB_SCHEMA_ADMIN_USERNAME/PASSWORD to '
+                .'a separate schema owner login.'
+            );
+        }
     }
 
     private function currentUser(Connection $connection): string

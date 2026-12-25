@@ -30,9 +30,11 @@ class SchemaManagerRoleSeparationTest extends TestCase
 
     private const ARCHIVE_SCHEMA = 'archive_880001_20261225T120000Z';
 
-    private const ADMIN_CONNECTION = 'pgsql_schema_admin_itest';
+    private const ADMIN_CONNECTION = 'schema_admin';
 
     private bool $archiveReaderExisted = false;
+
+    private mixed $originalAdminConnectionConfig = null;
 
     protected function setUp(): void
     {
@@ -52,13 +54,15 @@ class SchemaManagerRoleSeparationTest extends TestCase
         SchemaManager::assertIdentifier($database, 'database');
         DB::statement('grant create on database "'.$database.'" to "'.self::ADMIN_ROLE.'"');
 
-        $base = config('database.connections.pgsql');
+        $this->originalAdminConnectionConfig = config('database.connections.schema_admin');
+        $base = config('database.connections.schema_admin');
         $this->assertIsArray($base);
+        $this->assertSame('pgsql', $base['driver']);
         $base['username'] = self::ADMIN_ROLE;
         $base['password'] = '';
 
         config([
-            'database.connections.'.self::ADMIN_CONNECTION => $base,
+            'database.connections.schema_admin' => $base,
             'database.schema_admin_connection' => self::ADMIN_CONNECTION,
             'database.schema_runtime_role' => self::RUNTIME_ROLE,
         ]);
@@ -88,10 +92,27 @@ class SchemaManagerRoleSeparationTest extends TestCase
             config([
                 'database.schema_admin_connection' => null,
                 'database.schema_runtime_role' => null,
+                'database.connections.schema_admin' => $this->originalAdminConnectionConfig,
             ]);
             DB::purge(self::ADMIN_CONNECTION);
             parent::tearDown();
         }
+    }
+
+    public function test_configured_admin_connection_resolves_with_distinct_credentials(): void
+    {
+        $this->assertSame(self::ADMIN_CONNECTION, config('database.schema_admin_connection'));
+
+        $admin = DB::connection(self::ADMIN_CONNECTION);
+        $adminUser = $admin->selectOne('select current_user as name');
+        $runtimeUser = DB::selectOne('select current_user as name');
+        $this->assertNotNull($adminUser);
+        $this->assertNotNull($runtimeUser);
+
+        $this->assertSame(self::ADMIN_ROLE, $adminUser->name);
+        $this->assertNotSame(self::RUNTIME_ROLE, $adminUser->name);
+        $this->assertNotSame($runtimeUser->name, $adminUser->name);
+        $this->assertSame(DB::connection()->getDatabaseName(), $admin->getDatabaseName());
     }
 
     public function test_runtime_role_writes_active_tenant_and_is_read_only_on_archive_after_rename(): void
@@ -250,6 +271,76 @@ class SchemaManagerRoleSeparationTest extends TestCase
         $this->assertTrue($manager->schemaExists($schema));
         $this->assertFalse($manager->schemaExists($archive));
         $this->assertFalse($manager->archiveReadOnlyEnforced());
+    }
+
+    public function test_production_rename_requires_runtime_role_and_default_credential_match(): void
+    {
+        $manager = $this->app->make(SchemaManager::class);
+        $schema = $manager->createTenantSchema(self::TENANT_ID);
+        $archive = $manager->archiveSchemaName(
+            self::TENANT_ID,
+            new DateTimeImmutable('2026-12-25 12:00:00', new DateTimeZone('UTC')),
+        );
+
+        $previousEnv = config('app.env');
+        config(['app.env' => 'production']);
+
+        try {
+            $exception = $this->assertThrowsAndReturn(
+                RuntimeException::class,
+                fn () => $manager->renameTenantSchema(self::TENANT_ID, $archive),
+            );
+            $this->assertStringContainsString('must match DB_SCHEMA_RUNTIME_ROLE', $exception->getMessage());
+            $this->assertFalse($manager->archiveReadOnlyEnforced());
+
+            DB::statement('set role "'.self::RUNTIME_ROLE.'"');
+            try {
+                $manager->renameTenantSchema(self::TENANT_ID, $archive);
+            } finally {
+                DB::statement('reset role');
+            }
+        } finally {
+            config(['app.env' => $previousEnv]);
+        }
+
+        $this->assertFalse($manager->schemaExists($schema));
+        $this->assertTrue($manager->schemaExists($archive));
+        $this->assertTrue($manager->archiveReadOnlyEnforced());
+    }
+
+    public function test_rename_rolls_back_when_privilege_rewrite_fails(): void
+    {
+        $manager = $this->app->make(SchemaManager::class);
+        $schema = $manager->createTenantSchema(self::TENANT_ID);
+        $archive = $manager->archiveSchemaName(
+            self::TENANT_ID,
+            new DateTimeImmutable('2026-12-25 12:00:00', new DateTimeZone('UTC')),
+        );
+
+        $hadArchiveReader = $this->roleExists('archive_reader');
+        if ($hadArchiveReader) {
+            DB::statement('alter role "archive_reader" login');
+        }
+
+        DB::statement('alter role "'.self::ADMIN_ROLE.'" nocreaterole');
+
+        try {
+            $exception = $this->assertThrowsAndReturn(
+                QueryException::class,
+                fn () => $manager->renameTenantSchema(self::TENANT_ID, $archive),
+            );
+            $this->assertSame('42501', (string) $exception->getCode());
+        } finally {
+            DB::statement('alter role "'.self::ADMIN_ROLE.'" createrole');
+            if ($hadArchiveReader) {
+                DB::statement(
+                    'alter role "archive_reader" nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls'
+                );
+            }
+        }
+
+        $this->assertTrue($manager->schemaExists($schema));
+        $this->assertFalse($manager->schemaExists($archive));
     }
 
     private function assertWritesDenied(string $table): void

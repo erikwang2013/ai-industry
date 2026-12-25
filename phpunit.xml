@@ -31,6 +31,7 @@
         <env name="DB_USERNAME" value="ai_industry"/>
         <env name="DB_PASSWORD" value="ai_industry"/>
         <env name="DB_SEARCH_PATH" value="core,public"/>
+        <env name="DB_SCHEMA_ADMIN_CONNECTION" value=""/>
         <env name="DB_URL" value=""/>
         <env name="FILESYSTEM_DISK" value="local"/>
         <env name="OSS_ENDPOINT" value="http://oss.test:9000"/>

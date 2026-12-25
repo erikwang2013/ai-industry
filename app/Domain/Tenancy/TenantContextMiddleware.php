@@ -17,8 +17,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Resolves the active tenant for protected tenant-scoped routes.
  *
- * Registered as route middleware alias "tenant" with priority after
- * AuthenticatesRequests and AuditIdentityMiddleware. Sources in order: a
+ * Registered as route middleware alias "tenant" with no explicit priority
+ * entry: auth middleware still sorts ahead of it via AuthenticatesRequests,
+ * while route middleware listed before "tenant" (e.g. the platform-admin gate)
+ * keeps its order. Sources in order: a
  * trusted server-set request attribute tenant_id (platform admin flow; the
  * platform-admin permission gate and X-Tenant-Id parsing must run in an
  * earlier middleware — headers are never trusted here), then the

@@ -25,14 +25,17 @@ return [
     |--------------------------------------------------------------------------
     |
     | Named connection used by SchemaManager for schema DDL (create/rename/drop/
-    | grant). Null falls back to the default connection. The optional runtime
-    | role receives active-tenant DML privileges; enforcing archive read-only
-    | for the application role requires a runtime role separate from the
-    | DDL/admin connection role (set both in production).
+    | grant). Defaults to the dedicated "schema_admin" connection below; an
+    | empty DB_SCHEMA_ADMIN_CONNECTION falls back to the default connection.
+    | The optional runtime role receives active-tenant DML privileges. Archive
+    | read-only enforcement in production requires the default app credential to
+    | authenticate as this non-owner runtime role (or SET ROLE to it), while the
+    | admin connection logs in as the schema owner and needs CREATEROLE and
+    | CREATE on the database.
     |
     */
 
-    'schema_admin_connection' => env('DB_SCHEMA_ADMIN_CONNECTION'),
+    'schema_admin_connection' => env('DB_SCHEMA_ADMIN_CONNECTION', 'schema_admin'),
 
     'schema_runtime_role' => env('DB_SCHEMA_RUNTIME_ROLE'),
 
@@ -114,6 +117,24 @@ return [
             'prefix_indexes' => true,
             'search_path' => env('DB_SEARCH_PATH', 'core,public'),
             // timestamptz is stored in UTC; keep the session in UTC so Eloquent's naive datetimes round-trip.
+            'timezone' => env('DB_TIMEZONE', 'UTC'),
+            'sslmode' => env('DB_SSLMODE', 'prefer'),
+        ],
+
+        // Schema owner connection used by SchemaManager for tenant/archive DDL.
+        // Credentials fall back to DB_* when unset; DB_URL is intentionally not
+        // inherited so it cannot override the dedicated admin credentials.
+        'schema_admin' => [
+            'driver' => 'pgsql',
+            'host' => env('DB_SCHEMA_ADMIN_HOST', env('DB_HOST', '127.0.0.1')),
+            'port' => env('DB_SCHEMA_ADMIN_PORT', env('DB_PORT', '5432')),
+            'database' => env('DB_SCHEMA_ADMIN_DATABASE', env('DB_DATABASE', 'ai_industry')),
+            'username' => env('DB_SCHEMA_ADMIN_USERNAME', env('DB_USERNAME', 'ai_industry')),
+            'password' => env('DB_SCHEMA_ADMIN_PASSWORD', env('DB_PASSWORD', '')),
+            'charset' => env('DB_CHARSET', 'utf8'),
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'search_path' => env('DB_SEARCH_PATH', 'core,public'),
             'timezone' => env('DB_TIMEZONE', 'UTC'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],

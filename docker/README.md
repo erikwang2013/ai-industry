@@ -98,6 +98,14 @@ network access to build images. The `oss` service compiles a Rust workspace on f
   `restart: unless-stopped`.
 - **OSS config**: `docker/oss/oss.toml` is mounted read-only at `/app/oss.toml`. Data lives in
   named volumes; `docker compose down` keeps them, `docker compose down -v` deletes them.
+- **Schema admin / archive role separation**: `SchemaManager` runs tenant/archive DDL on the
+  `schema_admin` connection (`DB_SCHEMA_ADMIN_CONNECTION` defaults to it; `DB_SCHEMA_ADMIN_*`
+  credentials fall back to `DB_*`). In production set `DB_USERNAME`/`DB_PASSWORD` to a non-owner
+  runtime role, set `DB_SCHEMA_RUNTIME_ROLE` to that same role name, and set
+  `DB_SCHEMA_ADMIN_USERNAME`/`DB_SCHEMA_ADMIN_PASSWORD` to a schema owner login with `CREATEROLE`
+  and `CREATE` on the database. Leave `DB_SCHEMA_ADMIN_HOST` unset in Compose so it inherits
+  `DB_HOST=postgres`. Production archive rename asserts the default connection user matches
+  `DB_SCHEMA_RUNTIME_ROLE` (or `SET ROLE` to it) and otherwise refuses to archive.
 - **Security**: host ports bind to `127.0.0.1` only. Terminate TLS (mandatory for H5 camera
   access) and access control at a reverse proxy in front of `nginx` for production. Rotate the
   generated OSS admin password / access keys and set strong DB credentials before exposing the
