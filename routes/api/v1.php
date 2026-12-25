@@ -1,0 +1,15 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AuthController;
+use Illuminate\Support\Facades\Route;
+
+// API v1 routes; mounted under /api/v1 by routes/api.php.
+
+Route::post('/auth/login', [AuthController::class, 'login'])->name('api.auth.login');
+
+Route::middleware('auth:sanctum')->group(function (): void {
+    Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('tenant')->name('api.auth.logout');
+    Route::post('/auth/logout-all', [AuthController::class, 'logoutAll'])->middleware('tenant')->name('api.auth.logout-all');
+    Route::get('/me', [AuthController::class, 'me'])->middleware('tenant')->name('api.me');
+    Route::put('/me/password', [AuthController::class, 'changePassword'])->middleware('tenant')->name('api.me.password');
+});
