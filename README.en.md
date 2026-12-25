@@ -184,5 +184,5 @@ For local development, run `php artisan queue:work` and `php artisan schedule:wo
 
 Code and documentation in this project are open source under [Apache-2.0](LICENSE).
 
-- Repository contents (`app/`, `packs/`, `docs/`, `site/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
-- Third-party dependencies follow their own licenses; see `site/assets/js/THREE-LICENSE.txt` for the three.js license.
+- Repository contents (`app/`, `packs/`, `docs/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
+- Third-party dependencies follow their own licenses; the static site and three.js license are maintained on the `dev` branch.

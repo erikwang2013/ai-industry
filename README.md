@@ -182,5 +182,5 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 本项目代码与文档以 [Apache-2.0](LICENSE) 许可开源。
 
-- 仓库内容（`app/`、`packs/`、`docs/`、`site/`、`tests/` 等）遵循 Apache-2.0（除非文件另有说明）。
-- 第三方依赖遵循各自许可证；three.js 许可证见 `site/assets/js/THREE-LICENSE.txt`。
+- 仓库内容（`app/`、`packs/`、`docs/`、`tests/` 等）遵循 Apache-2.0（除非文件另有说明）。
+- 第三方依赖遵循各自许可证；静态站点与 three.js 许可证在 `dev` 分支维护。
