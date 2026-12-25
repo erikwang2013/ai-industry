@@ -1,10 +1,10 @@
+[English](README.en.md) | 简体中文
+
 # AI Industry — 多行业协同管理平台（自建版：通用底座 + 行业包）
 
 > 自主建设的多行业全流程协同管理系统：通用底座 + 可插拔行业包；后台选行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板
 >
 > 在线站点：[中文](https://package.erik.xyz/ai-industry/) · [English](https://package.erik.xyz/ai-industry/en/)
-
-简体中文 | [English](README.en.md)
 
 ## 简介
 
@@ -67,13 +67,13 @@
 
 | 编号 | 行业包 | 包标识 | 主对象（主线键） | 文档 |
 |------|--------|--------|------------------|------|
-| 01 | 模具 | MOLD | 模号（mold_no） | [`docs/行业包/01-模具行业包.md`](docs/行业包/01-模具行业包.md) |
-| 02 | 纺织 | TEXT | 布号/订单号（fabric_no/order_no） | [`docs/行业包/02-纺织行业包.md`](docs/行业包/02-纺织行业包.md) |
-| 03 | 3C | CONS | 工单号（work_order_no） | [`docs/行业包/03-3C行业包.md`](docs/行业包/03-3C行业包.md) |
-| 04 | 充电器 | CHGR | 批次号（batch_no）/订单号 | [`docs/行业包/04-充电器行业包.md`](docs/行业包/04-充电器行业包.md) |
-| 05 | 照明灯具 | LIGHT | 订单号（order_no）/产品型号 | [`docs/行业包/05-照明灯具行业包.md`](docs/行业包/05-照明灯具行业包.md) |
-| 06 | 家具 | FURN | 订单号（order_no） | [`docs/行业包/06-家具行业包.md`](docs/行业包/06-家具行业包.md) |
-| 07 | 设计 | DSGN | 项目号（project_no） | [`docs/行业包/07-设计行业包.md`](docs/行业包/07-设计行业包.md) |
+| 01 | 模具 | MOLD | 模号（mold_no） | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
+| 02 | 纺织 | TEXT | 布号/订单号（fabric_no/order_no） | [`docs/industry-packs/02-纺织行业包.md`](docs/industry-packs/02-纺织行业包.md) |
+| 03 | 3C | CONS | 工单号（work_order_no） | [`docs/industry-packs/03-3C行业包.md`](docs/industry-packs/03-3C行业包.md) |
+| 04 | 充电器 | CHGR | 批次号（batch_no）/订单号 | [`docs/industry-packs/04-充电器行业包.md`](docs/industry-packs/04-充电器行业包.md) |
+| 05 | 照明灯具 | LIGHT | 订单号（order_no）/产品型号 | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
+| 06 | 家具 | FURN | 订单号（order_no） | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
+| 07 | 设计 | DSGN | 项目号（project_no） | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
 
 每个行业包均按同一详略模板给出：行业定位、端到端流程与状态机、数据表字典（D 系列，通用支撑映射 B 表）、角色与入口（R 系列）、表单与卡片（F 系列）、自动化触发（A 系列）、AI Agents（G 系列）、看板与 AI 问答（DB 系列）、编码规则/字典/样例数据、防呆规则（PY 系列）、初始化套用与验收清单、行业默认参数与决策、专属二期扩展、仓库落地差异。
 
@@ -120,8 +120,8 @@
 
 ## 文档
 
-- `docs/行业包/01-模具行业包.md` ~ `docs/行业包/07-设计行业包.md`：首批 7 个行业包完整配置
-- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/详细功能设计/`、`docs/开发任务规划.md`）在 `dev` 分支维护，后续实施开发也在 `dev` 分支进行：<https://github.com/erikwang2013/ai-industry/tree/dev>
+- `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`：首批 7 个行业包完整配置
+- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）在 `dev` 分支维护，后续实施开发也在 `dev` 分支进行：<https://github.com/erikwang2013/ai-industry/tree/dev>
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）
 
 ## 开源许可

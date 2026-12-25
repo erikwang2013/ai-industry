@@ -95,7 +95,7 @@
   "page": "项目介绍",
   "title": "文档与规划位置",
   "url": "intro.html#docs",
-  "text": "README.md、docs/行业包/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/详细功能设计/00~04、docs/开发任务规划.md（dev 分支）。"
+  "text": "README.md、docs/industry-packs/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md（dev 分支）。"
  },
  {
   "lang": "zh",
@@ -179,7 +179,7 @@
   "page": "安装文档",
   "title": "阅读规划与设计文档",
   "url": "install.html#docs",
-  "text": "README.md、docs/行业包/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/详细功能设计/00~04、docs/开发任务规划.md（dev 分支）。"
+  "text": "README.md、docs/industry-packs/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md（dev 分支）。"
  },
  {
   "lang": "zh",
@@ -333,7 +333,7 @@
   "page": "Overview",
   "title": "Document and planning map",
   "url": "en/intro.html#docs",
-  "text": "README.md, docs/行业包/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/详细功能设计/00~04, docs/开发任务规划.md (dev branch)."
+  "text": "README.md, docs/industry-packs/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/design/00~04, docs/开发任务规划.md (dev branch)."
  },
  {
   "lang": "en",
@@ -417,7 +417,7 @@
   "page": "Install",
   "title": "Read the plan and design documents",
   "url": "en/install.html#docs",
-  "text": "README.md, docs/行业包/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/详细功能设计/00~04, docs/开发任务规划.md (dev branch)."
+  "text": "README.md, docs/industry-packs/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/design/00~04, docs/开发任务规划.md (dev branch)."
  },
  {
   "lang": "en",

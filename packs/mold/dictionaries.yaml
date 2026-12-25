@@ -1,4 +1,4 @@
-# 字典依据 docs/行业包/01-模具行业包.md §9.2（枚举与主数据字典）。
+# 字典依据 docs/industry-packs/01-模具行业包.md §9.2（枚举与主数据字典）。
 # 字典编码统一 MOLD.<name>；取值可通过 B14/B19 维护启停，已引用值不可删除/改码。
 dictionaries:
   - code: MOLD.project_status

@@ -1,5 +1,5 @@
-# 模具行业包（MOLD）草稿：依据 docs/行业包/01-模具行业包.md v2.0 与
-# docs/详细功能设计/01-行业包引擎与选行业切换.md §1.2。
+# 模具行业包（MOLD）草稿：依据 docs/industry-packs/01-模具行业包.md v2.0 与
+# docs/design/01-行业包引擎与选行业切换.md §1.2。
 # 本阶段仅包含 manifest / entities / states 及校验所需的 dictionaries / coding_rules；
 # roles / forms / automations / agents / dashboards 留待后续 P2 任务补齐，counts 与当前文件一致。
 pack_id: MOLD

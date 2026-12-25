@@ -8,7 +8,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Base directory used when a command or loader receives a pack id instead
-    | of a filesystem path (e.g. "MOLD" -> packs/MOLD).
+    | of a filesystem path (e.g. "MOLD" -> packs/mold).
     |
     */
 

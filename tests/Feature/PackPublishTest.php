@@ -358,7 +358,7 @@ class PackPublishTest extends TestCase
 
     private function fixturePath(): string
     {
-        return base_path('tests/Fixtures/packs/MOLD');
+        return base_path('tests/Fixtures/packs/mold');
     }
 
     private function copyPack(): string

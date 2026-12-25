@@ -1,10 +1,10 @@
+English | [简体中文](README.md)
+
 # AI Industry — Multi-Industry Collaboration Management Platform (Self-Hosted: Common Core + Industry Packs)
 
 > Self-built full-process collaboration management system for multiple industries: a common core plus pluggable industry packs. Choose an industry in the admin panel and the system automatically applies its tables, workflows, roles, forms, automations, Agents and dashboards.
 >
 > Live site: [中文](https://package.erik.xyz/ai-industry/) · [English](https://package.erik.xyz/ai-industry/en/)
-
-English | [简体中文](README.md)
 
 ## Overview
 
@@ -69,13 +69,13 @@ It adopts a **common core + industry packs** architecture:
 
 | No. | Industry pack | Pack ID | Main object (key) | Document |
 |------|--------|--------|------------------|------|
-| 01 | Mold | MOLD | Mold number (mold_no) | [`docs/行业包/01-模具行业包.md`](docs/行业包/01-模具行业包.md) |
-| 02 | Textile | TEXT | Fabric/order number (fabric_no/order_no) | [`docs/行业包/02-纺织行业包.md`](docs/行业包/02-纺织行业包.md) |
-| 03 | 3C | CONS | Work order number (work_order_no) | [`docs/行业包/03-3C行业包.md`](docs/行业包/03-3C行业包.md) |
-| 04 | Charger | CHGR | Batch number (batch_no) / order number | [`docs/行业包/04-充电器行业包.md`](docs/行业包/04-充电器行业包.md) |
-| 05 | Lighting | LIGHT | Order number (order_no) / product model | [`docs/行业包/05-照明灯具行业包.md`](docs/行业包/05-照明灯具行业包.md) |
-| 06 | Furniture | FURN | Order number (order_no) | [`docs/行业包/06-家具行业包.md`](docs/行业包/06-家具行业包.md) |
-| 07 | Design | DSGN | Project number (project_no) | [`docs/行业包/07-设计行业包.md`](docs/行业包/07-设计行业包.md) |
+| 01 | Mold | MOLD | Mold number (mold_no) | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
+| 02 | Textile | TEXT | Fabric/order number (fabric_no/order_no) | [`docs/industry-packs/02-纺织行业包.md`](docs/industry-packs/02-纺织行业包.md) |
+| 03 | 3C | CONS | Work order number (work_order_no) | [`docs/industry-packs/03-3C行业包.md`](docs/industry-packs/03-3C行业包.md) |
+| 04 | Charger | CHGR | Batch number (batch_no) / order number | [`docs/industry-packs/04-充电器行业包.md`](docs/industry-packs/04-充电器行业包.md) |
+| 05 | Lighting | LIGHT | Order number (order_no) / product model | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
+| 06 | Furniture | FURN | Order number (order_no) | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
+| 07 | Design | DSGN | Project number (project_no) | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
 
 Each pack follows the same template: industry positioning, end-to-end workflows and state machines, data table dictionary (D series, mapped to generic support tables B), roles and entry points (R series), forms and cards (F series), automation triggers (A series), AI Agents (G series), dashboards and AI Q&A (DB series), coding rules/dictionaries/sample data, poka-yoke rules (PY series), onboarding and acceptance checklist, industry default parameters and decisions, dedicated phase-two extensions, and repository landing gaps.
 
@@ -122,8 +122,8 @@ More industries (hardware, packaging, medical devices, apparel, etc.) can be add
 
 ## Documentation
 
-- `docs/行业包/01-模具行业包.md` ~ `docs/行业包/07-设计行业包.md`: complete configuration for the seven launch industry packs
-- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/详细功能设计/`, `docs/开发任务规划.md`) are maintained on the `dev` branch, and subsequent implementation also happens on `dev`: <https://github.com/erikwang2013/ai-industry/tree/dev>
+- `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs
+- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) are maintained on the `dev` branch, and subsequent implementation also happens on `dev`: <https://github.com/erikwang2013/ai-industry/tree/dev>
 - Related repository: [`../ai-industry-saas`](../ai-industry-saas) (multi-platform edition: DingTalk / WeCom / Feishu)
 
 ## License

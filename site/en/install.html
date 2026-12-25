@@ -116,12 +116,12 @@ cd ai-industry</code></pre>
   <table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
 <tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features and phase plan</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 common core plan: B1-B20, IP1-IP12, INIT1-INIT9, SW1-SW10, S1-S10, T1-T19, SEC1-SEC20 and GP1-GP15</td></tr>
-<tr><td><code>docs/行业包/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
-<tr><td><code>docs/详细功能设计/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
-<tr><td><code>docs/详细功能设计/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides</td></tr>
-<tr><td><code>docs/详细功能设计/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
-<tr><td><code>docs/详细功能设计/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway</td></tr>
-<tr><td><code>docs/详细功能设计/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
+<tr><td><code>docs/industry-packs/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
+<tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
+<tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides</td></tr>
+<tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
+<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway</td></tr>
+<tr><td><code>docs/design/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
 <tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort and acceptance gates</td></tr>
   </tbody></table>
 
@@ -161,7 +161,7 @@ cd ai-industry</code></pre>
   <h2 id="faq">5. FAQ</h2>
 <details><summary>Where are the install commands?</summary><p>The repository now includes the Laravel application skeleton, artisan commands and a Docker Compose deployment example (see README and docker/README.md); business modules land incrementally per the task plan.</p></details>
 <details><summary>When does business code start?</summary><p>After plan, detailed design and task plan reviews, delivery proceeds through phases P0-P6; task breakdown, dependencies and sprints are in docs/开发任务规划.md on the dev branch.</p></details>
-<details><summary>Where should I start reading?</summary><p>Start with README.md and docs/行业包/01~07; the common core plan, detailed functional design 00~04 and development task plan are on the dev branch.</p></details>
+<details><summary>Where should I start reading?</summary><p>Start with README.md and docs/industry-packs/01~07; the common core plan, detailed functional design 00~04 and development task plan are on the dev branch.</p></details>
 <details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Filament + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler, plus notification channels (WeCom / WeChat service account / SMTP / SMS) and an LLM provider; no Redis.</p></details>
 <details><summary>Where can I give feedback or contribute?</summary><p>Open an issue or pull request on the GitHub repository.</p></details>
 </article></div>
@@ -193,7 +193,7 @@ cd ai-industry</code></pre>
           <li><a href="../usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/%E8%AF%A6%E7%BB%86%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
         </ul>
       </div>
