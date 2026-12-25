@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Erikwang2013\Encryptable\Encryptable;
 use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -70,6 +71,8 @@ class SysUser extends Model implements Authenticatable
             'failed_attempts' => 'integer',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
+            'mobile' => Encryptable::class,
+            'email' => Encryptable::class,
         ];
     }
 

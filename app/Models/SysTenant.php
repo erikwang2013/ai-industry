@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Erikwang2013\Encryptable\Encryptable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -30,6 +31,17 @@ use Illuminate\Support\Carbon;
 class SysTenant extends Model
 {
     protected $table = 'core.sys_tenant';
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'contact_phone' => Encryptable::class,
+            'contact_email' => Encryptable::class,
+        ];
+    }
 
     /**
      * @return HasMany<SysUser, $this>

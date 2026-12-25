@@ -8,6 +8,7 @@ use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\DenialAuditMiddleware;
 use App\Http\Middleware\RequestId;
 use App\Http\Responses\ApiResponse;
+use Erikwang2013\Security\Middleware\Laravel\SecurityMiddleware;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
@@ -32,7 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->prepend(RequestId::class);
+        // Security runs before routing/auth/audit so blocked requests never touch the database; RequestId stays outermost for trace headers.
+        $middleware->prepend([RequestId::class, SecurityMiddleware::class]);
         $middleware->append([AuditContextMiddleware::class, DenialAuditMiddleware::class]);
         $middleware->web(append: [AuditIdentityMiddleware::class]);
         $middleware->api(append: [AuditIdentityMiddleware::class]);
