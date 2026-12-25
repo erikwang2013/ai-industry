@@ -1,0 +1,460 @@
+<?php
+
+namespace App\Domain\Calendar;
+
+use App\Domain\Config\ConfigService;
+use App\Models\SysTenant;
+use App\Models\WorkCalendar;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use DateTimeZone;
+use Illuminate\Database\Eloquent\Builder;
+use InvalidArgumentException;
+use RuntimeException;
+use Throwable;
+
+/**
+ * B15 work calendar: Mon-Fri default calendar, per-date shift rows and
+ * department/equipment exception rows. Scope precedence for the same
+ * date + shift_code is exact (dept+equipment) > equipment > dept > generic.
+ * B14 threshold.* values are read through ConfigService (tenant > pack).
+ */
+class WorkCalendarService
+{
+    public const FALLBACK_TIMEZONE = 'UTC';
+
+    public const DEFAULT_AVAILABLE_HOURS = 8.0;
+
+    public const MAX_LOOKAHEAD_DAYS = 3660;
+
+    private const LOAD_CHUNK_DAYS = 366;
+
+    public function __construct(private readonly ConfigService $configs) {}
+
+    /**
+     * Whether the date has any effective working shift; dates without any
+     * applicable B15 row fall back to the default Mon-Fri calendar.
+     */
+    public function isWorkday(int $tenantId, CarbonInterface|string $date, ?int $deptId = null, ?int $equipmentId = null): bool
+    {
+        $this->assertTenantId($tenantId);
+        $tz = $this->timezone($tenantId);
+        $day = $this->toLocalDate($date, $tz, 'date')->toDateString();
+        $effective = $this->loadEffectiveRows($tenantId, $day, $day, $deptId, $equipmentId);
+
+        return $this->isWorkdayOn($day, $effective[$day] ?? []);
+    }
+
+    /**
+     * Sum of available_hours over all effective working shifts per date,
+     * inclusive of both endpoints. Dates without applicable rows contribute
+     * DEFAULT_AVAILABLE_HOURS on Mon-Fri and 0 on weekends.
+     */
+    public function availableHours(int $tenantId, CarbonInterface|string $from, CarbonInterface|string $to, ?int $deptId = null, ?int $equipmentId = null): float
+    {
+        $this->assertTenantId($tenantId);
+        $tz = $this->timezone($tenantId);
+        $start = $this->toLocalDate($from, $tz, 'from')->startOfDay();
+        $end = $this->toLocalDate($to, $tz, 'to')->startOfDay();
+
+        if ($start->greaterThan($end)) {
+            return 0.0;
+        }
+
+        $effective = $this->loadEffectiveRows($tenantId, $start->toDateString(), $end->toDateString(), $deptId, $equipmentId);
+        $total = 0.0;
+
+        for ($day = $start; $day->lessThanOrEqualTo($end); $day = $day->addDay()->startOfDay()) {
+            $date = $day->toDateString();
+            $shifts = $effective[$date] ?? [];
+
+            if ($shifts === []) {
+                if ($this->isDefaultWorkday($date)) {
+                    $total += self::DEFAULT_AVAILABLE_HOURS;
+                }
+
+                continue;
+            }
+
+            foreach ($shifts as $row) {
+                if ($row->is_workday) {
+                    $total += (float) $row->available_hours;
+                }
+            }
+        }
+
+        return round($total, 2);
+    }
+
+    /**
+     * Advance $hours of working time from $start and return the completion
+     * instant in the tenant timezone. Shifts with start_time/end_time consume
+     * within that window (capacity capped by available_hours); shifts without
+     * a time window consume from the cursor up to available_hours within the
+     * calendar day; default-calendar weekdays use the same full-day capacity
+     * with DEFAULT_AVAILABLE_HOURS.
+     */
+    public function addWorkHours(int $tenantId, CarbonInterface|string $start, float $hours, ?int $deptId = null, ?int $equipmentId = null): CarbonImmutable
+    {
+        $this->assertTenantId($tenantId);
+
+        if (! is_finite($hours) || $hours < 0.0) {
+            throw new InvalidArgumentException('Work hours must be a non-negative finite number.');
+        }
+
+        $tz = $this->timezone($tenantId);
+        $cursor = $this->toLocalDate($start, $tz, 'start');
+
+        if ($hours == 0.0) {
+            return $cursor;
+        }
+
+        $remainingUs = (int) round($hours * 3600 * 1_000_000);
+        $cursorUs = $this->toMicros($cursor);
+        $day = $cursor->startOfDay();
+        $loadedThrough = null;
+        /** @var array<string, array<string, WorkCalendar>> $effective */
+        $effective = [];
+
+        for ($lookahead = 0; $remainingUs > 0; $lookahead++) {
+            if ($lookahead >= self::MAX_LOOKAHEAD_DAYS) {
+                throw new RuntimeException('No available work time within '.self::MAX_LOOKAHEAD_DAYS.' days.');
+            }
+
+            $date = $day->toDateString();
+
+            if ($loadedThrough === null || $day->greaterThan($loadedThrough)) {
+                $chunkEnd = $day->addDays(self::LOAD_CHUNK_DAYS - 1);
+                $effective = $this->loadEffectiveRows($tenantId, $date, $chunkEnd->toDateString(), $deptId, $equipmentId);
+                $loadedThrough = $chunkEnd;
+            }
+
+            foreach ($this->workWindows($date, $effective[$date] ?? [], $tz) as [$windowStart, $windowEnd, $budgetSeconds]) {
+                if ($remainingUs <= 0) {
+                    break;
+                }
+
+                $startUs = $this->toMicros($windowStart);
+                $endUs = $this->toMicros($windowEnd);
+
+                if ($endUs <= $cursorUs) {
+                    continue;
+                }
+
+                $fromUs = max($cursorUs, $startUs);
+                $takeUs = (int) min($remainingUs, $budgetSeconds * 1_000_000, $endUs - $fromUs);
+
+                if ($takeUs <= 0) {
+                    continue;
+                }
+
+                $cursorUs = $fromUs + $takeUs;
+                $remainingUs -= $takeUs;
+            }
+
+            $day = $day->addDay()->startOfDay();
+        }
+
+        return $this->fromMicros($cursorUs, $tz);
+    }
+
+    /**
+     * Number of working days strictly after $dueDate through $asOf (inclusive),
+     * both interpreted as dates in the tenant timezone. 0 when $asOf <= $dueDate.
+     */
+    public function overdueDays(int $tenantId, CarbonInterface|string $dueDate, ?CarbonInterface $asOf = null, ?int $deptId = null, ?int $equipmentId = null): int
+    {
+        $this->assertTenantId($tenantId);
+        $tz = $this->timezone($tenantId);
+        $due = $this->toLocalDate($dueDate, $tz, 'dueDate')->startOfDay();
+        $asOfDay = $asOf === null
+            ? CarbonImmutable::now($tz)->startOfDay()
+            : CarbonImmutable::instance($asOf)->setTimezone($tz)->startOfDay();
+
+        if ($asOfDay->lessThanOrEqualTo($due)) {
+            return 0;
+        }
+
+        $from = $due->addDay();
+        $effective = $this->loadEffectiveRows($tenantId, $from->toDateString(), $asOfDay->toDateString(), $deptId, $equipmentId);
+        $count = 0;
+
+        for ($day = $from; $day->lessThanOrEqualTo($asOfDay); $day = $day->addDay()->startOfDay()) {
+            $date = $day->toDateString();
+
+            if ($this->isWorkdayOn($date, $effective[$date] ?? [])) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * Read threshold.* from B14 (tenant scope wins over pack scope). The
+     * "threshold." prefix is optional in $key.
+     */
+    public function threshold(int $tenantId, string $key, ?string $packId = null, mixed $default = null): mixed
+    {
+        $this->assertTenantId($tenantId);
+        $normalized = trim($key);
+
+        if ($normalized === '') {
+            throw new InvalidArgumentException('Threshold key must not be empty.');
+        }
+
+        if (! str_starts_with($normalized, 'threshold.')) {
+            $normalized = 'threshold.'.$normalized;
+        }
+
+        return $this->configs->get($tenantId, $normalized, $packId, $default);
+    }
+
+    public function thresholdInt(int $tenantId, string $key, ?string $packId = null, int $default = 0): int
+    {
+        return (int) $this->thresholdNumber($tenantId, $key, $packId, $default);
+    }
+
+    public function thresholdFloat(int $tenantId, string $key, ?string $packId = null, float $default = 0.0): float
+    {
+        return $this->thresholdNumber($tenantId, $key, $packId, $default);
+    }
+
+    private function thresholdNumber(int $tenantId, string $key, ?string $packId, int|float $default): float
+    {
+        $value = $this->threshold($tenantId, $key, $packId);
+
+        if ($value === null) {
+            return (float) $default;
+        }
+
+        if (is_int($value)) {
+            return (float) $value;
+        }
+
+        if (is_float($value) && is_finite($value)) {
+            return $value;
+        }
+
+        if (is_string($value) && is_numeric($value)) {
+            return (float) $value;
+        }
+
+        throw new InvalidArgumentException("Threshold [{$key}] must be numeric.");
+    }
+
+    /**
+     * Applicable rows for [from, to] keyed by date then shift_code, with the
+     * highest-precedence row kept per shift.
+     *
+     * @return array<string, array<string, WorkCalendar>>
+     */
+    private function loadEffectiveRows(int $tenantId, string $fromDate, string $toDate, ?int $deptId, ?int $equipmentId): array
+    {
+        $rows = WorkCalendar::query()
+            ->where('tenant_id', $tenantId)
+            ->whereBetween('date', [$fromDate, $toDate])
+            ->where(function (Builder $query) use ($deptId): void {
+                $query->whereNull('dept_id');
+
+                if ($deptId !== null) {
+                    $query->orWhere('dept_id', $deptId);
+                }
+            })
+            ->where(function (Builder $query) use ($equipmentId): void {
+                $query->whereNull('equipment_id');
+
+                if ($equipmentId !== null) {
+                    $query->orWhere('equipment_id', $equipmentId);
+                }
+            })
+            ->get();
+
+        $effective = [];
+        $ranks = [];
+
+        foreach ($rows as $row) {
+            $date = $row->date->toDateString();
+            $shift = $row->shift_code;
+            $rank = $this->scopeRank($row);
+
+            if (! isset($effective[$date][$shift]) || $rank > $ranks[$date][$shift]) {
+                $effective[$date][$shift] = $row;
+                $ranks[$date][$shift] = $rank;
+            }
+        }
+
+        return $effective;
+    }
+
+    private function scopeRank(WorkCalendar $row): int
+    {
+        if ($row->dept_id !== null && $row->equipment_id !== null) {
+            return 3;
+        }
+
+        if ($row->equipment_id !== null) {
+            return 2;
+        }
+
+        if ($row->dept_id !== null) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    /**
+     * @param  array<string, WorkCalendar>  $shifts
+     */
+    private function isWorkdayOn(string $date, array $shifts): bool
+    {
+        if ($shifts === []) {
+            return $this->isDefaultWorkday($date);
+        }
+
+        foreach ($shifts as $row) {
+            if ($row->is_workday) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isDefaultWorkday(string $date): bool
+    {
+        return CarbonImmutable::parse($date, 'UTC')->dayOfWeekIso <= 5;
+    }
+
+    /**
+     * Consumable windows for one date as [start, end, budgetSeconds].
+     *
+     * @param  array<string, WorkCalendar>  $shifts
+     * @return list<array{0: CarbonImmutable, 1: CarbonImmutable, 2: float}>
+     */
+    private function workWindows(string $date, array $shifts, string $tz): array
+    {
+        $dayStart = CarbonImmutable::parse($date, $tz)->startOfDay();
+
+        if ($shifts === []) {
+            if (! $this->isDefaultWorkday($date)) {
+                return [];
+            }
+
+            return [[$dayStart, $dayStart->addDay(), self::DEFAULT_AVAILABLE_HOURS * 3600]];
+        }
+
+        $windows = [];
+
+        foreach ($shifts as $row) {
+            if (! $row->is_workday) {
+                continue;
+            }
+
+            $hours = (float) $row->available_hours;
+
+            if ($hours <= 0.0) {
+                continue;
+            }
+
+            if ($row->start_time !== null && $row->end_time !== null) {
+                $start = $this->applyTime($dayStart, $row->start_time, $date);
+                $end = $this->applyTime($dayStart, $row->end_time, $date);
+
+                if ($end->lessThanOrEqualTo($start)) {
+                    $end = $end->addDay();
+                }
+
+                $capacityEnd = $start->addSeconds((int) round($hours * 3600));
+
+                if ($capacityEnd->lessThan($end)) {
+                    $end = $capacityEnd;
+                }
+
+                if ($end->lessThanOrEqualTo($start)) {
+                    continue;
+                }
+
+                $windows[] = [$start, $end, $hours * 3600];
+            } else {
+                $windows[] = [$dayStart, $dayStart->addDay(), $hours * 3600];
+            }
+        }
+
+        usort($windows, static fn (array $a, array $b): int => $a[0]->getTimestamp() <=> $b[0]->getTimestamp());
+
+        return $windows;
+    }
+
+    private function applyTime(CarbonImmutable $dayStart, string $time, string $date): CarbonImmutable
+    {
+        if (preg_match('/^(\d{2}):(\d{2})(?::(\d{2}))?$/', $time, $matches) !== 1) {
+            throw new RuntimeException("Invalid work calendar time [{$time}] on [{$date}].");
+        }
+
+        $hour = (int) $matches[1];
+        $minute = (int) $matches[2];
+        $second = isset($matches[3]) ? (int) $matches[3] : 0;
+
+        if ($hour > 23 || $minute > 59 || $second > 59) {
+            throw new RuntimeException("Invalid work calendar time [{$time}] on [{$date}].");
+        }
+
+        return $dayStart->setTime($hour, $minute, $second);
+    }
+
+    private function timezone(int $tenantId): string
+    {
+        $timezone = SysTenant::query()->whereKey($tenantId)->value('timezone');
+
+        if (is_string($timezone) && $timezone !== '') {
+            try {
+                new DateTimeZone($timezone);
+
+                return $timezone;
+            } catch (Throwable) {
+                // Fall through to FALLBACK_TIMEZONE for unparseable tenant timezones.
+            }
+        }
+
+        return self::FALLBACK_TIMEZONE;
+    }
+
+    private function toLocalDate(CarbonInterface|string $value, string $tz, string $param): CarbonImmutable
+    {
+        if ($value instanceof CarbonInterface) {
+            return CarbonImmutable::instance($value)->setTimezone($tz);
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            throw new InvalidArgumentException("Invalid {$param} date: empty string.");
+        }
+
+        try {
+            return CarbonImmutable::parse($trimmed, $tz)->setTimezone($tz);
+        } catch (Throwable $exception) {
+            throw new InvalidArgumentException("Invalid {$param} date [{$value}].", 0, $exception);
+        }
+    }
+
+    private function assertTenantId(int $tenantId): void
+    {
+        if ($tenantId <= 0) {
+            throw new InvalidArgumentException('Tenant id must be a positive integer.');
+        }
+    }
+
+    private function toMicros(CarbonImmutable $value): int
+    {
+        return (int) round($value->getPreciseTimestamp(6));
+    }
+
+    private function fromMicros(int $micros, string $tz): CarbonImmutable
+    {
+        return CarbonImmutable::createFromTimestamp(intdiv($micros, 1_000_000), $tz)
+            ->addMicroseconds($micros % 1_000_000);
+    }
+}
