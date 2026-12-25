@@ -300,6 +300,9 @@ class CoreSchemaB11B20Test extends TestCase
             'pack_snapshot.created_at' => 'now()',
         ];
 
+        ksort($defaults);
+        ksort($expected);
+
         $this->assertSame($expected, $defaults);
     }
 

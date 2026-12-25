@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Audit\AuditContext;
 use App\Domain\Storage\ObjectStorage;
 use App\Domain\Storage\OssObjectStorage;
 use Illuminate\Database\Events\ConnectionEstablished;
@@ -19,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ObjectStorage::class, function (): ObjectStorage {
             return new OssObjectStorage(Storage::disk('oss'));
         });
+
+        $this->app->scoped(AuditContext::class, fn (): AuditContext => new AuditContext);
     }
 
     /**
