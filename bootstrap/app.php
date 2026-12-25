@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Tenancy\TenantContextMiddleware;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\AuditIdentityMiddleware;
@@ -31,6 +32,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [AuditIdentityMiddleware::class]);
         $middleware->api(append: [AuditIdentityMiddleware::class]);
         $middleware->appendToPriorityList(AuthenticatesRequests::class, AuditIdentityMiddleware::class);
+        // Tenant-scoped routes opt in with the "tenant" alias so anonymous/public API routes stay DB-free.
+        // No priority entry: auth middleware still sorts ahead of it via AuthenticatesRequests, while
+        // upstream route middleware listed before "tenant" (e.g. platform-admin gate) keeps its order.
+        $middleware->alias(['tenant' => TenantContextMiddleware::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

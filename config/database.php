@@ -21,6 +21,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Schema Administration Connection
+    |--------------------------------------------------------------------------
+    |
+    | Named connection used by SchemaManager for schema DDL (create/rename/drop/
+    | grant). Null falls back to the default connection.
+    |
+    */
+
+    'schema_admin_connection' => env('DB_SCHEMA_ADMIN_CONNECTION'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------
     |

@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Records result=denied B12 rows for HTTP 401/403 responses.
+ * Records result=denied B12 rows for HTTP 401/403/423 responses.
  *
  * Action is the lowercase HTTP method; object_type is the route name or request
  * path; object_id is the route "id" parameter when present; reason is the
@@ -30,7 +30,7 @@ class DenialAuditMiddleware
         $response = $next($request);
         $status = $response->getStatusCode();
 
-        if (($status === 401 || $status === 403) && ! $request->is('healthz')) {
+        if (in_array($status, [401, 403, 423], true) && ! $request->is('healthz')) {
             $this->record($request, $response);
         }
 
