@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Domain\Record;
+
+/**
+ * Create/update/softDelete execution flows (validation, optimistic write,
+ * B12 audit, domain event, allowed actions) inside the idempotency transaction.
+ */
+final class RecordWriter
+{
+    public function __construct(
+        private readonly RecordStore $store,
+        private readonly RecordValidator $validator,
+        private readonly RecordIdempotency $idempotency,
+        private readonly RecordRuntime $runtime,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{record: array<string, mixed>, allowed_actions: list<string>}
+     */
+    public function create(WriteContext $ctx, EntitySchema $schema, array $data, ?string $idempotencyKey = null): array
+    {
+        $hash = RecordIdempotency::hash([
+            'operation' => 'record.create',
+            'entity' => $schema->entityKey,
+            'data' => $data,
+        ]);
+
+        return $this->idempotency->run($ctx->tenantId, 'record.create', $idempotencyKey, $hash, function () use ($ctx, $schema, $data): array {
+            $clean = $this->validator->validate($schema, $data, null, true);
+            $now = now();
+            $row = ['tenant_id' => $ctx->tenantId, 'record_status' => 'active', 'version' => 1];
+
+            foreach (['created_at' => $now, 'updated_at' => $now, 'created_by' => $ctx->actorId, 'updated_by' => $ctx->actorId] as $column => $value) {
+                if ($schema->hasColumn($column)) {
+                    $row[$column] = $value;
+                }
+            }
+
+            foreach ($clean as $field => $value) {
+                $row[$field] = $schema->toStorageValue($field, $value);
+            }
+
+            $id = $this->store->insert($schema, $row);
+            $record = $this->store->findActive($schema, $id);
+            $this->runtime->audit($ctx, $schema, 'record.create', $id, null, $record);
+            $this->runtime->dispatch($schema, 'created', $record, [], $record, $ctx, []);
+
+            return ['record' => $record, 'allowed_actions' => $this->runtime->allowedActions($ctx, $schema, $record)];
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{record: array<string, mixed>, allowed_actions: list<string>}
+     */
+    public function update(
+        WriteContext $ctx,
+        EntitySchema $schema,
+        int $id,
+        array $data,
+        int $expectedVersion,
+        ?string $idempotencyKey = null,
+    ): array {
+        $hash = RecordIdempotency::hash([
+            'operation' => 'record.update',
+            'entity' => $schema->entityKey,
+            'id' => $id,
+            'data' => $data,
+            'expected_version' => $expectedVersion,
+        ]);
+
+        return $this->idempotency->run($ctx->tenantId, 'record.update', $idempotencyKey, $hash, function () use ($ctx, $schema, $id, $data, $expectedVersion): array {
+            $record = $this->store->lockActive($schema, $id);
+            $oldVersion = (int) $record['version'];
+
+            if ($expectedVersion !== $oldVersion) {
+                throw RecordException::conflict($oldVersion);
+            }
+
+            $clean = $this->validator->validate($schema, $data, $record, false);
+            $updated = $this->applyUpdate($schema, $id, $record, $clean, $ctx);
+            $this->runtime->audit($ctx, $schema, 'record.update', $id, $record, $updated);
+            $this->runtime->dispatch($schema, 'updated', $updated, $record, $updated, $ctx, []);
+
+            return ['record' => $updated, 'allowed_actions' => $this->runtime->allowedActions($ctx, $schema, $updated)];
+        });
+    }
+
+    /**
+     * @return array{record: array<string, mixed>, allowed_actions: list<string>}
+     */
+    public function softDelete(
+        WriteContext $ctx,
+        EntitySchema $schema,
+        int $id,
+        string $reason,
+        ?int $expectedVersion,
+        ?string $idempotencyKey,
+        string $recordStatus,
+    ): array {
+        $hash = RecordIdempotency::hash([
+            'operation' => 'record.delete',
+            'entity' => $schema->entityKey,
+            'id' => $id,
+            'reason' => $reason,
+            'expected_version' => $expectedVersion,
+            'record_status' => $recordStatus,
+        ]);
+
+        return $this->idempotency->run($ctx->tenantId, 'record.delete', $idempotencyKey, $hash, function () use ($ctx, $schema, $id, $reason, $expectedVersion, $recordStatus): array {
+            $record = $this->store->lockActive($schema, $id);
+            $oldVersion = (int) $record['version'];
+
+            if ($expectedVersion !== null && $expectedVersion !== $oldVersion) {
+                throw RecordException::conflict($oldVersion);
+            }
+
+            $updates = ['record_status' => $recordStatus, 'version' => $oldVersion + 1];
+
+            if ($schema->hasColumn('updated_at')) {
+                $updates['updated_at'] = now();
+            }
+
+            if ($schema->hasColumn('updated_by')) {
+                $updates['updated_by'] = $ctx->actorId;
+            }
+
+            if ($this->store->updateOptimistic($schema, $id, $oldVersion, $updates) !== 1) {
+                $current = $this->store->findActive($schema, $id);
+                throw RecordException::conflict((int) $current['version']);
+            }
+
+            $updated = $this->store->find($schema, $id);
+            $this->runtime->audit($ctx, $schema, 'record.delete', $id, $record, $updated, $reason);
+            $this->runtime->dispatch($schema, 'deleted', $updated, $record, $updated, $ctx, [
+                'reason' => $reason,
+                'record_status' => $recordStatus,
+            ]);
+
+            return ['record' => $updated, 'allowed_actions' => []];
+        });
+    }
+
+    /**
+     * Apply validated field updates with an optimistic version bump.
+     *
+     * @param  array<string, mixed>  $record
+     * @param  array<string, mixed>  $clean
+     * @return array<string, mixed>
+     */
+    public function applyUpdate(EntitySchema $schema, int $id, array $record, array $clean, WriteContext $ctx): array
+    {
+        $oldVersion = (int) $record['version'];
+        $updates = [];
+
+        foreach ($clean as $field => $value) {
+            $updates[$field] = $schema->toStorageValue($field, $value);
+        }
+
+        $updates['version'] = $oldVersion + 1;
+
+        if ($schema->hasColumn('updated_at')) {
+            $updates['updated_at'] = now();
+        }
+
+        if ($schema->hasColumn('updated_by')) {
+            $updates['updated_by'] = $ctx->actorId;
+        }
+
+        if ($this->store->updateOptimistic($schema, $id, $oldVersion, $updates) !== 1) {
+            $current = $this->store->findActive($schema, $id);
+            throw RecordException::conflict((int) $current['version']);
+        }
+
+        return $this->store->findActive($schema, $id);
+    }
+}
