@@ -397,6 +397,7 @@ class CoreSchemaTest extends TestCase
         }
 
         $this->assertSame([
+            'pack_operation_record.approval_id' => 'approval_record.id:a',
             'sys_org.parent_id' => 'sys_org.id:a',
             'sys_org.tenant_id' => 'sys_tenant.id:a',
             'sys_user.org_id' => 'sys_org.id:a',
@@ -427,6 +428,26 @@ class CoreSchemaTest extends TestCase
             'notification_outbox_recipient_type_check',
             'notification_outbox_status_check',
             'notification_outbox_retry_count_check',
+            'approval_record_action_check',
+            'operation_log_actor_type_check',
+            'operation_log_terminal_check',
+            'operation_log_result_check',
+            'agent_run_trigger_type_check',
+            'agent_run_status_check',
+            'agent_run_feedback_type_check',
+            'sys_config_scope_check',
+            'data_request_request_type_check',
+            'data_request_status_check',
+            'partner_master_type_check',
+            'partner_master_status_check',
+            'job_run_state_status_check',
+            'dictionary_item_status_check',
+            'dictionary_item_source_check',
+            'tenant_pack_override_override_type_check',
+            'tenant_pack_override_status_check',
+            'pack_installed_asset_asset_type_check',
+            'pack_installed_definition_def_type_check',
+            'pack_snapshot_snapshot_type_check',
         ];
 
         sort($expected);

@@ -58,4 +58,12 @@ class PackOperationRecord extends Model
     {
         return $this->belongsTo(SysTenant::class, 'tenant_id');
     }
+
+    /**
+     * @return BelongsTo<ApprovalRecord, $this>
+     */
+    public function approval(): BelongsTo
+    {
+        return $this->belongsTo(ApprovalRecord::class, 'approval_id');
+    }
 }
