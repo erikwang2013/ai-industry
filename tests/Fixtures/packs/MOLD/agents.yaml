@@ -1,0 +1,14 @@
+agents:
+  - code: G1
+    name: 项目周报助手
+    triggers:
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: qa
+    read: [mold_project]
+    write_tools: [update_ai_field, update_ai_summary]
+    write_fields:
+      - mold_project.ai_summary
+    human_gate: [approve_publish]
+    output_schema: agents/g1_output_schema.json
+    prompt: agents/g1_prompt.md

@@ -1,0 +1,8 @@
+coding_rules:
+  - key: mold_no
+    prefix: "M"
+    date_format: "ym"
+    sequence_length: 4
+    checksum: mod11
+    reset_period: never
+    dedupe: reject

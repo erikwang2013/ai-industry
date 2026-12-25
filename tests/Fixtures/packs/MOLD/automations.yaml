@@ -1,0 +1,32 @@
+automations:
+  - code: A1
+    name: 项目启动通知
+    trigger:
+      type: event
+      event: mold_project.status_changed
+    conditions:
+      - "status == 'in_progress'"
+    actions:
+      - type: transition
+        entity: mold_project
+        action: start_progress
+      - type: update_record
+        entity: mold_project
+        data:
+          priority: normal
+      - type: notify
+        recipients: [R1]
+      - type: invoke_agent
+        agent: G1
+      - type: update_ai_field
+        entity: mold_project
+        field: ai_summary
+    idempotency: status_changed
+  - code: A2
+    name: 每日超期提醒
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+    actions:
+      - type: notify
+        recipients: [R1]

@@ -1,0 +1,61 @@
+main_entity: mold_project
+status_field: status
+initial: designing
+states:
+  - code: designing
+    label: 设计中
+    allows_edit: true
+  - code: in_progress
+    label: 加工中
+    allows_edit: true
+  - code: pending_approval
+    label: 待审批
+    sensitive: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: cancelled
+    label: 已取消
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  - code: start_progress
+    from: [designing]
+    to: in_progress
+    trigger: automation:A1
+    guard: not_frozen
+    actions:
+      - notify:R1
+  - code: submit_approval
+    from: [in_progress]
+    to: pending_approval
+    requires_approval: true
+    trigger: manual
+  - code: approve
+    from: [pending_approval]
+    to: in_progress
+    requires_approval: true
+    trigger: form:F1
+  - code: complete
+    from: [in_progress]
+    to: completed
+    guard: all_children_completed
+    trigger: manual
+  - code: cancel
+    from: ["*"]
+    to: cancelled
+    requires_approval: true
+    trigger: manual
+  - code: pause
+    from: [in_progress]
+    to: paused
+    trigger: manual
+  - code: resume
+    from: [paused]
+    to: in_progress
+    trigger: manual

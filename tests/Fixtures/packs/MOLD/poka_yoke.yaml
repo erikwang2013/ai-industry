@@ -1,0 +1,17 @@
+poka_yoke:
+  - code: PY1
+    scope: mold_project
+    event: before_transition
+    guard: all_children_completed
+    message: 存在未完成的子任务，不能完成项目
+  - code: PY2
+    scope: form:F1
+    event: before_submit
+    guard: "due_date != null"
+    message: 必须填写交期
+    implemented: builtin:required_fields
+  - code: PY3
+    scope: automation:A1
+    event: before_action
+    guard: "amount >= 0"
+    message: 金额不能为负

@@ -1,0 +1,38 @@
+pack_id: MOLD
+name: 模具行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 模具制造行业基础包
+main_object:
+  key: mold_no
+  label: 模具编号
+  entity: mold_project
+counts:
+  tables: 1
+  roles: 2
+  forms: 1
+  automations: 2
+  agents: 1
+  dashboards: 1
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+  poka_yoke: poka_yoke.yaml
+capabilities_required:
+  - approval
+  - notification
+  - dictionary
+  - coding_rule
+  - state_machine
+  - dashboard
+  - agent
+  - attachment
+schema_compat: postgres16
+signature: null

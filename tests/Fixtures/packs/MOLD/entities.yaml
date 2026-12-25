@@ -1,0 +1,61 @@
+entities:
+  - key: mold_project
+    table_name: mold_project
+    code: D1
+    fields:
+      - key: mold_no
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: mold_no
+      - key: name
+        type: string
+        length: 64
+        required: true
+      - key: status
+        type: enum
+        dictionary: MOLD.project_status
+        required: true
+      - key: priority
+        type: enum
+        values: [low, normal, high]
+      - key: customer_ref
+        type: reference
+        ref: sys_user
+      - key: parent_id
+        type: reference
+        ref: mold_project
+      - key: amount
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: due_date
+        type: date
+      - key: closed_at
+        type: datetime
+      - key: is_archived
+        type: boolean
+      - key: remark
+        type: text
+      - key: attachments
+        type: attachment
+      - key: extra
+        type: json
+      - key: summary
+        type: computed
+      - key: ai_summary
+        type: text
+        ai: true
+        audit_read: true
+    validations:
+      - rule: amount_non_negative
+        expr: "amount >= 0"
+    indexes:
+      - name: idx_mold_project_status_due
+        columns: [status, due_date]
+      - columns: [mold_no]
+        unique: true
+    unique_keys:
+      - columns: [mold_no]
+    business_keys: [mold_no]

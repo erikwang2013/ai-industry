@@ -29,6 +29,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Core Version
+    |--------------------------------------------------------------------------
+    |
+    | Version of the generic base (底座) checked against pack manifest
+    | core_version constraints by PackManifestValidator.
+    |
+    */
+
+    'core_version' => env('APP_CORE_VERSION', '1.0.0'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

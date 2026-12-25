@@ -1,0 +1,16 @@
+dictionaries:
+  - code: MOLD.project_status
+    name: 项目状态
+    items:
+      - code: designing
+        label: 设计中
+      - code: in_progress
+        label: 加工中
+      - code: pending_approval
+        label: 待审批
+      - code: paused
+        label: 已暂停
+      - code: completed
+        label: 已完成
+      - code: cancelled
+        label: 已取消

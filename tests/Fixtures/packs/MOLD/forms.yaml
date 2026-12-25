@@ -1,0 +1,21 @@
+forms:
+  - code: F1
+    name: 模具项目表单
+    entity: mold_project
+    mode: full
+    roles: [R1, R2]
+    sections:
+      - title: 基本信息
+        fields: [mold_no, name, status, priority, customer_ref, due_date, ai_summary]
+      - title: 其他
+        fields: [amount, remark]
+    validations:
+      - field: due_date
+        rule: required
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A1
+      - code: save
+        type: update
+    submit_api: POST /api/v1/mold-projects

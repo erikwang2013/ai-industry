@@ -1,0 +1,19 @@
+dashboards:
+  - code: DB1
+    name: 项目概览
+    roles: [R1, R2]
+    widgets:
+      - type: statistic
+        title: 项目总数
+        query:
+          entity: mold_project
+          count: id
+          filter: "status != 'cancelled'"
+      - type: bar
+        title: 按状态分布
+        query:
+          entity: mold_project
+          group_by: [status]
+          aggregate: count
+          order_by: status
+          limit: 20

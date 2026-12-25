@@ -1,0 +1,23 @@
+- version: 1.1.0
+  steps:
+    - type: add_column
+      entity: mold_project
+      field:
+        key: planned_finish
+        type: date
+    - type: add_index
+      entity: mold_project
+      columns: [planned_finish]
+    - type: alter_column_nullable
+      entity: mold_project
+      field: planned_finish
+      nullable: true
+    - type: add_dictionary_item
+      dict_code: MOLD.project_status
+      item_code: on_hold
+      item_label: 暂缓
+    - type: data_map
+      source: "sql:select id, status from mold_project"
+      target:
+        entity: mold_project
+        field: status
