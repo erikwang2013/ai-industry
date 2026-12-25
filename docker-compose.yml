@@ -1,0 +1,140 @@
+name: ai-industry
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: ai-industry-app:local
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DB_CONNECTION: pgsql
+    DB_HOST: postgres
+    DB_PORT: "5432"
+    DB_SEARCH_PATH: core,public
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    LOG_CHANNEL: stderr
+    # Container-internal endpoint; presigned URLs use this host too, see docker/README.md.
+    OSS_ENDPOINT: http://oss:9000
+    OSS_ACCESS_KEY_ID: ${OSS_ACCESS_KEY_ID:-}
+    OSS_SECRET_ACCESS_KEY: ${OSS_SECRET_ACCESS_KEY:-}
+    OSS_BUCKET: ${OSS_BUCKET:-ai-industry}
+    OSS_REGION: ${OSS_REGION:-us-east-1}
+    OSS_USE_PATH_STYLE: ${OSS_USE_PATH_STYLE:-true}
+  volumes:
+    - attachments:/var/www/html/storage/app/attachments
+  networks:
+    - app
+
+services:
+  nginx:
+    image: nginx:1.30-alpine
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    entrypoint: ["app-entrypoint"]
+    command: ["php-fpm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      oss:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  worker:
+    <<: *app
+    entrypoint: ["worker-entrypoint"]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scheduler:
+    <<: *app
+    entrypoint: ["scheduler-entrypoint"]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-ai_industry}
+      POSTGRES_USER: ${DB_USERNAME:-ai_industry}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-ai_industry}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ai_industry} -d ${DB_DATABASE:-ai_industry}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - app
+    restart: unless-stopped
+
+  oss:
+    # Built from the upstream oss repository (Dockerfile at its root) unless OSS_BUILD_CONTEXT overrides it.
+    build:
+      context: ${OSS_BUILD_CONTEXT:-https://github.com/erikwang2013/oss.git#v1.33.0}
+    image: ai-industry-oss:local
+    environment:
+      OSS_ADMIN_USER: ${OSS_ADMIN_USER:-admin}
+      # Empty value => oss generates the admin password into OSS_SECRETS_FILE on first start.
+      OSS_ADMIN_PASSWORD: ${OSS_ADMIN_PASSWORD:-}
+      OSS_SECRETS_FILE: /secrets/generated.env
+    volumes:
+      - oss-data:/data
+      - oss-staging:/staging
+      - oss-secrets:/secrets
+      - ./docker/oss/oss.toml:/app/oss.toml:ro
+    ports:
+      - "127.0.0.1:${OSS_PORT:-9000}:9000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/live"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      - app
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  attachments:
+  oss-data:
+  oss-staging:
+  oss-secrets:
+
+networks:
+  app:
+    driver: bridge

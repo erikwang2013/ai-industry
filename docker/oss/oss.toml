@@ -1,0 +1,7 @@
+# Single-node oss configuration, mounted read-only at /app/oss.toml.
+# jwt_secret and the admin password are generated into /secrets/generated.env on first start.
+listen = "0.0.0.0:9000"
+data_dir = "/data"
+staging_dir = "/staging"
+jwt_secret = ""
+max_put_bytes = 268435456

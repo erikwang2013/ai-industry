@@ -33,6 +33,12 @@
         <env name="DB_SEARCH_PATH" value="core,public"/>
         <env name="DB_URL" value=""/>
         <env name="FILESYSTEM_DISK" value="local"/>
+        <env name="OSS_ENDPOINT" value="http://oss.test:9000"/>
+        <env name="OSS_ACCESS_KEY_ID" value="AKIATESTEXAMPLE"/>
+        <env name="OSS_SECRET_ACCESS_KEY" value="test-secret-key"/>
+        <env name="OSS_BUCKET" value="ai-industry-test"/>
+        <env name="OSS_REGION" value="us-east-1"/>
+        <env name="OSS_USE_PATH_STYLE" value="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="database"/>
         <env name="SESSION_DRIVER" value="database"/>

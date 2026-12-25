@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Domain\Storage\ObjectStorage;
+use App\Domain\Storage\OssObjectStorage;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -13,7 +16,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(ObjectStorage::class, function (): ObjectStorage {
+            return new OssObjectStorage(Storage::disk('oss'));
+        });
     }
 
     /**

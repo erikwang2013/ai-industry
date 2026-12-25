@@ -60,6 +60,28 @@ return [
             'report' => false,
         ],
 
+        // S3-compatible object storage (erikwang2013/oss, see docker/oss/oss.toml).
+        'oss' => [
+            'driver' => 's3',
+            'key' => env('OSS_ACCESS_KEY_ID'),
+            'secret' => env('OSS_SECRET_ACCESS_KEY'),
+            'region' => env('OSS_REGION', 'us-east-1'),
+            'bucket' => env('OSS_BUCKET'),
+            'url' => env('OSS_URL'),
+            'endpoint' => env('OSS_ENDPOINT'),
+            'use_path_style_endpoint' => filter_var(env('OSS_USE_PATH_STYLE', true), FILTER_VALIDATE_BOOL),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Form attachments stay on the local mounted volume; large design files use the oss disk.
+        'local_attachments' => [
+            'driver' => 'local',
+            'root' => storage_path('app/attachments'),
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
 
     /*
