@@ -50,6 +50,20 @@ class OssObjectStorageTest extends TestCase
         $this->assertFalse($storage->exists('attachments/a.txt'));
     }
 
+    public function test_container_binding_uses_configured_object_storage_disk(): void
+    {
+        config([
+            'filesystems.object_storage_disk' => 'minio',
+            'filesystems.disks.minio' => ['driver' => 'local', 'root' => $this->root, 'throw' => false],
+        ]);
+        $this->app->forgetInstance(ObjectStorage::class);
+
+        $storage = $this->app->make(ObjectStorage::class);
+
+        $this->assertTrue($storage->put('attachments/minio.txt', 'minio-ok'));
+        $this->assertSame('minio-ok', $storage->get('attachments/minio.txt'));
+    }
+
     public function test_it_resolves_and_generates_signed_temporary_urls_without_network(): void
     {
         $storage = $this->app->make(ObjectStorage::class);

@@ -98,7 +98,7 @@
           <ul class="badges">
             <li class="badge badge--honey">PHP 8.5 · Laravel + Filament</li><li class="badge">PostgreSQL 16</li><li class="badge">Vue 3 H5 / PWA</li><li class="badge badge--cyan">7 industry packs</li>
           </ul>
-          <p class="hero-note">Planning and design stage (plan v2.0 / detailed design v1.0). Business code has not started.</p>
+          <p class="hero-note">P1 foundation stage (plan v2.0 / detailed design v1.0): Laravel app skeleton, B1-B20, audit, tenant isolation and pack validation landed.</p>
         </div>
         <div class="pet-stage">
           <div class="pet-stage__platform" aria-hidden="true"></div>
@@ -151,7 +151,7 @@
 <span>Vite</span>
 <span>PWA</span>
 <span>PostgreSQL 16</span>
-<span>oss</span>
+<span>oss / MinIO</span>
 <span>database queue</span>
 <span>Laravel Schedule</span>
 <span>Anthropic / OpenAI compatible</span>
@@ -335,7 +335,7 @@
       <div class="section-head reveal">
         <p class="eyebrow">Quick start</p>
         <h2>Read the docs, then review the planned deployment</h2>
-        <p class="lead">This repository is in planning and design stage and contains no business code yet. The three steps below fetch the repo, open the planning docs and review the planned production deployment.</p>
+        <p class="lead">This repository has entered the P1 foundation implementation stage. The three steps below fetch the repo, open the planning docs and review the planned production deployment.</p>
       </div>
       <div class="quick-grid">
         <div class="quick-card quick-card--steps reveal">
@@ -343,13 +343,13 @@
           <ol class="steps">
             <li><div><b>Clone the repo</b><br><code>git clone --depth 1 https://github.com/erikwang2013/ai-industry.git</code></div></li>
             <li><div><b>Read the plan and design</b><br>Start with <code>docs/通用底座-项目规划与功能拆分.md</code>, then <code>docs/详细功能设计/00~04</code> and <code>docs/开发任务规划.md</code>.</div></li>
-            <li><div><b>Review the planned deployment</b><br>Target: single-host Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss. Once business code starts, the install guide is the source of truth.</div></li>
+            <li><div><b>Review the planned deployment</b><br>Target: single-host Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss / MinIO. The install guide is the source of truth.</div></li>
           </ol>
           <div class="quick-links"><a class="btn" href="../install.html">Install guide</a><a class="btn btn--ghost" href="../usage.html">Usage guide</a></div>
         </div>
         <div class="quick-card quick-card--term reveal">
           <h3>Get the repository</h3>
-          <p>Planned production deployment: Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss. Business code has not started; see the install page.</p>
+          <p>Planned production deployment: Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss / MinIO. P1 foundation is in place; see the install page.</p>
           <pre class="terminal"><span class="c"># clone the repo and inspect the docs</span>
 git clone --depth 1 https://github.com/erikwang2013/ai-industry.git
 cd ai-industry
@@ -390,7 +390,7 @@ ls docs/ 详细功能设计/ 行业包/</pre>
           <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="52" height="52">
           <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
         </div>
-        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss.</p>
+        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO.</p>
       </div>
       <div>
         <h3>Project</h3>
@@ -419,12 +419,14 @@ ls docs/ 详细功能设计/ 行业包/</pre>
           <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub repo ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></li>
           <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
           <li><a href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · planning and design stage</span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

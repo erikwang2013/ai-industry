@@ -18,6 +18,8 @@ x-app: &app
     QUEUE_CONNECTION: database
     LOG_CHANNEL: stderr
     # Container-internal endpoint; presigned URLs use this host too, see docker/README.md.
+    # Object storage can be erikwang2013/oss (default) or MinIO; set OBJECT_STORAGE_DISK=minio + MINIO_* in .env to switch.
+    OBJECT_STORAGE_DISK: ${OBJECT_STORAGE_DISK:-oss}
     OSS_ENDPOINT: http://oss:9000
     OSS_ACCESS_KEY_ID: ${OSS_ACCESS_KEY_ID:-}
     OSS_SECRET_ACCESS_KEY: ${OSS_SECRET_ACCESS_KEY:-}

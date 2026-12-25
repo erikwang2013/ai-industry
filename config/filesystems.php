@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Disk used by the ObjectStorage adapter; swap oss/minio freely.
+    'object_storage_disk' => env('OBJECT_STORAGE_DISK', 'oss'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
@@ -60,7 +63,7 @@ return [
             'report' => false,
         ],
 
-        // S3-compatible object storage (erikwang2013/oss, see docker/oss/oss.toml).
+        // S3-compatible object storage: erikwang2013/oss (see docker/oss/oss.toml) or MinIO.
         'oss' => [
             'driver' => 's3',
             'key' => env('OSS_ACCESS_KEY_ID'),
@@ -74,7 +77,21 @@ return [
             'report' => false,
         ],
 
-        // Form attachments stay on the local mounted volume; large design files use the oss disk.
+        // S3-compatible MinIO alternative; same contract as the oss disk.
+        'minio' => [
+            'driver' => 's3',
+            'key' => env('MINIO_ACCESS_KEY_ID', env('OSS_ACCESS_KEY_ID')),
+            'secret' => env('MINIO_SECRET_ACCESS_KEY', env('OSS_SECRET_ACCESS_KEY')),
+            'region' => env('MINIO_REGION', env('OSS_REGION', 'us-east-1')),
+            'bucket' => env('MINIO_BUCKET', env('OSS_BUCKET')),
+            'url' => env('MINIO_URL', env('OSS_URL')),
+            'endpoint' => env('MINIO_ENDPOINT', env('OSS_ENDPOINT')),
+            'use_path_style_endpoint' => filter_var(env('MINIO_USE_PATH_STYLE', env('OSS_USE_PATH_STYLE', true)), FILTER_VALIDATE_BOOL),
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Form attachments stay on the local mounted volume; large design files use the object storage disk.
         'local_attachments' => [
             'driver' => 'local',
             'root' => storage_path('app/attachments'),

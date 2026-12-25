@@ -98,7 +98,7 @@
           <ul class="badges">
             <li class="badge badge--honey">PHP 8.5 · Laravel + Filament</li><li class="badge">PostgreSQL 16</li><li class="badge">Vue 3 H5 / PWA</li><li class="badge badge--cyan">7 个行业包</li>
           </ul>
-          <p class="hero-note">当前为方案与设计文档阶段（规划 v2.0 / 详细设计 v1.0），业务代码尚未开工。</p>
+          <p class="hero-note">当前为 P1 基础平台实现阶段（规划 v2.0 / 详细设计 v1.0）：Laravel 应用骨架、B1-B20、审计、租户隔离与行业包校验已落地。</p>
         </div>
         <div class="pet-stage">
           <div class="pet-stage__platform" aria-hidden="true"></div>
@@ -151,7 +151,7 @@
 <span>Vite</span>
 <span>PWA</span>
 <span>PostgreSQL 16</span>
-<span>oss</span>
+<span>oss / MinIO</span>
 <span>database queue</span>
 <span>Laravel Schedule</span>
 <span>Anthropic / OpenAI 兼容</span>
@@ -335,7 +335,7 @@
       <div class="section-head reveal">
         <p class="eyebrow">快速开始</p>
         <h2>先读文档，再了解规划中的部署</h2>
-        <p class="lead">当前仓库处于方案与设计阶段，尚未包含业务代码；下面三步用于获取仓库、阅读规划文档与了解规划中的生产部署。</p>
+        <p class="lead">当前仓库已进入 P1 基础平台实现阶段；下面三步用于获取仓库、阅读规划文档与了解规划中的生产部署。</p>
       </div>
       <div class="quick-grid">
         <div class="quick-card quick-card--steps reveal">
@@ -343,13 +343,13 @@
           <ol class="steps">
             <li><div><b>克隆仓库</b><br><code>git clone --depth 1 https://github.com/erikwang2013/ai-industry.git</code></div></li>
             <li><div><b>阅读规划与设计</b><br>从 <code>docs/通用底座-项目规划与功能拆分.md</code> 开始，再看 <code>docs/详细功能设计/00~04</code> 与 <code>docs/开发任务规划.md</code>。</div></li>
-            <li><div><b>查看规划中的部署</b><br>目标形态为单机 Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss；业务代码开工后以安装文档为准。</div></li>
+            <li><div><b>查看规划中的部署</b><br>目标形态为单机 Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss / MinIO；以安装文档为准。</div></li>
           </ol>
           <div class="quick-links"><a class="btn" href="install.html">完整安装文档</a><a class="btn btn--ghost" href="usage.html">使用说明</a></div>
         </div>
         <div class="quick-card quick-card--term reveal">
           <h3>获取仓库</h3>
-          <p>规划中的生产部署：Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss；业务代码尚未开工，详见安装文档。</p>
+          <p>规划中的生产部署：Docker Compose + Nginx + php-fpm + queue worker + PostgreSQL 16 + oss / MinIO；P1 基础平台已落地，详见安装文档。</p>
           <pre class="terminal"><span class="c"># 克隆仓库并查看文档目录</span>
 git clone --depth 1 https://github.com/erikwang2013/ai-industry.git
 cd ai-industry
@@ -390,7 +390,7 @@ ls docs/ 详细功能设计/ 行业包/</pre>
           <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="52" height="52">
           <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
         </div>
-        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss。</p>
+        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO。</p>
       </div>
       <div>
         <h3>项目</h3>
@@ -419,12 +419,14 @@ ls docs/ 详细功能设计/ 行业包/</pre>
           <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
           <li><a href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 方案与设计文档阶段</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>

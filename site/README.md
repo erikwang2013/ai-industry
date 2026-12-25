@@ -16,6 +16,7 @@
 - `assets/js/three-bg.js`：首页 three.js 蜂巢与行业包背景（按需加载 `three.module.min.js`）
 - `search-index.json`：站内搜索索引（中英双语）
 - `sitemap.xml`、`robots.txt`：SEO
+- 开源许可：[Apache-2.0](../LICENSE)（站点与仓库共用）
 
 ## 性能
 

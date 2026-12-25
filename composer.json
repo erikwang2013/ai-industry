@@ -4,7 +4,7 @@
     "type": "project",
     "description": "AI Industry — self-hosted multi-industry collaboration platform.",
     "keywords": ["laravel", "framework"],
-    "license": "MIT",
+    "license": "Apache-2.0",
     "repositories": [
         {
             "type": "composer",

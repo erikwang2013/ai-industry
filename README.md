@@ -13,7 +13,7 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档构成**：通用底座规划（B1-B20、行业包引擎 IP1-IP12、选行业初始化 INIT1-INIT9、受控切换 SW1-SW10）、首批 7 个行业包配置、5 份可开发级详细功能设计，以及开发任务规划（任务拆分、依赖、Sprint 排期与验收门禁）。
-- **状态**：当前仓库为方案与设计文档阶段（规划 v2.0；详细功能设计与开发任务规划 v1.0 / 2026-12-23），尚未包含业务代码。
+- **状态**：已进入 P1 基础平台实现阶段（规划 v2.0；详细功能设计与开发任务规划 v1.0 / 2026-12-23）：Laravel 应用骨架、Docker Compose + oss/MinIO、B1-B20 core schema、审计、租户隔离、行业包 manifest 校验/发布 CLI 与 MOLD 草案已落地，其余模块按开发任务规划推进。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 技术架构
@@ -30,7 +30,7 @@
             │  通知 / 审批 / Agent 工具网关 / 看板查询服务       │
             └───────┬──────────────────┬───────────────┘
                     │                  │
-     PostgreSQL 16（core + tenant_<id> schema）   附件本地卷 / oss
+     PostgreSQL 16（core + tenant_<id> schema）   附件本地卷 / oss 或 MinIO
                     │
           [Queue Worker + Laravel Schedule]
             定时扫描 / 通知发送 / Agent 运行 / 行业包安装与迁移
@@ -42,8 +42,8 @@
 
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务
 - **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema
-- **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）
-- **文件**：表单附件（≤20MB）存本地挂载卷；设计/大文件走 [oss](https://github.com/erikwang2013/oss)（S3 兼容，自研对象存储），签名鉴权下载、版本可追溯
+- **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）
+- **文件**：表单附件（≤20MB）存本地挂载卷；设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容对象存储），签名鉴权下载、版本可追溯
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚
 
 ### 技术选型
@@ -54,7 +54,7 @@
 | PC 管理端 | Filament（Livewire/Blade）+ Widgets + ECharts |
 | 移动端 | Vue 3 + TypeScript + Vite + PWA（响应式 H5，可添加到主屏） |
 | 数据库 | PostgreSQL 16（`core` schema 通用表 B1-B20 + 租户 schema 行业包业务表） |
-| 对象存储 | [oss](https://github.com/erikwang2013/oss)（S3 兼容，自研） |
+| 对象存储 | [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容） |
 | 认证与权限 | 会话登录（后台）/ Sanctum 令牌（H5）+ RBAC + 服务层行级数据范围 + 动态授权 |
 | 定时与队列 | Laravel Schedule + database queue + Supervisor 常驻 worker |
 | 通知 | 通道适配器：企业微信 webhook / 微信服务号模板消息 / SMTP 邮件 / 短信（降级） |
@@ -137,3 +137,10 @@
 - [`docs/详细功能设计/`](docs/详细功能设计/)：可开发级详细功能设计（总体架构与数据模型、行业包引擎与选行业/切换、权限审批与流程自动化、动态表单/API/看板与 Agent、安全测试与 7 包配置开发，含服务与接口中断的事务回滚、幂等与一致性设计）
 - [`docs/开发任务规划.md`](docs/开发任务规划.md)：分阶段任务清单（0.5-5 人天粒度）、依赖、里程碑、Sprint 排期、角色分配与验收门禁
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）
+
+## 开源许可
+
+本项目代码与文档以 [Apache-2.0](LICENSE) 许可开源。
+
+- 仓库内容（`app/`、`packs/`、`docs/`、`site/`、`tests/` 等）遵循 Apache-2.0（除非文件另有说明）。
+- 第三方依赖遵循各自许可证；three.js 许可证见 `site/assets/js/THREE-LICENSE.txt`。

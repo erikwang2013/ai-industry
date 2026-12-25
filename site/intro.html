@@ -129,12 +129,12 @@
 <tr><td>PC 管理端</td><td>Filament（Livewire/Blade）+ Widgets + ECharts</td><td>角色视图、筛选、表单、审批中心、仪表盘、AI 问答与行业包管理页</td></tr>
 <tr><td>移动端</td><td>Vue 3 + TypeScript + Vite + PWA</td><td>元数据驱动的动态表单/任务卡、扫码、拍照、待办与消息中心</td></tr>
 <tr><td>数据库</td><td>PostgreSQL 16</td><td>core 放 B1-B20 + 行业包元数据；tenant_&lt;id&gt; 放行业包业务表；归档 schema 只读</td></tr>
-<tr><td>对象存储</td><td>oss（S3 兼容）</td><td>设计与大文件；表单附件 ≤20MB 走本地挂载卷</td></tr>
+<tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）</td><td>设计与大文件；表单附件 ≤20MB 走本地挂载卷</td></tr>
 <tr><td>定时与队列</td><td>Laravel Schedule + database queue + Supervisor</td><td>扫描间隔 10 分钟；每日 08:30 汇总；不引入 Redis</td></tr>
 <tr><td>AI</td><td>Laravel HTTP 客户端 + JSON Schema</td><td>Anthropic / OpenAI 兼容，环境变量切换；结构化输出白名单写回</td></tr>
-<tr><td>部署</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss</td></tr>
+<tr><td>部署</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss / MinIO</td></tr>
   </tbody></table>
-  <p>对象存储使用自研 oss（S3 兼容）：<a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a></p>
+  <p>对象存储支持自研 oss 或 MinIO（S3 兼容）：<a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a> · <a href="https://github.com/minio/minio" target="_blank" rel="noopener">github.com/minio/minio ↗</a></p>
 
   <h2 id="isolation">5. 多租户与行业隔离</h2>
   <div class="diagram-frame"><img src="assets/img/zh/diagrams/tenant-isolation.svg" alt="多租户 schema 与行业隔离图" width="980" height="712" loading="lazy"></div>
@@ -191,7 +191,7 @@
   <p><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></p>
 
   <h2 id="stage">10. 当前阶段</h2>
-  <p>当前仓库为方案与设计文档阶段：规划 v2.0（2026-12-22），详细功能设计与开发任务规划 v1.0（2026-12-23）；服务与接口中断的回滚、幂等与一致性设计已补充。业务代码尚未开工，站点中的安装与使用页面按规划描述目标路径。</p>
+  <p>当前仓库已进入 P1 基础平台实现阶段：Laravel 13 应用骨架、Docker Compose + oss/MinIO、B1-B20 core schema、审计、租户隔离与行业包校验/发布 CLI 已落地，MOLD 行业包草案通过校验；其余模块按开发任务规划推进。</p>
   <div class="btn-row"><a class="btn btn--ghost" href="releases.html">查看版本日志</a><a class="btn btn--ghost" href="install.html">查看安装文档</a></div>
 </article></div>
 </main>
@@ -203,7 +203,7 @@
           <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="52" height="52">
           <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
         </div>
-        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss。</p>
+        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO。</p>
       </div>
       <div>
         <h3>项目</h3>
@@ -232,12 +232,14 @@
           <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
           <li><a href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 方案与设计文档阶段</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>

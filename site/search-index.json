@@ -25,7 +25,7 @@
   "page": "首页",
   "title": "架构设计：项目架构、行业包引擎、租户隔离、事务一致性",
   "url": "index.html#architecture",
-  "text": "PC 管理端 Filament 与移动 H5/PWA 经 HTTPS/Nginx 进入 Laravel + Filament 通用底座服务层；PostgreSQL 16 core + tenant_<id> + archive schema；附件本地卷与 oss；Queue Worker + Laravel Schedule；LLM Provider 与通知通道适配器。"
+  "text": "PC 管理端 Filament 与移动 H5/PWA 经 HTTPS/Nginx 进入 Laravel + Filament 通用底座服务层；PostgreSQL 16 core + tenant_<id> + archive schema；附件本地卷与 oss/MinIO；Queue Worker + Laravel Schedule；LLM Provider 与通知通道适配器。"
  },
  {
   "lang": "zh",
@@ -67,7 +67,7 @@
   "page": "项目介绍",
   "title": "架构概览与技术选型",
   "url": "intro.html#architecture",
-  "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum；Vue 3 + TypeScript + Vite PWA；PostgreSQL 16；oss；Laravel Schedule + database queue + Supervisor；不引入 Redis；Docker Compose + Nginx + Let's Encrypt。"
+  "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum；Vue 3 + TypeScript + Vite PWA；PostgreSQL 16；oss/MinIO；Laravel Schedule + database queue + Supervisor；不引入 Redis；Docker Compose + Nginx + Let's Encrypt。"
  },
  {
   "lang": "zh",
@@ -102,7 +102,7 @@
   "page": "项目介绍",
   "title": "当前阶段",
   "url": "intro.html#stage",
-  "text": "规划 v2.0（2026-12-22），详细功能设计与开发任务规划 v1.0（2026-12-23）；服务与接口中断的回滚、幂等与一致性设计已补充；业务代码尚未开工。"
+  "text": "已进入 P1 基础平台实现阶段：Laravel 13 应用骨架、Docker Compose + oss/MinIO、B1-B20 core schema、审计、租户隔离与行业包校验/发布 CLI 已落地，MOLD 行业包草案通过校验。"
  },
  {
   "lang": "zh",
@@ -172,7 +172,7 @@
   "page": "安装文档",
   "title": "安装文档：前置要求与获取仓库",
   "url": "install.html",
-  "text": "Git；规划生产环境 Linux 4C8G / 100GB 起步、Docker Compose、HTTPS。git clone https://github.com/erikwang2013/ai-industry.git。当前仓库只包含文档与静态站点，业务代码尚未开工。"
+  "text": "Git；规划生产环境 Linux 4C8G / 100GB 起步、Docker Compose、HTTPS。git clone https://github.com/erikwang2013/ai-industry.git。仓库已包含 Laravel 应用骨架、docs 与静态站点。"
  },
  {
   "lang": "zh",
@@ -186,7 +186,7 @@
   "page": "安装文档",
   "title": "规划中的生产部署",
   "url": "install.html#production",
-  "text": "Docker Compose：nginx + php-fpm（Laravel + Filament）+ queue worker + scheduler + PostgreSQL 16 + oss；PHP 8.5；database queue + Supervisor；HTTPS 必须开启；每日 pg_dump 与恢复演练。"
+  "text": "Docker Compose：nginx + php-fpm（Laravel + Filament）+ queue worker + scheduler + PostgreSQL 16 + oss / MinIO；PHP 8.5；database queue + Supervisor；HTTPS 必须开启；每日 pg_dump 与恢复演练。"
  },
  {
   "lang": "zh",
@@ -263,7 +263,7 @@
   "page": "Home",
   "title": "Architecture: system, pack engine, tenant isolation, consistency",
   "url": "en/index.html#architecture",
-  "text": "PC Filament admin and mobile H5/PWA enter Laravel + Filament common core services via HTTPS/Nginx; PostgreSQL 16 core + tenant_<id> + archive schemas; local attachment volume and oss; Queue Worker + Laravel Schedule; LLM provider and notification adapters."
+  "text": "PC Filament admin and mobile H5/PWA enter Laravel + Filament common core services via HTTPS/Nginx; PostgreSQL 16 core + tenant_<id> + archive schemas; local attachment volume and oss/MinIO; Queue Worker + Laravel Schedule; LLM provider and notification adapters."
  },
  {
   "lang": "en",
@@ -305,7 +305,7 @@
   "page": "Overview",
   "title": "Architecture and technology stack",
   "url": "en/intro.html#architecture",
-  "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum; Vue 3 + TypeScript + Vite PWA; PostgreSQL 16; oss; Laravel Schedule + database queue + Supervisor; no Redis; Docker Compose + Nginx + Let's Encrypt."
+  "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum; Vue 3 + TypeScript + Vite PWA; PostgreSQL 16; oss/MinIO; Laravel Schedule + database queue + Supervisor; no Redis; Docker Compose + Nginx + Let's Encrypt."
  },
  {
   "lang": "en",
@@ -340,7 +340,7 @@
   "page": "Overview",
   "title": "Current stage",
   "url": "en/intro.html#stage",
-  "text": "Plan v2.0 (2026-12-22), detailed design and task plan v1.0 (2026-12-23); interruption rollback, idempotency and consistency design added; business code has not started."
+  "text": "Entered P1 foundation implementation: Laravel 13 app skeleton, Docker Compose + oss/MinIO, B1-B20 core schema, audit, tenant isolation and pack validation/publish CLI are in place; MOLD pack draft validates."
  },
  {
   "lang": "en",
@@ -410,7 +410,7 @@
   "page": "Install",
   "title": "Install: requirements and getting the repo",
   "url": "en/install.html",
-  "text": "Git; planned production Linux 4C8G / 100GB or more, Docker Compose, HTTPS. git clone https://github.com/erikwang2013/ai-industry.git. The repository currently contains documents and the static site; business code has not started."
+  "text": "Git; planned production Linux 4C8G / 100GB or more, Docker Compose, HTTPS. git clone https://github.com/erikwang2013/ai-industry.git. The repository includes the Laravel app skeleton, docs and static site."
  },
  {
   "lang": "en",

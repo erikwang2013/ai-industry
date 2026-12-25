@@ -1,7 +1,7 @@
 # Docker Compose deployment
 
 Single-host skeleton for AI Industry: nginx + php-fpm Laravel app + queue worker + scheduler +
-PostgreSQL 16 + [oss](https://github.com/erikwang2013/oss) (S3-compatible object storage, no MinIO).
+PostgreSQL 16 + [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (both S3-compatible object storage).
 No Redis: sessions, cache and queues use PostgreSQL.
 
 ## Services
@@ -14,6 +14,7 @@ No Redis: sessions, cache and queues use PostgreSQL.
 | `scheduler` | same image | `php artisan schedule:work` | - |
 | `postgres` | `postgres:16-alpine` | Database (`core,public` search path) | - |
 | `oss` | built from `erikwang2013/oss` (Dockerfile in upstream repo root) | S3 API + `/health/live` | `127.0.0.1:${OSS_PORT:-9000}` |
+| `minio` (optional) | replace `oss` service with `minio/minio` when MinIO is preferred | S3 API | same port contract |
 
 Named volumes: `postgres-data`, `attachments` (mounted at
 `/var/www/html/storage/app/attachments` on app/worker/scheduler), `oss-data`, `oss-staging`,
@@ -86,6 +87,7 @@ network access to build images. The `oss` service compiles a Rust workspace on f
   `FILESYSTEM_DISK=oss` to make `/healthz` verify oss configuration presence (config check only,
   no network call). Large design files use `App\Domain\Storage\ObjectStorage`
   (bound to `OssObjectStorage` on the `oss` disk) for upload and signed temporary URLs.
+- **MinIO alternative**: both `erikwang2013/oss` and MinIO expose a S3-compatible API. To use MinIO instead of the bundled `oss` service, replace the `oss` service with `minio/minio` (port 9000), set `OBJECT_STORAGE_DISK=minio` (and `FILESYSTEM_DISK=minio` if `/healthz` should verify it), and configure `MINIO_ENDPOINT=http://minio:9000`, `MINIO_ACCESS_KEY_ID`, `MINIO_SECRET_ACCESS_KEY`, `MINIO_BUCKET`, `MINIO_REGION`, `MINIO_USE_PATH_STYLE=true`. `config/filesystems.php` has matching `oss` and `minio` S3 disks; no application code changes are required.
 - **OSS endpoint**: Compose sets `OSS_ENDPOINT=http://oss:9000` inside the app containers.
   Presigned URLs are signed for that host, so they are only reachable inside the Compose
   network (or via whatever public endpoint/reverse proxy terminates to `oss:9000`, whose

@@ -44,7 +44,7 @@
 <text x="720" y="201" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">队列：B18 租约抢占 / 过期回收</text>
 <text x="720" y="220" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">处理器必须幂等</text>
 <text x="720" y="239" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">外部：企微 / 微信 / SMTP / 短信</text>
-<text x="720" y="258" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">LLM / oss；事务内禁止外呼</text>
+<text x="720" y="258" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">LLM / oss / MinIO；事务内禁止外呼</text>
 <rect x="36" y="444" width="430" height="210" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
 <rect x="36" y="444" width="8" height="210" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
 <text x="58" y="474" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">幂等处理</text>

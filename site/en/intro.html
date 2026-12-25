@@ -129,12 +129,12 @@
 <tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts</td><td>Role views, filtering, forms, approval center, dashboards, AI Q&amp;A and pack management</td></tr>
 <tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA</td><td>Metadata-driven dynamic forms/task cards, scanning, photos, to-dos and message center</td></tr>
 <tr><td>Database</td><td>PostgreSQL 16</td><td>core holds B1-B20 + pack metadata; tenant_&lt;id&gt; holds pack tables; archive schema is read-only</td></tr>
-<tr><td>Object storage</td><td>oss (S3-compatible)</td><td>Design and large files; form attachments ≤20MB use a local volume</td></tr>
+<tr><td>Object storage</td><td>oss or MinIO (S3-compatible)</td><td>Design and large files; form attachments ≤20MB use a local volume</td></tr>
 <tr><td>Schedule &amp; queue</td><td>Laravel Schedule + database queue + Supervisor</td><td>10-minute scans; daily 08:30 digest; no Redis</td></tr>
 <tr><td>AI</td><td>Laravel HTTP client + JSON Schema</td><td>Anthropic / OpenAI-compatible via env; allowlisted structured write-back</td></tr>
-<tr><td>Deployment</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss</td></tr>
+<tr><td>Deployment</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss / MinIO</td></tr>
   </tbody></table>
-  <p>Object storage uses the self-developed oss (S3-compatible): <a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a></p>
+  <p>Object storage supports the self-developed oss or MinIO (S3-compatible): <a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a> · <a href="https://github.com/minio/minio" target="_blank" rel="noopener">github.com/minio/minio ↗</a></p>
 
   <h2 id="isolation">5. Multi-tenant schemas and industry isolation</h2>
   <div class="diagram-frame"><img src="../assets/img/en/diagrams/tenant-isolation.svg" alt="Multi-tenant schema and industry isolation diagram" width="980" height="712" loading="lazy"></div>
@@ -203,7 +203,7 @@
           <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="52" height="52">
           <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
         </div>
-        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss.</p>
+        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO.</p>
       </div>
       <div>
         <h3>Project</h3>
@@ -232,12 +232,14 @@
           <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub repo ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></li>
           <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
           <li><a href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a></li>
         </ul>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · planning and design stage</span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

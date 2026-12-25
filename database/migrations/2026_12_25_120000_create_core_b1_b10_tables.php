@@ -166,7 +166,7 @@ return new class extends Migration
                 filename varchar(255) not null,
                 mime varchar(128) not null,
                 size_bytes bigint not null,
-                storage_driver varchar(16) not null check (storage_driver in ('local', 'oss')),
+                storage_driver varchar(16) not null check (storage_driver in ('local', 'oss', 'minio')),
                 storage_path varchar(512) not null,
                 version integer not null default 1,
                 sha256 varchar(64) not null,

@@ -20,7 +20,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ObjectStorage::class, function (): ObjectStorage {
-            return new OssObjectStorage(Storage::disk('oss'));
+            $disk = (string) config('filesystems.object_storage_disk', 'oss');
+
+            return new OssObjectStorage(Storage::disk($disk));
         });
 
         $this->app->scoped(AuditContext::class, fn (): AuditContext => new AuditContext);

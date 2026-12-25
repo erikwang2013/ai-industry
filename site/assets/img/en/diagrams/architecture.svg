@@ -49,7 +49,7 @@
 <rect x="530" y="480" width="8" height="132" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
 <text x="548" y="507" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Attachments / object storage</text>
 <text x="548" y="531" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Local volume (form files ≤20MB)</text>
-<text x="548" y="550" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">oss (S3-compatible, design &amp; large files)</text>
+<text x="548" y="550" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">oss / MinIO (S3-compatible, design &amp; large files)</text>
 <g><line x1="490" y1="452" x2="490" y2="472" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="490,472 485.7,463.0 494.3,463.0" fill="#1F6F86"/></g>
 <rect x="50" y="638" width="880" height="84" rx="14" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
 <rect x="50" y="638" width="8" height="84" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
