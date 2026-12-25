@@ -10,11 +10,11 @@ use JsonException;
  */
 final class ConfigValidator
 {
-    private const CODING_CHECKSUMS = ['none', 'mod11', 'mod10', 'luhn'];
+    private const CODING_CHECKSUMS = ['none', 'mod7', 'mod9', 'mod10', 'mod11', 'mod97', 'luhn', 'iso7064'];
 
-    private const RESET_PERIODS = ['none', 'day', 'month', 'year'];
+    private const RESET_PERIODS = ['none', 'never', 'day', 'daily', 'month', 'monthly', 'year', 'yearly'];
 
-    private const DEDUPE_POLICIES = ['reject', 'reuse'];
+    private const DEDUPE_POLICIES = ['reject', 'warn', 'reuse'];
 
     private const APPROVER_REF_PATTERN = '/^(role|user|group|dept|position):[A-Za-z0-9_.-]{1,64}$/';
 
