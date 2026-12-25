@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\HealthController;
+use App\Http\Middleware\RequestId;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Route;
+use Symfony\Component\HttpFoundation\Response;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        apiPrefix: 'api/v1',
+        commands: __DIR__.'/../routes/console.php',
+        then: function (): void {
+            // Stateless on purpose: no session middleware, so it still answers when PostgreSQL is down.
+            Route::get('/healthz', HealthController::class);
+        },
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(RequestId::class);
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->is('healthz') || $request->expectsJson(),
+        );
+
+        // Exception responses bypass middleware post-processing; still attach the resolved request ID.
+        $exceptions->respond(function (Response $response): Response {
+            $requestId = Context::get(RequestId::ATTRIBUTE);
+
+            if (is_string($requestId) && ! $response->headers->has(RequestId::HEADER)) {
+                $response->headers->set(RequestId::HEADER, $requestId);
+            }
+
+            return $response;
+        });
+    })->create();
