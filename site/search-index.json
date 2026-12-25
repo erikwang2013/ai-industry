@@ -95,7 +95,7 @@
   "page": "项目介绍",
   "title": "文档与规划位置",
   "url": "intro.html#docs",
-  "text": "README.md、docs/通用底座-项目规划与功能拆分.md、docs/行业包/01~07、docs/详细功能设计/00~04、docs/开发任务规划.md。"
+  "text": "README.md、docs/行业包/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/详细功能设计/00~04、docs/开发任务规划.md（dev 分支）。"
  },
  {
   "lang": "zh",
@@ -179,7 +179,7 @@
   "page": "安装文档",
   "title": "阅读规划与设计文档",
   "url": "install.html#docs",
-  "text": "README.md、docs/通用底座-项目规划与功能拆分.md、docs/行业包/01~07、docs/详细功能设计/00~04、docs/开发任务规划.md。"
+  "text": "README.md、docs/行业包/01~07（main）；docs/通用底座-项目规划与功能拆分.md、docs/详细功能设计/00~04、docs/开发任务规划.md（dev 分支）。"
  },
  {
   "lang": "zh",
@@ -333,7 +333,7 @@
   "page": "Overview",
   "title": "Document and planning map",
   "url": "en/intro.html#docs",
-  "text": "README.md, docs/通用底座-项目规划与功能拆分.md, docs/行业包/01~07, docs/详细功能设计/00~04, docs/开发任务规划.md."
+  "text": "README.md, docs/行业包/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/详细功能设计/00~04, docs/开发任务规划.md (dev branch)."
  },
  {
   "lang": "en",
@@ -417,7 +417,7 @@
   "page": "Install",
   "title": "Read the plan and design documents",
   "url": "en/install.html#docs",
-  "text": "README.md, docs/通用底座-项目规划与功能拆分.md, docs/行业包/01~07, docs/详细功能设计/00~04, docs/开发任务规划.md."
+  "text": "README.md, docs/行业包/01~07 (main); docs/通用底座-项目规划与功能拆分.md, docs/详细功能设计/00~04, docs/开发任务规划.md (dev branch)."
  },
  {
   "lang": "en",
@@ -480,13 +480,13 @@
   "page": "版本日志",
   "title": "v1.1.1 — 开发文档迁移到 dev 分支",
   "url": "releases.html",
-  "text": "2026-12-25：main 分支保留发布代码、静态站点、通用底座规划与行业包文档；可开发级详细功能设计与开发任务规划迁移到 dev 分支维护。"
+  "text": "2026-12-25：main 分支保留发布代码、静态站点与行业包文档；通用底座规划、可开发级详细功能设计与开发任务规划迁移到 dev 分支维护。"
  },
  {
   "lang": "en",
   "page": "Changelog",
   "title": "v1.1.1 — Development docs moved to dev branch",
   "url": "en/releases.html",
-  "text": "2026-12-25: main keeps release code, static site, common core plan and industry pack docs; detailed functional design and development task plan moved to the dev branch."
+  "text": "2026-12-25: main keeps release code, static site and industry pack docs; common core plan, detailed functional design and development task plan moved to the dev branch."
  }
 ]

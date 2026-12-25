@@ -112,6 +112,7 @@
 cd ai-industry</code></pre>
 
   <h2 id="docs">2. 阅读规划与设计文档</h2>
+  <p>规划与详细设计文档在 <code>dev</code> 分支维护。</p>
   <table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody>
 <tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、阶段规划</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 通用底座完整规划：B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
@@ -159,8 +160,8 @@ cd ai-industry</code></pre>
 
   <h2 id="faq">5. 常见问题</h2>
 <details><summary>安装命令在哪里？</summary><p>仓库已包含 Laravel 应用骨架、artisan 命令与 Docker Compose 部署示例，见 README 与 docker/README.md；业务模块按开发任务规划逐步落地。</p></details>
-<details><summary>业务代码什么时候开始？</summary><p>先完成方案、详细功能设计与开发任务规划评审，再按 P0-P6 阶段推进；任务拆分、依赖与 Sprint 排期见 docs/开发任务规划.md。</p></details>
-<details><summary>文档从哪里读起？</summary><p>先读 README.md 与 docs/通用底座-项目规划与功能拆分.md，再看 docs/详细功能设计/00~04、docs/行业包/01~07 与 docs/开发任务规划.md。</p></details>
+<details><summary>业务代码什么时候开始？</summary><p>先完成方案、详细功能设计与开发任务规划评审，再按 P0-P6 阶段推进；任务拆分、依赖与 Sprint 排期见 dev 分支 docs/开发任务规划.md。</p></details>
+<details><summary>文档从哪里读起？</summary><p>先读 README.md，再看 docs/行业包/01~07；通用底座规划、详细功能设计 00~04 与开发任务规划在 dev 分支。</p></details>
 <details><summary>规划中的生产环境依赖哪些组件？</summary><p>PHP 8.5 + Laravel + Filament + PostgreSQL 16 + oss / MinIO（S3 兼容）+ queue worker / scheduler，以及企业微信 / 微信服务号 / SMTP / 短信等通知通道与 LLM Provider；不引入 Redis。</p></details>
 <details><summary>在哪里反馈或参与？</summary><p>在 GitHub 仓库提交 issue 或 pull request。</p></details>
 </article></div>
@@ -191,7 +192,7 @@ cd ai-industry</code></pre>
           <li><a href="install.html">安装文档</a></li>
           <li><a href="usage.html">使用说明</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">项目说明 ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/%E8%AF%A6%E7%BB%86%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
         </ul>
