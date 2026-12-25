@@ -30,7 +30,7 @@ use InvalidArgumentException;
  *     uniqueKeys: list<mixed>
  * }
  */
-final class DdlGenerator
+class DdlGenerator
 {
     private readonly DdlConstraintPlanner $constraints;
 
