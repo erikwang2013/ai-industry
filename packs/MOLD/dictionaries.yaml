@@ -1,0 +1,156 @@
+# 字典依据 docs/行业包/01-模具行业包.md §9.2（枚举与主数据字典）。
+# 字典编码统一 MOLD.<name>；取值可通过 B14/B19 维护启停，已引用值不可删除/改码。
+dictionaries:
+  - code: MOLD.project_status
+    name: 项目主状态
+    items:
+      - code: designing
+        label: 设计中
+      - code: purchasing
+        label: 采购中
+      - code: pending_capacity_assessment
+        label: 待产能评估
+      - code: in_production
+        label: 生产中
+      - code: pending_delivery_confirm
+        label: 待交付确认
+      - code: completed
+        label: 已完成
+      - code: paused
+        label: 已暂停
+      - code: terminated
+        label: 已终止
+  - code: MOLD.change_type
+    name: 计划外变更类型
+    items:
+      - code: unplanned_change
+        label: 计划外变更
+      - code: project_pause
+        label: 项目暂停
+      - code: project_terminate
+        label: 项目终止
+      - code: task_reschedule
+        label: 任务改期
+      - code: purchase_outsourcing_cancel
+        label: 采购/外发取消
+      - code: void
+        label: 作废
+      - code: correction
+        label: 更正
+  - code: MOLD.design_task_type
+    name: 设计任务类型
+    items:
+      - code: dfm
+        label: DFM
+      - code: design_3d
+        label: 3D
+      - code: design_2d
+        label: 2D
+      - code: material_list
+        label: 定料单
+  - code: MOLD.purchase_category
+    name: 采购分类
+    items:
+      - code: mold_base
+        label: 模胚
+      - code: hot_runner
+        label: 热流道
+      - code: steel
+        label: 钢料
+      - code: parts
+        label: 配件
+  - code: MOLD.arrival_status
+    name: 到货状态
+    items:
+      - code: not_arrived
+        label: 未到
+      - code: partially_arrived
+        label: 部分到货
+      - code: fully_arrived
+        label: 已到齐
+  - code: MOLD.quality_result
+    name: 质检结果
+    items:
+      - code: qualified
+        label: 合格
+      - code: unqualified
+        label: 不合格
+      - code: concession
+        label: 让步接收
+      - code: pending_inspection
+        label: 待检
+  - code: MOLD.production_mode
+    name: 生产方式
+    items:
+      - code: internal
+        label: 内部
+      - code: outsourced
+        label: 外发
+  - code: MOLD.responsibility_type
+    name: 责任类型
+    items:
+      - code: design
+        label: 设计
+      - code: purchasing
+        label: 采购
+      - code: supplier
+        label: 供应商
+      - code: production
+        label: 生产
+      - code: outsourcing
+        label: 外协
+      - code: other
+        label: 其他
+  - code: MOLD.responsible_party_type
+    name: 责任方
+    items:
+      - code: department
+        label: 部门
+      - code: person
+        label: 个人
+      - code: supplier
+        label: 供应商
+  - code: MOLD.record_status
+    name: 记录状态（逻辑删除）
+    items:
+      - code: active
+        label: 有效
+      - code: cancelled
+        label: 取消
+      - code: voided
+        label: 作废
+  # 设备机器类型取自文档 §9.2 设备 D8 示例，按企业实际扩充
+  - code: MOLD.equipment_type
+    name: 设备类型
+    items:
+      - code: cnc
+        label: CNC
+      - code: edm
+        label: EDM
+      - code: wire_cut
+        label: 线切割
+      - code: grinder
+        label: 磨床
+      - code: drill
+        label: 钻床
+      - code: assembly_station
+        label: 装配工位
+  - code: MOLD.delivery_change_business_type
+    name: 交期变更业务类型
+    items:
+      - code: purchase_order
+        label: 采购单
+      - code: outsourcing
+        label: 外发
+  # 文档未枚举审批状态取值；按 F12/F20 审批动作（同意/驳回/转交/撤回）归纳
+  - code: MOLD.approval_status
+    name: 审批状态
+    items:
+      - code: pending
+        label: 待审批
+      - code: approved
+        label: 已同意
+      - code: rejected
+        label: 已驳回
+      - code: withdrawn
+        label: 已撤回

@@ -1,0 +1,116 @@
+# 主状态机依据 docs/行业包/01-模具行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 MOLD.project_status 字典一一对应；A1 立项进入初始状态 designing。
+# 说明：
+# - 文档状态流转由表单/自动化（F12/F18/A5/A8/A13/A14/A16/A17 等）驱动；P1 草稿尚未声明
+#   forms/automations，故省略 trigger（避免引用不存在的 F#/A#），以 doc_form/doc_automation 标注文档来源，
+#   P2 补齐 forms/automations 后改为 trigger: form:F# / automation:A#。
+# - 子单据（设计任务/采购单/外发记录等）取消/作废为 record_status 逻辑删除，不是项目主状态迁移。
+# - F18 恢复/重开：文档为“回原状态或设计中”，静态状态机不保存历史状态，统一回到 designing；
+#   原状态恢复与解冻更正由服务层/表单在后续阶段实现，解冻后是否保留暂停前状态见报告解释。
+# - 齐套校验（A8 前置）、装配完成标记（A17 前置）等跨实体条件不在 GuardExpressionValidator 能力内，
+#   由服务层/自动化守卫实现；此处 guard 仅表达本项目字段前提。
+main_entity: mold_project
+status_field: status
+initial: designing
+states:
+  - code: designing
+    label: 设计中
+    allows_edit: true
+  - code: purchasing
+    label: 采购中
+    allows_edit: true
+  - code: pending_capacity_assessment
+    label: 待产能评估
+    allows_edit: true
+  - code: in_production
+    label: 生产中
+    allows_edit: true
+  - code: pending_delivery_confirm
+    label: 待交付确认
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # A5：设计任务完成/DFM 完成后由采购拆单，立项→设计中→采购中
+  - code: start_purchasing
+    from: [designing]
+    to: purchasing
+    guard: not_frozen
+    actions:
+      - notify:R6
+    doc_automation: A5
+  # A8：齐套触发待产能评估（齐套判断由 A7/A8 服务层实现）
+  - code: request_capacity_assessment
+    from: [purchasing]
+    to: pending_capacity_assessment
+    guard: not_frozen
+    actions:
+      - notify:R8
+    doc_automation: A8
+  # A16：生产决策（内部/外发）后进入生产中
+  - code: start_production
+    from: [pending_capacity_assessment]
+    to: in_production
+    guard: "not_frozen and production_mode in ('internal', 'outsourced')"
+    actions:
+      - set_field:production_mode
+      - notify:R9
+    doc_automation: A16
+  # A17：装配完成确认后进入待交付确认
+  - code: assembly_complete
+    from: [in_production]
+    to: pending_delivery_confirm
+    guard: "not_frozen and assembly_confirmed_at != null"
+    actions:
+      - record:assembly_confirmed_at
+      - notify:R2
+    doc_automation: A17
+  # A14：交付确认后项目完成并冻结（只读，仅 F18 管理员更正/解冻）
+  - code: confirm_delivery
+    from: [pending_delivery_confirm]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:mold_project
+      - notify:R2
+    doc_automation: A14
+  # F12/A13：项目暂停（R2 发起，R1 审批），进入敏感状态需审批
+  - code: pause_project
+    from: [designing, purchasing, pending_capacity_assessment, in_production, pending_delivery_confirm]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    doc_form: F12
+    doc_automation: A13
+  # F12/A13：项目终止（R2 发起，R1 审批），终态且敏感
+  - code: terminate_project
+    from: [designing, purchasing, pending_capacity_assessment, in_production, pending_delivery_confirm]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    doc_form: F12
+    doc_automation: A13
+  # F18：恢复/重开（R1 管理员审批）；文档语义为回原状态或设计中，草稿统一回 designing
+  - code: resume_project
+    from: [paused, terminated]
+    to: designing
+    requires_approval: true
+    actions:
+      - notify:initiator
+    doc_form: F18
+    doc_automation: A13

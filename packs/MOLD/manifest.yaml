@@ -1,0 +1,35 @@
+# 模具行业包（MOLD）草稿：依据 docs/行业包/01-模具行业包.md v2.0 与
+# docs/详细功能设计/01-行业包引擎与选行业切换.md §1.2。
+# 本阶段仅包含 manifest / entities / states 及校验所需的 dictionaries / coding_rules；
+# roles / forms / automations / agents / dashboards 留待后续 P2 任务补齐，counts 与当前文件一致。
+pack_id: MOLD
+name: 模具行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 模具制造全流程协同
+main_object:
+  key: mold_no
+  label: 模号
+  entity: mold_project
+counts:
+  tables: 16
+  roles: 0
+  forms: 0
+  automations: 0
+  agents: 0
+  dashboards: 0
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+capabilities_required:
+  - approval
+  - attachment
+  - coding_rule
+  - dictionary
+  - notification
+  - partner_master
+  - state_machine
+schema_compat: postgres16
+signature: null

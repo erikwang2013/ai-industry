@@ -1,0 +1,1019 @@
+# 实体依据 docs/行业包/01-模具行业包.md §3（D1-D25）与字段类型映射
+# docs/详细功能设计/00-总体架构与数据模型.md §3.3。
+# - 包内表共 16 张：D1-D12 核心业务表 + D17/D18/D20/D22 包内支撑表（code 保留文档 D 编号）。
+# - D13/D14/D15/D16/D19/D21/D23/D24/D25 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+#   此处不重复声明；记录状态（有效/取消/作废）枚举值见 MOLD.record_status。
+entities:
+  # D1 项目主表：模号主线键，状态枚举对应 states.yaml 的 8 个状态
+  - key: mold_project
+    table_name: mold_project
+    label: 项目主表
+    code: D1
+    fields:
+      - key: mold_no
+        label: 模号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: mold_no
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: contract_no
+        label: 合同号
+        type: string
+        length: 64
+        required: true
+      - key: mold_type
+        label: 模具类型
+        type: string
+        length: 64
+        required: true
+        # 主数据字典编码：MOLD.mold_type 取值由 B14/B19/F21 维护；文档未枚举取值，PY2 禁止自由文本
+      - key: pm_id
+        label: 项目经理
+        type: reference
+        ref: sys_user
+        required: true
+      - key: plan_start
+        label: 启动时间
+        type: date
+        required: true
+      - key: plan_finish
+        label: 预计完成时间
+        type: date
+        required: true
+      - key: status
+        label: 当前状态
+        type: enum
+        dictionary: MOLD.project_status
+        required: true
+      - key: ai_summary
+        label: AI 项目摘要
+        type: text
+        ai: true
+      - key: remark
+        label: 备注
+        type: text
+      - key: production_mode
+        label: 生产方式
+        type: enum
+        dictionary: MOLD.production_mode
+      - key: production_decided_by
+        label: 生产决策人
+        type: reference
+        ref: sys_user
+      - key: production_decided_at
+        label: 生产决策时间
+        type: datetime
+      - key: assembly_confirmed_at
+        label: 装配完成时间
+        type: datetime
+      - key: assembly_confirmer_id
+        label: 装配确认人
+        type: reference
+        ref: sys_user
+      - key: dfm_completed_at
+        label: DFM 完成时间
+        type: datetime
+        # A3：DFM 完成时间同步回项目主表
+      - key: is_frozen
+        label: 冻结状态
+        type: boolean
+      - key: unfreeze_record
+        label: 解冻记录
+        type: text
+        # 冻结/解冻/更正走 F18 管理员流程并留审计
+    validations:
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish is null or plan_start is null or plan_finish >= plan_start"
+    indexes:
+      - name: idx_mold_project_status
+        columns: [status]
+      - name: idx_mold_project_pm
+        columns: [pm_id]
+      - name: idx_mold_project_customer
+        columns: [customer_id]
+      - name: idx_mold_project_plan_finish
+        columns: [plan_finish]
+    unique_keys:
+      - columns: [mold_no]
+    business_keys: [mold_no]
+
+  # D2 设计任务表：DFM/3D/2D/定料单子任务；定料单完成强校验附件由 PY3/F3 在 P2 声明
+  - key: design_task
+    table_name: design_task
+    label: 设计任务表
+    code: D2
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: task_type
+        label: 任务类型
+        type: enum
+        dictionary: MOLD.design_task_type
+        required: true
+      - key: assignee_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: plan_start
+        label: 计划开始
+        type: datetime
+        required: true
+      - key: plan_finish
+        label: 计划完成
+        type: datetime
+        required: true
+      - key: actual_start
+        label: 实际开始
+        type: datetime
+      - key: actual_finish
+        label: 实际完成
+        type: datetime
+      - key: attachments
+        label: 附件
+        type: attachment
+        # 3D/2D 设计文件走底座 B7/对象存储/云盘链接（J28）
+      - key: is_overdue
+        label: 超时状态
+        type: boolean
+        # J4：超过计划完成时间未完成即判超时
+      - key: overdue_reason
+        label: 超时原因
+        type: text
+    validations:
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish >= plan_start"
+      - rule: actual_finish_gte_actual_start
+        expr: "actual_finish is null or actual_start is null or actual_finish >= actual_start"
+    indexes:
+      - name: idx_design_task_assignee_plan_finish
+        columns: [assignee_id, plan_finish]
+      - name: idx_design_task_project
+        columns: [project_id]
+
+  # D3 采购单表：按模胚/热流道/钢料/配件拆单；供应商关联 B17
+  - key: purchase_order
+    table_name: purchase_order
+    label: 采购单表
+    code: D3
+    fields:
+      - key: order_no
+        label: 采购单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: purchase_order_no
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: purchase_category
+        label: 采购分类
+        type: enum
+        dictionary: MOLD.purchase_category
+        required: true
+      - key: buyer_id
+        label: 采购员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+      - key: contact_info
+        label: 联系方式
+        type: string
+        length: 128
+      - key: quantity
+        label: 数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unit
+        label: 单位
+        type: string
+        length: 16
+        required: true
+      - key: order_date
+        label: 下单日期
+        type: date
+      - key: plan_delivery_date
+        label: 当前计划交期
+        type: date
+        required: true
+        # 由最新已审批交期变更更新（D22/A20）
+      - key: arrival_status
+        label: 到货状态
+        type: enum
+        dictionary: MOLD.arrival_status
+        required: true
+      - key: attachments
+        label: 采购单附件
+        type: attachment
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+    indexes:
+      - name: idx_purchase_order_plan_delivery
+        columns: [plan_delivery_date]
+      - name: idx_purchase_order_arrival
+        columns: [arrival_status]
+      - name: idx_purchase_order_project
+        columns: [project_id]
+    unique_keys:
+      - columns: [order_no]
+    business_keys: [order_no]
+
+  # D4 仓库收货表：支持一单多收/分批收货；累计实收不得超过 D3 数量由服务层校验（PY4）
+  - key: warehouse_receipt
+    table_name: warehouse_receipt
+    label: 仓库收货表
+    code: D4
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: purchase_order_id
+        label: 采购单
+        type: reference
+        ref: purchase_order
+        required: true
+      - key: batch_no
+        label: 收货批次
+        type: string
+        length: 32
+        required: true
+        # PY10：收货业务唯一键 = 采购单 + 批次
+      - key: received_quantity
+        label: 实收数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: arrived_at
+        label: 实际到货时间
+        type: datetime
+        required: true
+      - key: attachments
+        label: 送货单/质检单附件
+        type: attachment
+      - key: quality_result
+        label: 质检结果
+        type: enum
+        dictionary: MOLD.quality_result
+        required: true
+      - key: nonconformance_action
+        label: 不合格处理
+        type: text
+      - key: receiver_id
+        label: 收货人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: is_kitted
+        label: 齐套状态
+        type: boolean
+        # A7 按采购单汇总判断齐套后回写；文档未枚举齐套状态取值，以布尔表示已齐套
+    validations:
+      - rule: received_quantity_positive
+        expr: "received_quantity > 0"
+    indexes:
+      - name: idx_warehouse_receipt_project
+        columns: [project_id]
+      - name: idx_warehouse_receipt_order
+        columns: [purchase_order_id]
+    unique_keys:
+      - columns: [purchase_order_id, batch_no]
+
+  # D5 编程任务表
+  - key: programming_task
+    table_name: programming_task
+    label: 编程任务表
+    code: D5
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: programmer_id
+        label: 程序员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: plan_start
+        label: 计划开始
+        type: datetime
+        required: true
+      - key: plan_finish
+        label: 计划完成
+        type: datetime
+        required: true
+      - key: actual_start
+        label: 实际开始
+        type: datetime
+      - key: actual_finish
+        label: 实际完成
+        type: datetime
+      - key: overdue_reason
+        label: 超时原因
+        type: text
+    validations:
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish >= plan_start"
+      - rule: actual_finish_gte_actual_start
+        expr: "actual_finish is null or actual_start is null or actual_finish >= actual_start"
+    indexes:
+      - name: idx_programming_task_programmer_plan_finish
+        columns: [programmer_id, plan_finish]
+      - name: idx_programming_task_project
+        columns: [project_id]
+
+  # D6 生产排程表：零件/机器/工序分别关联 D18/D8/D17；排程唯一键见 PY10
+  - key: production_schedule
+    table_name: production_schedule
+    label: 生产排程表
+    code: D6
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: part_id
+        label: 零件号
+        type: reference
+        ref: mold_part_bom
+        required: true
+      - key: equipment_id
+        label: 机器编号
+        type: reference
+        ref: equipment
+        required: true
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: mold_process_dict
+        required: true
+      - key: plan_start
+        label: 计划开始
+        type: datetime
+        required: true
+      - key: plan_finish
+        label: 计划结束
+        type: datetime
+        required: true
+      - key: planned_hours
+        label: 预计工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: schedule_status
+        label: 排程状态
+        type: string
+        length: 32
+        # 文档未枚举排程状态取值；由排程编辑与上机进度维护（F9/A10）
+    validations:
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish >= plan_start"
+    indexes:
+      - name: idx_production_schedule_equipment_plan
+        columns: [equipment_id, plan_start]
+      - name: idx_production_schedule_project
+        columns: [project_id]
+    unique_keys:
+      - columns: [part_id, process_id, equipment_id, plan_start]
+
+  # D7 工时记录表
+  - key: work_time_record
+    table_name: work_time_record
+    label: 工时记录表
+    code: D7
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: part_id
+        label: 零件号
+        type: reference
+        ref: mold_part_bom
+        required: true
+      - key: equipment_id
+        label: 机器编号
+        type: reference
+        ref: equipment
+        required: true
+      - key: operator_id
+        label: 操作工
+        type: reference
+        ref: sys_user
+        required: true
+      - key: start_time
+        label: 上机时间
+        type: datetime
+        required: true
+      - key: end_time
+        label: 下机时间
+        type: datetime
+      - key: actual_hours
+        label: 实际工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: is_backfilled
+        label: 补录标记
+        type: boolean
+      - key: exception_note
+        label: 异常说明
+        type: text
+    validations:
+      - rule: end_time_after_start_time
+        expr: "end_time is null or end_time > start_time"
+    indexes:
+      - name: idx_work_time_record_operator_start
+        columns: [operator_id, start_time]
+      - name: idx_work_time_record_project
+        columns: [project_id]
+
+  # D8 设备表
+  - key: equipment
+    table_name: equipment
+    label: 设备表
+    code: D8
+    fields:
+      - key: machine_no
+        label: 机器编号
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: machine_type
+        label: 机器类型
+        type: enum
+        dictionary: MOLD.equipment_type
+        required: true
+      - key: dept_id
+        label: 所属部门
+        type: reference
+        ref: sys_org
+      - key: daily_available_hours
+        label: 每日可用工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: current_status
+        label: 当前状态
+        type: string
+        length: 32
+        # 文档未枚举当前状态取值；设备主数据维护（F16）
+      - key: maintenance_status
+        label: 维护状态
+        type: string
+        length: 32
+    indexes:
+      - name: idx_equipment_machine_type
+        columns: [machine_type]
+    unique_keys:
+      - columns: [machine_no]
+    business_keys: [machine_no]
+
+  # D9 外发记录表：交期变更记录→D22 经 business_type='outsourcing', business_id=id 关联
+  - key: outsourcing_record
+    table_name: outsourcing_record
+    label: 外发记录表
+    code: D9
+    fields:
+      - key: outsourcing_no
+        label: 外发单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: outsourcing_no
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: content
+        label: 外发内容
+        type: text
+        required: true
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+      - key: sent_date
+        label: 发出日期
+        type: date
+        required: true
+      - key: plan_finish
+        label: 当前计划完成
+        type: date
+        required: true
+        # 由最新已审批交期变更更新（D22/A20）
+      - key: actual_return_date
+        label: 实际接回
+        type: date
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+        required: true
+        # 按记录动态授权，可更新本人负责记录（PY12）
+      - key: quality_result
+        label: 质检结果
+        type: enum
+        dictionary: MOLD.quality_result
+      - key: exception_note
+        label: 异常说明
+        type: text
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: plan_finish_gte_sent_date
+        expr: "plan_finish >= sent_date"
+      - rule: return_gte_sent_date
+        expr: "actual_return_date is null or actual_return_date >= sent_date"
+    indexes:
+      - name: idx_outsourcing_record_project
+        columns: [project_id]
+      - name: idx_outsourcing_record_owner
+        columns: [owner_id]
+      - name: idx_outsourcing_record_plan_finish
+        columns: [plan_finish]
+    unique_keys:
+      - columns: [outsourcing_no]
+    business_keys: [outsourcing_no]
+
+  # D10 计划外变更表：审批记录→B11（core.approval_record），审批人按 B14 审批路由规则确定
+  - key: unplanned_change
+    table_name: unplanned_change
+    label: 计划外变更表
+    code: D10
+    fields:
+      - key: change_no
+        label: 变更单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: unplanned_change_no
+      - key: change_type
+        label: 变更类型
+        type: enum
+        dictionary: MOLD.change_type
+        required: true
+      - key: reason
+        label: 原因
+        type: text
+        required: true
+      - key: description
+        label: 说明
+        type: text
+      - key: initiator_id
+        label: 发起人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: target_type
+        label: 关联对象类型
+        type: enum
+        values: [mold_project, production_schedule, design_task]
+        required: true
+      - key: target_id
+        label: 关联对象 ID
+        type: integer
+        required: true
+      - key: project_id
+        label: 影响项目
+        type: reference
+        ref: mold_project
+        required: true
+      - key: before_value
+        label: 变更前值
+        type: json
+      - key: after_value
+        label: 变更后值
+        type: json
+      - key: approver_id
+        label: 审批人
+        type: reference
+        ref: sys_user
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        dictionary: MOLD.approval_status
+        required: true
+      - key: change_ai_summary
+        label: AI 影响摘要
+        type: text
+        ai: true
+        # G6 写回目标；工具名 update_change_ai_summary（§7 模具包写白名单）
+      - key: responsibility_record_id
+        label: 责任判定记录
+        type: reference
+        ref: mold_responsibility_record
+      - key: attachments
+        label: 附件
+        type: attachment
+    indexes:
+      - name: idx_unplanned_change_project
+        columns: [project_id]
+      - name: idx_unplanned_change_approval
+        columns: [approval_status]
+      - name: idx_unplanned_change_target
+        columns: [target_type, target_id]
+    unique_keys:
+      - columns: [change_no]
+    business_keys: [change_no]
+
+  # D11 交付验收表
+  - key: delivery_acceptance
+    table_name: delivery_acceptance
+    label: 交付验收表
+    code: D11
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: delivery_date
+        label: 交付日期
+        type: date
+        required: true
+      - key: customer_acceptance_status
+        label: 客户验收状态
+        type: string
+        length: 32
+        required: true
+        # 文档未枚举客户验收状态取值；由 F13 交付确认维护
+      - key: issues
+        label: 问题记录
+        type: text
+      - key: attachments
+        label: 附件
+        type: attachment
+      - key: close_confirmed_by
+        label: 关闭确认人
+        type: reference
+        ref: sys_user
+      - key: closed_at
+        label: 关闭时间
+        type: datetime
+    indexes:
+      - name: idx_delivery_acceptance_project
+        columns: [project_id]
+      - name: idx_delivery_acceptance_delivery_date
+        columns: [delivery_date]
+
+  # D12 通知规则表（包内表）：个人偏好关联底座 B10（core.notification_preference，按 rule_node + user_id）
+  - key: mold_notification_rule
+    table_name: mold_notification_rule
+    label: 通知规则表
+    code: D12
+    fields:
+      - key: rule_node
+        label: 触发节点
+        type: string
+        length: 64
+        required: true
+        unique: true
+      - key: recipient_roles
+        label: 接收角色
+        type: json
+      - key: recipient_ids
+        label: 接收人
+        type: json
+      - key: channels
+        label: 通知通道
+        type: json
+        required: true
+      - key: is_enabled
+        label: 是否启用
+        type: boolean
+      - key: template_code
+        label: 通知模板
+        type: string
+        length: 64
+        # 引用底座 B8 core.notification_template.template_code
+      - key: quiet_hours
+        label: 静默时段
+        type: json
+      - key: summary_strategy
+        label: 汇总策略
+        type: enum
+        values: [realtime, daily_digest]
+        # J9：任务卡/审批/超期实时；巡检类每日 08:30 汇总
+      - key: advance_days
+        label: 提前天数
+        type: integer
+        # 默认 3（J4 可配置）
+      - key: threshold_value
+        label: 阈值
+        type: integer
+        # D12 扩展字段；默认值见 J4，单位按节点约定
+      - key: escalation_rule
+        label: 升级规则
+        type: json
+        # 升级对象/时限；默认待审批或任务超 24h 提醒、48h 升级（J15）
+      - key: requires_receipt
+        label: 是否需回执
+        type: boolean
+      - key: fallback_channels
+        label: 降级通道
+        type: json
+        # 邮件/短信
+      - key: channel_failure_alert
+        label: 通道故障告警
+        type: boolean
+    indexes:
+      - name: idx_mold_notification_rule_enabled
+        columns: [is_enabled]
+    unique_keys:
+      - columns: [rule_node]
+    business_keys: [rule_node]
+
+  # D17 工序/工艺路线字典（包内表）
+  - key: mold_process_dict
+    table_name: mold_process_dict
+    label: 工序/工艺路线字典
+    code: D17
+    fields:
+      - key: process_code
+        label: 工序编码
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: process_name
+        label: 工序名称
+        type: string
+        length: 64
+        required: true
+      - key: equipment_type
+        label: 适用设备类型
+        type: enum
+        dictionary: MOLD.equipment_type
+        # 设计类工序（DFM/3D/2D/定料）可空
+      - key: standard_hours
+        label: 标准工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: default_sequence
+        label: 默认顺序
+        type: integer
+      - key: is_enabled
+        label: 启用状态
+        type: boolean
+    indexes:
+      - name: idx_mold_process_dict_sequence
+        columns: [default_sequence]
+    unique_keys:
+      - columns: [process_code]
+    business_keys: [process_code]
+
+  # D18 零件/BOM 清单（包内表）：工序路线引用 D17；排程 D6 经 part_id 关联本表
+  - key: mold_part_bom
+    table_name: mold_part_bom
+    label: 零件/BOM 清单
+    code: D18
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: part_no
+        label: 零件号
+        type: string
+        length: 32
+        required: true
+      - key: part_name
+        label: 零件名称
+        type: string
+        length: 64
+        required: true
+      - key: material
+        label: 材质
+        type: string
+        length: 64
+        # 示例 S136/H13/NAK80/718（§9.2）
+      - key: quantity
+        label: 数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: process_route
+        label: 工序路线
+        type: json
+        # 有序 D17 工序编码数组
+      - key: design_task_id
+        label: 关联设计任务
+        type: reference
+        ref: design_task
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+    indexes:
+      - name: idx_mold_part_bom_project
+        columns: [project_id]
+    unique_keys:
+      - columns: [project_id, part_no]
+    business_keys: [project_id, part_no]
+
+  # D20 责任判定记录（包内表）：判定人默认 R8 生产经理，R1 可复核（F15）
+  - key: mold_responsibility_record
+    table_name: mold_responsibility_record
+    label: 责任判定记录
+    code: D20
+    fields:
+      - key: project_id
+        label: 模号
+        type: reference
+        ref: mold_project
+        required: true
+      - key: target_type
+        label: 关联对象类型
+        type: enum
+        values: [mold_project, design_task, unplanned_change, exception]
+        required: true
+      - key: target_id
+        label: 关联对象 ID
+        type: integer
+        required: true
+      - key: responsibility_type
+        label: 责任类型
+        type: enum
+        dictionary: MOLD.responsibility_type
+        required: true
+      - key: responsible_party_type
+        label: 责任方类型
+        type: enum
+        dictionary: MOLD.responsible_party_type
+        required: true
+      - key: responsible_party_id
+        label: 责任方 ID
+        type: integer
+        # 部门 sys_org / 个人 sys_user / 供应商 core.partner_master 主键
+      - key: basis
+        label: 判定依据
+        type: text
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+      - key: judge_id
+        label: 判定人
+        type: reference
+        ref: sys_user
+      - key: confirmation_status
+        label: 确认状态
+        type: enum
+        values: [pending, confirmed]
+      - key: confirmed_at
+        label: 确认时间
+        type: datetime
+    indexes:
+      - name: idx_mold_responsibility_record_project
+        columns: [project_id]
+      - name: idx_mold_responsibility_record_target
+        columns: [target_type, target_id]
+
+  # D22 交期变更记录（包内表）：审批记录→B11；A20 审批通过后更新 D3/D9 当前计划交期
+  - key: mold_delivery_change
+    table_name: mold_delivery_change
+    label: 交期变更记录
+    code: D22
+    fields:
+      - key: change_no
+        label: 交期变更单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: delivery_change_no
+      - key: business_type
+        label: 业务类型
+        type: enum
+        dictionary: MOLD.delivery_change_business_type
+        required: true
+      - key: business_id
+        label: 业务 ID
+        type: integer
+        required: true
+        # 采购单 D3 / 外发记录 D9 主键（多态引用，无物理外键）
+      - key: original_plan_date
+        label: 原计划交期
+        type: date
+        required: true
+      - key: new_plan_date
+        label: 新计划交期
+        type: date
+        required: true
+      - key: delay_reason
+        label: 延期原因
+        type: text
+        required: true
+      - key: applicant_id
+        label: 申请人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        dictionary: MOLD.approval_status
+        required: true
+      - key: impact_assessment
+        label: 影响评估
+        type: text
+      - key: effective_at
+        label: 生效时间
+        type: datetime
+    validations:
+      - rule: new_plan_date_differs
+        expr: "new_plan_date != original_plan_date"
+    indexes:
+      - name: idx_mold_delivery_change_business
+        columns: [business_type, business_id]
+      - name: idx_mold_delivery_change_approval
+        columns: [approval_status]
+    unique_keys:
+      - columns: [change_no]
+    business_keys: [change_no]
+
+# ---------------------------------------------------------------------------
+# D13/D14/D15/D16/D19/D21/D23/D24/D25 映射到底座 B 表（§3.2 与 §11.1），
+# 属于通用底座能力，包内不重复建表（Task 7 校验器不支持映射声明，仅作为声明的包元数据随 checksum 固化）。
+# ---------------------------------------------------------------------------
+base_table_mappings:
+  - code: D13
+    name: 操作日志表
+    base_table: core.operation_log
+    pack_extensions:
+      - 模号/业务单号
+      - 平台标识（钉钉/企业微信/飞书/自建）
+      - 操作来源（人工/自动化/AI Agent）
+      - 变更前值/变更后值
+      - 请求 ID
+      - 关联审批/业务单号
+      - 结果（含拒绝）
+    note: 承载于底座 B12；仅追加，敏感查询/下载/导出/打印同样记录；包内不建表。
+  - code: D14
+    name: 通知发件箱与发送记录
+    base_table: core.notification_outbox
+    note: 承载于底座 B9（pack 扩展规则 ID）；规则 ID、去重键、接收人、通道/降级通道、模板、内容摘要、状态、重试/错误、计划/发送/送达时间、回执、已读状态/时间由 B9 承载。
+  - code: D15
+    name: Agent 运行与报告
+    base_table: core.agent_run
+    note: 承载于底座 B13；Agent 编码、触发方式/来源、模型、输入摘要、输出 JSON、报告类型、状态、错误、token 用量、人工反馈、起止时间由 B13 承载。
+  - code: D16
+    name: 供应商/客户主数据
+    base_table: core.partner_master
+    note: 承载于底座 B17（pack 分类：模胚/热流道/钢料/配件/外协）；编码、类型、名称、类别、联系人、联系方式、启用状态、历史合作统计由 B17 承载；包内引用 ref 写作 core_partner_master。
+  - code: D19
+    name: 工作日历/班次表
+    base_table: core.work_calendar
+    note: 承载于底座 B15；日期、是否工作日/节假日、班次、起止时间、每日可用工时、部门/设备例外由 B15 承载。
+  - code: D21
+    name: 审批记录
+    base_table: core.approval_record
+    note: 承载于底座 B11；业务类型/ID、审批人、动作（同意/驳回/转交/撤回）、意见、原审批人、时间、请求 ID 由 B11 承载；关联 D10/D20/D22。
+  - code: D23
+    name: 系统参数与编码规则
+    base_table: core.sys_config
+    note: 承载于底座 B14（pack 作用域）；参数键/值/说明/版本/更新时间、编码规则、审批路由规则、阈值默认、留存期限、通知默认、枚举字典（B14/B19）由底座承载。
+  - code: D24
+    name: 数据请求与销毁记录
+    base_table: core.data_request
+    note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明附件、结果由 B16 承载。
+  - code: D25
+    name: 用户通知偏好
+    base_table: core.notification_preference
+    note: 承载于底座 B10；用户、规则/节点、是否订阅、免打扰时段、首选/降级通道、必达类开关限制由 B10 承载。

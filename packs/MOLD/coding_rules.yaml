@@ -1,0 +1,35 @@
+# 编码规则依据 docs/行业包/01-模具行业包.md §9.1（B14，pack 作用域）。
+# 文档仅给出规则形态（模号：前缀+流水+校验位；单据：前缀+日期+流水，按类型隔离序列），
+# 下列前缀/位数/重置周期为草稿默认值，安装时经 B14/F21 配置覆盖。
+coding_rules:
+  - key: mold_no
+    prefix: "MJ"
+    date_format: "Y"
+    sequence_length: 6
+    checksum: mod11
+    reset_period: year
+    dedupe: reject
+  - key: purchase_order_no
+    prefix: "PO"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: "OS"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: unplanned_change_no
+    prefix: "UC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: delivery_change_no
+    prefix: "DC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
