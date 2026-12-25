@@ -287,8 +287,9 @@ class PackLoader
         $candidate = $path;
 
         if (! is_dir($candidate) && preg_match('/^[A-Z][A-Z0-9_]{1,15}$/', $path) === 1) {
-            $base = $this->packsPath ?? (string) config('pack.packs_path', base_path('packs'));
-            $candidate = rtrim($base, '/').'/'.$path;
+            $base = rtrim($this->packsPath ?? (string) config('pack.packs_path', base_path('packs')), '/');
+            $lower = $base.'/'.strtolower($path);
+            $candidate = is_dir($lower) ? $lower : $base.'/'.$path;
         }
 
         if (is_file($candidate) && basename($candidate) === 'manifest.yaml') {

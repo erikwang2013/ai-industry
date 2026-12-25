@@ -1,5 +1,5 @@
-# 实体依据 docs/行业包/01-模具行业包.md §3（D1-D25）与字段类型映射
-# docs/详细功能设计/00-总体架构与数据模型.md §3.3。
+# 实体依据 docs/industry-packs/01-模具行业包.md §3（D1-D25）与字段类型映射
+# docs/design/00-总体架构与数据模型.md §3.3。
 # - 包内表共 16 张：D1-D12 核心业务表 + D17/D18/D20/D22 包内支撑表（code 保留文档 D 编号）。
 # - D13/D14/D15/D16/D19/D21/D23/D24/D25 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
 # - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，

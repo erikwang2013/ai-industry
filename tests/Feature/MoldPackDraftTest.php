@@ -624,7 +624,7 @@ class MoldPackDraftTest extends TestCase
 
     private function packPath(): string
     {
-        return base_path('packs/MOLD');
+        return base_path('packs/mold');
     }
 
     private function manifest(): PackManifest

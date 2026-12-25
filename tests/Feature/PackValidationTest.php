@@ -1917,7 +1917,7 @@ YAML);
 
     private function fixturePath(): string
     {
-        return base_path('tests/Fixtures/packs/MOLD');
+        return base_path('tests/Fixtures/packs/mold');
     }
 
     private function assertInvalidCode(string $code, callable $mutate, ?string $pathContains = null): ValidationResult
