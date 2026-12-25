@@ -1,3 +1,6 @@
 <?php
 
-// API v1 routes; prefixed with /api/v1 in bootstrap/app.php.
+use Illuminate\Support\Facades\Route;
+
+// Versioned API routing; each version lives in routes/api/<version>.php.
+Route::prefix('v1')->group(base_path('routes/api/v1.php'));
