@@ -474,5 +474,19 @@
   "title": "Poka-yoke and audit",
   "url": "en/usage.html#guard",
   "text": "GP1-GP15 and pack PY series block invalid input, invalid transitions, skipped prerequisites, self-approval, duplicate submits, accidental deletion/deactivation and illegal install/switch; B12 append-only; daily reconciliation alerts only, fixes need human confirmation or an idempotent rerun."
+ },
+ {
+  "lang": "zh",
+  "page": "版本日志",
+  "title": "v1.1.1 — 开发文档迁移到 dev 分支",
+  "url": "releases.html",
+  "text": "2026-12-25：main 分支保留发布代码、静态站点、通用底座规划与行业包文档；可开发级详细功能设计与开发任务规划迁移到 dev 分支维护。"
+ },
+ {
+  "lang": "en",
+  "page": "Changelog",
+  "title": "v1.1.1 — Development docs moved to dev branch",
+  "url": "en/releases.html",
+  "text": "2026-12-25: main keeps release code, static site, common core plan and industry pack docs; detailed functional design and development task plan moved to the dev branch."
  }
 ]
