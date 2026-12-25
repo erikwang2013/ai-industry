@@ -7,7 +7,6 @@ use InvalidArgumentException;
 use Tests\Support\AssertThrows;
 use Tests\TestCase;
 
-
 class FieldTypeMapperTest extends TestCase
 {
     use AssertThrows;

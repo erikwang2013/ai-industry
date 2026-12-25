@@ -17,7 +17,6 @@ use Tests\Support\AssertThrows;
 use Tests\TestCase;
 use Throwable;
 
-
 class MigrationRunnerTest extends TestCase
 {
     use AssertThrows, RefreshDatabase;

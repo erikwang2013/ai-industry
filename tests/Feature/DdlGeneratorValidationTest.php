@@ -14,7 +14,6 @@ use Tests\Support\AssertThrows;
 use Tests\TestCase;
 use Throwable;
 
-
 class DdlGeneratorValidationTest extends TestCase
 {
     use AssertThrows, RefreshDatabase;
