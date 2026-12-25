@@ -1217,6 +1217,14 @@ YAML);
 
         $this->assertInvalidCode('PK-017', function (string $dir): void {
             $this->updateYaml($dir, 'agents.yaml', function (array $doc): array {
+                $doc['agents'][0]['write_tools'][] = 'update_approvals';
+
+                return $doc;
+            });
+        }, 'agents[0].write_tools[2]');
+
+        $this->assertInvalidCode('PK-017', function (string $dir): void {
+            $this->updateYaml($dir, 'agents.yaml', function (array $doc): array {
                 $doc['agents'][0]['write_tools'][] = 'update_ghost_field';
 
                 return $doc;
@@ -1632,6 +1640,9 @@ YAML);
         $this->assertNull(GuardExpressionValidator::validate('amount >= 0 and plan_finish >= plan_start', $guards));
         $this->assertNull(GuardExpressionValidator::validate('due_date != null', $guards));
         $this->assertNull(GuardExpressionValidator::validate('main_object.mold_no != null', $guards));
+        $this->assertNull(GuardExpressionValidator::validate("status in ('designing','in_progress')", $guards));
+        $this->assertNull(GuardExpressionValidator::validate("status not in ( \"cancelled\" , 'paused' )", $guards));
+        $this->assertNull(GuardExpressionValidator::validate("status in ('designing') and amount >= 0", $guards));
 
         $this->assertNotNull(GuardExpressionValidator::validate('', $guards));
         $this->assertNotNull(GuardExpressionValidator::validate('unknown_guard', $guards));
@@ -1639,6 +1650,264 @@ YAML);
         $this->assertNotNull(GuardExpressionValidator::validate('1; DROP TABLE x', $guards));
         $this->assertNotNull(GuardExpressionValidator::validate('select * from core.sys_user', $guards));
         $this->assertNotNull(GuardExpressionValidator::validate('!(amount > 0)', $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate('status in ()', $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate("status in ('designing',)", $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate('status in (select id from x)', $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate("status in ('a', status)", $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate("status in ('a'); drop table x", $guards));
+        $this->assertNotNull(GuardExpressionValidator::validate('status == "a" and (amount > 0', $guards));
+    }
+
+    public function test_enum_in_guard_is_accepted_by_pack_validation(): void
+    {
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'states.yaml', function (array $doc): array {
+            $doc['transitions'][0]['guard'] = "status in ('designing','in_progress')";
+
+            return $doc;
+        });
+
+        $result = $this->validate($dir);
+        $this->assertTrue($result->isValid(), json_encode($result->toArray()['errors'], JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_reference_targets_are_strictly_validated_in_entities_and_migrations(): void
+    {
+        foreach (['sys_user; DROP TABLE x', 'sys_', 'SYS_USER', 'sys_user-1', 'core_user;drop'] as $badRef) {
+            $this->assertInvalidCode('PK-006', function (string $dir) use ($badRef): void {
+                $this->updateYaml($dir, 'entities.yaml', function (array $doc) use ($badRef): array {
+                    $doc['entities'][0]['fields'][4]['ref'] = $badRef;
+
+                    return $doc;
+                });
+            }, 'entities[0].fields[4].ref');
+        }
+
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'entities.yaml', function (array $doc): array {
+            $doc['entities'][0]['fields'][] = [
+                'key' => 'org_ref',
+                'type' => 'reference',
+                'ref' => 'core_org',
+            ];
+
+            return $doc;
+        });
+        $result = $this->validate($dir);
+        $this->assertTrue($result->isValid(), json_encode($result->toArray()['errors'], JSON_UNESCAPED_UNICODE));
+
+        foreach (['sys_user;DROP', 'sys_', 'ghost_entity'] as $badRef) {
+            $this->assertInvalidCode('PK-019', function (string $dir) use ($badRef): void {
+                $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc) use ($badRef): array {
+                    $doc[0]['steps'][0]['field'] = ['key' => 'planned_ref', 'type' => 'reference', 'ref' => $badRef];
+
+                    return $doc;
+                });
+            }, 'migrations/1.1.0.yaml[0].steps[0].field.ref');
+        }
+
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+            $doc[0]['steps'][] = [
+                'type' => 'add_column',
+                'entity' => 'mold_project',
+                'field' => ['key' => 'owner_ref', 'type' => 'reference', 'ref' => 'sys_user'],
+            ];
+            $doc[0]['steps'][] = [
+                'type' => 'add_column',
+                'entity' => 'mold_project',
+                'field' => ['key' => 'parent_ref2', 'type' => 'reference', 'ref' => 'mold_project'],
+            ];
+
+            return $doc;
+        });
+        $result = $this->validate($dir);
+        $this->assertTrue($result->isValid(), json_encode($result->toArray()['errors'], JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_agent_asset_and_manifest_symlink_escapes_are_errors(): void
+    {
+        foreach (['prompt' => 'agents/g1_prompt.md', 'output_schema' => 'agents/g1_output_schema.json'] as $assetKey => $relative) {
+            $this->assertInvalidCode('PK-PATH-001', function (string $dir) use ($relative): void {
+                $outside = tempnam(sys_get_temp_dir(), 'ai-pack-asset-');
+                $this->assertIsString($outside);
+                file_put_contents($outside, "outside\n");
+                $this->tempFiles[] = $outside;
+                unlink($dir.'/'.$relative);
+                symlink($outside, $dir.'/'.$relative);
+            }, "agents[0].{$assetKey}");
+        }
+
+        $this->assertInvalidCode('PK-PATH-001', function (string $dir): void {
+            unlink($dir.'/agents/g1_prompt.md');
+            symlink(sys_get_temp_dir().'/ai-pack-missing-'.bin2hex(random_bytes(4)), $dir.'/agents/g1_prompt.md');
+        }, 'agents[0].prompt');
+
+        $this->assertInvalidCode('PK-PATH-001', function (string $dir): void {
+            $outside = tempnam(sys_get_temp_dir(), 'ai-pack-manifest-');
+            $this->assertIsString($outside);
+            file_put_contents($outside, (string) file_get_contents($dir.'/manifest.yaml'));
+            $this->tempFiles[] = $outside;
+            unlink($dir.'/manifest.yaml');
+            symlink($outside, $dir.'/manifest.yaml');
+        }, 'manifest.yaml');
+    }
+
+    public function test_agent_cannot_write_state_machine_status_field_even_with_custom_name(): void
+    {
+        $dir = $this->copyPack();
+        $this->switchStateMachineStatusFieldToPhase($dir);
+        $result = $this->validate($dir);
+        $this->assertTrue($result->isValid(), json_encode($result->toArray()['errors'], JSON_UNESCAPED_UNICODE));
+
+        $this->assertInvalidCode('PK-017', function (string $dir): void {
+            $this->switchStateMachineStatusFieldToPhase($dir);
+            $this->updateYaml($dir, 'agents.yaml', function (array $doc): array {
+                $doc['agents'][0]['write_fields'][] = 'mold_project.phase';
+
+                return $doc;
+            });
+        }, 'agents[0].write_fields[1]');
+
+        $this->assertInvalidCode('PK-017', function (string $dir): void {
+            $this->switchStateMachineStatusFieldToPhase($dir);
+            $this->updateYaml($dir, 'agents.yaml', function (array $doc): array {
+                $doc['agents'][0]['write_tools'][] = 'update_phase';
+
+                return $doc;
+            });
+        }, 'agents[0].write_tools[2]');
+    }
+
+    public function test_data_map_rejects_unsafe_sql_and_validates_references(): void
+    {
+        $badSources = [
+            'sql:drop table mold_project',
+            'sql:delete from mold_project',
+            "sql:update mold_project set status = 'x'",
+            'sql:select id from mold_project; drop table mold_project',
+            'sql:select secret from mold_project',
+            'sql:select id from ghost_table',
+            'sql:select id, from mold_project',
+            'sql:select id from mold_project where 1=1 --',
+            "sql:select id from mold_project where status == 'x' or sleep(1)",
+        ];
+
+        foreach ($badSources as $badSource) {
+            $this->assertInvalidCode('PK-019', function (string $dir) use ($badSource): void {
+                $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc) use ($badSource): array {
+                    $doc[0]['steps'][4]['source'] = $badSource;
+
+                    return $doc;
+                });
+            }, 'migrations/1.1.0.yaml[0].steps[4].source');
+        }
+
+        $this->assertInvalidCode('PK-019', function (string $dir): void {
+            $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+                $doc[0]['steps'][4]['source'] = ['entity' => 'mold_project', 'columns' => ['secret']];
+
+                return $doc;
+            });
+        }, 'migrations/1.1.0.yaml[0].steps[4].source.columns[0]');
+
+        $this->assertInvalidCode('PK-019', function (string $dir): void {
+            $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+                $doc[0]['steps'][4]['source'] = ['entity' => 'mold_project', 'columns' => ['id'], 'extra' => 'x'];
+
+                return $doc;
+            });
+        }, 'migrations/1.1.0.yaml[0].steps[4].source');
+
+        $this->assertInvalidCode('PK-019', function (string $dir): void {
+            $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+                $doc[0]['steps'][4]['target'] = ['entity' => 'ghost_entity', 'field' => 'status'];
+
+                return $doc;
+            });
+        }, 'migrations/1.1.0.yaml[0].steps[4].target.entity');
+
+        $this->assertInvalidCode('PK-019', function (string $dir): void {
+            $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+                $doc[0]['steps'][4]['target'] = 'mold_project.ghost_field';
+
+                return $doc;
+            });
+        }, 'migrations/1.1.0.yaml[0].steps[4].target.field');
+
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'migrations/1.1.0.yaml', function (array $doc): array {
+            $doc[0]['steps'][4]['source'] = [
+                'entity' => 'mold_project',
+                'columns' => ['id', 'status'],
+                'where' => "status in ('designing','in_progress')",
+            ];
+            $doc[0]['steps'][4]['target'] = 'mold_project.status';
+
+            return $doc;
+        });
+        $result = $this->validate($dir);
+        $this->assertTrue($result->isValid(), json_encode($result->toArray()['errors'], JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_cli_output_preserves_formatter_tags_in_pack_values(): void
+    {
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'manifest.yaml', function (array $manifest): array {
+            $manifest['name'] = '<info>MOLD</info> Pack';
+
+            return $manifest;
+        });
+
+        $exit = Artisan::call('pack:validate', ['path' => $dir, '--json' => true]);
+        $output = Artisan::output();
+        $payload = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(0, $exit);
+        $this->assertTrue($payload['valid']);
+        $this->assertSame('<info>MOLD</info> Pack', $payload['name']);
+        $this->assertStringContainsString('<info>MOLD</info> Pack', $output);
+
+        $exit = Artisan::call('pack:validate', ['path' => $dir]);
+        $output = Artisan::output();
+        $this->assertSame(0, $exit);
+        $this->assertStringContainsString('<info>MOLD</info> Pack', $output);
+
+        $this->updateYaml($dir, 'manifest.yaml', function (array $manifest): array {
+            $manifest['<info>bad</info>'] = true;
+
+            return $manifest;
+        });
+
+        $exit = Artisan::call('pack:validate', ['path' => $dir]);
+        $output = Artisan::output();
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('manifest.<info>bad</info>', $output);
+
+        $exit = Artisan::call('pack:validate', ['path' => $dir, '--json' => true]);
+        $output = Artisan::output();
+        $payload = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(1, $exit);
+        $this->assertFalse($payload['valid']);
+        $this->assertStringContainsString('<info>bad</info>', $output);
+    }
+
+    private function switchStateMachineStatusFieldToPhase(string $dir): void
+    {
+        $this->updateYaml($dir, 'entities.yaml', function (array $doc): array {
+            $doc['entities'][0]['fields'][] = [
+                'key' => 'phase',
+                'type' => 'enum',
+                'dictionary' => 'MOLD.project_status',
+                'ai' => true,
+            ];
+
+            return $doc;
+        });
+        $this->updateYaml($dir, 'states.yaml', function (array $doc): array {
+            $doc['status_field'] = 'phase';
+
+            return $doc;
+        });
     }
 
     private function validate(string $path): ValidationResult

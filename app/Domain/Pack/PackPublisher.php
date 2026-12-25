@@ -12,9 +12,10 @@ use Illuminate\Support\Str;
  * Publishes a validated pack into core.pack_registry (B4).
  *
  * Rules: validation must pass; same pack_id+version with identical checksum is
- * idempotent (and promotes a non-published row); same version with a different
- * checksum is rejected with PACK_CHECKSUM_MISMATCH. Each state change writes a
- * platform-level (tenant_id=0) B12 row on the same transaction.
+ * idempotent (and promotes a draft/validated row); same version with a different
+ * checksum is rejected with PACK_CHECKSUM_MISMATCH; deprecated versions cannot
+ * be republished. Each state change writes a platform-level (tenant_id=0) B12
+ * row on the same transaction.
  */
 class PackPublisher
 {
@@ -82,6 +83,20 @@ class PackPublisher
 
             if ($existing->status === 'published') {
                 return new PackPublishResult($existing, PackPublishResult::OUTCOME_IDEMPOTENT);
+            }
+
+            if ($existing->status === 'deprecated') {
+                throw new PackPublishException(
+                    'PACK_VERSION_DEPRECATED',
+                    "Pack [{$manifest->packId}] version [{$manifest->version}] is deprecated and cannot be republished; publish a new version instead.",
+                );
+            }
+
+            if ($existing->status !== 'draft' && $existing->status !== 'validated') {
+                throw new PackPublishException(
+                    'PACK_STATUS_INVALID',
+                    "Pack [{$manifest->packId}] version [{$manifest->version}] has status [{$existing->status}] and cannot be published.",
+                );
             }
 
             $before = $this->snapshot($existing);

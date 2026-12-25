@@ -273,6 +273,89 @@ class PackPublishTest extends TestCase
         $this->assertSame($unsigned->manifestChecksum, $row->manifest_checksum);
     }
 
+    public function test_publishing_deprecated_version_is_rejected_without_audit(): void
+    {
+        $manifest = $this->app->make(PackManifestValidator::class)
+            ->validate($this->fixturePath())
+            ->requireManifest();
+
+        $row = PackRegistry::create([
+            'pack_id' => $manifest->packId,
+            'version' => $manifest->version,
+            'name' => $manifest->name,
+            'core_version_range' => $manifest->coreVersionRange,
+            'manifest' => $manifest->document(),
+            'manifest_checksum' => $manifest->manifestChecksum,
+            'signature' => null,
+            'status' => 'deprecated',
+            'counts' => $manifest->counts,
+            'published_at' => now()->subDay(),
+        ]);
+        $publishedAt = $row->published_at?->toIso8601String();
+
+        $caught = null;
+
+        try {
+            $this->app->make(PackPublisher::class)->publishManifest($manifest);
+        } catch (PackPublishException $exception) {
+            $caught = $exception;
+        }
+
+        $this->assertInstanceOf(PackPublishException::class, $caught);
+        $this->assertSame('PACK_VERSION_DEPRECATED', $caught->errorCode);
+
+        $exit = Artisan::call('pack:publish', ['path' => $this->fixturePath(), '--json' => true]);
+        $payload = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame(1, $exit);
+        $this->assertFalse($payload['published']);
+        $this->assertSame('PACK_VERSION_DEPRECATED', $payload['error_code']);
+
+        $row->refresh();
+        $this->assertSame('deprecated', $row->status);
+        $this->assertSame($publishedAt, $row->published_at?->toIso8601String());
+        $this->assertSame(1, PackRegistry::query()->count());
+        $this->assertSame(0, OperationLog::query()->count());
+    }
+
+    public function test_publish_output_preserves_formatter_tags_in_pack_values(): void
+    {
+        $dir = $this->copyPack();
+        $this->updateYaml($dir, 'manifest.yaml', static function (array $manifest): array {
+            $manifest['name'] = '<info>MOLD</info> Pack';
+
+            return $manifest;
+        });
+
+        $exit = Artisan::call('pack:publish', ['path' => $dir, '--json' => true]);
+        $output = Artisan::output();
+        $payload = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+
+        $this->assertSame(0, $exit);
+        $this->assertTrue($payload['published']);
+        $this->assertSame('<info>MOLD</info> Pack', $payload['name']);
+        $this->assertStringContainsString('<info>MOLD</info> Pack', $output);
+
+        $invalid = $this->copyPack();
+        $this->updateYaml($invalid, 'manifest.yaml', static function (array $manifest): array {
+            $manifest['<info>bad</info>'] = true;
+
+            return $manifest;
+        });
+
+        $exit = Artisan::call('pack:publish', ['path' => $invalid]);
+        $output = Artisan::output();
+        $this->assertSame(1, $exit);
+        $this->assertStringContainsString('manifest.<info>bad</info>', $output);
+
+        $exit = Artisan::call('pack:publish', ['path' => $invalid, '--json' => true]);
+        $output = Artisan::output();
+        $payload = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(1, $exit);
+        $this->assertFalse($payload['published']);
+        $this->assertStringContainsString('<info>bad</info>', $output);
+    }
+
     private function fixturePath(): string
     {
         return base_path('tests/Fixtures/packs/MOLD');

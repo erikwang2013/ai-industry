@@ -61,14 +61,29 @@ class PackLoader
         }
 
         $manifestPath = $directory.'/manifest.yaml';
+        $realManifest = realpath($manifestPath);
 
-        if (! is_file($manifestPath)) {
+        if ($realManifest === false) {
+            $issues[] = is_link($manifestPath)
+                ? new ValidationIssue('PK-PATH-001', 'manifest.yaml', 'manifest.yaml symlink cannot be resolved inside the pack directory.')
+                : new ValidationIssue('PK-FILE-001', 'manifest.yaml', 'manifest.yaml does not exist.');
+
+            return new PackSource($directory, null, [], [], $issues);
+        }
+
+        if (! is_file($realManifest)) {
             $issues[] = new ValidationIssue('PK-FILE-001', 'manifest.yaml', 'manifest.yaml does not exist.');
 
             return new PackSource($directory, null, [], [], $issues);
         }
 
-        $manifest = $this->parseFile($manifestPath, 'manifest.yaml', $issues);
+        if (! $this->isWithin($realManifest, $directory)) {
+            $issues[] = new ValidationIssue('PK-PATH-001', 'manifest.yaml', 'manifest.yaml resolves outside the pack directory.');
+
+            return new PackSource($directory, null, [], [], $issues);
+        }
+
+        $manifest = $this->parseFile($realManifest, 'manifest.yaml', $issues);
 
         if (! is_array($manifest) || array_is_list($manifest)) {
             if ($issues === []) {

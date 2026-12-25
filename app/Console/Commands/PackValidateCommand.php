@@ -5,6 +5,8 @@ namespace App\Console\Commands;
 use App\Domain\Pack\PackManifestValidator;
 use App\Domain\Pack\ValidationResult;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
+use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
 class PackValidateCommand extends Command
@@ -24,7 +26,7 @@ class PackValidateCommand extends Command
         }
 
         if ($this->option('json')) {
-            $this->line($this->encode($result->toArray()));
+            $this->output->writeln($this->encode($result->toArray()), OutputInterface::OUTPUT_RAW);
         } else {
             $this->outputHuman($result);
         }
@@ -43,7 +45,7 @@ class PackValidateCommand extends Command
         }
 
         if ($manifest !== null) {
-            $this->line("Pack: {$manifest->packId} {$manifest->name} v{$manifest->version}");
+            $this->line(OutputFormatter::escape("Pack: {$manifest->packId} {$manifest->name} v{$manifest->version}"));
             $this->line("Checksum: {$manifest->manifestChecksum}");
             $counts = [];
             foreach ($manifest->counts as $key => $count) {
@@ -53,11 +55,11 @@ class PackValidateCommand extends Command
         }
 
         foreach ($result->errors as $issue) {
-            $this->line("[{$issue->code}] {$issue->path}: {$issue->message}");
+            $this->line(OutputFormatter::escape("[{$issue->code}] {$issue->path}: {$issue->message}"));
         }
 
         foreach ($result->warnings as $issue) {
-            $this->line("warning [{$issue->code}] {$issue->path}: {$issue->message}");
+            $this->line(OutputFormatter::escape("warning [{$issue->code}] {$issue->path}: {$issue->message}"));
         }
 
         $this->line(sprintf(
@@ -70,11 +72,11 @@ class PackValidateCommand extends Command
     private function outputUnexpected(): int
     {
         if ($this->option('json')) {
-            $this->line($this->encode([
+            $this->output->writeln($this->encode([
                 'valid' => false,
                 'error_code' => 'PK-INTERNAL',
                 'message' => 'Unexpected internal error while validating pack.',
-            ]));
+            ]), OutputInterface::OUTPUT_RAW);
         } else {
             $this->error('Unexpected internal error while validating pack.');
         }

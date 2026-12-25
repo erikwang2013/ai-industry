@@ -8,6 +8,8 @@ use App\Domain\Pack\PackPublishException;
 use App\Domain\Pack\PackPublishResult;
 use App\Domain\Pack\ValidationResult;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Formatter\OutputFormatter;
+use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
 class PackPublishCommand extends Command
@@ -43,7 +45,7 @@ class PackPublishCommand extends Command
         }
 
         if ($this->option('json')) {
-            $this->line($this->encode($this->successPayload($published)));
+            $this->output->writeln($this->encode($this->successPayload($published)), OutputInterface::OUTPUT_RAW);
         } else {
             $this->outputHumanSuccess($published);
         }
@@ -54,16 +56,16 @@ class PackPublishCommand extends Command
     private function outputValidationFailure(ValidationResult $result): int
     {
         if ($this->option('json')) {
-            $this->line($this->encode(['published' => false] + $result->toArray()));
+            $this->output->writeln($this->encode(['published' => false] + $result->toArray()), OutputInterface::OUTPUT_RAW);
         } else {
             $this->error('Pack validation failed; nothing was published.');
 
             foreach ($result->errors as $issue) {
-                $this->line("[{$issue->code}] {$issue->path}: {$issue->message}");
+                $this->line(OutputFormatter::escape("[{$issue->code}] {$issue->path}: {$issue->message}"));
             }
 
             foreach ($result->warnings as $issue) {
-                $this->line("warning [{$issue->code}] {$issue->path}: {$issue->message}");
+                $this->line(OutputFormatter::escape("warning [{$issue->code}] {$issue->path}: {$issue->message}"));
             }
 
             $this->line(sprintf(
@@ -79,13 +81,13 @@ class PackPublishCommand extends Command
     private function outputException(string $errorCode, string $message): int
     {
         if ($this->option('json')) {
-            $this->line($this->encode([
+            $this->output->writeln($this->encode([
                 'published' => false,
                 'error_code' => $errorCode,
                 'message' => $message,
-            ]));
+            ]), OutputInterface::OUTPUT_RAW);
         } else {
-            $this->error("Publish failed [{$errorCode}]: {$message}");
+            $this->error(OutputFormatter::escape("Publish failed [{$errorCode}]: {$message}"));
         }
 
         return self::FAILURE;
@@ -98,7 +100,7 @@ class PackPublishCommand extends Command
             ? 'already published (checksum matches)'
             : 'published';
 
-        $this->info("Pack {$row->pack_id} v{$row->version} {$verb}.");
+        $this->info(OutputFormatter::escape("Pack {$row->pack_id} v{$row->version} {$verb}."));
         $this->line("Registry id: {$row->id}");
         $this->line("Status: {$row->status}");
         $this->line("Checksum: {$row->manifest_checksum}");

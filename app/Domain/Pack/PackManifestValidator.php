@@ -58,7 +58,7 @@ class PackManifestValidator
 
     private const AGENT_TRIGGER_TYPES = ['schedule', 'qa', 'event', 'manual'];
 
-    private const FORBIDDEN_AGENT_TOKEN_PATTERN = '/(^|_)(status|approval|approve|approved|approver|quantity|qty)(_|$)/';
+    private const FORBIDDEN_AGENT_TOKEN_PATTERN = '/(^|_)(status|state|states|approval|approvals|approve|approved|approver|quantity|quantities|qty)(_|$)/';
 
     public function __construct(private readonly PackLoader $loader) {}
 
@@ -106,19 +106,9 @@ class PackManifestValidator
         $rolePendingFormRefs = [];
         $roles = $this->validateRoles($roleList, $entities, $settings, $errors, $rolePendingFormRefs);
 
-        $agentList = $this->nodes($source->files, 'agents', 'agents', 'PK-015', $errors);
-        $agents = $this->validateAgents(
-            $agentList,
-            $entities,
-            $settings,
-            $source->directory,
-            $errors,
-            $warnings,
-        );
-
         $statePendingAutomationRefs = [];
         $statePendingFormRefs = [];
-        [$transitions] = $this->validateStates(
+        [$transitions, $stateStatusFields] = $this->validateStates(
             $source->files,
             $meta,
             $entities,
@@ -126,6 +116,17 @@ class PackManifestValidator
             $errors,
             $statePendingAutomationRefs,
             $statePendingFormRefs,
+        );
+
+        $agentList = $this->nodes($source->files, 'agents', 'agents', 'PK-015', $errors);
+        $agents = $this->validateAgents(
+            $agentList,
+            $entities,
+            $settings,
+            $stateStatusFields,
+            $source->directory,
+            $errors,
+            $warnings,
         );
 
         $automationList = $this->nodes($source->files, 'automations', 'automations', 'PK-014', $errors);
@@ -812,12 +813,10 @@ class PackManifestValidator
 
                     if (! is_string($ref) || $ref === '') {
                         $this->err($errors, 'PK-006', "{$fieldPath}.ref", "Reference field [{$fieldKey}] must declare ref.");
-                    } elseif (! str_starts_with($ref, 'sys_') && ! str_starts_with($ref, 'core_')) {
-                        if (! SchemaManager::isValidIdentifier($ref)) {
-                            $this->err($errors, 'PK-006', "{$fieldPath}.ref", "Reference target [{$ref}] must be an entity key or core sys_ table.");
-                        } else {
-                            $pendingReferences[] = ['path' => "{$fieldPath}.ref", 'ref' => $ref];
-                        }
+                    } elseif (! $this->isValidReferenceIdentifier($ref)) {
+                        $this->err($errors, 'PK-006', "{$fieldPath}.ref", "Reference target [{$ref}] must be an entity key or valid sys_/core_ identifier.");
+                    } elseif (! $this->isCoreReference($ref)) {
+                        $pendingReferences[] = ['path' => "{$fieldPath}.ref", 'ref' => $ref];
                     }
                 }
 
@@ -868,18 +867,8 @@ class PackManifestValidator
 
         foreach ($pendingReferences as $reference) {
             $ref = $reference['ref'];
-            $known = isset($entities[$ref]);
 
-            if (! $known) {
-                foreach ($entities as $entity) {
-                    if ($entity['table'] === $ref) {
-                        $known = true;
-                        break;
-                    }
-                }
-            }
-
-            if (! $known) {
+            if (! $this->referenceEntityExists($ref, $entities)) {
                 $this->err($errors, 'PK-006', $reference['path'], "Reference target [{$ref}] is not declared in entities.");
             }
         }
@@ -1360,6 +1349,7 @@ class PackManifestValidator
      * @param  list<mixed>  $list
      * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
      * @param  array<string, mixed>  $settings
+     * @param  array<string, string>  $stateStatusFields
      * @param  list<ValidationIssue>  $errors
      * @param  list<ValidationIssue>  $warnings
      * @return array<string, array<string, mixed>>
@@ -1368,6 +1358,7 @@ class PackManifestValidator
         array $list,
         array $entities,
         array $settings,
+        array $stateStatusFields,
         string $directory,
         array &$errors,
         array &$warnings,
@@ -1463,8 +1454,14 @@ class PackManifestValidator
 
                 if (! is_string($relative) || ! PackPath::isSafeRelative($relative)) {
                     $this->err($errors, 'PK-015', "{$path}.{$assetKey}", "Agent {$assetKey} must be a safe pack-relative path.");
-                } elseif (! $this->packAssetExists($directory, $relative)) {
-                    $this->warn($warnings, 'PK-W-AGENT-ASSET', "{$path}.{$assetKey}", "Agent asset [{$relative}] was not found in the pack.");
+                } else {
+                    $status = $this->packAssetStatus($directory, $relative);
+
+                    if ($status === 'escape') {
+                        $this->err($errors, 'PK-PATH-001', "{$path}.{$assetKey}", "Agent asset [{$relative}] resolves outside the pack directory.");
+                    } elseif ($status === 'missing') {
+                        $this->warn($warnings, 'PK-W-AGENT-ASSET', "{$path}.{$assetKey}", "Agent asset [{$relative}] was not found in the pack.");
+                    }
                 }
             }
 
@@ -1483,8 +1480,11 @@ class PackManifestValidator
                             continue;
                         }
 
-                        if ($this->isForbiddenAgentField($tool)) {
-                            $this->err($errors, 'PK-017', $tpath, "Write tool [{$tool}] targets a forbidden approval/status/quantity field.");
+                        $toolTarget = preg_match('/^update_(.+)$/', $tool, $matches) === 1 ? $matches[1] : null;
+
+                        if ($this->isForbiddenAgentField($tool, $stateStatusFields)
+                            || ($toolTarget !== null && $this->isForbiddenAgentField($toolTarget, $stateStatusFields))) {
+                            $this->err($errors, 'PK-017', $tpath, "Write tool [{$tool}] targets a forbidden status/state/approval/quantity/system field.");
 
                             continue;
                         }
@@ -1493,7 +1493,7 @@ class PackManifestValidator
                             continue;
                         }
 
-                        if (preg_match('/^update_(.+)$/', $tool, $matches) === 1 && $this->isDeclaredAiField($entities, $matches[1])) {
+                        if ($toolTarget !== null && $this->isDeclaredAiField($entities, $toolTarget, $stateStatusFields)) {
                             continue;
                         }
 
@@ -1531,8 +1531,8 @@ class PackManifestValidator
                             continue;
                         }
 
-                        if ($this->isForbiddenAgentField($fieldKey)) {
-                            $this->err($errors, 'PK-017', $wfPath, "Field [{$fieldKey}] is a forbidden approval/status/quantity field.");
+                        if ($this->isForbiddenAgentField($fieldKey, $stateStatusFields)) {
+                            $this->err($errors, 'PK-017', $wfPath, "Field [{$fieldKey}] is a forbidden status/state/approval/quantity/system field.");
 
                             continue;
                         }
@@ -1576,10 +1576,11 @@ class PackManifestValidator
 
     /**
      * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  array<string, string>  $stateStatusFields
      */
-    private function isDeclaredAiField(array $entities, string $fieldKey): bool
+    private function isDeclaredAiField(array $entities, string $fieldKey, array $stateStatusFields): bool
     {
-        if ($this->isForbiddenAgentField($fieldKey)) {
+        if ($this->isForbiddenAgentField($fieldKey, $stateStatusFields)) {
             return false;
         }
 
@@ -1592,23 +1593,93 @@ class PackManifestValidator
         return false;
     }
 
-    private function isForbiddenAgentField(string $name): bool
+    /**
+     * @param  array<string, string>  $stateStatusFields
+     */
+    private function isForbiddenAgentField(string $name, array $stateStatusFields = []): bool
     {
-        return preg_match(self::FORBIDDEN_AGENT_TOKEN_PATTERN, strtolower($name)) === 1;
+        $lower = strtolower($name);
+
+        if (preg_match(self::FORBIDDEN_AGENT_TOKEN_PATTERN, $lower) === 1) {
+            return true;
+        }
+
+        if (in_array($lower, EntityDefinition::SYSTEM_COLUMNS, true)) {
+            return true;
+        }
+
+        foreach ($stateStatusFields as $field) {
+            if ($lower === strtolower($field)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private function packAssetExists(string $directory, string $relative): bool
+    private function packAssetStatus(string $directory, string $relative): string
     {
-        $real = realpath($directory.'/'.$relative);
+        $candidate = $directory.'/'.$relative;
+        $isLink = is_link($candidate);
+        $real = realpath($candidate);
 
-        if ($real === false || ! is_file($real)) {
-            return false;
+        if ($real === false) {
+            return $isLink ? 'escape' : 'missing';
         }
 
         $realDirectory = realpath($directory);
 
-        return $realDirectory !== false
-            && ($real === $realDirectory || str_starts_with($real, $realDirectory.'/'));
+        if ($realDirectory === false || ($real !== $realDirectory && ! str_starts_with($real, $realDirectory.'/'))) {
+            return 'escape';
+        }
+
+        return is_file($real) ? 'ok' : 'missing';
+    }
+
+    private function isCoreReference(string $ref): bool
+    {
+        return str_starts_with($ref, 'sys_') || str_starts_with($ref, 'core_');
+    }
+
+    private function isValidReferenceIdentifier(string $ref): bool
+    {
+        if (! SchemaManager::isValidIdentifier($ref)) {
+            return false;
+        }
+
+        return ! $this->isCoreReference($ref) || preg_match('/^(sys|core)_[a-z][a-z0-9_]{1,62}$/', $ref) === 1;
+    }
+
+    /**
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     */
+    private function referenceEntityExists(string $ref, array $entities): bool
+    {
+        if (isset($entities[$ref])) {
+            return true;
+        }
+
+        foreach ($entities as $entity) {
+            if ($entity['table'] === $ref) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     */
+    private function entityKeyForTable(string $table, array $entities): ?string
+    {
+        foreach ($entities as $key => $entity) {
+            if ($entity['table'] === $table) {
+                return $key;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -1619,7 +1690,7 @@ class PackManifestValidator
      * @param  list<ValidationIssue>  $errors
      * @param  list<array{path: string, code: string}>  $pendingAutomationRefs
      * @param  list<array{path: string, code: string}>  $pendingFormRefs
-     * @return array{0: array<string, array<string, mixed>>}
+     * @return array{0: array<string, array<string, mixed>>, 1: array<string, string>}
      */
     private function validateStates(
         array $files,
@@ -1631,7 +1702,7 @@ class PackManifestValidator
         array &$pendingFormRefs,
     ): array {
         if (! array_key_exists('states', $files) || $files['states'] === null) {
-            return [[]];
+            return [[], []];
         }
 
         $doc = $files['states'];
@@ -1639,7 +1710,7 @@ class PackManifestValidator
         if (! $this->isMap($doc)) {
             $this->err($errors, 'PK-011', 'files.states', 'states file must contain a mapping.');
 
-            return [[]];
+            return [[], []];
         }
 
         $mainEntity = $doc['main_entity'] ?? null;
@@ -1667,6 +1738,7 @@ class PackManifestValidator
         $statusField = $doc['status_field'] ?? null;
         $statusFieldName = null;
         $enumDomain = null;
+        $stateStatusFields = [];
 
         if (! is_string($statusField) || $statusField === '') {
             $this->err($errors, 'PK-011', 'states.status_field', 'status_field is required.');
@@ -1686,6 +1758,10 @@ class PackManifestValidator
                     $enumDomain = $entities[$mainEntity]['enums'][$statusField] ?? null;
                 }
             }
+        }
+
+        if (is_string($mainEntity) && $mainEntity !== '' && $statusFieldName !== null) {
+            $stateStatusFields[$mainEntity] = $statusFieldName;
         }
 
         $stateCodes = [];
@@ -1912,7 +1988,7 @@ class PackManifestValidator
             }
         }
 
-        return [$transitions];
+        return [$transitions, $stateStatusFields];
     }
 
     /**
@@ -2871,10 +2947,26 @@ class PackManifestValidator
                 return;
             }
 
-            if ($fieldType === 'reference' && (! is_string($field['ref'] ?? null) || $field['ref'] === '')) {
-                $this->err($errors, 'PK-019', "{$path}.field.ref", 'Reference column must declare ref.');
+            if ($fieldType === 'reference') {
+                $ref = $field['ref'] ?? null;
 
-                return;
+                if (! is_string($ref) || $ref === '') {
+                    $this->err($errors, 'PK-019', "{$path}.field.ref", 'Reference column must declare ref.');
+
+                    return;
+                }
+
+                if (! $this->isValidReferenceIdentifier($ref)) {
+                    $this->err($errors, 'PK-019', "{$path}.field.ref", "Reference target [{$ref}] must be an entity key or valid sys_/core_ identifier.");
+
+                    return;
+                }
+
+                if (! $this->isCoreReference($ref) && ! $this->referenceEntityExists($ref, $entities)) {
+                    $this->err($errors, 'PK-019', "{$path}.field.ref", "Reference target [{$ref}] is not declared in entities.");
+
+                    return;
+                }
             }
 
             if ($fieldType === 'decimal'
@@ -2963,20 +3055,191 @@ class PackManifestValidator
         }
 
         if ($type === 'data_map') {
-            $source = $step['source'] ?? null;
-            $target = $step['target'] ?? null;
+            $this->validateDataMapSource(
+                $step['source'] ?? null,
+                "{$path}.source",
+                $entities,
+                $knownFields,
+                $errors,
+            );
+            $this->validateDataMapTarget(
+                $step['target'] ?? null,
+                "{$path}.target",
+                $entities,
+                $knownFields,
+                $errors,
+            );
+        }
+    }
 
-            if (is_string($source)) {
-                if (trim($source) === '' || preg_match('/;|--|\/\*|\*\//', $source) === 1) {
-                    $this->err($errors, 'PK-019', "{$path}.source", 'data_map source must be a single declarative statement.');
+    /**
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  array<string, list<string>>  $knownFields
+     * @param  list<ValidationIssue>  $errors
+     */
+    private function validateDataMapSource(
+        mixed $source,
+        string $path,
+        array $entities,
+        array $knownFields,
+        array &$errors,
+    ): void {
+        if (is_string($source)) {
+            $trimmed = trim($source);
+
+            if ($trimmed === '' || preg_match('/[;`$\\\\]|--|\/\*|\*\//', $trimmed) === 1) {
+                $this->err($errors, 'PK-019', $path, 'data_map source must be a single declarative select statement.');
+
+                return;
+            }
+
+            if (preg_match('/^sql:\s*select\s+(.+?)\s+from\s+([a-z][a-z0-9_]{2,62})(?:\s+where\s+(.+))?$/is', $trimmed, $matches) !== 1) {
+                $this->err($errors, 'PK-019', $path, 'data_map source must match "sql:select <columns> from <table> [where <condition>]".');
+
+                return;
+            }
+
+            $table = $matches[2];
+
+            if ($table !== strtolower($table) || ! SchemaManager::isValidIdentifier($table)) {
+                $this->err($errors, 'PK-019', $path, 'data_map source table must be a lowercase identifier.');
+
+                return;
+            }
+
+            $entityKey = $this->entityKeyForTable($table, $entities);
+
+            if ($entityKey === null) {
+                $this->err($errors, 'PK-019', $path, "data_map source references unknown table [{$table}].");
+
+                return;
+            }
+
+            $columns = array_map('trim', explode(',', trim($matches[1])));
+
+            foreach ($columns as $column) {
+                if ($column === '' || $column !== strtolower($column) || ! SchemaManager::isValidColumnIdentifier($column)) {
+                    $this->err($errors, 'PK-019', $path, 'data_map source columns must be lowercase identifiers separated by commas.');
+
+                    return;
                 }
-            } elseif (! $this->isMap($source)) {
-                $this->err($errors, 'PK-019', "{$path}.source", 'data_map source is required.');
+
+                if (! in_array($column, $knownFields[$entityKey], true)) {
+                    $this->err($errors, 'PK-019', $path, "data_map source column [{$column}] does not exist on table [{$table}].");
+
+                    return;
+                }
             }
 
-            if ($target === null || $target === '' || $target === []) {
-                $this->err($errors, 'PK-019', "{$path}.target", 'data_map target is required.');
+            $where = isset($matches[3]) ? trim((string) $matches[3]) : '';
+
+            if ($where !== '') {
+                $whereError = GuardExpressionValidator::validate($where, []);
+
+                if ($whereError !== null) {
+                    $this->err($errors, 'PK-019', $path, "data_map source where is not allowed: {$whereError}");
+                }
             }
+
+            return;
+        }
+
+        if ($this->isMap($source)) {
+            foreach ($source as $key => $unused) {
+                if (! is_string($key) || ! in_array($key, ['entity', 'columns', 'where'], true)) {
+                    $this->err($errors, 'PK-019', $path, "Unknown data_map source key [{$key}].");
+
+                    return;
+                }
+            }
+
+            $entityKey = $source['entity'] ?? null;
+
+            if (! is_string($entityKey) || ! isset($entities[$entityKey])) {
+                $label = is_string($entityKey) ? $entityKey : gettype($entityKey);
+                $this->err($errors, 'PK-019', "{$path}.entity", "data_map source references unknown entity [{$label}].");
+
+                return;
+            }
+
+            $columns = $source['columns'] ?? null;
+
+            if (! is_array($columns) || ! array_is_list($columns) || $columns === []) {
+                $this->err($errors, 'PK-019', "{$path}.columns", 'data_map source columns must be a non-empty list.');
+            } else {
+                foreach ($columns as $k => $column) {
+                    if (! is_string($column) || ! SchemaManager::isValidColumnIdentifier($column)
+                        || ! in_array($column, $knownFields[$entityKey], true)) {
+                        $label = is_string($column) ? $column : gettype($column);
+                        $this->err($errors, 'PK-019', "{$path}.columns[{$k}]", "data_map source column [{$label}] does not exist on entity [{$entityKey}].");
+                    }
+                }
+            }
+
+            if (array_key_exists('where', $source)) {
+                $where = $source['where'];
+
+                if (! is_string($where) || trim($where) === '') {
+                    $this->err($errors, 'PK-019', "{$path}.where", 'data_map source where must be a non-empty guard expression.');
+                } else {
+                    $whereError = GuardExpressionValidator::validate($where, []);
+
+                    if ($whereError !== null) {
+                        $this->err($errors, 'PK-019', "{$path}.where", "data_map source where is not allowed: {$whereError}");
+                    }
+                }
+            }
+
+            return;
+        }
+
+        $this->err($errors, 'PK-019', $path, 'data_map source is required.');
+    }
+
+    /**
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  array<string, list<string>>  $knownFields
+     * @param  list<ValidationIssue>  $errors
+     */
+    private function validateDataMapTarget(
+        mixed $target,
+        string $path,
+        array $entities,
+        array $knownFields,
+        array &$errors,
+    ): void {
+        $entityKey = null;
+        $fieldKey = null;
+
+        if (is_string($target) && str_contains($target, '.')) {
+            [$entityKey, $fieldKey] = explode('.', $target, 2);
+        } elseif ($this->isMap($target)) {
+            foreach ($target as $key => $unused) {
+                if (! is_string($key) || ! in_array($key, ['entity', 'field'], true)) {
+                    $this->err($errors, 'PK-019', $path, "Unknown data_map target key [{$key}].");
+
+                    return;
+                }
+            }
+
+            $entityKey = $target['entity'] ?? null;
+            $fieldKey = $target['field'] ?? null;
+        }
+
+        if (! is_string($entityKey) || $entityKey === '' || ! is_string($fieldKey) || $fieldKey === '') {
+            $this->err($errors, 'PK-019', $path, 'data_map target must be {entity, field} or "<entity>.<field>".');
+
+            return;
+        }
+
+        if (! isset($entities[$entityKey])) {
+            $this->err($errors, 'PK-019', "{$path}.entity", "data_map target references unknown entity [{$entityKey}].");
+
+            return;
+        }
+
+        if (! in_array($fieldKey, $knownFields[$entityKey], true)) {
+            $this->err($errors, 'PK-019', "{$path}.field", "data_map target field [{$fieldKey}] does not exist on entity [{$entityKey}].");
         }
     }
 
