@@ -91,16 +91,16 @@
 
 ## 项目宠物 · 小业（Xiaoye）
 
-<img src="site/assets/img/zh/pet/xiaoye-onduty.svg" width="150" alt="小业（Xiaoye）值守形态">
+<img src="docs/pet/zh/xiaoye-onduty.svg" width="150" alt="小业（Xiaoye）值守形态">
 
-**小业（Xiaoye）** 是 AI Industry 的项目宠物，一只在蜂巢里值班的小蜜蜂：通用底座是巢，行业包是蜂房，七个行业流程围着同一个中心转。五种状态跟着平台场景切换，十二种表情跟着你点；在[项目站点](https://package.erik.xyz/ai-industry/)里它还担任首屏主角、404 页的巡检员，以及「只有宠物图片、没有文字」的返回顶部按钮。中英文各有一套独立图集（`site/assets/img/zh/pet/` 与 `site/assets/img/en/pet/`）。
+**小业（Xiaoye）** 是 AI Industry 的项目宠物，一只在蜂巢里值班的小蜜蜂：通用底座是巢，行业包是蜂房，七个行业流程围着同一个中心转。五种状态跟着平台场景切换，十二种表情跟着你点；在[项目站点](https://package.erik.xyz/ai-industry/)里它还担任首屏主角、404 页的巡检员，以及「只有宠物图片、没有文字」的返回顶部按钮。中英文各有一套独立图集（`docs/pet/zh/` 与 `docs/pet/en/`）。
 
 | 值守 `(⌐■_■)` | 选型 `(・_・)?` | 巡检 `(⊙_⊙)` | 迁移 `(￣▽￣)ノ` | 警觉 `(>_<)!` |
 |---|---|---|---|---|
-| <img src="site/assets/img/zh/pet/xiaoye-onduty.svg" width="80" alt="值守"> | <img src="site/assets/img/zh/pet/xiaoye-selecting.svg" width="80" alt="选型"> | <img src="site/assets/img/zh/pet/xiaoye-inspecting.svg" width="80" alt="巡检"> | <img src="site/assets/img/zh/pet/xiaoye-migrating.svg" width="80" alt="迁移"> | <img src="site/assets/img/zh/pet/xiaoye-alarmed.svg" width="80" alt="警觉"> |
+| <img src="docs/pet/zh/xiaoye-onduty.svg" width="80" alt="值守"> | <img src="docs/pet/zh/xiaoye-selecting.svg" width="80" alt="选型"> | <img src="docs/pet/zh/xiaoye-inspecting.svg" width="80" alt="巡检"> | <img src="docs/pet/zh/xiaoye-migrating.svg" width="80" alt="迁移"> | <img src="docs/pet/zh/xiaoye-alarmed.svg" width="80" alt="警觉"> |
 | 平台待命，底座与包绑定一致 | 后台选行业，预览后套用 | 核对租户 schema、权限与审计 | 受控切换，旧 schema 归档只读 | 拦截非法迁移与越权写回 |
 
-十二种表情：笑、欢乐、哭、沮丧、惊恐、愤怒、撒娇、卖萌、讨好、敲打、捂脸、吐舌头（`site/assets/img/zh/pet/expressions/`）。
+十二种表情：笑、欢乐、哭、沮丧、惊恐、愤怒、撒娇、卖萌、讨好、敲打、捂脸、吐舌头（`docs/pet/zh/expressions/`）。
 
 ## 适用行业
 
