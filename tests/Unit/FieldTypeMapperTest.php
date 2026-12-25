@@ -7,7 +7,6 @@ use InvalidArgumentException;
 use Tests\Support\AssertThrows;
 use Tests\TestCase;
 
-require_once __DIR__.'/../Support/AppAutoload.php';
 
 class FieldTypeMapperTest extends TestCase
 {

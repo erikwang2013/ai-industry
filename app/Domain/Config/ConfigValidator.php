@@ -96,7 +96,9 @@ final class ConfigValidator
             }
         }
 
-        foreach (['prefix', 'sequence_length', 'reset_period', 'checksum', 'dedupe'] as $required) {
+        // reset_period/checksum/dedupe are optional in pack manifests (PackManifestValidator), so
+        // B14 coding.* accepts the same shape and only validates them when present.
+        foreach (['prefix', 'sequence_length'] as $required) {
             if (! array_key_exists($required, $rule)) {
                 $this->fail($key, "Missing required coding field [{$required}].");
             }
@@ -115,15 +117,18 @@ final class ConfigValidator
             $this->fail($key, 'sequence_length must be an integer between 1 and 12.');
         }
 
-        if (! is_string($rule['reset_period']) || ! in_array($rule['reset_period'], self::RESET_PERIODS, true)) {
+        if (array_key_exists('reset_period', $rule)
+            && (! is_string($rule['reset_period']) || ! in_array($rule['reset_period'], self::RESET_PERIODS, true))) {
             $this->fail($key, 'reset_period must be one of: '.implode(', ', self::RESET_PERIODS).'.');
         }
 
-        if (! is_string($rule['checksum']) || ! in_array($rule['checksum'], self::CODING_CHECKSUMS, true)) {
+        if (array_key_exists('checksum', $rule)
+            && (! is_string($rule['checksum']) || ! in_array($rule['checksum'], self::CODING_CHECKSUMS, true))) {
             $this->fail($key, 'checksum must be one of: '.implode(', ', self::CODING_CHECKSUMS).'.');
         }
 
-        if (! is_string($rule['dedupe']) || ! in_array($rule['dedupe'], self::DEDUPE_POLICIES, true)) {
+        if (array_key_exists('dedupe', $rule)
+            && (! is_string($rule['dedupe']) || ! in_array($rule['dedupe'], self::DEDUPE_POLICIES, true))) {
             $this->fail($key, 'dedupe must be one of: '.implode(', ', self::DEDUPE_POLICIES).'.');
         }
 

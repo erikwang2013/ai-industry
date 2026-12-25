@@ -10,6 +10,7 @@ use App\Models\SysConfig;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\Yaml\Yaml;
 use Tests\TestCase;
 
 class ConfigServiceTest extends TestCase
@@ -142,6 +143,17 @@ class ConfigServiceTest extends TestCase
                 'checksum' => 'none',
                 'dedupe' => 'reuse',
             ]],
+            ['coding.outsourcing_no', [
+                'prefix' => 'OS',
+                'date_format' => 'ymd',
+                'sequence_length' => 4,
+                'reset_period' => 'day',
+                'dedupe' => 'reject',
+            ]],
+            ['coding.minimal_rule', [
+                'prefix' => 'X1',
+                'sequence_length' => 2,
+            ]],
             ['coding.manifest_aliases', [
                 'prefix' => 'M1',
                 'date_format' => 'Y-m-d',
@@ -196,6 +208,19 @@ class ConfigServiceTest extends TestCase
         }
     }
 
+    public function test_mold_pack_coding_rules_validate_cleanly(): void
+    {
+        $doc = Yaml::parseFile(base_path('packs/mold/coding_rules.yaml'));
+        $rules = $doc['coding_rules'] ?? [];
+
+        $this->assertNotEmpty($rules);
+
+        foreach ($rules as $rule) {
+            $this->service->validate('coding.'.$rule['key'], $rule);
+            $this->addToAssertionCount(1);
+        }
+    }
+
     public function test_validate_rejects_invalid_values_for_every_category(): void
     {
         $coding = $this->validCodingRule();
@@ -204,7 +229,6 @@ class ConfigServiceTest extends TestCase
         $invalid = [
             ['coding.mold_no', 'not-an-object'],
             ['coding.mold_no', []],
-            ['coding.mold_no', array_diff_key($coding, ['dedupe' => true])],
             ['coding.mold_no', array_diff_key($coding, ['prefix' => true])],
             ['coding.mold_no', [...$coding, 'unknown' => 1]],
             ['coding.mold_no', [...$coding, 'prefix' => '']],

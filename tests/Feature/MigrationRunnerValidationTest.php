@@ -15,7 +15,6 @@ use Tests\Support\AssertThrows;
 use Tests\TestCase;
 use Throwable;
 
-require_once __DIR__.'/../Support/AppAutoload.php';
 
 class MigrationRunnerValidationTest extends TestCase
 {
