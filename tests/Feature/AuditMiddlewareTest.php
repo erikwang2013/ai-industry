@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Audit\AuditContext;
 use App\Domain\Audit\OperationLogger;
 use App\Http\Middleware\AuditContextMiddleware;
+use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\RequestId;
 use App\Models\OperationLog;
 use App\Models\User;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Mockery\MockInterface;
 use RuntimeException;
+use Tests\Support\TestRouteAuthMiddleware;
+use Tests\Support\TestTenantContextMiddleware;
 use Tests\TestCase;
 
 class AuditMiddlewareTest extends TestCase
@@ -42,7 +45,25 @@ class AuditMiddlewareTest extends TestCase
         };
 
         Route::get('/_test/audit-context', fn () => response()->json($contextSnapshot()));
-        Route::get('/api/v1/_test/audit-context', fn () => response()->json($contextSnapshot()));
+        Route::middleware('api')
+            ->get('/api/v1/_test/audit-context', fn () => response()->json($contextSnapshot()));
+        Route::middleware(['api', TestRouteAuthMiddleware::class, TestTenantContextMiddleware::class])
+            ->get('/api/v1/_test/audit-pipeline', function () use ($contextSnapshot) {
+                $log = app(OperationLogger::class)->log(
+                    action: 'create',
+                    objectType: 'pipeline_probe',
+                    after: ['ok' => true],
+                );
+
+                return response()->json([
+                    'context' => $contextSnapshot(),
+                    'log_id' => $log->id,
+                ]);
+            });
+        Route::middleware(['api', TestRouteAuthMiddleware::class, TestTenantContextMiddleware::class])
+            ->get('/api/v1/_test/audit-pipeline-denied', function () {
+                abort(403, 'Pipeline denied');
+            });
         Route::get('/_test/denied', function () {
             abort(403, 'No module access');
         });
@@ -113,13 +134,15 @@ class AuditMiddlewareTest extends TestCase
 
     public function test_middleware_reads_pack_from_request_attributes_and_uses_valid_request_id(): void
     {
-        $middleware = $this->app->make(AuditContextMiddleware::class);
+        $transport = $this->app->make(AuditContextMiddleware::class);
+        $identity = $this->app->make(AuditIdentityMiddleware::class);
         $request = Request::create('/api/v1/_test/pack', 'GET');
         $request->attributes->set('pack_id', 'TEXT');
         $request->attributes->set('pack_version', '2.0.0');
+        $request->attributes->set('tenant_id', 9);
         $request->attributes->set(RequestId::ATTRIBUTE, 'attr-req-1');
 
-        $response = $middleware->handle($request, fn () => response('ok'));
+        $response = $transport->handle($request, fn () => $identity->handle($request, fn () => response('ok')));
 
         $this->assertSame(200, $response->getStatusCode());
 
@@ -127,7 +150,61 @@ class AuditMiddlewareTest extends TestCase
         $this->assertSame('attr-req-1', $context->requestId());
         $this->assertSame('TEXT', $context->packId());
         $this->assertSame('2.0.0', $context->packVersion());
+        $this->assertSame(9, $context->tenantId());
         $this->assertSame('api', $context->terminal());
+    }
+
+    public function test_route_auth_and_tenant_context_after_global_middleware_are_captured(): void
+    {
+        $response = $this->withHeaders([
+            'X-Request-Id' => 'pipeline-trace-1',
+            'X-Client' => 'h5',
+        ])->getJson('/api/v1/_test/audit-pipeline');
+
+        $response->assertOk()->assertHeader('X-Request-Id', 'pipeline-trace-1');
+        $response->assertJson([
+            'context' => [
+                'request_id' => 'pipeline-trace-1',
+                'actor_type' => 'human',
+                'actor_id' => 77,
+                'tenant_id' => 7,
+                'pack_id' => null,
+                'pack_version' => null,
+                'terminal' => 'h5',
+                'ip' => '127.0.0.1',
+                'source' => 'http',
+            ],
+        ]);
+
+        $logId = $response->json('log_id');
+        $this->assertIsInt($logId);
+        $log = OperationLog::query()->findOrFail($logId);
+        $this->assertSame('human', $log->actor_type);
+        $this->assertSame(77, $log->actor_id);
+        // TestTenantContextMiddleware runs after AuditIdentityMiddleware; logger resolves its attributes late.
+        $this->assertSame(9, $log->tenant_id);
+        $this->assertSame('MOLD', $log->pack_id);
+        $this->assertSame('1.2.0', $log->pack_version);
+        $this->assertSame('h5', $log->terminal);
+        $this->assertSame('pipeline-trace-1', $log->request_id);
+        $this->assertSame('127.0.0.1', $log->ip);
+        $this->assertSame('success', $log->result);
+
+        $this->flushHeaders();
+        $this->withHeaders(['X-Request-Id' => 'pipeline-deny-1'])
+            ->getJson('/api/v1/_test/audit-pipeline-denied')
+            ->assertForbidden()
+            ->assertHeader('X-Request-Id', 'pipeline-deny-1');
+
+        $denied = OperationLog::query()->where('request_id', 'pipeline-deny-1')->sole();
+        $this->assertSame('denied', $denied->result);
+        $this->assertSame('human', $denied->actor_type);
+        $this->assertSame(77, $denied->actor_id);
+        $this->assertSame(9, $denied->tenant_id);
+        $this->assertSame('MOLD', $denied->pack_id);
+        $this->assertSame('1.2.0', $denied->pack_version);
+        $this->assertSame('api', $denied->terminal);
+        $this->assertStringContainsString('Pipeline denied', (string) $denied->reason);
     }
 
     public function test_403_exception_response_writes_denied_audit_row(): void

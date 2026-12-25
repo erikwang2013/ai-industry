@@ -6,11 +6,19 @@ namespace App\Domain\Audit;
  * Request- or job-scoped audit identity used by OperationLogger.
  *
  * Defaults: actor_type=system and actor_id=null (unattributed), terminal=service
- * (non-HTTP callers; the HTTP middleware resolves pc/h5/service/api per request),
- * tenant_id=0 (platform-level per B12), pack/ip/request_id/source unset. HTTP
- * middleware upgrades actor to human when an authenticated user is present and
- * fills request_id, terminal, ip and pack metadata; queue/automation/AI callers
- * set their own actor_type, actor_id (or reason for AI) and tenant explicitly.
+ * (non-HTTP callers; HTTP middleware resolves pc/h5/service/api per request),
+ * tenant_id=0 (platform-level per B12), pack/ip/request_id/source unset.
+ *
+ * HTTP capture is split because global middleware runs before session/auth:
+ * AuditContextMiddleware captures transport fields (request_id, ip, terminal,
+ * source) early; AuditIdentityMiddleware runs in the web/api groups after auth
+ * and captures actor/tenant/pack. OperationLogger also resolves missing
+ * actor/tenant/pack late at log time from Auth, request attributes and shared
+ * Context, so TenantContext or other route middleware (Task 6) works regardless
+ * of ordering. Setters default to explicit=true (caller/service intent, wins
+ * over late resolution); AuditIdentityMiddleware captures with explicit=false
+ * so later TenantContext values can supersede its snapshot. Queue/automation/AI
+ * callers set actor_type, actor_id (or reason for AI) and tenant explicitly.
  */
 class AuditContext
 {
@@ -26,13 +34,19 @@ class AuditContext
 
     private ?int $actorId = null;
 
+    private bool $actorExplicit = false;
+
     private string $terminal = self::DEFAULT_TERMINAL;
 
     private int $tenantId = self::DEFAULT_TENANT_ID;
 
+    private bool $tenantExplicit = false;
+
     private ?string $packId = null;
 
     private ?string $packVersion = null;
+
+    private bool $packExplicit = false;
 
     private ?string $ip = null;
 
@@ -50,10 +64,11 @@ class AuditContext
         return $this->requestId;
     }
 
-    public function setActor(string $type, ?int $actorId = null): self
+    public function setActor(string $type, ?int $actorId = null, bool $explicit = true): self
     {
         $this->actorType = $type;
         $this->actorId = $actorId;
+        $this->actorExplicit = $explicit;
 
         return $this;
     }
@@ -68,6 +83,11 @@ class AuditContext
         return $this->actorId;
     }
 
+    public function hasExplicitActor(): bool
+    {
+        return $this->actorExplicit;
+    }
+
     public function setTerminal(string $terminal): self
     {
         $this->terminal = $terminal;
@@ -80,9 +100,10 @@ class AuditContext
         return $this->terminal;
     }
 
-    public function setTenantId(int $tenantId): self
+    public function setTenantId(int $tenantId, bool $explicit = true): self
     {
         $this->tenantId = $tenantId;
+        $this->tenantExplicit = $explicit;
 
         return $this;
     }
@@ -92,10 +113,16 @@ class AuditContext
         return $this->tenantId;
     }
 
-    public function setPack(?string $packId, ?string $packVersion = null): self
+    public function hasExplicitTenantId(): bool
+    {
+        return $this->tenantExplicit;
+    }
+
+    public function setPack(?string $packId, ?string $packVersion = null, bool $explicit = true): self
     {
         $this->packId = $packId;
         $this->packVersion = $packVersion;
+        $this->packExplicit = $explicit;
 
         return $this;
     }
@@ -108,6 +135,11 @@ class AuditContext
     public function packVersion(): ?string
     {
         return $this->packVersion;
+    }
+
+    public function hasExplicitPack(): bool
+    {
+        return $this->packExplicit;
     }
 
     public function setIp(?string $ip): self
@@ -142,10 +174,13 @@ class AuditContext
         $this->requestId = null;
         $this->actorType = self::DEFAULT_ACTOR_TYPE;
         $this->actorId = null;
+        $this->actorExplicit = false;
         $this->terminal = self::DEFAULT_TERMINAL;
         $this->tenantId = self::DEFAULT_TENANT_ID;
+        $this->tenantExplicit = false;
         $this->packId = null;
         $this->packVersion = null;
+        $this->packExplicit = false;
         $this->ip = null;
         $this->source = null;
     }

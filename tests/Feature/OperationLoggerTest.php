@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -129,6 +130,7 @@ class OperationLoggerTest extends TestCase
     {
         $user = User::factory()->make(['name' => 'Audit User']);
         $user->forceFill(['id' => 77]);
+        $user->setAttribute('tenant_id', 12);
         $this->actingAs($user);
 
         $logger = $this->app->make(OperationLogger::class);
@@ -137,6 +139,7 @@ class OperationLoggerTest extends TestCase
 
         $this->assertSame('human', $human->actor_type);
         $this->assertSame(77, $human->actor_id);
+        $this->assertSame(12, $human->tenant_id);
         $this->assertSame('export', $human->action);
 
         $ai = $logger->log(
@@ -148,6 +151,7 @@ class OperationLoggerTest extends TestCase
 
         $this->assertSame('ai_agent', $ai->actor_type);
         $this->assertNull($ai->actor_id);
+        $this->assertSame(12, $ai->tenant_id);
         $this->assertSame('read_sensitive', $ai->action);
         $this->assertSame('agent:run-12', $ai->reason);
 
@@ -156,6 +160,52 @@ class OperationLoggerTest extends TestCase
 
         $this->assertSame('automation', $automation->actor_type);
         $this->assertNull($automation->actor_id);
+        $this->assertSame(12, $automation->tenant_id);
+    }
+
+    public function test_late_resolution_prefers_request_context_then_preserves_explicit_context_and_overrides(): void
+    {
+        $user = User::factory()->make(['name' => 'Audit User']);
+        $user->forceFill(['id' => 77]);
+        $user->setAttribute('tenant_id', 7);
+        $this->actingAs($user);
+
+        Context::add([
+            'tenant_id' => 8,
+            'pack_id' => 'TEXT',
+            'pack_version' => '2.0.0',
+        ]);
+
+        $logger = $this->app->make(OperationLogger::class);
+        $context = $this->app->make(AuditContext::class);
+
+        $late = $logger->log('create', 'mold_project', '1')->refresh();
+        $this->assertSame('human', $late->actor_type);
+        $this->assertSame(77, $late->actor_id);
+        $this->assertSame(8, $late->tenant_id);
+        $this->assertSame('TEXT', $late->pack_id);
+        $this->assertSame('2.0.0', $late->pack_version);
+
+        $context->setTenantId(0)->setPack('CUSTOM', '9.9.9');
+        $explicit = $logger->log('create', 'mold_project', '2')->refresh();
+        $this->assertSame('human', $explicit->actor_type);
+        $this->assertSame(77, $explicit->actor_id);
+        $this->assertSame(0, $explicit->tenant_id);
+        $this->assertSame('CUSTOM', $explicit->pack_id);
+        $this->assertSame('9.9.9', $explicit->pack_version);
+
+        $overridden = $logger->log('create', 'mold_project', '3', overrides: [
+            'tenant_id' => 5,
+            'pack_id' => 'OVERRIDE',
+            'pack_version' => null,
+            'actor_type' => 'automation',
+            'actor_id' => null,
+        ])->refresh();
+        $this->assertSame('automation', $overridden->actor_type);
+        $this->assertNull($overridden->actor_id);
+        $this->assertSame(5, $overridden->tenant_id);
+        $this->assertSame('OVERRIDE', $overridden->pack_id);
+        $this->assertNull($overridden->pack_version);
     }
 
     public function test_redacts_sensitive_before_and_after_values_recursively(): void

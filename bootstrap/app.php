@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\AuditContextMiddleware;
+use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\DenialAuditMiddleware;
 use App\Http\Middleware\RequestId;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -26,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestId::class);
         $middleware->append([AuditContextMiddleware::class, DenialAuditMiddleware::class]);
+        $middleware->web(append: [AuditIdentityMiddleware::class]);
+        $middleware->api(append: [AuditIdentityMiddleware::class]);
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, AuditIdentityMiddleware::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

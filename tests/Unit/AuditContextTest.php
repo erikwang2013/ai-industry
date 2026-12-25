@@ -20,6 +20,9 @@ class AuditContextTest extends TestCase
         $this->assertNull($context->packVersion());
         $this->assertNull($context->ip());
         $this->assertNull($context->source());
+        $this->assertFalse($context->hasExplicitActor());
+        $this->assertFalse($context->hasExplicitTenantId());
+        $this->assertFalse($context->hasExplicitPack());
 
         $context->setRequestId('req-1')
             ->setActor('ai_agent', null)
@@ -38,6 +41,9 @@ class AuditContextTest extends TestCase
         $this->assertSame('1.2.0', $context->packVersion());
         $this->assertSame('10.0.0.5', $context->ip());
         $this->assertSame('queue', $context->source());
+        $this->assertTrue($context->hasExplicitActor());
+        $this->assertTrue($context->hasExplicitTenantId());
+        $this->assertTrue($context->hasExplicitPack());
 
         $context->reset();
 
@@ -50,6 +56,27 @@ class AuditContextTest extends TestCase
         $this->assertNull($context->packVersion());
         $this->assertNull($context->ip());
         $this->assertNull($context->source());
+        $this->assertFalse($context->hasExplicitActor());
+        $this->assertFalse($context->hasExplicitTenantId());
+        $this->assertFalse($context->hasExplicitPack());
+    }
+
+    public function test_non_explicit_capture_stores_values_without_marking_caller_intent(): void
+    {
+        $context = $this->app->make(AuditContext::class);
+
+        $context->setActor('human', 77, explicit: false)
+            ->setTenantId(7, explicit: false)
+            ->setPack('MOLD', '1.2.0', explicit: false);
+
+        $this->assertSame('human', $context->actorType());
+        $this->assertSame(77, $context->actorId());
+        $this->assertSame(7, $context->tenantId());
+        $this->assertSame('MOLD', $context->packId());
+        $this->assertSame('1.2.0', $context->packVersion());
+        $this->assertFalse($context->hasExplicitActor());
+        $this->assertFalse($context->hasExplicitTenantId());
+        $this->assertFalse($context->hasExplicitPack());
     }
 
     public function test_context_is_a_scoped_singleton(): void
