@@ -4,6 +4,8 @@
 >
 > 在线站点：[中文](https://package.erik.xyz/ai-industry/) · [English](https://package.erik.xyz/ai-industry/en/)
 
+简体中文 | [English](README.en.md)
+
 ## 简介
 
 本仓库为**方案 B（自建版）**的规划与设计仓库，对应多平台版 `../ai-industry-saas`（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限、Agent 工具网关全部自建，形成独立可控的业务系统。
