@@ -120,6 +120,60 @@ Seven launch packs, each independently enabled:
 
 More industries (hardware, packaging, medical devices, apparel, etc.) can be added following the industry pack specification.
 
+## Installation and Usage
+
+### Requirements
+
+- PHP 8.5 (with `pdo_pgsql`) and Composer
+- PostgreSQL 16
+- Docker Engine + Compose v2 (recommended)
+- Object storage: [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible)
+
+### Start with Docker Compose (recommended)
+
+1. Prepare environment variables (never commit `.env`):
+
+```bash
+cp .env.example .env
+sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+# fill in OSS_ACCESS_KEY_ID and OSS_SECRET_ACCESS_KEY in .env
+```
+
+2. Build and start nginx, app, worker, scheduler, postgres and oss:
+
+```bash
+docker compose up -d --build
+curl -fsS http://127.0.0.1:8000/healthz
+```
+
+The first build compiles oss (about 10 minutes). After startup, follow [docker/README.md](docker/README.md) to initialize the oss admin password, S3 keys and bucket; to use MinIO instead, set `OBJECT_STORAGE_DISK=minio` and `MINIO_*` with no code changes. Run container commands via `docker compose exec app php artisan ...`.
+
+### Run Locally
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# prepare the PostgreSQL database per .env (defaults: ai_industry / ai_industry)
+php artisan migrate --force
+php artisan serve --host=127.0.0.1 --port=8000
+curl -fsS http://127.0.0.1:8000/healthz
+```
+
+For local development, run `php artisan queue:work` and `php artisan schedule:work` in separate terminals.
+
+### Common Commands
+
+| Command | Purpose |
+|---------|---------|
+| `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.pack_registry` |
+| `php artisan test` | Run the test suite (same as `composer test`) |
+| `composer analyse` / `composer lint` | PHPStan static analysis and Pint style check |
+| `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
+
+> Currently in the P1 foundation stage: the application skeleton, core schema, audit, tenant isolation and pack validate/publish CLI are available; the admin panel and business modules are delivered incrementally per the development task plan on the `dev` branch.
+
 ## Documentation
 
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs

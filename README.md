@@ -118,6 +118,60 @@
 
 后续可按行业包规范扩展更多行业（如五金、包装、医疗器械、服装等）。
 
+## 安装与使用
+
+### 环境要求
+
+- PHP 8.5（启用 `pdo_pgsql`）与 Composer
+- PostgreSQL 16
+- Docker Engine + Compose v2（推荐）
+- 对象存储：[oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容）
+
+### Docker Compose 启动（推荐）
+
+1. 准备环境变量（`.env` 不要提交）：
+
+```bash
+cp .env.example .env
+sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+# 在 .env 中填写 OSS_ACCESS_KEY_ID、OSS_SECRET_ACCESS_KEY
+```
+
+2. 构建并启动 nginx、app、worker、scheduler、postgres 与 oss：
+
+```bash
+docker compose up -d --build
+curl -fsS http://127.0.0.1:8000/healthz
+```
+
+首次构建会编译 oss（约 10 分钟）。启动后按 [docker/README.md](docker/README.md) 初始化 oss 管理员密码、S3 密钥与 bucket；改用 MinIO 时设置 `OBJECT_STORAGE_DISK=minio` 与 `MINIO_*` 即可，无需改动代码。容器内命令通过 `docker compose exec app php artisan ...` 执行。
+
+### 本地运行
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+# 按 .env 准备 PostgreSQL 数据库（默认 ai_industry / ai_industry）
+php artisan migrate --force
+php artisan serve --host=127.0.0.1 --port=8000
+curl -fsS http://127.0.0.1:8000/healthz
+```
+
+本地可另开终端运行 `php artisan queue:work` 与 `php artisan schedule:work`。
+
+### 常用命令
+
+| 命令 | 说明 |
+|------|------|
+| `php artisan pack:validate MOLD` | 校验行业包清单与引用文件 |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.pack_registry` |
+| `php artisan test` | 运行测试套件（与 `composer test` 等价） |
+| `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
+| `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
+
+> 当前处于 P1 基础平台阶段：应用骨架、core schema、审计、租户隔离与行业包校验/发布 CLI 已可用；管理端与业务模块按 `dev` 分支的开发任务规划逐步落地。
+
 ## 文档
 
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`：首批 7 个行业包完整配置
