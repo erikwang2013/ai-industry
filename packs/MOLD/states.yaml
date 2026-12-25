@@ -5,8 +5,9 @@
 #   forms/automations，故省略 trigger（避免引用不存在的 F#/A#），以 doc_form/doc_automation 标注文档来源，
 #   P2 补齐 forms/automations 后改为 trigger: form:F# / automation:A#。
 # - 子单据（设计任务/采购单/外发记录等）取消/作废为 record_status 逻辑删除，不是项目主状态迁移。
-# - F18 恢复/重开：文档为“回原状态或设计中”，静态状态机不保存历史状态，统一回到 designing；
-#   原状态恢复与解冻更正由服务层/表单在后续阶段实现，解冻后是否保留暂停前状态见报告解释。
+# - F18 恢复/重开（paused/terminated）与归档解冻后重开（completed）：文档为“回原状态或设计中”，
+#   静态状态机不保存历史状态，均统一回到 designing；原状态恢复及不重开的原地解冻/更正（J14）
+#   无法用静态状态迁移表达，留服务层/表单在后续阶段实现，见报告解释。
 # - 齐套校验（A8 前置）、装配完成标记（A17 前置）等跨实体条件不在 GuardExpressionValidator 能力内，
 #   由服务层/自动化守卫实现；此处 guard 仅表达本项目字段前提。
 main_entity: mold_project
@@ -111,6 +112,18 @@ transitions:
     to: designing
     requires_approval: true
     actions:
+      - notify:initiator
+    doc_form: F18
+    doc_automation: A13
+  # F18/A13：归档解冻并重开已完成项目（F18 归档解冻/重开/更正，J14 交付冻结/解冻用 F18 + 审计）
+  - code: reopen_project
+    from: [completed]
+    to: designing
+    requires_approval: true
+    guard: "is_frozen == true"
+    actions:
+      - unfreeze:mold_project
+      - record:unfreeze_record
       - notify:initiator
     doc_form: F18
     doc_automation: A13

@@ -160,6 +160,10 @@ entities:
         columns: [assignee_id, plan_finish]
       - name: idx_design_task_project
         columns: [project_id]
+    # PY10 拆单业务唯一键：模号 + 任务类型（F2 拆分 DFM/3D/2D/定料单，防重复任务）
+    unique_keys:
+      - columns: [project_id, task_type]
+    business_keys: [project_id, task_type]
 
   # D3 采购单表：按模胚/热流道/钢料/配件拆单；供应商关联 B17
   - key: purchase_order

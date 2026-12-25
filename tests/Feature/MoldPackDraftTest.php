@@ -83,7 +83,7 @@ class MoldPackDraftTest extends TestCase
         $this->assertCount(13, $manifest->dictionaries());
         $this->assertCount(5, $manifest->codingRules());
         $this->assertCount(8, $this->statesByCode($manifest));
-        $this->assertCount(8, $this->transitionsByCode($manifest));
+        $this->assertCount(9, $this->transitionsByCode($manifest));
         $this->assertSame([], $manifest->roles());
         $this->assertSame([], $manifest->forms());
         $this->assertSame([], $manifest->automations());
@@ -244,11 +244,14 @@ class MoldPackDraftTest extends TestCase
         $this->assertSame(['mold_no'], $this->stringList($d1['business_keys'] ?? null));
 
         // D2 设计任务
-        $d2Fields = $this->fieldsByKey($entities['D2']);
+        $d2 = $entities['D2'];
+        $d2Fields = $this->fieldsByKey($d2);
         $this->assertFieldAttributes($d2Fields['task_type'], ['type' => 'enum', 'dictionary' => 'MOLD.design_task_type', 'required' => true], 'D2.task_type');
         $this->assertFieldAttributes($d2Fields['plan_finish'], ['type' => 'datetime', 'required' => true], 'D2.plan_finish');
         $this->assertFieldAttributes($d2Fields['attachments'], ['type' => 'attachment'], 'D2.attachments');
-        $this->assertArrayHasKey('plan_finish_gte_plan_start', $this->validationExpressions($entities['D2']));
+        $this->assertArrayHasKey('plan_finish_gte_plan_start', $this->validationExpressions($d2));
+        $this->assertSame([['project_id', 'task_type']], $this->uniqueKeys($d2));
+        $this->assertSame(['project_id', 'task_type'], $this->stringList($d2['business_keys'] ?? null));
 
         // D3 采购单
         $d3 = $entities['D3'];
@@ -513,6 +516,7 @@ class MoldPackDraftTest extends TestCase
             'pause_project',
             'terminate_project',
             'resume_project',
+            'reopen_project',
         ], array_keys($transitions));
 
         $chain = [
@@ -553,6 +557,18 @@ class MoldPackDraftTest extends TestCase
         $this->assertSame('F18', $resume['doc_form'] ?? null);
         $this->assertSame(['notify:initiator'], $this->stringList($resume['actions'] ?? null));
 
+        $reopen = $transitions['reopen_project'];
+        $this->assertSame(['completed'], $this->stringList($reopen['from'] ?? null));
+        $this->assertSame('designing', $reopen['to'] ?? null);
+        $this->assertTrue($reopen['requires_approval'] ?? null);
+        $this->assertSame('is_frozen == true', $reopen['guard'] ?? null);
+        $this->assertSame('A13', $reopen['doc_automation'] ?? null);
+        $this->assertSame('F18', $reopen['doc_form'] ?? null);
+        $this->assertSame(
+            ['unfreeze:mold_project', 'record:unfreeze_record', 'notify:initiator'],
+            $this->stringList($reopen['actions'] ?? null),
+        );
+
         $builtinGuards = $this->stringList(config('pack.builtin_guards'));
 
         foreach ($transitions as $code => $transition) {
@@ -580,11 +596,21 @@ class MoldPackDraftTest extends TestCase
             foreach ($this->stringList($transition['from'] ?? null) as $from) {
                 $this->assertArrayHasKey($from, $states, $code);
 
-                if ($code !== 'resume_project') {
+                if (! in_array($code, ['resume_project', 'reopen_project'], true)) {
                     $this->assertNotSame(true, $states[$from]['is_terminal'] ?? false, "{$code} must not leave terminal state {$from}");
                 }
             }
         }
+
+        $terminalExits = [];
+        foreach ($transitions as $code => $transition) {
+            foreach ($this->stringList($transition['from'] ?? null) as $from) {
+                if (($states[$from]['is_terminal'] ?? false) === true) {
+                    $terminalExits[] = $code;
+                }
+            }
+        }
+        $this->assertSame(['resume_project', 'reopen_project'], array_values(array_unique($terminalExits)));
 
         $this->assertSame(
             'not_frozen and production_mode in (\'internal\', \'outsourced\')',
