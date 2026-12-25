@@ -21,15 +21,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Schema Administration Connection
+    | Schema Administration Connection and Runtime Role
     |--------------------------------------------------------------------------
     |
     | Named connection used by SchemaManager for schema DDL (create/rename/drop/
-    | grant). Null falls back to the default connection.
+    | grant). Null falls back to the default connection. The optional runtime
+    | role receives active-tenant DML privileges; enforcing archive read-only
+    | for the application role requires a runtime role separate from the
+    | DDL/admin connection role (set both in production).
     |
     */
 
     'schema_admin_connection' => env('DB_SCHEMA_ADMIN_CONNECTION'),
+
+    'schema_runtime_role' => env('DB_SCHEMA_RUNTIME_ROLE'),
 
     /*
     |--------------------------------------------------------------------------

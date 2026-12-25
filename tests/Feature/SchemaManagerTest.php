@@ -337,6 +337,44 @@ class SchemaManagerTest extends TestCase
         $this->assertThrowsAndReturn(InvalidArgumentException::class, fn () => $this->manager->grantReadOnly($schema, 'Bad Role'));
     }
 
+    public function test_grant_read_only_hardens_existing_unsafe_role_and_sets_default_privileges(): void
+    {
+        $schema = $this->manager->createTenantSchema(5011);
+        $this->createProbeTable($schema);
+
+        DB::statement(
+            'create role "archive_reader" login superuser bypassrls createdb createrole replication'
+        );
+
+        $this->manager->grantReadOnly($schema);
+
+        $role = DB::selectOne(
+            'select rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls
+             from pg_catalog.pg_roles where rolname = ?',
+            ['archive_reader'],
+        );
+        $this->assertNotNull($role);
+        $this->assertFalse((bool) $role->rolcanlogin);
+        $this->assertFalse((bool) $role->rolsuper);
+        $this->assertFalse((bool) $role->rolcreatedb);
+        $this->assertFalse((bool) $role->rolcreaterole);
+        $this->assertFalse((bool) $role->rolreplication);
+        $this->assertFalse((bool) $role->rolbypassrls);
+
+        $this->createProbeTable($schema, 'future_items');
+        $privileges = $this->tablePrivileges('archive_reader', $schema.'.future_items');
+        $this->assertSame(1, $privileges['SELECT']);
+        $this->assertSame(0, $privileges['INSERT']);
+        $this->assertSame(0, $privileges['UPDATE']);
+        $this->assertSame(0, $privileges['DELETE']);
+    }
+
+    public function test_default_owner_fallback_does_not_claim_archive_read_only_is_enforced(): void
+    {
+        $this->assertFalse($this->manager->archiveReadOnlyEnforced());
+        $this->assertNull(config('database.schema_runtime_role'));
+    }
+
     /**
      * @return array{SELECT: int, INSERT: int, UPDATE: int, DELETE: int, TRUNCATE: int}
      */

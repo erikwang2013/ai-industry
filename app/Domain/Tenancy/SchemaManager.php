@@ -7,6 +7,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Database\Connection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -20,6 +21,16 @@ use RuntimeException;
  * the configured schema admin connection (database.schema_admin_connection,
  * default connection when unset). core, public, pg_* and information_schema
  * are refused by every managed-schema operation.
+ *
+ * Archive read-only enforcement (design T-ENG-11) relies on role separation:
+ * the DDL/admin connection role owns schemas, while database.schema_runtime_role
+ * (a non-owner, non-SUPERUSER/BYPASSRLS role, not a member of the owner) is
+ * granted DML on active tenant schemas and only USAGE+SELECT after rename.
+ * When no runtime role is configured (local default-connection fallback), the
+ * application/owner role keeps owner privileges over archived schemas, so only
+ * archive_reader is read-only; production requires both DB_SCHEMA_ADMIN_CONNECTION
+ * and DB_SCHEMA_RUNTIME_ROLE (renameTenantSchema refuses to archive in production
+ * without a configured runtime role).
  */
 class SchemaManager
 {
@@ -36,14 +47,26 @@ class SchemaManager
 
     private readonly ?string $adminConnection;
 
-    public function __construct(?string $adminConnection = null)
+    private readonly ?string $runtimeRole;
+
+    public function __construct(?string $adminConnection = null, ?string $runtimeRole = null)
     {
         if ($adminConnection === null) {
             $configured = config('database.schema_admin_connection');
             $adminConnection = is_string($configured) && $configured !== '' ? $configured : null;
         }
 
+        if ($runtimeRole === null) {
+            $configured = config('database.schema_runtime_role');
+            $runtimeRole = is_string($configured) && $configured !== '' ? $configured : null;
+        }
+
+        if ($runtimeRole !== null) {
+            self::assertIdentifier($runtimeRole, 'runtime role');
+        }
+
         $this->adminConnection = $adminConnection;
+        $this->runtimeRole = $runtimeRole;
     }
 
     public static function isValidIdentifier(string $identifier): bool
@@ -156,8 +179,32 @@ class SchemaManager
     }
 
     /**
+     * True only when a separate admin connection and a runtime role are
+     * configured and verifiably separated from the owner. False in the
+     * default-connection fallback, where the schema owner (the app role) can
+     * still write archived tables.
+     */
+    public function archiveReadOnlyEnforced(): bool
+    {
+        if ($this->runtimeRole === null || $this->adminConnection === null) {
+            return false;
+        }
+
+        try {
+            $connection = $this->admin();
+            $this->assertRuntimeRoleSeparate($connection, $this->runtimeRole, $this->currentUser($connection));
+
+            return true;
+        } catch (RuntimeException) {
+            return false;
+        }
+    }
+
+    /**
      * Creates tenant_<id> on the admin connection. Fails if the schema already
      * exists (the installer is responsible for cleaning empty leftovers first).
+     * With a configured runtime role, grants active-tenant DML (tables/sequences,
+     * including defaults for future owner DDL) to that role and revokes PUBLIC.
      */
     public function createTenantSchema(int $tenantId): string
     {
@@ -168,14 +215,26 @@ class SchemaManager
         }
 
         $connection = $this->admin();
+        $runtimeRole = $this->runtimeRole;
+
+        if ($runtimeRole !== null) {
+            $this->assertRuntimeRoleSeparate($connection, $runtimeRole, $this->currentUser($connection));
+        }
+
         $connection->statement('create schema '.$this->quote($schema, $connection));
+
+        if ($runtimeRole !== null) {
+            $this->grantActivePrivileges($connection, $schema, $this->schemaOwner($connection, $schema), $runtimeRole);
+        }
 
         return $schema;
     }
 
     /**
      * Renames tenant_<id> to its archive schema; the target must belong to the
-     * same tenant and match archive_<id>_<UTC timestamp>.
+     * same tenant and match archive_<id>_<UTC timestamp>. With a runtime role
+     * configured, runtime write privileges (and defaults) are revoked so only
+     * USAGE+SELECT remain; archive_reader is granted read-only as well.
      */
     public function renameTenantSchema(int $tenantId, string $archiveSchema): void
     {
@@ -197,9 +256,35 @@ class SchemaManager
         }
 
         $connection = $this->admin();
+        $owner = $this->schemaOwner($connection, $source);
+        $runtimeRole = $this->runtimeRole;
+
+        if ($runtimeRole !== null && $this->adminConnection !== null) {
+            $this->assertRuntimeRoleSeparate($connection, $runtimeRole, $owner);
+        } elseif (config('app.env') === 'production') {
+            throw new RuntimeException(
+                'DB_SCHEMA_ADMIN_CONNECTION and DB_SCHEMA_RUNTIME_ROLE must be configured with a separate '
+                .'non-owner runtime role in production so archive schemas are read-only for the application role.'
+            );
+        }
+
         $connection->statement(
             'alter schema '.$this->quote($source, $connection).' rename to '.$this->quote($archiveSchema, $connection)
         );
+
+        if ($runtimeRole !== null) {
+            $this->restrictArchivePrivileges($connection, $archiveSchema, $owner, $runtimeRole);
+        }
+
+        $this->grantReadOnly($archiveSchema);
+
+        if ($runtimeRole === null || $this->adminConnection === null) {
+            Log::warning(
+                "Archive schema [{$archiveSchema}] is read-only only for archive_reader; the default "
+                .'schema owner/application role can still write. Configure DB_SCHEMA_ADMIN_CONNECTION and '
+                .'DB_SCHEMA_RUNTIME_ROLE with a non-owner runtime role.'
+            );
+        }
     }
 
     /**
@@ -265,7 +350,10 @@ class SchemaManager
 
     /**
      * Grants USAGE + SELECT only to the archive_reader role (creating a NOLOGIN
-     * role when absent) and revokes existing write privileges. Idempotent.
+     * role when absent) and revokes existing write privileges. An existing role
+     * with unsafe attributes is altered to NOLOGIN/NOSUPERUSER/... or rejected
+     * by PostgreSQL if the admin connection cannot change those attributes.
+     * Default privileges for the schema owner are set to SELECT-only too. Idempotent.
      */
     public function grantReadOnly(string $schema, string $role = 'archive_reader'): void
     {
@@ -278,22 +366,63 @@ class SchemaManager
             throw new RuntimeException("Schema [{$schema}] does not exist.");
         }
 
+        $owner = $this->schemaOwner($connection, $schema);
         $quotedSchema = $this->quote($schema, $connection);
         $quotedRole = $this->quote($role, $connection);
+        $quotedOwner = $this->quote($owner, $connection);
 
-        $exists = $connection->selectOne('select 1 from pg_catalog.pg_roles where rolname = ?', [$role]);
+        $existing = $connection->selectOne(
+            'select rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication, rolbypassrls
+             from pg_catalog.pg_roles where rolname = ?',
+            [$role],
+        );
 
-        if ($exists === null) {
+        if ($existing === null) {
             $connection->statement(
                 'create role '.$quotedRole.' nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls'
             );
+        } else {
+            $hardening = [];
+
+            foreach ([
+                'rolcanlogin' => 'nologin',
+                'rolsuper' => 'nosuperuser',
+                'rolcreatedb' => 'nocreatedb',
+                'rolcreaterole' => 'nocreaterole',
+                'rolreplication' => 'noreplication',
+                'rolbypassrls' => 'nobypassrls',
+            ] as $attribute => $clause) {
+                if ((bool) ($existing->{$attribute} ?? false)) {
+                    $hardening[] = $clause;
+                }
+            }
+
+            if ($hardening !== []) {
+                $connection->statement('alter role '.$quotedRole.' '.implode(' ', $hardening));
+            }
         }
 
+        $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on schema '.$quotedSchema.' from public');
         $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from '.$quotedRole);
         $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from '.$quotedRole);
         $connection->statement('revoke all on schema '.$quotedSchema.' from '.$quotedRole);
         $connection->statement('grant usage on schema '.$quotedSchema.' to '.$quotedRole);
         $connection->statement('grant select on all tables in schema '.$quotedSchema.' to '.$quotedRole);
+
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on tables from '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on sequences from '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' grant select on tables to '.$quotedRole
+        );
     }
 
     /**
@@ -321,6 +450,133 @@ class SchemaManager
         }
 
         return $tables;
+    }
+
+    private function grantActivePrivileges(Connection $connection, string $schema, string $owner, string $runtimeRole): void
+    {
+        $quotedSchema = $this->quote($schema, $connection);
+        $quotedRole = $this->quote($runtimeRole, $connection);
+        $quotedOwner = $this->quote($owner, $connection);
+
+        $connection->statement('revoke all on schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from public');
+
+        $connection->statement('grant usage on schema '.$quotedSchema.' to '.$quotedRole);
+        $connection->statement(
+            'grant select, insert, update, delete on all tables in schema '.$quotedSchema.' to '.$quotedRole
+        );
+        $connection->statement(
+            'grant usage, select on all sequences in schema '.$quotedSchema.' to '.$quotedRole
+        );
+
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' grant select, insert, update, delete on tables to '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' grant usage, select on sequences to '.$quotedRole
+        );
+    }
+
+    private function restrictArchivePrivileges(
+        Connection $connection,
+        string $schema,
+        string $owner,
+        string $runtimeRole,
+    ): void {
+        $quotedSchema = $this->quote($schema, $connection);
+        $quotedRole = $this->quote($runtimeRole, $connection);
+        $quotedOwner = $this->quote($owner, $connection);
+
+        $connection->statement('revoke all on schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from public');
+        $connection->statement('revoke all on schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement('grant usage on schema '.$quotedSchema.' to '.$quotedRole);
+        $connection->statement('grant select on all tables in schema '.$quotedSchema.' to '.$quotedRole);
+
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on tables from '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on sequences from '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' grant select on tables to '.$quotedRole
+        );
+    }
+
+    private function assertRuntimeRoleSeparate(Connection $connection, string $runtimeRole, string $owner): void
+    {
+        if ($runtimeRole === $owner) {
+            throw new RuntimeException(
+                "Runtime role [{$runtimeRole}] must be separate from the schema admin/owner role [{$owner}] "
+                .'to enforce archive read-only.'
+            );
+        }
+
+        $role = $connection->selectOne(
+            'select rolsuper, rolbypassrls from pg_catalog.pg_roles where rolname = ?',
+            [$runtimeRole],
+        );
+
+        if ($role === null) {
+            throw new RuntimeException("Runtime role [{$runtimeRole}] does not exist.");
+        }
+
+        if ((bool) ($role->rolsuper ?? false) || (bool) ($role->rolbypassrls ?? false)) {
+            throw new RuntimeException(
+                "Runtime role [{$runtimeRole}] must not be SUPERUSER or BYPASSRLS to enforce archive read-only."
+            );
+        }
+
+        if ($this->roleIsMemberOf($connection, $runtimeRole, $owner)) {
+            throw new RuntimeException(
+                "Runtime role [{$runtimeRole}] must not be a member of schema admin/owner role [{$owner}] "
+                .'to enforce archive read-only.'
+            );
+        }
+    }
+
+    private function roleIsMemberOf(Connection $connection, string $role, string $owner): bool
+    {
+        $row = $connection->selectOne('select pg_has_role(?, ?, ?) as is_member', [$role, $owner, 'MEMBER']);
+
+        return is_object($row) && (bool) ($row->is_member ?? false);
+    }
+
+    private function currentUser(Connection $connection): string
+    {
+        $row = $connection->selectOne('select current_user as name');
+        $name = is_object($row) ? ($row->name ?? null) : null;
+
+        if (! is_string($name) || $name === '') {
+            throw new RuntimeException('Unable to resolve current PostgreSQL user.');
+        }
+
+        return $name;
+    }
+
+    private function schemaOwner(Connection $connection, string $schema): string
+    {
+        $row = $connection->selectOne(
+            'select pg_get_userbyid(n.nspowner) as owner from pg_catalog.pg_namespace n where n.nspname = ?',
+            [$schema],
+        );
+        $owner = is_object($row) ? ($row->owner ?? null) : null;
+
+        if (! is_string($owner) || $owner === '') {
+            throw new RuntimeException("Unable to resolve owner of schema [{$schema}].");
+        }
+
+        return $owner;
     }
 
     private function admin(): Connection

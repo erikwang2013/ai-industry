@@ -32,7 +32,9 @@ use Symfony\Component\HttpFoundation\Response;
  * On success it sets TenantContext, request attributes and shared Context
  * keys tenant_id, pack_id and pack_version (from the active
  * TenantPackBinding) so AuditIdentityMiddleware / OperationLogger late
- * resolution captures them.
+ * resolution captures them. Terminated and missing tenants also publish the
+ * requested tenant_id so DenialAuditMiddleware attributes the denied row to
+ * the targeted tenant (including platform-admin requests for unknown ids).
  */
 class TenantContextMiddleware
 {
@@ -72,6 +74,9 @@ class TenantContextMiddleware
                 TenantTerminatedException::HTTP_STATUS,
             );
         } catch (TenantNotFoundException) {
+            // Attribute denial audit to the requested tenant, not the platform admin's own tenant.
+            $this->publishTenant($request, $tenantId, null);
+
             return $this->error(
                 $request,
                 TenantNotFoundException::ERROR_CODE,

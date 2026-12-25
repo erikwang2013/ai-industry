@@ -252,6 +252,36 @@ class TenantContextMiddlewareTest extends TestCase
                 'message' => 'Tenant not found.',
                 'request_id' => 'missing-tenant-1',
             ]);
+
+        $log = OperationLog::query()->where('request_id', 'missing-tenant-1')->sole();
+        $this->assertSame('denied', $log->result);
+        $this->assertSame(999999, $log->tenant_id);
+        $this->assertSame(25, $log->actor_id);
+    }
+
+    public function test_platform_admin_missing_target_tenant_is_recorded_as_denied_for_requested_tenant(): void
+    {
+        $adminTenant = $this->makeTenant('active');
+        $this->actingAs(new TenantAuthenticatable(33, $adminTenant->id));
+
+        $this->withHeaders([
+            'X-Request-Id' => 'missing-platform-tenant-1',
+            'X-Test-Tenant' => '999999',
+        ])->getJson('/api/v1/_test/tenant-platform-admin')
+            ->assertStatus(403)
+            ->assertHeader('X-Request-Id', 'missing-platform-tenant-1')
+            ->assertJson([
+                'code' => 'TENANT_NOT_FOUND',
+                'message' => 'Tenant not found.',
+                'request_id' => 'missing-platform-tenant-1',
+            ]);
+
+        $log = OperationLog::query()->where('request_id', 'missing-platform-tenant-1')->sole();
+        $this->assertSame('denied', $log->result);
+        $this->assertSame(999999, $log->tenant_id);
+        $this->assertSame('human', $log->actor_type);
+        $this->assertSame(33, $log->actor_id);
+        $this->assertStringContainsString('403', (string) $log->reason);
     }
 
     public function test_unauthenticated_and_tenantless_requests_pass_through_without_db_queries(): void
