@@ -7,9 +7,11 @@ use App\Models\SysRole;
 use App\Models\SysTenant;
 use App\Models\SysUser;
 use App\Models\SysUserPasswordHistory;
+use Erikwang2013\Security\SecurityGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\PersonalAccessToken;
+use Throwable;
 
 /**
  * H5/API account authentication: login with tenant resolution, lockout after
@@ -107,7 +109,7 @@ class AuthService
 
         $expiresAt = now()->addMinutes($this->tokenExpiryMinutes());
 
-        return DB::transaction(function () use ($user, $tenant, $ip, $terminal, $expiresAt): array {
+        $result = DB::transaction(function () use ($user, $tenant, $ip, $terminal, $expiresAt): array {
             $user->failed_attempts = 0;
             $user->locked_until = null;
             $user->last_login_at = now();
@@ -135,6 +137,14 @@ class AuthService
                 'user' => $this->userPayload($user, $tenant),
             ];
         });
+
+        try {
+            SecurityGuard::recordLogin((string) $user->id, $ip);
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return $result;
     }
 
     /**
