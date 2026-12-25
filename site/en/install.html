@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install · AI Industry — Docs and planned production</title>
+<meta name="description" content="AI Industry install guide: the repository is at the planning and design stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss production environment.">
+<meta name="keywords" content="AI Industry install, documentation, Docker Compose, PostgreSQL 16, oss, PHP 8.5, Laravel">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/en/install.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/install.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/install.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Install · AI Industry — Docs and planned production">
+<meta property="og:description" content="AI Industry install guide: the repository is at the planning and design stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss production environment.">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/en/install.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Install · AI Industry — Docs and planned production">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install · AI Industry — Docs and planned production">
+<meta name="twitter:description" content="AI Industry install guide: the repository is at the planning and design stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss production environment.">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry install guide: the repository is at the planning and design stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss production environment.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/en/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="AI Industry home">
+      <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../intro.html">Overview</a>
+      <a href="../features.html">Features</a>
+      <a href="../releases.html">Changelog</a>
+      <a href="../install.html" aria-current="page">Install</a>
+      <a href="../usage.html">Usage</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
+      <a class="nav-lang" href="../install.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="doc-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">Install</p>
+      <h1>Read the docs, then review the planned deployment</h1>
+      <p class="lead">This repository is at the planning and design document stage and contains no business code yet. This page explains how to get the documents and read the planning and detailed design, then lists the planned production deployment. Once business code starts, the deployment path will be fixed with Docker Compose and migration commands.</p>
+      <div class="doc-actions">
+        <a class="btn" href="../index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="../usage.html">Usage guide</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="../assets/img/en/pet/xiaoye-migrating.svg" alt="Xiaoye migrating state" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container"><article class="doc">
+  <blockquote><p><strong>Status note</strong>：The document section below works today. The planned production deployment is a design target, not a runnable command set yet.</p></blockquote>
+
+  <h2 id="requirements">0. Requirements</h2>
+  <table><thead><tr><th>Component</th><th>Requirement</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Git</td><td>Any modern version</td><td>Clone the repository</td></tr>
+<tr><td>Planned production</td><td>Linux 4C8G / 100GB or more, Docker Compose, HTTPS mandatory</td><td>PHP 8.5, Laravel, Filament, PostgreSQL 16, oss, queue worker</td></tr>
+  </tbody></table>
+
+  <h2 id="clone">1. Get the repository</h2>
+  <p>The repository contains only documents and the static site, so the clone is small:</p>
+  <pre><code>git clone https://github.com/erikwang2013/ai-industry.git
+cd ai-industry</code></pre>
+
+  <h2 id="docs">2. Read the plan and design</h2>
+  <table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features and phase plan</td></tr>
+<tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 common core plan: B1-B20, IP1-IP12, INIT1-INIT9, SW1-SW10, S1-S10, T1-T19, SEC1-SEC20 and GP1-GP15</td></tr>
+<tr><td><code>docs/行业包/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
+<tr><td><code>docs/详细功能设计/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
+<tr><td><code>docs/详细功能设计/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides</td></tr>
+<tr><td><code>docs/详细功能设计/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
+<tr><td><code>docs/详细功能设计/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway</td></tr>
+<tr><td><code>docs/详细功能设计/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort and acceptance gates</td></tr>
+  </tbody></table>
+
+
+  <h2 id="production">3. Planned production deployment (not runnable yet)</h2>
+  <p>Once business code starts, the target is a single-host Docker Compose stack: nginx + php-fpm (Laravel + Filament) + queue worker + scheduler + PostgreSQL 16 + oss. PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis.</p>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="Planned production architecture diagram" width="980" height="880" loading="lazy"></div>
+  <ol class="steps">
+<li><div>Prepare a Linux host and HTTPS certificate (the mobile camera scanner needs a secure context); open 80/443.</div></li>
+<li><div>Start compose services and configure database, oss, LLM provider (Anthropic / OpenAI-compatible) and notification channels (WeCom / WeChat service account / SMTP / SMS) via environment variables.</div></li>
+<li><div>Run Laravel migrations and B1-B20 seeds; create the platform admin account.</div></li>
+<li><div>Create a tenant in the Filament admin, select an industry pack, and go through INIT1-INIT9 preview, parameters, confirmation, transactional install, self-check and activation.</div></li>
+<li><div>Configure daily pg_dump (core + all tenant schemas), off-host attachment/object backups and a restore drill.</div></li>
+  </ol>
+  <table><thead><tr><th>Layer</th><th>Planned choice</th></tr></thead><tbody>
+<tr><td>Backend</td><td>PHP 8.5 + Laravel + Filament + Filament Shield + Laravel Sanctum</td></tr>
+<tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts</td></tr>
+<tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16: core (B1-B20 + pack metadata) + tenant_&lt;id&gt; (pack tables) + archive schema</td></tr>
+<tr><td>Object storage</td><td>oss (S3-compatible); form attachments ≤20MB on a local volume</td></tr>
+<tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule scans every 10 minutes and digests at 08:30</td></tr>
+<tr><td>AI</td><td>Laravel HTTP client for LLM calls; JSON Schema validation for structured output; write allowlist and human gates</td></tr>
+<tr><td>Notification</td><td>WeCom webhook / WeChat service account / SMTP / SMS fallback; in-app to-dos do not depend on external channels</td></tr>
+  </tbody></table>
+
+  <h2 id="performance">4. Performance and response</h2>
+  <p>The site is built for a sub-10ms response target: all pages are pre-generated; CSS and JS are local and small; three.js loads on demand only on the home page; the search index loads only when search opens; images are local SVG/PNG with lazy loading. Local loopback measurements are shown below.</p>
+  <table>
+<tr><td>Item</td><td>Approach</td></tr>
+<tr><td>Pages</td><td>Static HTML; no server-side template rendering; no runtime framework hydration</td></tr>
+<tr><td>Assets</td><td>Local CSS / JS / SVG / PNG; no Google Fonts, CDN or blocking scripts</td></tr>
+<tr><td>Heavy assets</td><td>three.js imported on demand; not downloaded under prefers-reduced-motion or without WebGL</td></tr>
+<tr><td>Search</td><td>search-index.json lazy-loaded only when search opens</td></tr>
+<tr><td>Measured</td><td>local loopback TTFB around 0.3-0.7ms (pages, CSS, SVG and 404 all below 1ms)</td></tr>
+  </table>
+
+  <h2 id="faq">5. FAQ</h2>
+<details><summary>Why is there no docker compose / artisan command?</summary><p>The repository currently contains plans, detailed design and task planning documents; business code has not started. This page separates what runs now from what is planned.</p></details>
+<details><summary>When does business code start?</summary><p>After plan, detailed design and task plan reviews, delivery proceeds through phases P0-P6; task breakdown, dependencies and sprints are in docs/开发任务规划.md.</p></details>
+<details><summary>Where should I start reading?</summary><p>Start with README.md and docs/通用底座-项目规划与功能拆分.md, then docs/详细功能设计/00~04, docs/行业包/01~07 and docs/开发任务规划.md.</p></details>
+<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Filament + PostgreSQL 16 + oss (S3-compatible) + queue worker / scheduler, plus notification channels (WeCom / WeChat service account / SMTP / SMS) and an LLM provider; no Redis.</p></details>
+<details><summary>Where can I give feedback or contribute?</summary><p>Open an issue or pull request on the GitHub repository.</p></details>
+</article></div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss.</p>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul class="footer-links">
+          <li><a href="../intro.html">Overview</a></li>
+          <li><a href="../features.html">Features</a></li>
+          <li><a href="../releases.html">Changelog</a></li>
+          <li><a href="../index.html#support">Support</a></li>
+          <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          <li><a href="../install.html">Install</a></li>
+          <li><a href="../usage.html">Usage</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/%E8%AF%A6%E7%BB%86%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · planning and design stage</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <img src="../assets/img/en/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

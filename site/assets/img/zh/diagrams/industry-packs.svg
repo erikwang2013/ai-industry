@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 648" width="980" height="648" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">首批 7 个行业包</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
+    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+    
+  </defs>
+  <rect width="980" height="648" fill="#FFF9EC"/>
+  <rect width="980" height="648" fill="url(#dots)"/>
+  
+  <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">首批 7 个行业包</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">同一套元模型与底座能力，声明式套用到不同行业</text>
+
+<rect x="36" y="96" width="908" height="138" rx="12" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="96" width="8" height="138" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
+<text x="54" y="123" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">通用底座</text>
+<text x="54" y="147" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">9 类元模型 · B1-B20 通用表</text>
+<text x="54" y="166" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">IP1-IP12 包引擎 · INIT1-INIT9 选行业</text>
+<text x="54" y="185" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">SW1-SW10 受控切换 · S1-S10 工具网关</text>
+<text x="54" y="204" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">权限 / 审批 / 通知 / 审计 / 看板</text>
+<rect x="36" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="50" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">MOLD</text>
+<text x="234" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">模具</text>
+<text x="50" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">模号 mold_no</text>
+<text x="50" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D25 · R14 · F26 · A22</text>
+<text x="50" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
+<rect x="266" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="266" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="280" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">TEXT</text>
+<text x="464" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">纺织</text>
+<text x="280" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">布号/订单号 fabric_no/order_no</text>
+<text x="280" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R16 · F32 · A24</text>
+<text x="280" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
+<rect x="496" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="496" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="510" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CONS</text>
+<text x="694" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">3C</text>
+<text x="510" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">工单号 work_order_no</text>
+<text x="510" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D35 · R17 · F30 · A26</text>
+<text x="510" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
+<rect x="726" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="726" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="740" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CHGR</text>
+<text x="924" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">充电器</text>
+<text x="740" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">批次号 batch_no</text>
+<text x="740" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D32 · R18 · F32 · A27</text>
+<text x="740" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY26</text>
+<rect x="36" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="50" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">LIGHT</text>
+<text x="234" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">照明灯具</text>
+<text x="50" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">订单号 order_no</text>
+<text x="50" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D29 · R17 · F30 · A26</text>
+<text x="50" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
+<rect x="266" y="410" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="266" y="410" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="280" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">FURN</text>
+<text x="464" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">家具</text>
+<text x="280" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">订单号 order_no</text>
+<text x="280" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R18 · F32 · A27</text>
+<text x="280" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY28</text>
+<rect x="496" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="496" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="510" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">DSGN</text>
+<text x="694" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">设计</text>
+<text x="510" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">项目号 project_no</text>
+<text x="510" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D26 · R14 · F29 · A25</text>
+<text x="510" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY26</text>
+<rect x="36" y="556" width="908" height="56" rx="14" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="490" y="590" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">合计：209 张业务/支撑表 · 114 个角色 · 211 个表单 · 177 条自动化 · 61 个 Agent · 70 个看板 · 184 条防呆</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 756" width="980" height="756" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">Transaction boundaries, idempotency and crash recovery</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
+    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+    
+  </defs>
+  <rect width="980" height="756" fill="#FFF9EC"/>
+  <rect width="980" height="756" fill="url(#dots)"/>
+  
+  <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Transaction boundaries, idempotency and crash recovery</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">One PostgreSQL transaction per write command; external side effects only via outbox and queue</text>
+
+<rect x="36" y="112" width="230" height="112" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="112" width="8" height="112" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="54" y="139" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Write request</text>
+<text x="54" y="163" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Idempotency-Key or request_id</text>
+<text x="54" y="182" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Scope tenant + operation + key</text>
+<g><line x1="266" y1="168" x2="316" y2="168" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="316,168 307.0,172.3 307.0,163.7" fill="#1F6F86"/></g>
+<rect x="318" y="100" width="330" height="310" rx="16" fill="#FFFFFF" stroke="#F0A81E" stroke-width="3" stroke-dasharray="10 7"/>
+<text x="483" y="132" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="middle">Single PostgreSQL transaction</text>
+<rect x="336" y="166" width="294" height="34" rx="10" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="1.8"/>
+<text x="483" y="188" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="middle">Business table writes</text>
+<rect x="336" y="210" width="294" height="34" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+<text x="483" y="232" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="middle">B12 operation_log (append-only)</text>
+<rect x="336" y="254" width="294" height="34" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+<text x="483" y="276" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="middle">B9 notification_outbox</text>
+<rect x="336" y="298" width="294" height="34" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+<text x="483" y="320" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="middle">B18 job_run_state (idempotency + lease)</text>
+<rect x="336" y="342" width="294" height="34" rx="10" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="1.8"/>
+<text x="483" y="364" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="middle">database queue jobs</text>
+<text x="483" y="392" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="12" font-weight="800" fill="#1F6F86" text-anchor="middle">commit → response</text>
+<g><line x1="648" y1="180" x2="700" y2="180" stroke="#F0A81E" stroke-width="3" stroke-linecap="round"/><polygon points="700,180 691.0,184.3 691.0,175.7" fill="#F0A81E"/></g>
+<rect x="702" y="112" width="242" height="196" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="702" y="112" width="8" height="196" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="720" y="139" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="800" fill="#2E2114" text-anchor="start">Post-commit execution (at-least-once)</text>
+<text x="720" y="163" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">B9: sending + lease_until</text>
+<text x="720" y="182" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">FOR UPDATE SKIP LOCKED claim</text>
+<text x="720" y="201" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">Queue: B18 lease claim / reclaim</text>
+<text x="720" y="220" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">Handlers must be idempotent</text>
+<text x="720" y="239" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">External: WeCom / WeChat / SMTP / SMS</text>
+<text x="720" y="258" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.1" font-weight="500" fill="#6B5A45" text-anchor="start">LLM / oss; no outbound in tx</text>
+<rect x="36" y="444" width="430" height="210" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="444" width="8" height="210" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="58" y="474" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">Idempotency handling</text>
+<text x="58" y="504" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• First: insert running → execute → write succeeded + response_json → commit</text>
+<text x="58" y="538" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Same key done: replay first response_json, no re-execution</text>
+<text x="58" y="572" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Concurrent same key: 409 IDEMPOTENCY_IN_PROGRESS</text>
+<text x="58" y="606" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Same key, different body: 422; failed with same hash may retry</text>
+<rect x="490" y="444" width="454" height="210" rx="14" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="490" y="444" width="8" height="210" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
+<text x="512" y="474" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">Long-flow rollback and compensation</text>
+<text x="512" y="504" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Single transaction fails: database rolls back, no partial writes</text>
+<text x="512" y="538" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Install / upgrade / switch / import: step commits + snapshot + compensation list</text>
+<text x="512" y="572" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• External effects cannot roll back: business reversal / soft delete with audit</text>
+<text x="512" y="606" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">• Daily reconciliation alerts only; fixes require human confirmation or idempotent rerun</text>
+<rect x="36" y="682" width="908" height="54" rx="14" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="58" y="706" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#2E2114" text-anchor="start">Client retries with the same idempotency key</text>
+<text x="58" y="726" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">Crash after commit before response: retry with same key recovers first result; uncommitted transactions roll back automatically</text>
+</svg>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>安装文档 · AI Industry — 文档阅读与规划生产环境</title>
+<meta name="description" content="AI Industry 安装文档：当前为方案与设计文档阶段，说明如何获取仓库、阅读规划与详细设计，以及规划中的 Laravel + Filament + PostgreSQL 16 + oss 生产环境。">
+<meta name="keywords" content="AI Industry 安装, 文档阅读, Docker Compose, PostgreSQL 16, oss, PHP 8.5, Laravel">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/install.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/install.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/install.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/install.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
+<meta property="og:description" content="AI Industry 安装文档：当前为方案与设计文档阶段，说明如何获取仓库、阅读规划与详细设计，以及规划中的 Laravel + Filament + PostgreSQL 16 + oss 生产环境。">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/install.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
+<meta name="twitter:description" content="AI Industry 安装文档：当前为方案与设计文档阶段，说明如何获取仓库、阅读规划与详细设计，以及规划中的 Laravel + Filament + PostgreSQL 16 + oss 生产环境。">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry 安装文档：当前为方案与设计文档阶段，说明如何获取仓库、阅读规划与详细设计，以及规划中的 Laravel + Filament + PostgreSQL 16 + oss 生产环境。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/zh/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="AI Industry 首页">
+      <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="intro.html">项目介绍</a>
+      <a href="features.html">功能迭代</a>
+      <a href="releases.html">版本日志</a>
+      <a href="install.html" aria-current="page">安装文档</a>
+      <a href="usage.html">使用说明</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">搜索</button>
+      <a class="nav-lang" href="en/install.html" hreflang="en" lang="en">EN</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="doc-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">安装文档</p>
+      <h1>先读文档，再看规划中的部署</h1>
+      <p class="lead">本仓库当前处于方案与设计文档阶段，尚未包含业务代码。本页说明如何获取文档、阅读规划与详细设计，并列出规划中的生产部署；业务代码开工后，部署路径会以 Docker Compose 与迁移命令固化。</p>
+      <div class="doc-actions">
+        <a class="btn" href="index.html#quickstart">回到快速开始 <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="usage.html">进入使用说明</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="assets/img/zh/pet/xiaoye-migrating.svg" alt="小业（Xiaoye）迁移形态" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container"><article class="doc">
+  <blockquote><p><strong>状态说明</strong>：下面“文档阅读”部分现在就可以执行；“规划中的生产部署”是设计目标，不是当前可运行的命令。</p></blockquote>
+
+  <h2 id="requirements">0. 前置要求</h2>
+  <table><thead><tr><th>组件</th><th>要求</th><th>说明</th></tr></thead><tbody>
+<tr><td>Git</td><td>任意现代版本</td><td>克隆仓库</td></tr>
+<tr><td>规划生产环境</td><td>Linux 4C8G / 100GB 起步，Docker Compose，HTTPS 必须开启</td><td>PHP 8.5、Laravel、Filament、PostgreSQL 16、oss、queue worker</td></tr>
+  </tbody></table>
+
+  <h2 id="clone">1. 获取仓库</h2>
+  <p>仓库只包含文档与静态站点，克隆体积很小：</p>
+  <pre><code>git clone https://github.com/erikwang2013/ai-industry.git
+cd ai-industry</code></pre>
+
+  <h2 id="docs">2. 阅读规划与设计文档</h2>
+  <table><thead><tr><th>路径</th><th>内容</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、阶段规划</td></tr>
+<tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 通用底座完整规划：B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
+<tr><td><code>docs/行业包/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>首批 7 个行业包完整配置：流程、D 表、角色、表单、自动化、Agent、看板、编码、防呆与验收</td></tr>
+<tr><td><code>docs/详细功能设计/00-总体架构与数据模型.md</code></td><td>架构、租户隔离、B1-B20 字段、服务与接口中断的回滚/幂等/一致性</td></tr>
+<tr><td><code>docs/详细功能设计/01-行业包引擎与选行业切换.md</code></td><td>manifest 规范、发布校验、预览、安装、升级、受控切换与覆盖层</td></tr>
+<tr><td><code>docs/详细功能设计/02-权限审批与流程自动化.md</code></td><td>RBAC、数据范围、审批状态机、状态机引擎、自动化、通知与工作日历</td></tr>
+<tr><td><code>docs/详细功能设计/03-动态表单API看板与Agent.md</code></td><td>动态表单、PC/H5 页面、REST API、看板查询、Agent 运行时与工具网关</td></tr>
+<tr><td><code>docs/详细功能设计/04-安全测试与7个行业包配置开发.md</code></td><td>安全与运维实现、测试用例、7 包配置规模与验收清单</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、Sprint 排期、角色投入、工作量与验收门禁</td></tr>
+  </tbody></table>
+
+
+  <h2 id="production">3. 规划中的生产部署（尚未可运行）</h2>
+  <p>业务代码开工后，目标部署形态为单机 Docker Compose：nginx + php-fpm（Laravel + Filament）+ queue worker + scheduler + PostgreSQL 16 + oss。PHP 8.5；队列用 database queue + Supervisor，定时用 Laravel Schedule，不引入 Redis。</p>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="规划中的生产架构图" width="980" height="880" loading="lazy"></div>
+  <ol class="steps">
+<li><div>准备 Linux 主机与 HTTPS 证书（H5 相机扫码依赖安全上下文）；开放 80/443。</div></li>
+<li><div>启动 compose 服务，按环境变量配置数据库、oss、LLM Provider（Anthropic / OpenAI 兼容）与通知通道（企业微信 / 微信服务号 / SMTP / 短信）。</div></li>
+<li><div>执行 Laravel migration 与 B1-B20 种子；创建平台管理员账号。</div></li>
+<li><div>在 Filament 平台管理后台新建租户，选择行业包，走 INIT1-INIT9 预览、参数、确认、事务安装、自检与激活。</div></li>
+<li><div>配置每日 pg_dump（core + 全部 tenant schema）、附件与对象存储异机备份，并完成恢复演练。</div></li>
+  </ol>
+  <table><thead><tr><th>层</th><th>规划选型</th></tr></thead><tbody>
+<tr><td>后端</td><td>PHP 8.5 + Laravel + Filament + Filament Shield + Laravel Sanctum</td></tr>
+<tr><td>PC 管理端</td><td>Filament（Livewire/Blade）+ Widgets + ECharts</td></tr>
+<tr><td>移动端</td><td>Vue 3 + TypeScript + Vite + PWA</td></tr>
+<tr><td>数据库</td><td>PostgreSQL 16：core（B1-B20 + 包元数据）+ tenant_&lt;id&gt;（行业包业务表）+ archive schema</td></tr>
+<tr><td>对象存储</td><td>oss（S3 兼容）；表单附件 ≤20MB 走本地挂载卷</td></tr>
+<tr><td>队列/调度</td><td>database queue + Supervisor 常驻 worker；Laravel Schedule 每 10 分钟扫描，每日 08:30 汇总</td></tr>
+<tr><td>AI</td><td>Laravel HTTP 客户端调用 LLM；JSON Schema 校验结构化输出；写回白名单与人工闸门</td></tr>
+<tr><td>通知</td><td>企业微信 webhook / 微信服务号模板消息 / SMTP / 短信降级；站内待办不依赖外部通道</td></tr>
+  </tbody></table>
+
+  <h2 id="performance">4. 性能与响应</h2>
+  <p>站点按“所有响应低于 10ms”的目标构建：页面全部预生成；CSS 与 JS 本地托管且体积小；three.js 只在首页按需加载；搜索索引只在打开搜索时请求；图片为本地 SVG/PNG 并带延迟加载。本地回环实测静态响应时间见下。</p>
+  <table>
+<tr><td>优化项</td><td>做法</td></tr>
+<tr><td>页面</td><td>静态 HTML；无服务端模板渲染；无运行时框架水合</td></tr>
+<tr><td>资源</td><td>本地 CSS / JS / SVG / PNG；无 Google Fonts、无 CDN、无阻塞脚本</td></tr>
+<tr><td>重资源</td><td>three.js 按需 import，prefers-reduced-motion 或无 WebGL 时不下载</td></tr>
+<tr><td>搜索</td><td>search-index.json 懒加载（打开搜索时才请求）</td></tr>
+<tr><td>实测</td><td>本地回环 TTFB 约 0.3-0.7ms（页面、CSS、SVG 与 404 均低于 1ms）</td></tr>
+  </table>
+
+  <h2 id="faq">5. 常见问题</h2>
+<details><summary>为什么没有 docker compose / artisan 命令？</summary><p>当前仓库只有方案、详细设计与任务规划文档，业务代码尚未开工；安装页面区分了“现在可执行”和“规划中”两部分。</p></details>
+<details><summary>业务代码什么时候开始？</summary><p>先完成方案、详细功能设计与开发任务规划评审，再按 P0-P6 阶段推进；任务拆分、依赖与 Sprint 排期见 docs/开发任务规划.md。</p></details>
+<details><summary>文档从哪里读起？</summary><p>先读 README.md 与 docs/通用底座-项目规划与功能拆分.md，再看 docs/详细功能设计/00~04、docs/行业包/01~07 与 docs/开发任务规划.md。</p></details>
+<details><summary>规划中的生产环境依赖哪些组件？</summary><p>PHP 8.5 + Laravel + Filament + PostgreSQL 16 + oss（S3 兼容）+ queue worker / scheduler，以及企业微信 / 微信服务号 / SMTP / 短信等通知通道与 LLM Provider；不引入 Redis。</p></details>
+<details><summary>在哪里反馈或参与？</summary><p>在 GitHub 仓库提交 issue 或 pull request。</p></details>
+</article></div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss。</p>
+      </div>
+      <div>
+        <h3>项目</h3>
+        <ul class="footer-links">
+          <li><a href="intro.html">项目介绍</a></li>
+          <li><a href="features.html">功能迭代</a></li>
+          <li><a href="releases.html">版本日志</a></li>
+          <li><a href="index.html#support">打赏支持</a></li>
+          <li><a href="en/index.html" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>文档</h3>
+        <ul class="footer-links">
+          <li><a href="install.html">安装文档</a></li>
+          <li><a href="usage.html">使用说明</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">项目说明 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/%E8%AF%A6%E7%BB%86%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>链接</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · 方案与设计文档阶段</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="返回顶部">
+  <img src="assets/img/zh/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

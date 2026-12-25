@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 712" width="980" height="712" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">Multi-tenant schemas and industry isolation</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
+    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+    
+  </defs>
+  <rect width="980" height="712" fill="#FFF9EC"/>
+  <rect width="980" height="712" fill="url(#dots)"/>
+  
+  <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Multi-tenant schemas and industry isolation</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">core holds base tables and pack metadata; tenant_&lt;id&gt; holds pack tables; archive schema is read-only</text>
+
+<rect x="36" y="100" width="280" height="150" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="100" width="8" height="150" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="54" y="127" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Service layer · TenantContext</text>
+<text x="54" y="151" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Logged-in user → tenant_id</text>
+<text x="54" y="170" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Force where tenant_id = currentTenant()</text>
+<text x="54" y="189" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">RBAC + row scope + field masking</text>
+<text x="54" y="208" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Cross-tenant access denied and audited</text>
+<rect x="36" y="274" width="280" height="172" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="274" width="8" height="172" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="54" y="301" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">PackInstaller (pack engine)</text>
+<text x="54" y="325" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Validate manifest / compatibility / signature</text>
+<text x="54" y="344" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Generate reviewed DDL in tenant schema</text>
+<text x="54" y="363" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Transaction + compensation list + idempotency key</text>
+<text x="54" y="382" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Write B5 binding, B6 operation record, B12 audit</text>
+<g><line x1="176" y1="250" x2="176" y2="272" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="176,272 171.7,263.0 180.3,263.0" fill="#1F6F86"/></g>
+<rect x="356" y="100" width="588" height="160" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="356" y="100" width="8" height="160" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="374" y="127" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">core schema</text>
+<text x="374" y="151" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">B1-B20 common tables + tenant_id</text>
+<text x="374" y="170" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">pack_registry · tenant_pack_binding</text>
+<text x="374" y="189" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">pack_operation_record · tenant_pack_override</text>
+<text x="374" y="208" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">pack_installed_asset (installed assets)</text>
+<rect x="356" y="286" width="588" height="150" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="356" y="286" width="8" height="150" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="374" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">tenant_&lt;tenant_id&gt; schema</text>
+<text x="374" y="337" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Active pack business tables (D series)</text>
+<text x="374" y="356" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Dynamic DDL: tables / indexes / unique keys</text>
+<text x="374" y="375" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">tenant_id and audit columns on every table</text>
+<text x="374" y="394" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Accessed via TenantRepository whitelist</text>
+<rect x="356" y="462" width="588" height="150" rx="12" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="356" y="462" width="8" height="150" rx="4" fill="#E88B6A" stroke="none" stroke-width="2"/>
+<text x="374" y="489" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">archive_&lt;tenant_id&gt;_&lt;timestamp&gt;</text>
+<text x="374" y="513" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Old schema renamed after switch/upgrade</text>
+<text x="374" y="532" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">archive_reader: USAGE + SELECT only</text>
+<text x="374" y="551" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Retained until retention ends, dual-review cleanup</text>
+<text x="374" y="570" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Snapshot before cleanup; deletion proof in B16</text>
+<g><line x1="316" y1="180" x2="354" y2="180" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="354,180 345.0,184.3 345.0,175.7" fill="#1F6F86"/></g>
+<path d="M 316 336 C 336 336 336 350 354 350" fill="none" stroke="#F0A81E" stroke-width="3" stroke-linecap="round" marker-end="url(#arrh)"/>
+<text x="326" y="322" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10" font-weight="800" fill="#F0A81E" text-anchor="start">DDL</text>
+<g><line x1="316" y1="392" x2="354" y2="500" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="354,500 346.9,492.9 355.1,490.1" fill="#1F6F86"/></g>
+<text x="760" y="452" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#1F6F86" text-anchor="end">B5 ↔ schema reconcile</text>
+<rect x="36" y="474" width="280" height="138" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="54" y="502" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Isolation example</text>
+<text x="54" y="530" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="12" font-weight="700" fill="#F0A81E" text-anchor="start">tenant_101 · MOLD</text>
+<text x="54" y="554" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="start">tenant_102 · TEXT</text>
+<text x="54" y="578" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">archive_102_... (read-only)</text>
+<text x="54" y="600" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="start">One active industry pack per tenant</text>
+<rect x="36" y="634" width="908" height="58" rx="14" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="58" y="658" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="700" fill="#2E2114" text-anchor="start">Switch: freeze → snapshot → rename to archive → install target → validate → activate</text>
+<text x="58" y="680" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">Dynamic DDL is executed only by the pack engine&#x27;s controlled account; migrations are declarative and reviewed</text>
+</svg>

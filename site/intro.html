@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目介绍 · AI Industry — 多行业协同管理平台</title>
+<meta name="description" content="AI Industry 项目介绍：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离、角色权限、审批通知、Agent 工具网关、看板与首批 7 个行业包。">
+<meta name="keywords" content="AI Industry 项目介绍, 通用底座, 行业包, 多租户 schema, 行业包引擎, AI Agent, 自建版, 模具, 纺织, 3C">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/intro.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/intro.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/intro.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/intro.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="项目介绍 · AI Industry — 多行业协同管理平台">
+<meta property="og:description" content="AI Industry 项目介绍：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离、角色权限、审批通知、Agent 工具网关、看板与首批 7 个行业包。">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/intro.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="项目介绍 · AI Industry — 多行业协同管理平台">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="项目介绍 · AI Industry — 多行业协同管理平台">
+<meta name="twitter:description" content="AI Industry 项目介绍：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离、角色权限、审批通知、Agent 工具网关、看板与首批 7 个行业包。">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry 项目介绍：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离、角色权限、审批通知、Agent 工具网关、看板与首批 7 个行业包。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/zh/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="AI Industry 首页">
+      <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="intro.html" aria-current="page">项目介绍</a>
+      <a href="features.html">功能迭代</a>
+      <a href="releases.html">版本日志</a>
+      <a href="install.html">安装文档</a>
+      <a href="usage.html">使用说明</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">搜索</button>
+      <a class="nav-lang" href="en/intro.html" hreflang="en" lang="en">EN</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="doc-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">项目介绍</p>
+      <h1>一套底座，服务多个行业</h1>
+      <p class="lead">AI Industry 是方案 B（自建版）的规划与设计仓库，对应多平台版 ai-industry-saas（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限与 Agent 工具网关全部自建。</p>
+      <div class="doc-actions">
+        <a class="btn" href="features.html">看功能迭代 <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="#docs">看文档位置</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="assets/img/zh/pet/xiaoye-selecting.svg" alt="小业（Xiaoye）选型形态" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container"><article class="doc">
+  <h2 id="what">1. 这是什么</h2>
+  <p>项目起点是模具行业的全流程协同方案。扩展到纺织、3C、充电器、照明灯具、家具与设计后，原本围绕模具编写的业务逻辑被抽成两层：通用底座承载所有行业共用的平台能力；行业包以声明式元数据描述某个行业的业务差异。</p>
+  <p>租户在后台创建时选择一次行业。系统生成安装预览，确认后在独立的 tenant_&lt;id&gt; schema 中建表，并装配角色、表单、自动化、Agent、看板、字典与编码规则；自检通过后激活。后续跨行业切换或行业包升级都走受控流程，不就地覆盖。</p>
+  <blockquote><p>与多平台版的关系：多平台版使用钉钉 / 企业微信 / 飞书 AI 表格作为数据面，服务层负责控制面与适配；自建版用 PostgreSQL schema 承载业务表，用 Filament 管理端与 Vue 3 H5/PWA 作为入口，权限、审批、通知、审计与 Agent 运行时全部自己掌握。</p></blockquote>
+
+  <h2 id="scope">2. 方案定位与边界</h2>
+  <p>不做：微服务拆分、消息中间件（Kafka 等）、原生 App、一期不做微信小程序与 SSO、独立业务中台。二期扩展 X1-X25 独立排期，不纳入本期验收基线。</p>
+  <p>原则：通用底座单一来源；行业包只做声明式配置与受审迁移；租户单一行业绑定；PostgreSQL schema-per-tenant 隔离；安全左移、全程审计、人工兜底。</p>
+
+  <h2 id="metamodel">3. 通用元模型（9 类）</h2>
+  <table><thead><tr><th>元模型元素</th><th>底座定义</th><th>行业包声明</th></tr></thead><tbody>
+<tr><td><strong>主对象</strong></td><td>唯一主线键、展示名、编码规则、生命周期状态</td><td>模具=模号、纺织=布号/订单号、3C=工单号、充电器=批次号、照明灯具/家具=订单号、设计=项目号</td></tr>
+<tr><td><strong>数据表与字段</strong></td><td>统一字段类型、关联/附件/审计约定、动态 DDL 生成器</td><td>包内业务表 D 系列与行业支撑表；通用支撑映射到 B1-B20</td></tr>
+<tr><td><strong>状态机与流程</strong></td><td>状态迁移校验器、事件驱动/扫描框架、幂等</td><td>主状态、异常状态、迁移守卫、阶段流程</td></tr>
+<tr><td><strong>角色与权限</strong></td><td>RBAC + 数据范围 + 动态授权 + Policy</td><td>角色清单 R 系列、入口、可写动作、数据范围、角色原型映射</td></tr>
+<tr><td><strong>表单与动作</strong></td><td>动态表单/卡片渲染器与动作 API</td><td>表单与卡片清单 F 系列、字段布局、校验与前置条件</td></tr>
+<tr><td><strong>自动化</strong></td><td>事件/定时扫描执行器、通知与升级框架</td><td>触发规则 A 系列、阈值默认值、通知接收角色</td></tr>
+<tr><td><strong>AI Agent</strong></td><td>工具网关、模型调用、schema 校验、运行记录、写回白名单</td><td>Agent 清单 G 系列、读取数据、输出、写回/人工边界、提示词版本</td></tr>
+<tr><td><strong>看板与问答</strong></td><td>看板查询服务、Filament Widgets/ECharts、AI 问答页</td><td>看板清单 DB 系列、指标查询定义、问答示例</td></tr>
+<tr><td><strong>字典/编码/防呆</strong></td><td>字典启停、编码生成与查重、通用防呆 GP1-GP15</td><td>主数据字典、编码规则、行业防呆 PY 系列</td></tr>
+  </tbody></table>
+
+  <h2 id="architecture">4. 架构概览</h2>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="AI Industry 总体架构图" width="980" height="880"></div>
+  <p class="diagram-caption">PC 管理端与移动 H5/PWA 经 HTTPS / Nginx 进入 Laravel + Filament 服务层；通用底座统一承载元模型、行业包引擎、状态机、权限、审计、通知、审批、Agent 工具网关与看板查询；数据库按 core / tenant schema 隔离业务数据。</p>
+  <h3>技术选型</h3>
+  <table><thead><tr><th>层</th><th>选型</th><th>说明</th></tr></thead><tbody>
+<tr><td>后端</td><td>PHP 8.5 + Laravel + Filament + Filament Shield + Laravel Sanctum</td><td>单语言覆盖管理后台、业务 API、RBAC、工作流、审批、通知、行业包引擎与 Agent 调度</td></tr>
+<tr><td>PC 管理端</td><td>Filament（Livewire/Blade）+ Widgets + ECharts</td><td>角色视图、筛选、表单、审批中心、仪表盘、AI 问答与行业包管理页</td></tr>
+<tr><td>移动端</td><td>Vue 3 + TypeScript + Vite + PWA</td><td>元数据驱动的动态表单/任务卡、扫码、拍照、待办与消息中心</td></tr>
+<tr><td>数据库</td><td>PostgreSQL 16</td><td>core 放 B1-B20 + 行业包元数据；tenant_&lt;id&gt; 放行业包业务表；归档 schema 只读</td></tr>
+<tr><td>对象存储</td><td>oss（S3 兼容）</td><td>设计与大文件；表单附件 ≤20MB 走本地挂载卷</td></tr>
+<tr><td>定时与队列</td><td>Laravel Schedule + database queue + Supervisor</td><td>扫描间隔 10 分钟；每日 08:30 汇总；不引入 Redis</td></tr>
+<tr><td>AI</td><td>Laravel HTTP 客户端 + JSON Schema</td><td>Anthropic / OpenAI 兼容，环境变量切换；结构化输出白名单写回</td></tr>
+<tr><td>部署</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss</td></tr>
+  </tbody></table>
+  <p>对象存储使用自研 oss（S3 兼容）：<a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a></p>
+
+  <h2 id="isolation">5. 多租户与行业隔离</h2>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/tenant-isolation.svg" alt="多租户 schema 与行业隔离图" width="980" height="712" loading="lazy"></div>
+  <p class="diagram-caption">core schema 保存 B1-B20 与行业包元数据，tenant_&lt;id&gt; schema 保存当前行业包业务表，切换或升级后旧 schema 归档只读。</p>
+  <ul>
+<li>core schema：B1-B20 通用表 + pack_registry、tenant_pack_binding、pack_operation_record、tenant_pack_override、pack_installed_asset。</li>
+<li>tenant_&lt;tenant_id&gt; schema：当前生效行业包的业务表（各包 D 系列）与索引/约束；迁移与安装脚本只能操作本租户 schema 与对应元数据。</li>
+<li>归档 schema：archive_&lt;tenant_id&gt;_&lt;timestamp&gt;，archive_reader 仅有 USAGE + SELECT；留存期满经审批与双人复核清理，并留删除证明。</li>
+<li>所有表统一带 id、tenant_id、created_at、updated_at；主对象为唯一业务主线键；服务层强制 where tenant_id = currentTenant()。</li>
+<li>动态表结构由行业包 manifest 生成，经统一 TenantRepository 访问（白名单表名/字段名 + 参数绑定，禁止拼接 SQL）。</li>
+  </ul>
+
+  <h2 id="roles">6. 角色、权限与审批</h2>
+  <table><thead><tr><th>角色原型</th><th>英文</th><th>典型权限</th></tr></thead><tbody>
+<tr><td><strong>管理层 executive</strong></td><td>Executive</td><td>老板 / 总经理 / 总监</td></tr>
+<tr><td><strong>业务管理员 domain_admin</strong></td><td>Domain admin</td><td>业务负责人 / 组长 / 经理</td></tr>
+<tr><td><strong>操作员 operator</strong></td><td>Operator</td><td>基层执行角色</td></tr>
+<tr><td><strong>只读观察者 observer</strong></td><td>Observer</td><td>只读扩展角色</td></tr>
+<tr><td><strong>系统管理员 system_admin</strong></td><td>System admin</td><td>平台/系统管理员</td></tr>
+  </tbody></table>
+  <p>权限模型：Filament Shield（角色/资源权限）+ Laravel Policy/查询作用域做行级过滤与字段裁剪 + 基层角色 API 只暴露表单/动作接口 + 动态授权（外发负责人、确认人等按记录指定，服务层实时校验记录归属）。接口级鉴权，不依赖前端隐藏。</p>
+  <p>审批框架：审批路由配置在 B14（业务类型/影响→审批人，必须有兜底审批人），审批动作统一写 B11，支持转交、撤回、超时提醒与升级；禁止提交人审批本人申请；审批人与关键告警为必达通知。</p>
+
+  <h2 id="agent">7. AI Agent、工具网关与看板</h2>
+  <ul>
+<li>Agent 不持有数据库凭据、不执行 SQL，只能调用白名单 service 工具（S1-S10）；写操作记录操作日志并标记来源：AI Agent。</li>
+<li>输出走行业包定义的 JSON Schema 校验，失败自动修复重试最多 2 次；仍失败则跳过该次写回并告警人工处理。</li>
+<li>Agent 只写行业包声明的 AI 专属字段与运行记录 B13，不覆盖人工字段、审批、状态、数量与日期；人工确认事项只输出建议，禁止自批。</li>
+<li>问答类 Agent 仅面向管理层角色，回答必须附主对象与对应记录作为依据；无依据时明示「无相关记录」，不编造。</li>
+<li>看板由行业包声明 DB 系列与指标查询，Filament Widgets + ECharts 渲染；查询服务直接对租户 schema 聚合，字段裁剪与行级范围生效。</li>
+  </ul>
+
+  <h2 id="packs">8. 首批 7 个行业包</h2>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/industry-packs.svg" alt="首批 7 个行业包总览图" width="980" height="648" loading="lazy"></div>
+  <p class="diagram-caption">首批 7 个行业包共用同一套元模型与底座能力，主对象与流程各自声明。</p>
+  <table><thead><tr><th>包标识</th><th>行业</th><th>主对象</th><th>端到端流程</th></tr></thead><tbody>
+<tr><td><strong>MOLD</strong></td><td>模具</td><td><code>模号 mold_no</code></td><td>设计-采购-收货-产能评估-编程-排程-上机-外发-变更-交付</td></tr>
+<tr><td><strong>TEXT</strong></td><td>纺织</td><td><code>布号 / 订单号 fabric_no / order_no</code></td><td>打样-采购-织造-印染-验布-包装-出货-对账</td></tr>
+<tr><td><strong>CONS</strong></td><td>3C</td><td><code>工单号 work_order_no</code></td><td>NPI-BOM-采购-IQC-SMT/组装-测试-出货-ECN-追溯</td></tr>
+<tr><td><strong>CHGR</strong></td><td>充电器</td><td><code>批次号 batch_no</code></td><td>规格评审-采购-来料-组装-老化安规-出货-认证-召回</td></tr>
+<tr><td><strong>LIGHT</strong></td><td>照明灯具</td><td><code>订单号 order_no</code></td><td>选型设计-采购-IQC-组装-老化光电-出货-工程安装</td></tr>
+<tr><td><strong>FURN</strong></td><td>家具</td><td><code>订单号 order_no</code></td><td>量尺-拆单-开料封边打孔-涂装组装-包装-配送安装</td></tr>
+<tr><td><strong>DSGN</strong></td><td>设计</td><td><code>项目号 project_no</code></td><td>商机提案-合同-立项-评审-交付验收-回款-复盘</td></tr>
+  </tbody></table>
+
+  <h2 id="docs">9. 文档与规划位置</h2>
+  <table><thead><tr><th>文档</th><th>内容</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、阶段规划与文档入口</td></tr>
+<tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>通用底座完整规划：元模型、B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
+<tr><td><code>docs/行业包/01~07</code></td><td>首批 7 个行业包完整配置：流程、D 表、角色、表单、自动化、Agent、看板、编码、防呆与验收</td></tr>
+<tr><td><code>docs/详细功能设计/00~04</code></td><td>可开发级详细设计：总体架构与数据模型、行业包引擎与切换、权限审批与自动化、动态表单/API/看板/Agent、安全测试与 7 包配置</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、10 个 Sprint 排期、角色投入与验收门禁</td></tr>
+  </tbody></table>
+  <p><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></p>
+
+  <h2 id="stage">10. 当前阶段</h2>
+  <p>当前仓库为方案与设计文档阶段：规划 v2.0（2026-12-22），详细功能设计与开发任务规划 v1.0（2026-12-23）；服务与接口中断的回滚、幂等与一致性设计已补充。业务代码尚未开工，站点中的安装与使用页面按规划描述目标路径。</p>
+  <div class="btn-row"><a class="btn btn--ghost" href="releases.html">查看版本日志</a><a class="btn btn--ghost" href="install.html">查看安装文档</a></div>
+</article></div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss。</p>
+      </div>
+      <div>
+        <h3>项目</h3>
+        <ul class="footer-links">
+          <li><a href="intro.html">项目介绍</a></li>
+          <li><a href="features.html">功能迭代</a></li>
+          <li><a href="releases.html">版本日志</a></li>
+          <li><a href="index.html#support">打赏支持</a></li>
+          <li><a href="en/index.html" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>文档</h3>
+        <ul class="footer-links">
+          <li><a href="install.html">安装文档</a></li>
+          <li><a href="usage.html">使用说明</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">项目说明 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/%E8%AF%A6%E7%BB%86%E5%8A%9F%E8%83%BD%E8%AE%BE%E8%AE%A1" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>链接</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · 方案与设计文档阶段</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="返回顶部">
+  <img src="assets/img/zh/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
