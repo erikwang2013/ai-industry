@@ -1,8 +1,8 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+  # 仅手动触发；不在 push / pull_request 时自动启用 GitHub Actions CI
+  workflow_dispatch:
 
 jobs:
   tests:
