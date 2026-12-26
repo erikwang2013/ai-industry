@@ -1,0 +1,485 @@
+# 看板依据 docs/industry-packs/02-纺织行业包.md §9（DB1-DB9）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；R14 为运维配置角色不配置业务看板。
+# - drilldown.params 使用 "$字段/别名" 占位由前端看板路由解析。
+dashboards:
+  - code: DB1
+    name: 订单/布号总览
+    roles: [R1, R2, R3, R5, R8, R12, R16]
+    layout:
+      columns: 2
+    widgets:
+      - key: fabric_total
+        type: stat
+        title: 布号总数
+        query:
+          entity: fabric_master
+          aggregates:
+            - {fn: count, field: null, as: fabric_count}
+      - key: fabric_status
+        type: bar
+        title: 布号状态分布
+        query:
+          entity: fabric_master
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: fabric_count}
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /text/fabrics
+          params:
+            status: "$status"
+      - key: processing_mode
+        type: pie
+        title: 生产方式分布
+        query:
+          entity: fabric_master
+          filters:
+            - {field: status, op: in, value: [process_designing, sampling_confirming, purchasing, pending_schedule, weaving, dyeing]}
+          group_by: [processing_mode]
+          aggregates:
+            - {fn: count, field: null, as: fabric_count}
+          order_by: [[fabric_count, desc]]
+          limit: 20
+      - key: inspection_grade
+        type: bar
+        title: 成品检验等级分布
+        query:
+          entity: inspection_record
+          filters:
+            - {field: inspection_stage, op: eq, value: finished}
+          group_by: [grade]
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+          order_by: [[inspection_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/inspections
+          params:
+            grade: "$grade"
+      - key: settlement_status
+        type: bar
+        title: 出货对账状态分布
+        query:
+          entity: shipment_settlement
+          group_by: [settlement_status]
+          aggregates:
+            - {fn: count, field: null, as: settlement_count}
+          order_by: [[settlement_count, desc]]
+          limit: 20
+
+  - code: DB2
+    name: 交期风险预警
+    roles: [R1, R2, R3, R5, R8, R10, R16]
+    layout:
+      columns: 2
+    widgets:
+      - key: open_fabric_total
+        type: stat
+        title: 在制布号数
+        query:
+          entity: fabric_master
+          filters:
+            - {field: status, op: in, value: [process_designing, sampling_confirming, purchasing, pending_schedule, weaving, grey_pending_inspection, dyeing, pending_final_inspection, pending_packing_inbound, pending_shipment, pending_reconciliation]}
+          aggregates:
+            - {fn: count, field: null, as: open_fabric_count}
+      - key: delivery_change_pending
+        type: bar
+        title: 待审批交期变更
+        query:
+          entity: textile_delivery_change
+          filters:
+            - {field: approval_status, op: eq, value: pending}
+          group_by: [business_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/delivery-changes
+          params:
+            approval_status: "$approval_status"
+      - key: purchase_arrival
+        type: bar
+        title: 原料未齐套分布
+        query:
+          entity: material_purchase
+          filters:
+            - {field: arrival_status, op: ne, value: fully_arrived}
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: outsource_unreturned
+        type: bar
+        title: 外发未回厂分布
+        query:
+          entity: outsourcing_record
+          filters:
+            - {field: actual_return_date, op: is_null, value: true}
+          group_by: [outsource_process_type]
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+          order_by: [[outsource_count, desc]]
+          limit: 20
+
+  - code: DB3
+    name: 打样/工艺进度
+    roles: [R1, R2, R3, R4]
+    layout:
+      columns: 2
+    widgets:
+      - key: process_review
+        type: bar
+        title: 工艺设计评审状态
+        query:
+          entity: process_design
+          group_by: [review_status]
+          aggregates:
+            - {fn: count, field: null, as: process_count}
+          order_by: [[process_count, desc]]
+          limit: 20
+      - key: sample_confirm
+        type: bar
+        title: 打样确认结果分布
+        query:
+          entity: sample_record
+          group_by: [confirm_result]
+          aggregates:
+            - {fn: count, field: null, as: sample_count}
+          order_by: [[sample_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/samples
+          params:
+            confirm_result: "$confirm_result"
+      - key: sample_type
+        type: pie
+        title: 打样类型分布
+        query:
+          entity: sample_record
+          group_by: [sample_type]
+          aggregates:
+            - {fn: count, field: null, as: sample_count}
+          order_by: [[sample_count, desc]]
+          limit: 20
+      - key: sample_total
+        type: stat
+        title: 打样记录总数
+        query:
+          entity: sample_record
+          aggregates:
+            - {fn: count, field: null, as: sample_count}
+
+  - code: DB4
+    name: 采购与齐套
+    roles: [R1, R2, R5, R6, R7]
+    layout:
+      columns: 2
+    widgets:
+      - key: purchase_arrival_status
+        type: bar
+        title: 采购到货状态分布
+        query:
+          entity: material_purchase
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/purchases
+          params:
+            arrival_status: "$arrival_status"
+      - key: purchase_category
+        type: pie
+        title: 采购品类分布
+        query:
+          entity: material_purchase
+          group_by: [purchase_category]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: kit_progress
+        type: bar
+        title: 齐套完成情况
+        query:
+          entity: material_purchase
+          group_by: [is_kitted]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: receipt_inspection
+        type: bar
+        title: 到货检验结果分布
+        query:
+          entity: material_receipt
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: receipt_count}
+          order_by: [[receipt_count, desc]]
+          limit: 20
+
+  - code: DB5
+    name: 织造与产能
+    roles: [R1, R2, R8, R9]
+    layout:
+      columns: 2
+    widgets:
+      - key: schedule_status
+        type: bar
+        title: 排产状态分布
+        query:
+          entity: production_schedule
+          group_by: [schedule_status]
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+          order_by: [[schedule_count, desc]]
+          limit: 20
+      - key: weaving_process
+        type: bar
+        title: 织造工序记录分布
+        query:
+          entity: weaving_record
+          group_by: [process_type]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: weaving_output
+        type: stat
+        title: 织造累计产量
+        query:
+          entity: weaving_record
+          aggregates:
+            - {fn: sum, field: output_qty, as: output_total}
+      - key: equipment_type
+        type: pie
+        title: 设备类型分布
+        query:
+          entity: textile_equipment
+          group_by: [machine_type]
+          aggregates:
+            - {fn: count, field: null, as: equipment_count}
+          order_by: [[equipment_count, desc]]
+          limit: 20
+
+  - code: DB6
+    name: 外发染整跟踪
+    roles: [R1, R2, R8, R10]
+    layout:
+      columns: 2
+    widgets:
+      - key: outsource_process
+        type: bar
+        title: 外发工序类型分布
+        query:
+          entity: outsourcing_record
+          group_by: [outsource_process_type]
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+          order_by: [[outsource_count, desc]]
+          limit: 20
+      - key: outsource_color_acceptance
+        type: bar
+        title: 外发对色验收结果
+        query:
+          entity: outsourcing_record
+          group_by: [color_acceptance_result]
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+          order_by: [[outsource_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/outsourcing
+          params:
+            color_acceptance_result: "$color_acceptance_result"
+      - key: dyeing_mode
+        type: pie
+        title: 印染加工方式分布
+        query:
+          entity: dyeing_record
+          group_by: [processing_mode]
+          aggregates:
+            - {fn: count, field: null, as: dyeing_count}
+          order_by: [[dyeing_count, desc]]
+          limit: 20
+      - key: dye_lot_status
+        type: bar
+        title: 缸号卷状态分布
+        query:
+          entity: dye_lot_roll
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: roll_count}
+          order_by: [[roll_count, desc]]
+          limit: 20
+
+  - code: DB7
+    name: 质量与返工看板
+    roles: [R1, R2, R8, R11, R15]
+    layout:
+      columns: 2
+    widgets:
+      - key: inspection_grade_dist
+        type: bar
+        title: 检验等级分布
+        query:
+          entity: inspection_record
+          group_by: [grade]
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+          order_by: [[inspection_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/inspections
+          params:
+            grade: "$grade"
+      - key: inspection_stage
+        type: bar
+        title: 检验阶段分布
+        query:
+          entity: inspection_record
+          group_by: [inspection_stage]
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+          order_by: [[inspection_count, desc]]
+          limit: 20
+      - key: physical_test_result
+        type: pie
+        title: 物理测试结果分布
+        query:
+          entity: physical_test_record
+          group_by: [result]
+          aggregates:
+            - {fn: count, field: null, as: test_count}
+          order_by: [[test_count, desc]]
+          limit: 20
+      - key: change_type_dist
+        type: bar
+        title: 计划外变更类型分布
+        query:
+          entity: unplanned_change
+          group_by: [change_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: four_point_avg
+        type: stat
+        title: 平均四分制评分
+        query:
+          entity: inspection_record
+          filters:
+            - {field: four_point_per_100sqyd, op: is_null, value: false}
+          aggregates:
+            - {fn: avg, field: four_point_per_100sqyd, as: avg_four_point}
+
+  - code: DB8
+    name: 出货对账看板
+    roles: [R1, R2, R13, R16]
+    layout:
+      columns: 2
+    widgets:
+      - key: sign_status
+        type: bar
+        title: 签收状态分布
+        query:
+          entity: shipment_settlement
+          group_by: [sign_status]
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+          order_by: [[shipment_count, desc]]
+          limit: 20
+      - key: settlement_status
+        type: bar
+        title: 对账结算状态分布
+        query:
+          entity: shipment_settlement
+          group_by: [settlement_status]
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+          order_by: [[shipment_count, desc]]
+          limit: 20
+        drilldown:
+          route: /text/settlements
+          params:
+            settlement_status: "$settlement_status"
+      - key: shipped_total
+        type: stat
+        title: 累计出货数量
+        query:
+          entity: shipment_settlement
+          aggregates:
+            - {fn: sum, field: shipped_qty, as: shipped_total}
+      - key: packing_mode
+        type: pie
+        title: 包装方式分布
+        query:
+          entity: packing_inbound
+          group_by: [packing_mode]
+          aggregates:
+            - {fn: count, field: null, as: packing_count}
+          order_by: [[packing_count, desc]]
+          limit: 20
+
+  - code: DB9
+    name: 经营与复盘看板
+    roles: [R1, R2, R16]
+    layout:
+      columns: 2
+    widgets:
+      - key: fabric_status_overview
+        type: bar
+        title: 布号状态总览
+        query:
+          entity: fabric_master
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: fabric_count}
+          order_by: [[status, asc]]
+          limit: 20
+      - key: change_approval
+        type: bar
+        title: 计划外变更审批状态
+        query:
+          entity: unplanned_change
+          group_by: [approval_status]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: settlement_overview
+        type: bar
+        title: 对账结算状态总览
+        query:
+          entity: shipment_settlement
+          group_by: [settlement_status]
+          aggregates:
+            - {fn: count, field: null, as: settlement_count}
+          order_by: [[settlement_count, desc]]
+          limit: 20
+      - key: grade_overview
+        type: pie
+        title: 检验等级总览
+        query:
+          entity: inspection_record
+          group_by: [grade]
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+          order_by: [[inspection_count, desc]]
+          limit: 20
+      - key: avg_loss_rate
+        type: stat
+        title: 平均外发损耗率
+        query:
+          entity: outsourcing_record
+          filters:
+            - {field: loss_rate, op: is_null, value: false}
+          aggregates:
+            - {fn: avg, field: loss_rate, as: avg_loss_rate}

@@ -1,0 +1,216 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "text/G2.schema.json",
+    "title": "G2 Process and Sampling Agent Output",
+    "type": "object",
+    "required": [
+        "agent_code",
+        "alerts",
+        "citations",
+        "generated_at",
+        "notifications",
+        "process_advice",
+        "recipe_suggestions",
+        "report_type",
+        "schema_version"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "agent_code": {
+            "const": "G2"
+        },
+        "alerts": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+                "$ref": "#/$defs/alert"
+            }
+        },
+        "citations": {
+            "$ref": "#/$defs/citations"
+        },
+        "generated_at": {
+            "type": "string",
+            "format": "date-time"
+        },
+        "notifications": {
+            "$ref": "#/$defs/notifications"
+        },
+        "process_advice": {
+            "type": "string",
+            "maxLength": 4000
+        },
+        "recipe_suggestions": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+                "$ref": "#/$defs/recipeSuggestion"
+            }
+        },
+        "report_type": {
+            "enum": [
+                "sampling_alert",
+                "process_advice",
+                "recipe_recommendation"
+            ]
+        },
+        "schema_version": {
+            "const": "1.0"
+        }
+    },
+    "$defs": {
+        "alert": {
+            "type": "object",
+            "required": [
+                "entity",
+                "record_id",
+                "fabric_no",
+                "alert_type",
+                "description"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "entity": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "record_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "fabric_no": {
+                    "type": "string",
+                    "maxLength": 32
+                },
+                "alert_type": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                }
+            }
+        },
+        "citations": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+                "type": "object",
+                "required": [
+                    "entity",
+                    "record_id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "entity": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "record_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "fabric_no": {
+                        "type": "string",
+                        "maxLength": 32
+                    },
+                    "field": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "note": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                }
+            }
+        },
+        "notifications": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+                "type": "object",
+                "required": [
+                    "rule_node",
+                    "template",
+                    "recipients"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                    "rule_node": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "template": {
+                        "type": "string",
+                        "maxLength": 64
+                    },
+                    "recipients": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 50,
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "type": "integer",
+                                    "minimum": 1
+                                },
+                                {
+                                    "type": "object",
+                                    "required": [
+                                        "type",
+                                        "id"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                        "type": {
+                                            "enum": [
+                                                "user",
+                                                "role",
+                                                "partner"
+                                            ]
+                                        },
+                                        "id": {
+                                            "type": "integer",
+                                            "minimum": 1
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "recipeSuggestion": {
+            "type": "object",
+            "required": [
+                "recipe_id",
+                "process_type",
+                "suggestion",
+                "requires_human_confirmation"
+            ],
+            "additionalProperties": false,
+            "properties": {
+                "recipe_id": {
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "process_type": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "suggestion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                },
+                "requires_human_confirmation": {
+                    "const": true
+                }
+            }
+        }
+    }
+}

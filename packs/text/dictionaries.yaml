@@ -1,0 +1,271 @@
+# 字典依据 docs/industry-packs/02-纺织行业包.md §9.2（枚举与主数据字典）。
+# 字典编码统一 TEXT.<name>；取值可通过 B14/B19 维护启停，已引用值不可删除/改码。
+dictionaries:
+  - code: TEXT.fabric_status
+    name: 布号主状态
+    items:
+      - {code: accepted, label: 已受理}
+      - {code: process_designing, label: 工艺设计中}
+      - {code: sampling_confirming, label: 打样确认中}
+      - {code: purchasing, label: 采购中}
+      - {code: pending_schedule, label: 待排产}
+      - {code: weaving, label: 织造中}
+      - {code: grey_pending_inspection, label: 坯布待检}
+      - {code: dyeing, label: 印染中}
+      - {code: pending_final_inspection, label: 待成品检验}
+      - {code: pending_packing_inbound, label: 待包装入库}
+      - {code: pending_shipment, label: 待出货}
+      - {code: pending_reconciliation, label: 待对账}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+      - {code: reworking, label: 返工中}
+  - code: TEXT.change_type
+    name: 计划外变更类型
+    items:
+      - {code: unplanned_change, label: 计划外变更}
+      - {code: order_pause, label: 订单暂停}
+      - {code: order_terminate, label: 订单终止}
+      - {code: delivery_change, label: 交期变更}
+      - {code: quantity_change, label: 数量变更}
+      - {code: process_change, label: 工艺变更}
+      - {code: outsource_to_self, label: 外发转自产}
+      - {code: rework, label: 返工}
+      - {code: concession, label: 让步接收}
+      - {code: correction, label: 更正}
+      - {code: cancel_void, label: 取消作废}
+  - code: TEXT.sample_type
+    name: 打样类型
+    items:
+      - {code: small_sample, label: 小样}
+      - {code: color_sample, label: 色样}
+      - {code: vat_sample, label: 缸样}
+      - {code: first_vat, label: 头缸}
+  - code: TEXT.confirm_result
+    name: 打样确认结果
+    items:
+      - {code: pending, label: 待确认}
+      - {code: confirmed, label: 确认通过}
+      - {code: modify, label: 需修改}
+      - {code: rejected, label: 拒绝}
+  - code: TEXT.purchase_category
+    name: 采购分类
+    items:
+      - {code: yarn, label: 纱线}
+      - {code: fiber, label: 纤维}
+      - {code: auxiliary, label: 辅料}
+      - {code: dye, label: 染化料}
+      - {code: packaging, label: 包装材料}
+  - code: TEXT.arrival_status
+    name: 到货状态
+    items:
+      - {code: not_arrived, label: 未到}
+      - {code: partially_arrived, label: 部分到货}
+      - {code: fully_arrived, label: 已到齐}
+  - code: TEXT.inspection_result
+    name: 原料检验结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: concession, label: 让步接收}
+      - {code: pending_inspection, label: 待检}
+  - code: TEXT.schedule_status
+    name: 排产状态
+    items:
+      - {code: pending, label: 待开始}
+      - {code: scheduled, label: 已排程}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: TEXT.weaving_process
+    name: 织造工序
+    items:
+      - {code: warping, label: 整经}
+      - {code: sizing, label: 浆纱}
+      - {code: weaving, label: 织造}
+  - code: TEXT.outsource_process_type
+    name: 外发工序类型
+    items:
+      - {code: dyeing, label: 染色}
+      - {code: printing, label: 印花}
+      - {code: setting, label: 定型}
+      - {code: pre_shrink, label: 预缩}
+      - {code: washing, label: 水洗}
+      - {code: brushing, label: 磨毛}
+      - {code: finishing, label: 后整理}
+  - code: TEXT.color_acceptance_result
+    name: 对色验收结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: concession, label: 让步接收}
+      - {code: repair, label: 返修}
+  - code: TEXT.dyeing_process_type
+    name: 印染后整理工序
+    items:
+      - {code: pretreatment, label: 前处理}
+      - {code: dyeing, label: 染色}
+      - {code: printing, label: 印花}
+      - {code: setting, label: 定型}
+      - {code: finishing, label: 后整理}
+  - code: TEXT.processing_mode
+    name: 加工方式
+    items:
+      - {code: internal, label: 内部}
+      - {code: outsourced, label: 外发}
+      - {code: mixed, label: 混合}
+  - code: TEXT.inspection_stage
+    name: 检验阶段
+    items:
+      - {code: grey, label: 坯布}
+      - {code: after_dyeing, label: 印染后}
+      - {code: finished, label: 成品}
+  - code: TEXT.inspection_type
+    name: 检验类型
+    items:
+      - {code: fabric_inspection, label: 验布}
+      - {code: four_point, label: 四分制评分}
+      - {code: appearance, label: 外观}
+  - code: TEXT.grade
+    name: 检验等级
+    items:
+      - {code: first_grade, label: 一等品}
+      - {code: second_grade, label: 二等品}
+      - {code: off_grade, label: 等外}
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+  - code: TEXT.defect_type
+    name: 疵点类型
+    items:
+      - {code: broken_warp, label: 断经}
+      - {code: broken_weft, label: 断纬}
+      - {code: skipped_yarn, label: 跳纱}
+      - {code: hole, label: 破洞}
+      - {code: skew, label: 纬斜}
+      - {code: color_diff, label: 色差}
+      - {code: vat_diff, label: 缸差}
+      - {code: stain, label: 污渍}
+      - {code: crease, label: 折痕}
+      - {code: edge_center_diff, label: 边中差}
+  - code: TEXT.test_item
+    name: 物理测试项目
+    items:
+      - {code: composition, label: 成分}
+      - {code: gsm, label: 克重}
+      - {code: width, label: 门幅}
+      - {code: density, label: 密度}
+      - {code: breaking_strength, label: 断裂强力}
+      - {code: tear_strength, label: 撕裂强力}
+      - {code: color_fastness, label: 色牢度}
+      - {code: shrinkage, label: 缩水率}
+      - {code: pilling, label: 起球}
+      - {code: formaldehyde, label: 甲醛}
+      - {code: ph, label: pH}
+  - code: TEXT.sign_status
+    name: 签收状态
+    items:
+      - {code: pending_sign, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: partially_signed, label: 部分签收}
+      - {code: rejected, label: 签收异常}
+  - code: TEXT.settlement_status
+    name: 对账状态
+    items:
+      - {code: pending_reconciliation, label: 待对账}
+      - {code: reconciled, label: 已对账}
+      - {code: has_difference, label: 有差异}
+      - {code: confirmed, label: 已确认}
+  - code: TEXT.responsibility_type
+    name: 责任类型
+    items:
+      - {code: raw_material, label: 原料}
+      - {code: weaving, label: 织造}
+      - {code: dyeing_finishing, label: 印染后整}
+      - {code: outsourcing, label: 外发}
+      - {code: packaging, label: 包装}
+      - {code: warehousing, label: 仓储}
+      - {code: other, label: 其他}
+  - code: TEXT.responsible_party_type
+    name: 责任方类型
+    items:
+      - {code: department, label: 部门}
+      - {code: person, label: 人员}
+      - {code: supplier, label: 供应商}
+  - code: TEXT.delivery_change_business_type
+    name: 交期变更业务类型
+    items:
+      - {code: purchase_order, label: 采购单}
+      - {code: outsourcing, label: 外发单}
+      - {code: order_delivery, label: 订单交期}
+  - code: TEXT.equipment_type
+    name: 设备类型
+    items:
+      - {code: warping_machine, label: 整经机}
+      - {code: sizing_machine, label: 浆纱机}
+      - {code: loom, label: 织机}
+      - {code: dye_vat, label: 染缸}
+      - {code: setting_machine, label: 定型机}
+      - {code: inspection_machine, label: 验布机}
+  - code: TEXT.process_type
+    name: 工序类型
+    items:
+      - {code: weaving, label: 织造}
+      - {code: dyeing_finishing, label: 印染}
+      - {code: quality, label: 质检}
+      - {code: packaging, label: 包装}
+  - code: TEXT.material_category
+    name: 物料分类
+    items:
+      - {code: yarn, label: 纱线}
+      - {code: fiber, label: 纤维}
+      - {code: auxiliary, label: 辅料}
+      - {code: dye, label: 染化料}
+      - {code: packaging, label: 包装材料}
+  - code: TEXT.recipe_process_type
+    name: 配方工序类型
+    items:
+      - {code: dyeing, label: 染色}
+      - {code: printing, label: 印花}
+      - {code: setting, label: 定型}
+      - {code: finishing, label: 后整理}
+  - code: TEXT.dye_lot_color_diff_grade
+    name: 缸差等级
+    items:
+      - {code: a, label: A级}
+      - {code: b, label: B级}
+      - {code: c, label: C级}
+      - {code: d, label: D级}
+      - {code: unrated, label: 未评级}
+  - code: TEXT.dye_lot_status
+    name: 缸号卷状态
+    items:
+      - {code: in_process, label: 在制}
+      - {code: returned, label: 已回厂}
+      - {code: in_stock, label: 已入库}
+      - {code: shipped, label: 已出货}
+      - {code: cancelled, label: 已取消}
+  - code: TEXT.review_status
+    name: 工艺审核状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: pending_review, label: 待审核}
+      - {code: approved, label: 已通过}
+      - {code: rejected, label: 已驳回}
+  - code: TEXT.approval_status
+    name: 审批状态
+    items:
+      - {code: pending, label: 待审批}
+      - {code: approved, label: 已通过}
+      - {code: rejected, label: 已驳回}
+      - {code: withdrawn, label: 已撤回}
+  - code: TEXT.packing_mode
+    name: 包装方式
+    items:
+      - {code: roll, label: 卷装}
+      - {code: fold, label: 折叠}
+  - code: TEXT.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 取消}
+      - {code: voided, label: 作废}
