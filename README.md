@@ -18,6 +18,7 @@
 - **状态（v1.7.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
 - **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **v1.7.0 延续批次（P0 生产/安全/运维）**：`deploy/monitoring/`（Prometheus 抓取、8 条告警规则、Grafana 仪表盘与接入文档）；恢复演练证据链（`restore-drill.sh` 自动报告目录 + `ops:health-report` 的 `restore_drill` 新鲜度/成功检查）；`audit:archive`（NDJSON + SHA-256 manifest + WORM 上传钩子）；`maintenance:prune`（高增长表终态行 dry-run/确认清理与审计）；管理端「账号安全（MFA）」页 `/admin/account-security`；`docs/ops/{runbooks,performance,uat}.md`、`scripts/perf/k6-smoke.js`。
+- **下一版本增量（dev）**：API 会话管理（`/me/sessions*` 列表/撤销/撤销其他，管理端会话管理，`session.revoke*` 审计）；管理员 MFA 重置 API（`POST /api/v1/admin/users/{id}/mfa/reset`，`mfa.admin_reset` 审计）与管理端账号安全页 API 会话区；功能开关租户级灰度 `feature.<key>.rollout_percent`（API/CLI/Validator，确定性分桶）；`scripts/security/dast-smoke.sh` 未认证 DAST 冒烟脚本；商业授权联系 `erik@erik.xyz`。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -370,7 +371,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：993 项自动化测试（82702 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：1000 项自动化测试（82802 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
@@ -648,6 +649,8 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ## 版权与许可
 
 **Copyright © 2026 erik · <https://erik.xyz> · Apache-2.0**
+
+- **商业授权**：如需商业授权、闭源部署或定制支持，请联系 erik@erik.xyz。
 
 - 本项目代码与文档以 [Apache-2.0](LICENSE) 许可开源。
 - 仓库内容（`app/`、`packs/`、`docs/`、`site/`、`tests/` 等）遵循 Apache-2.0（除非文件另有说明）。

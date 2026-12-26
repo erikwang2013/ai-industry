@@ -63,5 +63,45 @@
                 <button type="button" class="adm-btn adm-btn-primary" style="margin-top: 12px;" wire:click="startSetup" wire:loading.attr="disabled">生成并开始绑定</button>
             </div>
         @endif
+
+        <div class="adm-card">
+            <div class="adm-row adm-between">
+                <h2 class="adm-section-title" style="margin: 0;">API 会话（最多保留最近设备）</h2>
+                @if (count($sessions) > 1)
+                    <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeOtherSessions" wire:loading.attr="disabled">撤销全部 API 会话</button>
+                @endif
+            </div>
+            <div class="adm-hint">管理端浏览器会话请使用退出登录；此处管理 API/PWA 的 Sanctum 令牌会话，撤销后对应设备需重新登录。</div>
+            @if ($sessions === [])
+                <div class="adm-empty">暂无有效 API 会话。</div>
+            @else
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
+                            <tr>
+                                <th>会话名称</th>
+                                <th>创建时间</th>
+                                <th>最近使用</th>
+                                <th>过期时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($sessions as $session)
+                                <tr wire:key="admin-session-{{ $session['id'] }}">
+                                    <td><span class="adm-code">{{ $session['name'] }}</span></td>
+                                    <td>{{ $session['created_at'] ?? '-' }}</td>
+                                    <td>{{ $session['last_used_at'] ?? '-' }}</td>
+                                    <td>{{ $session['expires_at'] ?? '-' }}</td>
+                                    <td>
+                                        <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeSession({{ $session['id'] }})" wire:loading.attr="disabled">撤销</button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
     </div>
 </x-filament-panels::page>

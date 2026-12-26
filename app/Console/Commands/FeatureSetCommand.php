@@ -14,6 +14,7 @@ class FeatureSetCommand extends Command
     protected $signature = 'feature:set
         {key : Feature key (e.g. llm, automation)}
         {state : on|off}
+        {--rollout= : Rollout percent 0..100}
         {--tenant= : Tenant id or tenant_code}
         {--json : Output JSON}';
 
@@ -38,12 +39,24 @@ class FeatureSetCommand extends Command
         }
 
         $enabled = in_array($state, ['on', 'true', '1'], true);
-        $result = $features->setTenantEnabled((int) $tenant->id, $key, $enabled);
+        $rollout = $this->option('rollout');
+
+        if ($rollout !== null && $rollout !== '' && (! is_numeric($rollout) || (int) $rollout < 0 || (int) $rollout > 100)) {
+            return $this->failOutput('FEATURE_INVALID_ROLLOUT', 'Rollout must be an integer between 0 and 100.');
+        }
+
+        $features->setTenantEnabled((int) $tenant->id, $key, $enabled);
+
+        if ($rollout !== null && $rollout !== '') {
+            $result = $features->setTenantRollout((int) $tenant->id, $key, (int) $rollout);
+        } else {
+            $result = $features->describeOne($key, (int) $tenant->id);
+        }
 
         if ($this->option('json')) {
             $this->output->writeln((string) json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), OutputInterface::OUTPUT_RAW);
         } else {
-            $this->line("Feature [{$key}] tenant #{$tenant->id} tenant_enabled=".($result['tenant_enabled'] ? 'true' : 'false').' effective='.($result['effective'] ? 'true' : 'false'));
+            $this->line("Feature [{$key}] tenant #{$tenant->id} tenant_enabled=".($result['tenant_enabled'] ? 'true' : 'false').' rollout='.($result['rollout_percent'] ?? 100).' effective='.($result['effective'] ? 'true' : 'false'));
         }
 
         return self::SUCCESS;

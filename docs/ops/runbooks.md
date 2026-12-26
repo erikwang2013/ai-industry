@@ -11,7 +11,7 @@
 
 ## 2. 发布与回滚
 
-1. 发布前门禁：`phpunit` 993+ 通过、PHPStan 0、Pint、H5 typecheck/test/build、`scripts/security/security-check.sh` 通过；备份最新且恢复演练报告成功。
+1. 发布前门禁：`phpunit` 1000+ 通过、PHPStan 0、Pint、H5 typecheck/test/build、`scripts/security/security-check.sh` 通过；备份最新且恢复演练报告成功。
 2. 数据库迁移：先执行 `backup.sh` 生成加密批次并校验；执行 `php artisan migrate --force`；涉及 `erik_` 前缀升级参考 `docs/ops/backup-restore.md`。
 3. 应用发布：构建新镜像/目录，运行 `php artisan config:cache`（如启用）、重启 queue worker 与 scheduler；观察 `/healthz`、`/metrics` 与错误日志 30 分钟。
 4. 回滚：应用代码回退到上一个发布版本；迁移不在自动回滚范围内，先评估 SQL 影响；涉及行业包升级用 `pack:rollback` 回到快照；涉及切换用受控切换回滚/补偿流程。
