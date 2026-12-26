@@ -46,5 +46,13 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <env name="ENCRYPTION_KEY" value="base64:ABEiM0RVZneImaq7zN3u/wARIjNEVWZ3iJmqu8zd7v8=" force="true"/>
+        <env name="ENCRYPTION_CIPHER" value="aes-256-gcm" force="true"/>
+        <env name="ENCRYPTION_PREVIOUS_KEYS" value="" force="true"/>
+        <env name="SECURITY_STORAGE_PATH" value="storage/framework/testing/security_storage.json" force="true"/>
+        <env name="SECURITY_LOG_PATH" value="storage/framework/testing/security.log" force="true"/>
+        <env name="APIDOC_AUTH_ENABLE" value="false" force="true"/>
+        <env name="APIDOC_PASSWORD" value="" force="true"/>
+        <env name="APIDOC_SECRET_KEY" value="" force="true"/>
     </php>
 </phpunit>

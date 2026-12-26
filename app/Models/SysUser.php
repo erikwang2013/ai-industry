@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Erikwang2013\Encryptable\Encryptable;
+use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * @property int $id
@@ -35,9 +39,26 @@ use Illuminate\Support\Carbon;
     'last_login_ip', 'status',
 ])]
 #[Hidden(['password_hash'])]
-class SysUser extends Model
+class SysUser extends Model implements Authenticatable
 {
+    use AuthenticatableTrait, HasApiTokens;
+
     protected $table = 'core.sys_user';
+
+    public function getAuthPassword(): string
+    {
+        return $this->password_hash;
+    }
+
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
+    public function getRememberTokenName(): ?string
+    {
+        return null;
+    }
 
     /**
      * @return array<string, string>
@@ -50,6 +71,8 @@ class SysUser extends Model
             'failed_attempts' => 'integer',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
+            'mobile' => Encryptable::class,
+            'email' => Encryptable::class,
         ];
     }
 
@@ -86,5 +109,13 @@ class SysUser extends Model
     public function notificationPreferences(): HasMany
     {
         return $this->hasMany(NotificationPreference::class, 'user_id');
+    }
+
+    /**
+     * @return HasMany<SysUserPasswordHistory, $this>
+     */
+    public function passwordHistory(): HasMany
+    {
+        return $this->hasMany(SysUserPasswordHistory::class, 'user_id');
     }
 }

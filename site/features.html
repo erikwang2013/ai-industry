@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功能迭代 · AI Industry — 功能地图、行业包规模与路线图</title>
+<meta name="description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25。">
+<meta name="keywords" content="AI Industry 功能迭代, 功能模块, 行业包引擎, 受控切换, 工具网关, 路线图, 行业包规模, 二期扩展">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/features.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/features.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/features.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/features.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
+<meta property="og:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25。">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/features.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
+<meta name="twitter:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25。">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25。",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "zh-CN",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/zh/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="AI Industry 首页">
+      <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="打开导航"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="intro.html">项目介绍</a>
+      <a href="features.html" aria-current="page">功能迭代</a>
+      <a href="releases.html">版本日志</a>
+      <a href="install.html">安装文档</a>
+      <a href="usage.html">使用说明</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">搜索</button>
+      <a class="nav-lang" href="en/features.html" hreflang="en" lang="en">EN</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="doc-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">功能迭代</p>
+      <h1>从底座模块到七个行业包</h1>
+      <p class="lead">本页汇总 AI Industry 的功能地图、底座机制、7 个行业包的配置规模、P0-P6 开发路线与二期扩展。详细到字段、接口与验收用例的内容在 docs/design/ 与各行业包文档中（均在 main 分支）。</p>
+      <div class="doc-actions">
+        <a class="btn" href="releases.html">看版本日志 <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">看详细设计 ↗</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="assets/img/zh/pet/xiaoye-inspecting.svg" alt="小业（Xiaoye）巡检形态" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container"><article class="doc">
+  <h2 id="progress">0. 当前实现进度（v1.2.0，2026-12-26）</h2>
+  <p>后端服务层已按详细设计与行业包定义落地以下模块；自动化引擎、通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按路线图继续推进。</p>
+  <table><thead><tr><th>模块</th><th>状态</th><th>已落地内容</th></tr></thead><tbody>
+<tr><td>认证与账号安全</td><td><strong>已落地</strong></td><td>登录、首次改密、密码策略与最近 3 次历史、连续失败锁定、Sanctum 8h 令牌、登出全部、B12 审计、统一错误包络、<code>/api/v1</code> 版本化目录</td></tr>
+<tr><td>权限与数据范围</td><td><strong>已落地</strong></td><td>角色原型默认权限、RBAC 判定、DataScope（all/self/owner_or_org/org_tree/dynamic）、FieldMasker 字段裁剪、多角色并集、Laravel Gate 集成、越权审计</td></tr>
+<tr><td>行业包引擎</td><td><strong>已落地（安装路径）</strong></td><td>manifest 校验/发布 CLI、字段类型映射、确定性 DDL 生成、声明式迁移执行、preview/install/activate（advisory lock、B18 幂等、事务与补偿回滚、资产/定义/角色/字典/编码规则写入）</td></tr>
+<tr><td>通用底座配置</td><td><strong>已落地</strong></td><td>B14 ConfigService（tenant/pack 作用域、版本、生效时间、审计）与 B19 DictionaryService（引用/源保护）</td></tr>
+<tr><td>表单与流程</td><td><strong>已落地</strong></td><td>动态表单 schema 与校验引擎、状态机与 Guard DSL、RecordService 统一写入口（单事务边界、B18 幂等键、乐观锁、审计与领域事件）、通用审批框架、工作日历与阈值服务</td></tr>
+<tr><td>附件与安全</td><td><strong>已落地</strong></td><td>附件存储/预签名/短时下载/逻辑删除与审计；security-php 安全中间件与响应头；encryptable 敏感字段加密与列加宽迁移；apidoc-php <code>/apidoc</code> 接口文档</td></tr>
+<tr><td>自动化/通知/界面/切换</td><td>推进中</td><td>自动化引擎、通知引擎与消息中心、HTTP API 控制器层、Filament + Vue 3 H5、升级/受控切换/覆盖层与其余 6 个行业包</td></tr>
+  </tbody></table>
+  <p>质量门禁：397 项自动化测试（8459 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计。</p>
+
+  <h2 id="map">1. 功能地图（M0-M14）</h2>
+  <p>14 个模块覆盖行业包引擎、基础平台、数据与业务 API、PC/H5 两端、自动化、Agent、通知、看板、运维安全、验收、主数据、技术保障、合规治理与行业包管理。</p>
+  <table><thead><tr><th>编号</th><th>模块</th><th>内容</th><th>对应编号</th><th>阶段</th></tr></thead><tbody>
+<tr><td><strong>M0</strong></td><td><strong>行业包引擎</strong></td><td>注册/版本/签名、兼容性校验、预览、事务安装、补偿回滚、升级、受控切换、归档、覆盖层、健康检查</td><td><code>IP1-IP12 · INIT/SW · S10 · B4-B6/B20</code></td><td>P1/P4</td></tr>
+<tr><td><strong>M1</strong></td><td><strong>基础平台</strong></td><td>登录、账号管理、租户与组织、RBAC + 行级范围 + 动态授权、附件、sys_config、密钥、数据分级、审计中间件</td><td><code>B1-B3/B7/B12/B14 · SEC1/SEC10/SEC19</code></td><td>P1</td></tr>
+<tr><td><strong>M2</strong></td><td><strong>数据与业务 API</strong></td><td>通用表 migration、租户 schema 动态建表/Repository、主数据关联、service 层、状态机、字段校验、查询/动作接口</td><td><code>B1-B20 + 各包 D 表</code></td><td>P1/P2</td></tr>
+<tr><td><strong>M3</strong></td><td><strong>PC 管理端</strong></td><td>各角色视图、主对象主页、筛选查询、审批中心、风险页、系统参数/编码规则/归档/行业包管理页、账号安全</td><td><code>各包 R 系列 · B3/B14/B16 · F 管理页</code></td><td>P2</td></tr>
+<tr><td><strong>M4</strong></td><td><strong>移动端 H5/PWA</strong></td><td>元数据驱动动态表单/任务卡、我的待办、站内消息中心、个人中心、扫码、拍照上传、补录、扩展表单入口</td><td><code>各包 F 系列</code></td><td>P2/P3</td></tr>
+<tr><td><strong>M5</strong></td><td><strong>自动化与工作流</strong></td><td>事件钩子 + 定时扫描、状态流转、触发规则、提醒/升级/到期清理、审批流、去重/静默/汇总</td><td><code>各包 A 系列 · B9/B11/B14/B18</code></td><td>P2/P4</td></tr>
+<tr><td><strong>M6</strong></td><td><strong>AI Agent</strong></td><td>受控工具层、Agent 运行时、行业包 Agent 加载、调度与事件触发、日报周报、AI 问答、运行记录/反馈、脱敏与注入防护</td><td><code>S1-S10 · B13 · G 系列 · SEC4/SEC12 · T15</code></td><td>P3</td></tr>
+<tr><td><strong>M7</strong></td><td><strong>通知中心</strong></td><td>通道适配器、模板、发件箱重试/回执、降级通道、个人偏好、站内消息中心、通知规则配置、汇总与升级推送</td><td><code>B8-B10 · 2.7 · BJ9</code></td><td>P2</td></tr>
+<tr><td><strong>M8</strong></td><td><strong>仪表盘</strong></td><td>动态看板查询配置 + Widgets/ECharts；各包 DB 系列实例化</td><td><code>各包 DB 系列 · 2.9</code></td><td>P2/P3</td></tr>
+<tr><td><strong>M9</strong></td><td><strong>运维与安全</strong></td><td>Docker Compose、HTTPS、主机/数据库加固、队列与调度运维、配置漂移巡检、备份恢复/演练、健康检查、日志指标告警</td><td><code>T10/T14/T19 · SEC9/SEC13/SEC15/SEC16/SEC20</code></td><td>P6</td></tr>
+<tr><td><strong>M10</strong></td><td><strong>验收与试运行</strong></td><td>真实业务对象试跑、导入演练与新旧流程双跑、权限/审计巡检、安全测试、切换/回滚演练、培训考核、操作手册</td><td><code>验收标准 · MVP</code></td><td>P6</td></tr>
+<tr><td><strong>M11</strong></td><td><strong>主数据与初始化</strong></td><td>往来主数据/工序/BOM/厂历维护页与初始化导入；字典/编码规则/审批路由配置</td><td><code>B14/B15/B17/B19 · 支撑表</code></td><td>P2</td></tr>
+<tr><td><strong>M12</strong></td><td><strong>技术保障</strong></td><td>配置即代码、幂等/补偿/对账、可观测性、备份、测试体系、模型/模板迁移与评测门禁、测试数据治理、API 契约版本</td><td><code>T1-T19</code></td><td>P0-P6</td></tr>
+<tr><td><strong>M13</strong></td><td><strong>合规与数据治理</strong></td><td>数据分级与敏感字段清单、设计文件/IP 保护、数据请求与销毁、留存期清理、访问评审与双人复核</td><td><code>B16 · SW10 · SEC10-SEC16</code></td><td>P2-P6</td></tr>
+<tr><td><strong>M14</strong></td><td><strong>行业包管理</strong></td><td>包清单/版本/签名发布、租户绑定总览、安装/升级/切换记录、覆盖层审批、健康检查</td><td><code>B4/B5/B6/B20 · IP/T12</code></td><td>P4/P6</td></tr>
+  </tbody></table>
+
+  <h2 id="mechanisms">2. 底座机制与工程约束</h2>
+  <p>通用底座把行业包机制、初始化、受控切换、工具网关、技术保障、安全合规与防呆规则都编成可验收编号，七条主线共同约束底座与行业包的边界。</p>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/pack-engine.svg" alt="行业包引擎与受控切换图" width="980" height="776" loading="lazy"></div>
+  <h3>编号 · 机制</h3>
+  <table><thead><tr><th>编号</th><th>机制</th><th>说明</th></tr></thead><tbody>
+<tr><td><strong>IP1</strong></td><td><strong>包注册与版本</strong></td><td>按语义化版本注册到 B4，记录 manifest 校验和与签名；草稿→已校验→已发布→已弃用</td></tr>
+<tr><td><strong>IP2</strong></td><td><strong>兼容性校验</strong></td><td>校验底座版本范围、PostgreSQL 能力、扩展能力、与已装包/覆盖层的兼容性</td></tr>
+<tr><td><strong>IP3</strong></td><td><strong>预览与影响分析</strong></td><td>dry-run 报告：将执行的 DDL、创建的表/表单/角色/自动化/Agent/看板/字典、冲突项、回滚方案</td></tr>
+<tr><td><strong>IP4</strong></td><td><strong>事务性安装</strong></td><td>在租户 schema 创建业务表与元数据资源；DDL 与种子用事务 + 保存点，失败按补偿清单回滚</td></tr>
+<tr><td><strong>IP5</strong></td><td><strong>幂等与补偿</strong></td><td>安装请求带幂等键（B18）；重复执行返回同一结果；部分失败按补偿清单撤回；每日对账</td></tr>
+<tr><td><strong>IP6</strong></td><td><strong>租户覆盖层</strong></td><td>经 B20 提交非破坏性定制（字段/枚举/标签/表单布局/看板筛选），审批后生效，升级时保留兼容项</td></tr>
+<tr><td><strong>IP7</strong></td><td><strong>包升级</strong></td><td>minor 兼容升级 / major 迁移升级；执行 migrations 前快照与保存点，校验通过后激活，失败回滚</td></tr>
+<tr><td><strong>IP8</strong></td><td><strong>校验与健康检查</strong></td><td>发布前跑包内 tests；安装后自检；定期健康检查与配置漂移巡检</td></tr>
+<tr><td><strong>IP9</strong></td><td><strong>受控切换</strong></td><td>跨包切换走 SW1-SW10：冻结→快照/导出→归档旧 schema 只读→安装目标包→数据映射→校验→激活→审计</td></tr>
+<tr><td><strong>IP10</strong></td><td><strong>归档与数据保留</strong></td><td>旧 schema 重命名为 archive_&lt;tenant&gt;_&lt;时间戳&gt; 并只读；留存期满经审批清理并留删除证明（B16）</td></tr>
+<tr><td><strong>IP11</strong></td><td><strong>全程审计</strong></td><td>安装/升级/切换/回滚/覆盖/校验写 B6 与 B12，记录操作人、来源、前后版本、DDL 摘要与审批记录</td></tr>
+<tr><td><strong>IP12</strong></td><td><strong>供应链与签名</strong></td><td>发布须代码评审与签名；禁止包内任意代码绕过底座；迁移脚本只允许声明式/受审 DDL 与数据映射</td></tr>
+  </tbody></table>
+  <h3>后台选行业初始化 INIT1-INIT9</h3>
+  <p class="chips">
+    <code>INIT1 创建租户</code> <code>INIT2 选择行业包</code> <code>INIT3 生成安装预览</code> <code>INIT4 参数配置</code> <code>INIT5 确认与审批</code> <code>INIT6 事务安装</code> <code>INIT7 初始数据导入</code> <code>INIT8 自检与验收</code> <code>INIT9 激活</code> 
+  </p>
+  <h3>受控行业切换 SW1-SW10</h3>
+  <p class="chips">
+    <code>SW1 发起切换申请</code> <code>SW2 切换影响报告</code> <code>SW3 审批</code> <code>SW4 冻结租户</code> <code>SW5 快照与导出</code> <code>SW6 归档旧包</code> <code>SW7 安装目标行业包</code> <code>SW8 数据映射与迁移</code> <code>SW9 校验与切换激活</code> <code>SW10 切换后审计与清理</code> 
+  </p>
+  <h3>Agent 工具网关 S1-S10</h3>
+  <p class="chips">
+    <code>S1 业务数据读写工具</code> <code>S2 消息与通知</code> <code>S3 审批</code> <code>S4 定时调度</code> <code>S5 模型调用</code> <code>S6 权限与闸门</code> <code>S7 操作日志</code> <code>S8 稳定性</code> <code>S9 运行态存储</code> <code>S10 行业包引擎</code> 
+  </p>
+  <details><summary>技术保障 T1-T19（摘要）</summary><ul><li>T1 运行态与一致性</li><li>T2 接口与同步</li><li>T3 配置即代码与版本</li><li>T4 LLM 工程化</li><li>T5 可观测性</li><li>T6 测试</li><li>T7 备份与灾备</li><li>T8 性能与配额</li><li>T9 初始化与导入</li><li>T10 配置漂移管理</li><li>T11 数据模型与模板版本迁移</li><li>T12 多环境与多租户运营</li><li>T13 第三方应用与授权治理</li><li>T14 容灾指标与容量验证</li><li>T15 LLM 评测门禁与运行态落点</li><li>T16 测试数据治理</li><li>T17 跨部署/租户/行业包数据迁移与校验</li><li>T18 内部 API 契约版本化</li><li>T19 队列与调度运行态运维</li></ul></details>
+  <details><summary>安全与合规 SEC1-SEC20（摘要）</summary><ul><li>SEC1 凭据与密钥</li><li>SEC2 接口安全</li><li>SEC3 权限与隔离</li><li>SEC4 Agent 安全</li><li>SEC5 LLM 数据合规</li><li>SEC6 附件安全</li><li>SEC7 审计完整性</li><li>SEC8 账号与权限</li><li>SEC9 运维安全</li><li>SEC10 数据分级分类与敏感字段</li><li>SEC11 图纸与知识产权保护</li><li>SEC12 间接提示词注入与输出渲染安全</li><li>SEC13 备份与恢复安全</li><li>SEC14 数据留存、销毁与数据主体权利</li><li>SEC15 访问评审与关键操作双人复核</li><li>SEC16 供应链与安全事件响应</li><li>SEC17 CI/CD 安全门禁</li><li>SEC18 隐私合规组织流程</li><li>SEC19 H5/客户端与会话安全</li><li>SEC20 数据存储与主机加固</li></ul></details>
+  <details><summary>通用防呆 GP1-GP15（摘要）</summary><ul><li>GP1 行业包安装/升级事务性</li><li>GP2 行业包兼容性与依赖</li><li>GP3 后台选行业校验</li><li>GP4 租户单一行业绑定</li><li>GP5 受控切换闸门</li><li>GP6 租户覆盖层限制</li><li>GP7 动态表结构校验</li><li>GP8 字典/编码保护</li><li>GP9 行业包版本与完整性</li><li>GP10 配置变更审批与版本</li><li>GP11 Agent 约束</li><li>GP12 审批防呆</li><li>GP13 权限与租户隔离</li><li>GP14 通知与规则配置</li><li>GP15 留存与销毁</li></ul></details>
+
+  <h2 id="packs">3. 七个行业包配置规模</h2>
+  <p>七个包共用同一套元模型；差异体现在 D 表、角色、表单、自动化、Agent、看板与防呆规则的数量与业务语义上。</p>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/industry-packs.svg" alt="首批 7 个行业包总览图" width="980" height="648" loading="lazy"></div>
+  <table><thead><tr><th>包</th><th>行业</th><th>主对象</th><th>D 表</th><th>角色</th><th>表单</th><th>自动化</th><th>Agent</th><th>看板</th><th>防呆</th><th>开发重点</th></tr></thead><tbody>
+<tr><td><strong>MOLD</strong></td><td>模具</td><td><code>模号</code></td><td>D1-D25（核心 13；包内 5；其余映射 B 表）</td><td>R1-R14</td><td>F1-F26</td><td>A1-A22</td><td>G1-G8</td><td>DB1-DB9</td><td>PY1-PY24</td><td>设计任务/定料单附件强校验；分批收货齐套；排程冲突；外发交期；2D/3D 大文件版本；14 角色动态授权</td></tr>
+<tr><td><strong>TEXT</strong></td><td>纺织</td><td><code>布号</code></td><td>D1-D31（核心 14；包内 8；映射 B 表 9）</td><td>R1-R16</td><td>F1-F32</td><td>A1-A24</td><td>G1-G8</td><td>DB1-DB9</td><td>PY1-PY24</td><td>缸号/卷号追溯链；多轮打样；染整配方/损耗率；验布四分制；免印染分支；外发染厂验收</td></tr>
+<tr><td><strong>CONS</strong></td><td>3C</td><td><code>工单号</code></td><td>D1-D35（核心 16；包内 9；映射 B 表 10）</td><td>R1-R17</td><td>F1-F30</td><td>A1-A26</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY28</td><td>NPI 关口；BOM 版本/ECN；IQC AQL 抽检；SMT/组装过站与 SN 追溯；出货核对；RMA 返修</td></tr>
+<tr><td><strong>CHGR</strong></td><td>充电器</td><td><code>批次号</code></td><td>D1-D32（核心 18；包内 4；其余映射 B 表）</td><td>R1-R18</td><td>F1-F32</td><td>A1-A27</td><td>G1-G9</td><td>DB1-DB11</td><td>PY1-PY26</td><td>安规测试与设备校准有效期；老化房容量；批次正反向追溯；认证有效期与出货放行阻断；召回流程</td></tr>
+<tr><td><strong>LIGHT</strong></td><td>照明灯具</td><td><code>订单号</code></td><td>D1-D29（核心 14；支撑 15）</td><td>R1-R17</td><td>F1-F30</td><td>A1-A26</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY28</td><td>LED BIN 分档/领料校验；积分球/光电测试；老化时长；工程安装验收；外协返工闭环</td></tr>
+<tr><td><strong>FURN</strong></td><td>家具</td><td><code>订单号</code></td><td>D1-D31（核心 14；映射 B 表 9；包内 8）</td><td>R1-R18</td><td>F1-F32</td><td>A1-A27</td><td>G1-G9</td><td>DB1-DB11</td><td>PY1-PY28</td><td>拆单/板件尺寸链校验；板材利用率与余料；色号批次一致；多工序报工；外协；安装验收</td></tr>
+<tr><td><strong>DSGN</strong></td><td>设计</td><td><code>项目号</code></td><td>D1-D26（核心 14；支撑 12，映射 B 表 9）</td><td>R1-R14</td><td>F1-F29</td><td>A1-A25</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY26</td><td>合同/回款节点；评审与修改轮次超限；范围变更审批；版本/源文件交付；外包验收；客户外部确认页</td></tr>
+  </tbody></table>
+
+  <h2 id="roadmap">4. 开发路线与工作量</h2>
+  <p>开发任务规划拆出 67 项任务、10 个 Sprint（20 周）。细化后合计 272 人天，含 15% 风险缓冲约 255-290 人天；建议 6 人团队，4-5 人预计 24-26 周。</p>
+  <table><thead><tr><th>阶段</th><th>周期/工作量</th><th>内容</th><th>任务数</th><th>人天</th></tr></thead><tbody>
+<tr><td><strong>P0</strong></td><td>第 1-3 周 · 16.5 人天</td><td>口径、元模型、原型与安全基线</td><td>9</td><td>16.5</td></tr>
+<tr><td><strong>P1</strong></td><td>第 2-6 周 · 40 人天</td><td>基础平台、通用底座与行业包引擎</td><td>11</td><td>40</td></tr>
+<tr><td><strong>P2</strong></td><td>第 4-9 周 · 58.5 人天</td><td>流程框架与模具参考包</td><td>12</td><td>58.5</td></tr>
+<tr><td><strong>P3</strong></td><td>第 7-11 周 · 25 人天</td><td>工具网关、Agent 运行时、看板与问答</td><td>6</td><td>25</td></tr>
+<tr><td><strong>P4</strong></td><td>第 8-12 周 · 28.5 人天</td><td>后台选行业与受控切换</td><td>6</td><td>28.5</td></tr>
+<tr><td><strong>P5</strong></td><td>第 10-15 周 · 80 人天</td><td>其余 6 个行业包配置开发与验收</td><td>4</td><td>80</td></tr>
+<tr><td><strong>P6</strong></td><td>第 14-20 周 · 24 人天</td><td>联调试运行与安全验收</td><td>19</td><td>24</td></tr>
+  </tbody></table>
+  <h3>二期扩展 X1-X25</h3>
+  <ul>
+<li><strong>X1-X10 · 行业包平台能力</strong>：行业包市场/仓库、可视化编辑器、一租户多包并行、行业包 SDK 与开放接口、跨包看板、A/B 灰度与多版本共存、AI 辅助生成包、高级租户定制、计费订阅、依赖与兼容矩阵</li>
+<li><strong>X11-X20 · 平台增强</strong>：全局搜索、多语言多币种、移动端离线、高级审批流、知识库问答、质量监控、外部系统集成、切换演练自动化、模板库、产品内引导</li>
+<li><strong>X21-X25 · 自建版专属</strong>：文件预览（CAD/PDF）、企业单点登录、运维监控台、动态 schema 可视化设计器、多实例/高可用部署</li>
+  </ul>
+
+  <h2 id="docs">5. 相关文档</h2>
+  <ul>
+<li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">通用底座规划 ↗</a>：元模型、B1-B20、IP/INIT/SW/S/T/SEC/GP 全文
+<li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a>：00 架构数据模型、01 包引擎、02 权限审批自动化、03 表单/API/看板/Agent、04 安全测试与 7 包配置
+<li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a>：任务清单、依赖、Sprint、工作量与验收门禁
+<li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/industry-packs" target="_blank" rel="noopener">行业包 01~07 ↗</a>：模具、纺织、3C、充电器、照明灯具、家具、设计
+  </ul>
+</article></div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="assets/img/zh/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包。PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO。</p>
+      </div>
+      <div>
+        <h3>项目</h3>
+        <ul class="footer-links">
+          <li><a href="intro.html">项目介绍</a></li>
+          <li><a href="features.html">功能迭代</a></li>
+          <li><a href="releases.html">版本日志</a></li>
+          <li><a href="index.html#support">打赏支持</a></li>
+          <li><a href="en/index.html" hreflang="en" lang="en">English</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>文档</h3>
+        <ul class="footer-links">
+          <li><a href="install.html">安装文档</a></li>
+          <li><a href="usage.html">使用说明</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">项目说明 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>链接</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub 仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">艾瑞可erik ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="返回顶部">
+  <img src="assets/img/zh/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

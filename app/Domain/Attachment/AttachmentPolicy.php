@@ -1,0 +1,413 @@
+<?php
+
+namespace App\Domain\Attachment;
+
+use App\Domain\Config\ConfigService;
+use App\Models\SysTenant;
+use App\Models\SysUser;
+use App\Models\TenantPackBinding;
+use Illuminate\Support\Str;
+
+/**
+ * Attachment configuration (B14 attachment.*, tenant > active pack > defaults)
+ * plus filename/extension/MIME/size/path validation. Real MIME is always
+ * detected server-side; client-declared MIME is only accepted on presign when
+ * it matches the extension's whitelist.
+ */
+class AttachmentPolicy
+{
+    public const DEFAULT_MAX_MB = 20;
+
+    public const DEFAULT_MAX_COUNT = 10;
+
+    public const DEFAULT_ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'xlsx', 'docx'];
+
+    public const SENSITIVITY_LEVELS = ['public', 'internal', 'confidential', 'secret'];
+
+    private const BUSINESS_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/';
+
+    private const EXTENSION_PATTERN = '/^[a-z0-9]{1,10}$/';
+
+    private const DANGEROUS_EXTENSIONS = [
+        'php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php7', 'php8', 'pht',
+        'exe', 'dll', 'bat', 'cmd', 'com', 'scr', 'msi', 'vbs', 'vbe', 'wsf', 'wsh',
+        'sh', 'bash', 'zsh', 'csh', 'ps1', 'psm1', 'pl', 'py', 'rb',
+        'js', 'mjs', 'cjs', 'jsp', 'jspx', 'asp', 'aspx', 'cgi',
+        'html', 'htm', 'xhtml', 'svg', 'svgz', 'xml', 'htaccess', 'htpasswd', 'jar', 'wasm',
+    ];
+
+    private const DANGEROUS_MIMES = [
+        'text/x-php', 'application/x-php', 'application/x-httpd-php', 'application/x-httpd-php-source',
+        'text/x-shellscript', 'application/x-sh', 'application/x-executable',
+        'application/x-dosexec', 'application/x-msdownload', 'application/x-elf',
+    ];
+
+    /**
+     * @var array<string, string> extension => canonical MIME
+     */
+    private const EXTENSION_MIMES = [
+        'pdf' => 'application/pdf',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'png' => 'image/png',
+        'xlsx' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'bmp' => 'image/bmp',
+        'tif' => 'image/tiff',
+        'tiff' => 'image/tiff',
+        'txt' => 'text/plain',
+        'csv' => 'text/csv',
+        'xls' => 'application/vnd.ms-excel',
+        'doc' => 'application/msword',
+        'ppt' => 'application/vnd.ms-powerpoint',
+        'zip' => 'application/zip',
+    ];
+
+    private const OOXML_MARKERS = [
+        'xlsx' => 'xl/',
+        'docx' => 'word/',
+        'pptx' => 'ppt/',
+    ];
+
+    public function __construct(private readonly ConfigService $configs) {}
+
+    public function maxMb(int $tenantId): float
+    {
+        $value = $this->configs->get($tenantId, 'attachment.max_mb', $this->activePackId($tenantId), self::DEFAULT_MAX_MB);
+
+        if ((! is_int($value) && ! is_float($value)) || ! is_finite((float) $value) || $value < 1 || $value > 100) {
+            return (float) self::DEFAULT_MAX_MB;
+        }
+
+        return (float) $value;
+    }
+
+    public function maxBytes(int $tenantId): int
+    {
+        return (int) floor($this->maxMb($tenantId) * 1024 * 1024);
+    }
+
+    public function maxCount(int $tenantId): int
+    {
+        $value = $this->configs->get($tenantId, 'attachment.max_count', $this->activePackId($tenantId), self::DEFAULT_MAX_COUNT);
+
+        return is_int($value) && $value >= 1 ? $value : self::DEFAULT_MAX_COUNT;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function allowedExtensions(int $tenantId): array
+    {
+        $value = $this->configs->get($tenantId, 'attachment.allowed_extensions', $this->activePackId($tenantId), self::DEFAULT_ALLOWED_EXTENSIONS);
+
+        if (! is_array($value)) {
+            return self::DEFAULT_ALLOWED_EXTENSIONS;
+        }
+
+        $extensions = [];
+
+        foreach ($value as $extension) {
+            if (! is_string($extension)) {
+                continue;
+            }
+
+            $normalized = strtolower(ltrim(trim($extension), '.'));
+
+            if (preg_match(self::EXTENSION_PATTERN, $normalized) !== 1
+                || in_array($normalized, self::DANGEROUS_EXTENSIONS, true)) {
+                continue;
+            }
+
+            $extensions[] = $normalized;
+        }
+
+        $extensions = array_values(array_unique($extensions));
+
+        return $extensions === [] ? self::DEFAULT_ALLOWED_EXTENSIONS : $extensions;
+    }
+
+    public function validateTarget(
+        int $tenantId,
+        string $businessType,
+        int $businessId,
+        ?string $fieldCode,
+        string $sensitivityLevel,
+        bool $allowZeroBusinessId = false,
+    ): void {
+        $errors = [];
+
+        if (preg_match(self::BUSINESS_PATTERN, $businessType) !== 1) {
+            $errors['business_type'] = ['业务类型非法（最多 64 位字母/数字/._-）。'];
+        }
+
+        if ($allowZeroBusinessId ? $businessId < 0 : $businessId < 1) {
+            $errors['business_id'] = ['业务 ID 非法。'];
+        }
+
+        if ($fieldCode !== null && preg_match(self::BUSINESS_PATTERN, $fieldCode) !== 1) {
+            $errors['field_code'] = ['字段编码非法（最多 64 位字母/数字/._-）。'];
+        }
+
+        if (! in_array($sensitivityLevel, self::SENSITIVITY_LEVELS, true)) {
+            $errors['sensitivity_level'] = ['敏感级别必须为 public/internal/confidential/secret。'];
+        }
+
+        if ($errors !== []) {
+            throw new AttachmentValidationException($errors);
+        }
+    }
+
+    /**
+     * Validate and normalize the client filename: single extension only (no
+     * double extensions), no path separators or control/null bytes, <=255.
+     */
+    public function normalizeFilename(string $filename): string
+    {
+        if ($filename === '' || mb_strlen($filename) > 255) {
+            throw new AttachmentValidationException(['filename' => ['文件名长度必须为 1..255 个字符。']]);
+        }
+
+        if (preg_match('/[\x00-\x1F\x7F]/', $filename) === 1) {
+            throw new AttachmentValidationException(['filename' => ['文件名包含非法控制字符。']]);
+        }
+
+        if (str_contains($filename, '/') || str_contains($filename, '\\')) {
+            throw new AttachmentValidationException(['filename' => ['文件名不得包含路径分隔符。']]);
+        }
+
+        $normalized = trim($filename);
+
+        if ($normalized === '' || str_starts_with($normalized, '.') || str_ends_with($normalized, '.')) {
+            throw new AttachmentValidationException(['filename' => ['文件名非法。']]);
+        }
+
+        $parts = explode('.', $normalized);
+
+        if (count($parts) !== 2 || trim($parts[0]) === '') {
+            throw new AttachmentValidationException(['filename' => ['文件名不得包含多个扩展名。']]);
+        }
+
+        return $normalized;
+    }
+
+    public function validateExtension(string $filename, int $tenantId): string
+    {
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+
+        if ($extension === '' || preg_match(self::EXTENSION_PATTERN, $extension) !== 1) {
+            throw new AttachmentValidationException(['filename' => ['文件扩展名非法。']]);
+        }
+
+        if (in_array($extension, self::DANGEROUS_EXTENSIONS, true)) {
+            throw new AttachmentValidationException(['filename' => ['该文件类型不允许上传。']]);
+        }
+
+        if (! in_array($extension, $this->allowedExtensions($tenantId), true)) {
+            throw new AttachmentValidationException(['filename' => ['文件扩展名不在白名单内。']]);
+        }
+
+        if (! isset(self::EXTENSION_MIMES[$extension])) {
+            throw new AttachmentValidationException(['filename' => ['不支持的文件扩展名。']]);
+        }
+
+        return $extension;
+    }
+
+    public function validateDeclaredMime(string $extension, string $declaredMime): string
+    {
+        $normalized = strtolower(trim(explode(';', $declaredMime)[0]));
+
+        if ($normalized === '' || ! in_array($normalized, $this->declaredMimes($extension), true)) {
+            throw new AttachmentValidationException(['mime' => ['文件类型与扩展名不匹配或不在白名单内。']]);
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Detect the real MIME type from bytes and verify it matches the extension.
+     *
+     * @return string MIME persisted on B7
+     */
+    public function validateContents(string $contents, string $extension): string
+    {
+        if (! isset(self::EXTENSION_MIMES[$extension])) {
+            throw new AttachmentValidationException(['filename' => ['不支持的文件扩展名。']]);
+        }
+
+        $detected = $this->detectMime($contents);
+
+        if (in_array($detected, self::DANGEROUS_MIMES, true)) {
+            throw new AttachmentValidationException(['file' => ['文件真实类型不允许上传。']]);
+        }
+
+        if (! in_array($detected, $this->detectedMimes($extension), true)) {
+            throw new AttachmentValidationException(['file' => ['文件真实类型与扩展名不匹配或不在白名单内。']]);
+        }
+
+        if (isset(self::OOXML_MARKERS[$extension])
+            && in_array($detected, ['application/zip', 'application/octet-stream'], true)
+            && ! $this->looksLikeOoxml($contents, $extension)) {
+            throw new AttachmentValidationException(['file' => ['文件内容与 OOXML 扩展名不匹配。']]);
+        }
+
+        return isset(self::OOXML_MARKERS[$extension]) ? self::EXTENSION_MIMES[$extension] : $detected;
+    }
+
+    public function validateSize(int $tenantId, int $sizeBytes, string $field = 'file'): void
+    {
+        if ($sizeBytes <= 0) {
+            throw new AttachmentValidationException([$field => ['文件大小必须大于 0 字节。']]);
+        }
+
+        $maxMb = $this->maxMb($tenantId);
+        $maxBytes = (int) floor($maxMb * 1024 * 1024);
+
+        if ($sizeBytes > $maxBytes) {
+            $label = $maxMb === floor($maxMb) ? (string) (int) $maxMb : (string) $maxMb;
+
+            throw new AttachmentValidationException([$field => ["文件大小超过上限 {$label}MB。"]], '附件大小超过限制');
+        }
+    }
+
+    /**
+     * Random object key: attachments/{tenant}/{businessType}/{yyyy}/{mm}/{uuid}.{ext}.
+     */
+    public function storagePath(int $tenantId, string $businessType, string $extension): string
+    {
+        $now = now();
+        $path = sprintf(
+            'attachments/%d/%s/%s/%s/%s.%s',
+            $tenantId,
+            $businessType,
+            $now->format('Y'),
+            $now->format('m'),
+            Str::uuid()->toString(),
+            $extension,
+        );
+
+        if (strlen($path) > 512) {
+            throw new AttachmentValidationException(['business_type' => ['生成的存储路径过长。']]);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Re-validate a storage path from a signed presign token (defense in depth
+     * against traversal and cross-tenant key reuse).
+     */
+    public function assertValidStoragePath(string $path, int $tenantId, string $extension): void
+    {
+        $pattern = '/^attachments\/'.$tenantId.'\/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.([a-z0-9]{1,10})$/';
+
+        if (strlen($path) > 512 || preg_match($pattern, $path, $matches) !== 1 || ($matches[1] ?? null) !== $extension) {
+            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, '附件上传令牌中的存储路径非法。');
+        }
+    }
+
+    private function activePackId(int $tenantId): ?string
+    {
+        $packId = TenantPackBinding::query()
+            ->where('tenant_id', $tenantId)
+            ->where('binding_status', 'active')
+            ->value('pack_id');
+
+        return is_string($packId) && $packId !== '' ? $packId : null;
+    }
+
+    private function detectMime(string $contents): string
+    {
+        $detected = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
+
+        if (! is_string($detected) || $detected === '') {
+            return 'application/octet-stream';
+        }
+
+        return strtolower(trim(explode(';', $detected)[0]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function detectedMimes(string $extension): array
+    {
+        $primary = self::EXTENSION_MIMES[$extension] ?? null;
+
+        if ($primary === null) {
+            return [];
+        }
+
+        return match ($extension) {
+            'jpg', 'jpeg' => ['image/jpeg'],
+            'xlsx', 'docx', 'pptx' => [$primary, 'application/zip'],
+            'bmp' => ['image/bmp', 'image/x-ms-bmp'],
+            'csv' => ['text/csv', 'text/plain'],
+            default => [$primary],
+        };
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function declaredMimes(string $extension): array
+    {
+        $primary = self::EXTENSION_MIMES[$extension] ?? null;
+
+        if ($primary === null) {
+            return [];
+        }
+
+        return match ($extension) {
+            'jpg', 'jpeg' => ['image/jpeg', 'image/jpg'],
+            'xlsx', 'docx', 'pptx' => [$primary, 'application/zip'],
+            'bmp' => ['image/bmp', 'image/x-ms-bmp'],
+            'csv' => ['text/csv', 'text/plain', 'application/csv'],
+            default => [$primary],
+        };
+    }
+
+    /**
+     * Reason a user may not read public/internal attachments, or null if allowed.
+     */
+    public function readDeniedReason(SysUser $user, int $tenantId): ?string
+    {
+        if ($user->status !== 'active') {
+            return 'user_disabled';
+        }
+
+        if ($user->locked_until !== null && $user->locked_until->isFuture()) {
+            return 'account_locked';
+        }
+
+        $tenant = SysTenant::query()->find($tenantId);
+
+        if (! $tenant instanceof SysTenant) {
+            return 'tenant_missing';
+        }
+
+        if ($tenant->status === 'terminated') {
+            return 'tenant_terminated';
+        }
+
+        if (! in_array($tenant->status, ['active', 'frozen'], true)) {
+            return 'tenant_inactive';
+        }
+
+        return null;
+    }
+
+    private function looksLikeOoxml(string $contents, string $extension): bool
+    {
+        $marker = self::OOXML_MARKERS[$extension] ?? null;
+
+        return $marker !== null
+            && (str_starts_with($contents, "PK\x03\x04") || str_starts_with($contents, "PK\x05\x06"))
+            && str_contains($contents, '[Content_Types].xml')
+            && str_contains($contents, $marker);
+    }
+}

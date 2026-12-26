@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 776" width="980" height="776" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">Industry pack engine and controlled switching</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
+    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+    
+  </defs>
+  <rect width="980" height="776" fill="#FFF9EC"/>
+  <rect width="980" height="776" fill="url(#dots)"/>
+  
+  <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Industry pack engine and controlled switching</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Declarative manifest + reviewed migrations + transactional install + snapshot rollback</text>
+
+<rect x="36" y="102" width="205" height="122" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="102" width="8" height="122" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="54" y="129" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">B4 Pack registry</text>
+<text x="54" y="153" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="500" fill="#6B5A45" text-anchor="start">pack_id · version · checksum</text>
+<text x="54" y="172" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="500" fill="#6B5A45" text-anchor="start">manifest / entities / states</text>
+<text x="54" y="191" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="500" fill="#6B5A45" text-anchor="start">roles / forms / automations</text>
+<text x="54" y="210" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="500" fill="#6B5A45" text-anchor="start">agents / dashboards</text>
+<g><line x1="241" y1="157" x2="269" y2="157" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="269,157 260.0,161.3 260.0,152.7" fill="#1F6F86"/></g>
+<rect x="271" y="102" width="205" height="110" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="271" y="102" width="8" height="110" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="289" y="129" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">IP3 Preview &amp; impact</text>
+<text x="289" y="153" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">dry-run: DDL / resource list</text>
+<text x="289" y="172" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">conflicts / compatibility / rollback plan</text>
+<g><line x1="476" y1="157" x2="504" y2="157" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="504,157 495.0,161.3 495.0,152.7" fill="#1F6F86"/></g>
+<rect x="506" y="102" width="220" height="110" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="506" y="102" width="8" height="110" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="524" y="129" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">IP4 Transactional install</text>
+<text x="524" y="153" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">tenant_&lt;id&gt; schema DDL</text>
+<text x="524" y="172" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">roles / forms / automations / Agents / dashboards</text>
+<text x="524" y="191" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">compensation list: rollback on failure</text>
+<g><line x1="726" y1="157" x2="754" y2="157" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="754,157 745.0,161.3 745.0,152.7" fill="#1F6F86"/></g>
+<rect x="756" y="102" width="188" height="110" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="756" y="102" width="8" height="110" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="774" y="129" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">INIT8 Self-check</text>
+<text x="774" y="153" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">tables / fields / relations / permissions</text>
+<text x="774" y="172" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="500" fill="#6B5A45" text-anchor="start">forms / Agent schema / dashboards</text>
+<rect x="756" y="260" width="188" height="86" rx="12" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="756" y="260" width="8" height="86" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
+<text x="774" y="287" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">INIT9 Activate</text>
+<text x="774" y="311" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">B5 binding active · B1 active</text>
+<text x="774" y="330" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">notify admins · write B12</text>
+<path d="M 850 214 L 850 258" fill="none" stroke="#1F6F86" stroke-width="3" stroke-linecap="round" marker-end="url(#arr)"/>
+<text x="40" y="404" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">Choose-industry onboarding (INIT1-INIT9)</text>
+<rect x="36" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="83.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT1</text>
+<text x="83.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Create tenant</text>
+<rect x="136" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="183.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT2</text>
+<text x="183.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Select pack</text>
+<rect x="236" y="422" width="94" height="56" rx="10" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="283.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT3</text>
+<text x="283.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Preview</text>
+<rect x="336" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="383.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT4</text>
+<text x="383.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Parameters</text>
+<rect x="436" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="483.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT5</text>
+<text x="483.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Confirm</text>
+<rect x="536" y="422" width="94" height="56" rx="10" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="583.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT6</text>
+<text x="583.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Install</text>
+<rect x="636" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="683.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT7</text>
+<text x="683.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Import</text>
+<rect x="736" y="422" width="94" height="56" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<text x="783.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT8</text>
+<text x="783.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Self-check</text>
+<rect x="836" y="422" width="94" height="56" rx="10" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+<text x="883.0" y="446" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">INIT9</text>
+<text x="883.0" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">Activate</text>
+<rect x="36" y="502" width="908" height="102" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="502" width="8" height="102" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="58" y="530" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">Same-pack upgrade (IP7)</text>
+<text x="58" y="558" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#6B5A45" text-anchor="start">Preview diff → Approve → Snapshot → Migration scripts (savepoints) → Validate → Activate / rollback on failure</text>
+<text x="58" y="586" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#1F6F86" text-anchor="start">Any failure rolls back via compensation list; no half-installed state</text>
+<rect x="36" y="618" width="908" height="114" rx="14" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="618" width="8" height="114" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
+<text x="58" y="646" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">Controlled industry switch (SW1-SW10)</text>
+<text x="58" y="674" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#6B5A45" text-anchor="start">SW1 Request → SW2 Impact report → SW3 Approval → SW4 Freeze → SW5 Snapshot/export</text>
+<text x="58" y="698" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="600" fill="#6B5A45" text-anchor="start">SW6 Archive old schema read-only → SW7 Install target pack → SW8 Data mapping → SW9 Validate &amp; activate → SW10 Audit &amp; cleanup</text>
+<text x="58" y="720" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#1F6F86" text-anchor="start">Idempotency key prevents duplicate installs; archived schema read-only until retention ends, then dual-review cleanup</text>
+<text x="36" y="756" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">· One active pack per tenant (B5 unique constraint + lock)</text>
+</svg>

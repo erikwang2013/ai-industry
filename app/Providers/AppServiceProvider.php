@@ -35,6 +35,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The security logger does not create its directory; ensure it exists before the first request logs a threat.
+        $securityLogPath = config('security.log.path');
+
+        if (is_string($securityLogPath) && $securityLogPath !== '') {
+            $securityLogDir = dirname($securityLogPath);
+
+            if (! is_dir($securityLogDir)) {
+                @mkdir($securityLogDir, 0700, true);
+            }
+        }
+
         // Migrations and tests need the core schema first; create it before Laravel creates its migration table.
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {
             if (! $this->app->runningInConsole() || $event->connection->getDriverName() !== 'pgsql') {

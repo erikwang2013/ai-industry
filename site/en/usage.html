@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage · AI Industry — choose-industry onboarding, daily use and controlled switch</title>
+<meta name="description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta name="keywords" content="AI Industry usage, choose-industry onboarding, pack switch, approvals, notifications, AI Agent, H5, Filament, poka-yoke">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/en/usage.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/usage.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/usage.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/usage.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
+<meta property="og:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/en/usage.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
+<meta name="twitter:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/en/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="AI Industry home">
+      <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../intro.html">Overview</a>
+      <a href="../features.html">Features</a>
+      <a href="../releases.html">Changelog</a>
+      <a href="../install.html">Install</a>
+      <a href="../usage.html" aria-current="page">Usage</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
+      <a class="nav-lang" href="../usage.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="doc-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">Usage</p>
+      <h1>From choosing an industry to daily collaboration</h1>
+      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.2.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar and attachments; HTTP API controllers beyond auth, Filament admin and Vue 3 H5 UIs, and automation/notification engines are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
+      <div class="doc-actions">
+        <a class="btn" href="../install.html">Read install guide <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="../features.html">View features</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="../assets/img/en/pet/xiaoye-inspecting.svg" alt="Xiaoye inspecting state" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container"><article class="doc">
+  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments) is implemented against pack definitions; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
+  <p><strong>Backend capabilities available now (v1.2.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate, dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service; API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
+
+  <h2 id="roles">1. Roles and entry points</h2>
+  <table><thead><tr><th>Archetype</th><th>Entry point and responsibilities</th></tr></thead><tbody>
+<tr><td><strong>Executive</strong></td><td>PC admin: global view within scope, approvals, AI Q&amp;A, dashboards and risk digests.</td></tr>
+<tr><td><strong>Domain admin</strong></td><td>PC admin: domain configuration, assignment, approvals and rule maintenance.</td></tr>
+<tr><td><strong>Operator</strong></td><td>Mobile H5/PWA: form/action endpoints only; no generic table CRUD.</td></tr>
+<tr><td><strong>Observer</strong></td><td>Read-only views and notifications on PC or H5; no write entry.</td></tr>
+<tr><td><strong>System admin</strong></td><td>Filament platform admin: tenants, users and roles, master data, notification rules, pack install/switch and audit queries.</td></tr>
+  </tbody></table>
+  <p>Both entry points share the same service layer and permission checks: PC admin uses Filament (Livewire/Blade) for role views, filters, forms, approval center, dashboards and pack management; mobile uses a Vue 3 + TypeScript H5/PWA for metadata-driven dynamic forms, task cards, scanning, photos, to-dos and the message center. Authorization is enforced at the API layer, not by hiding UI.</p>
+
+  <h2 id="onboarding">2. Choose-industry onboarding (INIT1-INIT9)</h2>
+  <ol class="steps">
+<li><div><b>INIT1 Create tenant</b><br>Write B1 (provisioning), admin account and org (B2); tenant code unique, admin info complete.</div></li>
+<li><div><b>INIT2 Select pack</b><br>List published packs in B4: name, main object, flow overview, table/role/form/automation/Agent/dashboard counts, samples and notes; only published packs compatible with the current core can be selected.</div></li>
+<li><div><b>INIT3 Preview</b><br>Dry-run: DDL to execute, tenant-schema tables/views/forms/roles/automations/Agents/dashboards/dictionaries/seeds to create, conflicts and fallbacks; no writes.</div></li>
+<li><div><b>INIT4 Parameters</b><br>Timezone, code prefix, attachment limits, notification channels, retention, LLM data region/masking policy and admin approval routes; saved in B14.</div></li>
+<li><div><b>INIT5 Confirm &amp; approve</b><br>Tenant owner confirms installation; approval/confirmation recorded in B11 with operator; secondary confirmation shows resources and impact and cannot be skipped.</div></li>
+<li><div><b>INIT6 Transactional install</b><br>Create tenant_&lt;id&gt; schema; build pack D tables and indexes; initialise B1-B20 tenant data; create roles/forms/automations/Agents/dashboards/dictionaries/seeds; write B5 (installing) and B6; roll back via compensation on failure.</div></li>
+<li><div><b>INIT7 Initial import</b><br>Pack import templates and samples; dry-run validation → batch transactions → failed batch rollback; failure list with row, field and reason.</div></li>
+<li><div><b>INIT8 Self-check &amp; acceptance</b><br>Run pack tests and acceptance checklist: tables/fields/relations/permissions/key forms/automations/Agent schemas/dashboards; failures block activation and prompt a fix.</div></li>
+<li><div><b>INIT9 Activate</b><br>B5 → active with activation time and schema name; B1 → active; send activation notice and admin report; write B12.</div></li>
+  </ol>
+  <div class="pet-banner">
+    <img src="../assets/img/en/pet/xiaoye-selecting.svg" alt="" width="84" height="84" loading="lazy">
+    <p>Xiaoye is inspecting: every unauthorized access, invalid transition and unconfirmed write is blocked and audited.</p>
+  </div>
+
+  <h2 id="daily">3. Daily use after onboarding</h2>
+  <table><thead><tr><th>Entry / capability</th><th>Notes</th></tr></thead><tbody>
+<tr><td><strong>PC admin</strong></td><td>Role-based main-object lists, details, filters and relation summaries; domain admins maintain master data, coding rules, notification rules and approval routes; management sees risk pages, dashboards and AI Q&amp;A.</td></tr>
+<tr><td><strong>Mobile H5/PWA</strong></td><td>Home shows my to-dos and task cards; forms render from metadata with scanning, photo upload, back-fill, message center, profile and account security.</td></tr>
+<tr><td><strong>Forms &amp; actions</strong></td><td>Front-line users change business data only through form and action endpoints; submits carry an idempotency key and key tables carry an optimistic-lock version; conflicts return 409.</td></tr>
+<tr><td><strong>Approvals</strong></td><td>Approvers are determined by B14 routes and cannot be changed by hand; support approve, reject, transfer, withdraw and timeout reminders; submitters cannot approve their own requests; rejection requires a comment.</td></tr>
+<tr><td><strong>Notifications</strong></td><td>In-app to-dos are always available; external channels are WeCom webhook or WeChat service account first, SMTP fallback and SMS downgrade. Pending approvals or tasks remind after 24h and escalate after 48h; patrol digests run at 08:30 daily; quiet hours 20:00-08:00 do not block must-deliver or escalations.</td></tr>
+<tr><td><strong>AI Agents &amp; Q&amp;A</strong></td><td>Agents run on schedule or events, validate output against JSON Schema, and only write AI-dedicated fields and B13 run records; human-confirmed items receive suggestions only. Management Q&amp;A must cite the main object and records, and states no related records when evidence is absent.</td></tr>
+<tr><td><strong>Dashboards</strong></td><td>Dashboards instantiate per pack DB series and render with Filament Widgets + ECharts; the query service aggregates on tenant schemas with field masking and row scope applied.</td></tr>
+  </tbody></table>
+
+  <h2 id="switch">4. Tenant overrides, upgrades and controlled switch</h2>
+  <p>A tenant may submit non-destructive customisations on top of a pack (optional fields, enum items, display labels, form layouts, dashboard filters) into B20 for approval; it may not delete core required fields, change state-machine semantics, bypass human gates or security checks, or alter B table structures.</p>
+  <p>Same-pack upgrade (IP7): B5 keeps the pack and changes the version; preview diff → approve → snapshot (pg_dump or schema clone) → migration scripts with savepoints → validate → activate new version; roll back on failure; compatible tenant overrides are preserved.</p>
+  <ul>
+<li>SW1-SW3: tenant owner requests a switch, the system generates an impact report, and tenant owner + platform admin approve (no self-approval).</li>
+<li>SW4-SW6: freeze tenant writes → full snapshot and archive export → rename old schema to archive_&lt;tenant_id&gt;_&lt;timestamp&gt; and grant a read-only role.</li>
+<li>SW7-SW9: preview/parameters/transactional install of the target pack via INIT → optional shared master-data and business-data mapping → self-check and acceptance → activate.</li>
+<li>SW10: archived schema is kept until retention ends; cleanup after approval and dual review (drop schema) with deletion proof; everything writes B12.</li>
+  </ul>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/pack-engine.svg" alt="Pack engine and controlled switching diagram" width="980" height="776" loading="lazy"></div>
+
+  <h2 id="guard">5. Poka-yoke and audit</h2>
+  <p>Anything the system can block before submission does not rely on training or reminders: invalid input, invalid transitions, skipped prerequisites, self-approval, duplicate submits, accidental deletion/deactivation and illegal install/switch are blocked by GP1-GP15 and each pack&#x27;s PY series, with a reason and next step. Blocking messages must say why and how to fix; irreversible actions cannot be confirmed in one step.</p>
+  <p>operation_log (B12) is append-only and records operator, source (human/automation/AI Agent), time, object, action, before/after values, request ID, tenant, pack version and result (including denials); AI writes carry a source marker and link to agent_run.id. Daily reconciliation checks state aggregates, B5 ↔ schema/installed assets, orphan attachments and stuck outbox rows; differences alert only and fixes need human confirmation or an idempotent rerun.</p>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/consistency.svg" alt="Transaction boundary, idempotency and recovery diagram" width="980" height="756" loading="lazy"></div>
+
+  <h2 id="tips">6. Tips</h2>
+  <ul>
+<li>Read section 2.4 of docs/design/00 first to understand the single transaction boundary, idempotency keys and external side-effect semantics.</li>
+<li>Identifiers inside pack documents are local namespaces; cross-pack references use &lt;PACK&gt;.D1 (for example MOLD.D1, TEXT.D1).</li>
+<li>Switching industries does not delete old data: the old schema is archived read-only and cleaned only after retention; always review the impact report and snapshot before a switch.</li>
+<li>Agents hold no database credentials and run no SQL; every write goes through allowlisted tools and is audited.</li>
+  </ul>
+</article></div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO.</p>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul class="footer-links">
+          <li><a href="../intro.html">Overview</a></li>
+          <li><a href="../features.html">Features</a></li>
+          <li><a href="../releases.html">Changelog</a></li>
+          <li><a href="../index.html#support">Support</a></li>
+          <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          <li><a href="../install.html">Install</a></li>
+          <li><a href="../usage.html">Usage</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <img src="../assets/img/en/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

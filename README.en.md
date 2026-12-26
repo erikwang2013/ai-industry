@@ -8,14 +8,14 @@ English | [简体中文](README.md)
 
 ## Overview
 
-This repository is the planning and design repository for **Plan B (self-hosted edition)**, corresponding to the multi-platform edition in `../ai-industry-saas` (DingTalk / WeCom / Feishu). The self-hosted edition removes third-party platform dependencies and builds its own tables, card forms, automation, approvals, directory permissions and Agent tool gateway into an independent, controllable business system.
+This repository contains the code, documentation and static site for **Plan B (self-hosted edition)**, corresponding to the multi-platform edition in `../ai-industry-saas` (DingTalk / WeCom / Feishu). The self-hosted edition removes third-party platform dependencies and builds its own tables, card forms, automation, approvals, directory permissions and Agent tool gateway into an independent, controllable business system.
 
 It adopts a **common core + industry packs** architecture:
 
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
-- **Documentation scope**: seven launch industry pack configurations are maintained on `main`; the common core plan, development-ready detailed functional design and development task plan are maintained on the `dev` branch.
-- **Status**: P1 foundation implementation stage (plan v2.0): the Laravel application skeleton, Docker Compose + oss/MinIO, B1-B20 core schema, audit, tenant isolation, industry pack manifest validation/publish CLI and MOLD draft are in place; the remaining modules advance on the `dev` branch per the development task plan.
+- **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
+- **Status (v1.2.0, 2026-12-26)**: P1 foundation closed out and P2 core engines landed (backend service layer). Delivered: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, B18 idempotency, transactional compensation), B14 config and B19 dictionaries, dynamic forms, state machine Guard DSL, RecordService unified writes, approval framework, work calendar and attachment service; integrated erikwang2013/security-php, encryptable (sensitive-field encryption) and apidoc-php (`/apidoc` API docs). Automation/notification engines, HTTP API controllers beyond auth, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Technical Architecture
@@ -54,12 +54,13 @@ It adopts a **common core + industry packs** architecture:
 
 | Layer | Choice |
 |-------|--------|
-| Backend | PHP 8.5 + Laravel (latest stable) + Filament + Filament Shield + Laravel Sanctum |
+| Backend | PHP 8.5 + Laravel 13 + Laravel Sanctum; Filament + Filament Shield are wired in the UI stage |
 | PC Admin | Filament (Livewire/Blade) + Widgets + ECharts |
 | Mobile | Vue 3 + TypeScript + Vite + PWA (responsive H5, installable to home screen) |
 | Database | PostgreSQL 16 (`core` schema with generic tables B1-B20 + tenant schema business tables) |
 | Object storage | [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible) |
 | Auth & permissions | Session login (admin) / Sanctum tokens (H5) + RBAC + service-layer row-level data scope + dynamic authorization |
+| Security & API docs | erikwang2013/security-php (middleware and headers) + encryptable (sensitive-field encryption) + apidoc-php (`/apidoc` API docs) |
 | Scheduling & queues | Laravel Schedule + database queue + Supervisor-managed worker |
 | Notifications | Channel adapters: WeCom webhook / WeChat Service Account template message / SMTP email / SMS (fallback) |
 | AI | Laravel HTTP client for LLM calls (Anthropic / OpenAI-compatible, switched by environment variables), JSON Schema-validated structured output; industry packs define Agents/prompts/schemas |
@@ -92,6 +93,20 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 | Dashboards | Filament Widgets + ECharts dynamic dashboard queries |
 | Data governance and security | Attachment and design file protection (authenticated downloads/watermarks/audit), data classification and masking, retention and destruction, backup and restore, host/database hardening, LLM data minimization, prompt injection protection |
 | Mobile H5/PWA | Metadata-driven dynamic forms/task cards, my todos, in-app message center, scanning, photo upload, retroactive entry, profile and account security |
+
+### Current implementation status (v1.2.0)
+
+**Delivered backend services**
+- Auth & account security: login/password change/logout/logout-all, Sanctum 8h tokens, password policy (≥10 chars with 3 of 4 categories) and last-3 history, 5-attempt lockout for 30 minutes, B12 audit, unified error envelope.
+- Permissions: RBAC (archetype defaults + explicit grants union), DataScope (all/self/owner_or_org/org_tree/dynamic), FieldMasker, Laravel Gate integration and denied-access audit.
+- Pack engine: `pack:validate` / `pack:publish`, field type mapping, deterministic DDL generation, declarative migration runner, `PackInstaller::preview/install/activate` (advisory lock, B18 idempotency key, transactional compensation, asset/definition/role/dictionary/coding-rule writes).
+- Common core: B14 `ConfigService` (tenant/pack scope, versioning, effective time, audit) and B19 `DictionaryService` (reference and source protection).
+- Workflow engines: dynamic form schema/validation/conditional visibility/action registry, state machine and Guard DSL (optimistic locking, approval gates, domain events), `RecordService` unified write entry (single transaction boundary, B18 idempotent replay, audit), approval framework (routing, approve/reject/transfer/withdraw, timeout reminders), work calendar and threshold service, attachment service (allowlist/size/count, presign, short-lived download, soft delete).
+- Platform enhancements: security-php middleware and security headers, encryptable sensitive-field encryption (`SysUser.mobile/email`, `SysTenant.contact_phone/contact_email` with column widening migration), apidoc-php API docs (`/apidoc`); versioned API directories (`routes/api/v1.php`, `app/Http/Controllers/Api/V1`, `app/Domain/Auth/V1`).
+
+**In progress**: automation engine, notification engine and message center, business HTTP API controllers (beyond auth), Filament admin and Vue 3 H5, upgrade/controlled switch/override layers (P4), the remaining six packs (P5).
+
+**Quality gates**: 397 automated tests (8459 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Pet · Xiaoye
 
@@ -136,6 +151,7 @@ More industries (hardware, packaging, medical devices, apparel, etc.) can be add
 ```bash
 cp .env.example .env
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
 # fill in OSS_ACCESS_KEY_ID and OSS_SECRET_ACCESS_KEY in .env
 ```
 
@@ -154,13 +170,15 @@ The first build compiles oss (about 10 minutes). After startup, follow [docker/R
 composer install
 cp .env.example .env
 php artisan key:generate
+# generate a 32-byte sensitive-field encryption key (AES-256-GCM)
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
 # prepare the PostgreSQL database per .env (defaults: ai_industry / ai_industry)
 php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz
 ```
 
-For local development, run `php artisan queue:work` and `php artisan schedule:work` in separate terminals.
+For local development, run `php artisan queue:work` and `php artisan schedule:work` in separate terminals. API docs are served under `/apidoc` by default (production must set `APIDOC_AUTH_ENABLE=true` with a strong `APIDOC_PASSWORD`/`APIDOC_SECRET_KEY` or block it at the gateway); auth endpoints live under `/api/v1/auth/*` and `/api/v1/me`. Sensitive-field encryption depends on `ENCRYPTION_KEY` (32 bytes, `base64:` prefix), which production must set independently and never change casually.
 
 ### Common Commands
 
@@ -169,20 +187,22 @@ For local development, run `php artisan queue:work` and `php artisan schedule:wo
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.pack_registry` |
 | `php artisan test` | Run the test suite (same as `composer test`) |
+| `php artisan route:list` | List registered routes (including `/api/v1` auth and `/apidoc`) |
 | `composer analyse` / `composer lint` | PHPStan static analysis and Pint style check |
 | `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
 
-> Currently in the P1 foundation stage: the application skeleton, core schema, audit, tenant isolation and pack validate/publish CLI are available; the admin panel and business modules are delivered incrementally per the development task plan on the `dev` branch.
+> Current release v1.2.0: P1 foundation closed out and P2 core engines landed (backend service layer); automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5 continue per the development task plan.
 
 ## Documentation
 
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs
-- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) are maintained on the `dev` branch, and subsequent implementation also happens on `dev`: <https://github.com/erikwang2013/ai-industry/tree/dev>
+- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
+- API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)
 - Related repository: [`../ai-industry-saas`](../ai-industry-saas) (multi-platform edition: DingTalk / WeCom / Feishu)
 
 ## License
 
 Code and documentation in this project are open source under [Apache-2.0](LICENSE).
 
-- Repository contents (`app/`, `packs/`, `docs/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
-- Third-party dependencies follow their own licenses; the static site and three.js license are maintained on the `dev` branch.
+- Repository contents (`app/`, `packs/`, `docs/`, `site/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
+- Third-party dependencies follow their own licenses; see `site/assets/js/THREE-LICENSE.txt` for the three.js license.

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog · AI Industry — Document baseline and site versions</title>
+<meta name="description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta name="keywords" content="AI Industry changelog, release notes, common core, industry packs, detailed design, consistency design">
+<meta name="author" content="erik">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#fff9ec">
+<link rel="canonical" href="https://package.erik.xyz/ai-industry/en/releases.html">
+<link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/releases.html">
+<link rel="alternate" hreflang="en" href="https://package.erik.xyz/ai-industry/en/releases.html">
+<link rel="alternate" hreflang="x-default" href="https://package.erik.xyz/ai-industry/releases.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Industry">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta property="og:title" content="Changelog · AI Industry — Document baseline and site versions">
+<meta property="og:description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta property="og:url" content="https://package.erik.xyz/ai-industry/en/releases.html">
+<meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="Changelog · AI Industry — Document baseline and site versions">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changelog · AI Industry — Document baseline and site versions">
+<meta name="twitter:description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AI Industry",
+  "alternateName": "AI Industry 多行业协同管理平台",
+  "url": "https://package.erik.xyz/ai-industry/",
+  "description": "AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web, Linux",
+  "softwareVersion": "2.0",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "name": "erik",
+    "url": "https://erik.xyz"
+  },
+  "image": "https://package.erik.xyz/ai-industry/assets/img/en/og.png",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "CNY"
+  }
+}
+</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="../assets/css/search.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="../index.html" aria-label="AI Industry home">
+      <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="38" height="38">
+      <span>AI Industry<small>MULTI-INDUSTRY</small></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <a href="../intro.html">Overview</a>
+      <a href="../features.html">Features</a>
+      <a href="../releases.html" aria-current="page">Changelog</a>
+      <a href="../install.html">Install</a>
+      <a href="../usage.html">Usage</a>
+      <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
+      <a class="nav-lang" href="../releases.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+      <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="nav-ext" href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="release-hero">
+  <div class="container doc-hero-inner">
+    <div>
+      <p class="eyebrow">Changelog</p>
+      <h1>From a mold-only plan to a multi-industry core</h1>
+      <p class="lead">Document versions come from each document header; the site version is maintained separately. The current document baseline is plan v2.0 plus detailed design and task plan v1.0; the latest code release is v1.2.0 (2026-12-26), and code, docs and the static site are all maintained on <code>main</code>.</p>
+      <div class="doc-actions">
+        <a class="btn" href="../features.html">View features <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="../install.html">Read install guide</a>
+      </div>
+    </div>
+    <div class="page-pet"><img src="../assets/img/en/pet/xiaoye-migrating.svg" alt="Xiaoye migrating state" width="512" height="512"></div>
+  </div>
+</section>
+<div class="container">
+  <div class="release-list">
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">v1.2.0</span><span class="date">2026-12-26</span><span class="latest">Current</span></div>
+    <h2 class="rel-title">P1 foundation closed out and P2 core engines landed</h2>
+    <p class="rel-summary">P1 completed: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, /api/v1 versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, idempotency, compensating rollback), B14 config and B19 dictionaries. P2 core engines delivered: dynamic forms, state machine Guard DSL, RecordService unified writes with B18 idempotency, approval framework, work calendar and attachment service. Integrated erikwang2013/security-php, encryptable (sensitive-field encryption and column widening migration) and apidoc-php (/apidoc API docs); 397 tests (8459 assertions), PHPStan level 6 and Pint gates passing, CI dependency audit enabled; docs and static site updated and consolidated on main.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.2.0" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">v1.1.1</span><span class="date">2026-12-25</span></div>
+    <h2 class="rel-title">Development docs moved to dev branch</h2>
+    <p class="rel-summary">main keeps release code, static site and industry pack docs; common core plan, detailed functional design and development task plan moved to the dev branch.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.1.1" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">v1.1.0</span><span class="date">2026-12-25</span></div>
+    <h2 class="rel-title">P1 foundation delivered</h2>
+    <p class="rel-summary">P1 foundation: Laravel 13 application skeleton, Docker Compose + oss/MinIO, B1-B20 core schema, audit and tenant isolation, pack manifest validator/publish CLI, MOLD pack draft; Apache-2.0 license added.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.1.0" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">Site v1.0</span><span class="date">2026-12-25</span></div>
+    <h2 class="rel-title">Bilingual project site launched</h2>
+    <p class="rel-summary">Six pages (home, overview, features, changelog, install, usage) in Chinese and English with independent asset sets; Xiaoye pet with five states and twelve expressions; three.js hive and pack background; zoomable image lightbox; WeChat and Alipay QR codes; site search; 404; sitemap, robots, hreflang and structured data.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">Docs v2.0.2</span><span class="date">2026-12-23</span></div>
+    <h2 class="rel-title">Rollback, idempotency and consistency on interruption</h2>
+    <p class="rel-summary">Added a single PostgreSQL transaction boundary (business tables + B12 audit + B9 outbox + B18 idempotency record + queue jobs in one transaction); Idempotency-Key, request_hash, response_json and 409/422 semantics; queue and outbox lease claims and expired-lease reclaim; snapshots and compensation lists for long flows; TC-BASE-21/22 acceptance cases.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/c3cebb1" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">Docs v2.0.1</span><span class="date">2026-12-23</span></div>
+    <h2 class="rel-title">Detailed functional design and development task plan</h2>
+    <p class="rel-summary">Added five development-ready design documents (00 architecture and data model, 01 pack engine and onboarding/switching, 02 permissions/approval/automation, 03 dynamic forms/API/dashboards/Agents, 04 security/testing and pack configuration) and a task plan: 67 tasks, 10 sprints, 272 person-days.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/eba0a4a" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">Docs v2.0.0</span><span class="date">2026-12-22</span></div>
+    <h2 class="rel-title">Refactored into common core + industry packs</h2>
+    <p class="rel-summary">Refactored from a mold-only plan into a common core plus pluggable industry packs: B1-B20 tables, pack engine IP1-IP12, choose-industry onboarding INIT1-INIT9, controlled switch SW1-SW10, S1-S10 tool gateway, T1-T19 technical assurance, SEC1-SEC20 security baseline and GP1-GP15 poka-yoke; seven launch pack documents completed.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/eba0a4a" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">Docs v1.0.0</span><span class="date">2026-12-22</span></div>
+    <h2 class="rel-title">Initial mold-only plan</h2>
+    <p class="rel-summary">End-to-end collaboration plan for mold manufacturing: 13 core business tables + 14 support/base tables, 13-step process, 14 roles, 8 AI Agents, 9 dashboards, 22 automation triggers and PY1-PY24 poka-yoke rules.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/dc79b39" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  </div>
+  <blockquote class="doc" style="max-width:920px"><p>Version map: v1.0.0 was the mold-only plan; from v2.0.0 the project is a common core plus industry packs; v2.0.1 added detailed design and the task plan; v2.0.2 added rollback, idempotency and consistency design for interruption; v1.2.0 delivered the P1 backend and P2 core engines (auth/RBAC/pack engine/config/forms/state/RecordService/approvals/calendar/attachments) and integrated the security, encryption and API-docs packages.</p></blockquote>
+</div>
+</main>
+<footer class="site-footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="52" height="52">
+          <div><b>AI Industry</b><small>MULTI-INDUSTRY PLATFORM</small></div>
+        </div>
+        <p>Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. PHP 8.5 + Laravel + Filament + Vue 3 H5/PWA + PostgreSQL 16 + oss / MinIO.</p>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <ul class="footer-links">
+          <li><a href="../intro.html">Overview</a></li>
+          <li><a href="../features.html">Features</a></li>
+          <li><a href="../releases.html">Changelog</a></li>
+          <li><a href="../index.html#support">Support</a></li>
+          <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Docs</h3>
+        <ul class="footer-links">
+          <li><a href="../install.html">Install</a></li>
+          <li><a href="../usage.html">Usage</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Links</h3>
+        <ul class="footer-links">
+          <li><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss ↗</a></li>
+          <li><a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></li>
+          <li><a href="https://erik.xyz" target="_blank" rel="noopener">Erik (艾瑞可) ↗</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
+      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="to-top" type="button" aria-label="Back to top">
+  <img src="../assets/img/en/pet/xiaoye-onduty.svg" alt="" width="76" height="76">
+</button>
+
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

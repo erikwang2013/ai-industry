@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 880" width="980" height="880" role="img" aria-labelledby="dtitle">
+  <title id="dtitle">System architecture</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
+    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+    
+  </defs>
+  <rect width="980" height="880" fill="#FFF9EC"/>
+  <rect width="980" height="880" fill="url(#dots)"/>
+  
+  <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">System architecture</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Self-hosted: modular monolith + common core + industry packs + tenant schema isolation</text>
+
+<rect x="70" y="98" width="380" height="72" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="70" y="98" width="8" height="72" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="88" y="125" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">PC admin · Filament</text>
+<text x="88" y="149" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Livewire / Blade · Widgets · ECharts</text>
+<rect x="530" y="98" width="380" height="72" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="530" y="98" width="8" height="72" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="548" y="125" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Mobile · H5 / PWA</text>
+<text x="548" y="149" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Vue 3 + TypeScript + Vite</text>
+<g><line x1="260" y1="170" x2="420" y2="206" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="420,206 410.3,208.3 412.2,199.8" fill="#1F6F86"/></g>
+<g><line x1="720" y1="170" x2="560" y2="206" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="560,206 567.8,199.8 569.7,208.3" fill="#1F6F86"/></g>
+<rect x="330" y="208" width="320" height="44" rx="22" fill="#E4F2FB" stroke="#3A2A1A" stroke-width="2"/>
+<text x="490" y="235" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="middle">HTTPS / Nginx</text>
+<text x="490" y="250" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="middle">TLS · reverse proxy</text>
+<g><line x1="490" y1="252" x2="490" y2="286" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="490,286 485.7,277.0 494.3,277.0" fill="#1F6F86"/></g>
+<rect x="50" y="288" width="880" height="148" rx="16" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="3"/>
+<rect x="66" y="300" width="848" height="124" rx="12" fill="#FFFDF7" stroke="#F0A81E" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="490" y="328" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="middle">Laravel API + Filament (php-fpm) · Common core services</text>
+<text x="490" y="360" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#6B5A45" text-anchor="middle">Metamodel · Pack engine · State machine · Validation · RBAC · Audit</text>
+<text x="490" y="384" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="600" fill="#6B5A45" text-anchor="middle">Notification · Approval · Agent tool gateway · Dashboard queries</text>
+<text x="490" y="412" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#1F6F86" text-anchor="middle">Single write path: Service layer + transaction boundary + append-only audit B12</text>
+<g><line x1="210" y1="436" x2="210" y2="478" stroke="#F0A81E" stroke-width="3" stroke-linecap="round"/><polygon points="210,478 205.7,469.0 214.3,469.0" fill="#F0A81E"/></g>
+<g><line x1="680" y1="436" x2="680" y2="478" stroke="#F0A81E" stroke-width="3" stroke-linecap="round"/><polygon points="680,478 675.7,469.0 684.3,469.0" fill="#F0A81E"/></g>
+<text x="220" y="462" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#6B5A45" text-anchor="start">transaction</text>
+<rect x="50" y="480" width="400" height="132" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="50" y="480" width="8" height="132" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="68" y="507" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">PostgreSQL 16</text>
+<text x="68" y="531" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">core: B1-B20 + pack metadata</text>
+<text x="68" y="550" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">tenant_&lt;id&gt;: pack business tables</text>
+<text x="68" y="569" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">archive_&lt;tenant_id&gt;_&lt;timestamp&gt;: read-only archive</text>
+<rect x="530" y="480" width="400" height="132" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="530" y="480" width="8" height="132" rx="4" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="548" y="507" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Attachments / object storage</text>
+<text x="548" y="531" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Local volume (form files ≤20MB)</text>
+<text x="548" y="550" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">oss / MinIO (S3-compatible, design &amp; large files)</text>
+<g><line x1="490" y1="452" x2="490" y2="472" stroke="#1F6F86" stroke-width="3" stroke-linecap="round"/><polygon points="490,472 485.7,463.0 494.3,463.0" fill="#1F6F86"/></g>
+<rect x="50" y="638" width="880" height="84" rx="14" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="50" y="638" width="8" height="84" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
+<text x="70" y="666" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Queue Worker + Laravel Schedule</text>
+<text x="70" y="694" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Scheduled scans · Notifications · Agent runs · Pack install &amp; migration · Snapshots &amp; cleanup</text>
+<g><line x1="250" y1="722" x2="250" y2="768" stroke="#F0A81E" stroke-width="3" stroke-linecap="round"/><polygon points="250,768 245.7,759.0 254.3,759.0" fill="#F0A81E"/></g>
+<g><line x1="730" y1="722" x2="730" y2="768" stroke="#F0A81E" stroke-width="3" stroke-linecap="round"/><polygon points="730,768 725.7,759.0 734.3,759.0" fill="#F0A81E"/></g>
+<rect x="50" y="770" width="400" height="84" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="50" y="770" width="8" height="84" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="68" y="797" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">LLM Provider adapter</text>
+<text x="68" y="821" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">Anthropic / OpenAI-compatible · JSON Schema validation</text>
+<rect x="530" y="770" width="400" height="84" rx="12" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="530" y="770" width="8" height="84" rx="4" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="548" y="797" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Notification channel adapters</text>
+<text x="548" y="821" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="500" fill="#6B5A45" text-anchor="start">WeCom · WeChat service account · SMTP · SMS</text>
+<text x="490" y="752" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="700" fill="#6B5A45" text-anchor="middle">jobs / events</text>
+</svg>
