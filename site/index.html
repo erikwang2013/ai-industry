@@ -98,7 +98,7 @@
           <ul class="badges">
             <li class="badge badge--honey">PHP 8.5 · Laravel 13</li><li class="badge">PostgreSQL 16</li><li class="badge">Vue 3 H5 / PWA</li><li class="badge badge--cyan">7 个行业包</li>
           </ul>
-          <p class="hero-note">当前版本 v1.2.0（2026-12-26）：P1 基础平台收口，P2 核心引擎落地——认证与 RBAC、行业包 DDL/安装引擎、动态表单、状态机、RecordService、审批、工作日历、附件服务与安全/加密/接口文档插件均已交付（后端服务层）。</p>
+          <p class="hero-note">当前版本 v1.3.0（2026-12-26）：P1 基础平台收口，P2 核心引擎落地，新增多厂商 LLM 网关与管理端配置——认证与 RBAC、行业包 DDL/安装引擎、动态表单、状态机、RecordService、审批、工作日历、附件服务、LLM 网关（21 个 Provider / 三协议，API Key 加密存储与脱敏审计）与安全/加密/接口文档插件均已交付（后端服务层）。</p>
         </div>
         <div class="pet-stage">
           <div class="pet-stage__platform" aria-hidden="true"></div>
@@ -229,7 +229,7 @@
         <article class="feature reveal"><span class="feature__num">03 / SWITCH</span><h3>受控切换与升级</h3><p>申请 → 影响报告 → 审批 → 冻结 → 快照/导出 → 归档旧 schema 只读 → 安装目标包 → 数据映射 → 校验激活 → 留存期满清理。</p><div class="chips"><code>SW1-SW10</code><code>IP7</code><code>archive_reader</code></div></article>
         <article class="feature reveal"><span class="feature__num">04 / CORE</span><h3>通用底座</h3><p>租户、组织与用户；RBAC + 行级范围 + 动态授权；B1-B20 通用表；仅追加审计；通知中心、审批中心、工作日历、字典与编码规则、数据请求与销毁。</p><div class="chips"><code>B1-B20</code><code>Filament Shield</code><code>Policy</code></div></article>
         <article class="feature reveal"><span class="feature__num">05 / WORKFLOW</span><h3>自动化与一致性</h3><p>状态机、事件钩子 + Laravel Schedule 定时扫描；写请求幂等键与首次结果重放；单事务边界；中断回滚；队列与发件箱租约恢复；乐观锁。</p><div class="chips"><code>Idempotency-Key</code><code>B9 outbox</code><code>B18 lease</code></div></article>
-        <article class="feature reveal"><span class="feature__num">06 / AGENT</span><h3>AI Agent 与问答</h3><p>进程内受控 service 工具层；JSON Schema 校验；写回白名单；人工确认闸门；运行记录与人工反馈；管理层 AI 问答附记录依据。</p><div class="chips"><code>S1-S10</code><code>B13</code><code>JSON Schema</code></div></article>
+        <article class="feature reveal"><span class="feature__num">06 / AGENT</span><h3>AI Agent 与问答</h3><p>多厂商 LLM 网关（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 三协议、管理端 API/CLI 与 Key 加密存储，v1.3.0 已落地）；进程内受控 service 工具层；JSON Schema 校验；写回白名单；人工确认闸门；运行记录与人工反馈；管理层 AI 问答附记录依据。</p><div class="chips"><code>LLM 网关</code><code>S1-S10</code><code>B13</code><code>JSON Schema</code></div></article>
         <article class="feature reveal"><span class="feature__num">07 / DASHBOARD</span><h3>动态看板</h3><p>Filament Widgets + ECharts 动态看板查询，按租户 schema 聚合；字段裁剪与行级数据范围在查询服务中统一生效。</p><div class="chips"><code>Filament Widgets</code><code>ECharts</code><code>DB 系列</code></div></article>
         <article class="feature reveal"><span class="feature__num">08 / SECURITY</span><h3>数据治理与安全</h3><p>附件与设计文件保护、数据分级脱敏、留存与销毁、备份恢复、主机与数据库加固、LLM 数据最小化、提示词注入防护。</p><div class="chips"><code>SEC1-SEC20</code><code>T1-T19</code><code>GP1-GP15</code></div></article>
         <article class="feature reveal"><span class="feature__num">09 / MOBILE</span><h3>移动端 H5/PWA</h3><p>元数据驱动动态表单与任务卡、我的待办、站内消息中心、扫码、拍照上传、补录、个人中心与账号安全。</p><div class="chips"><code>Vue 3</code><code>TypeScript</code><code>PWA</code></div></article>
@@ -252,8 +252,8 @@
         <button class="tab" type="button" role="tab" id="tab-consistency" aria-selected="false" aria-controls="diagram-consistency" data-diagram="diagram-consistency" tabindex="-1">事务一致性</button>
       </div>
       <div class="diagram-panel is-active" id="diagram-arch" role="tabpanel" aria-labelledby="tab-arch">
-        <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="项目架构" width="980" height="700"></div>
-        <p class="diagram-caption">PC 管理端与移动 H5/PWA 经 HTTPS / Nginx 进入 Laravel + Filament 服务层；通用底座承载元模型、行业包引擎、状态机、权限、审计、通知、审批、Agent 工具网关与看板查询；数据落 PostgreSQL 16 的 core / tenant schema 与附件存储，后台由 Queue Worker 与 Laravel Schedule 驱动。</p>
+        <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="项目架构" width="980" height="1080"></div>
+        <p class="diagram-caption">PC 管理端与移动 H5/PWA 经 HTTPS / Nginx 进入 Laravel 13 中间件链（限流、可选签名/报文加解密、Sanctum 认证、租户、RBAC）；通用底座承载元模型、行业包引擎、状态机、权限、审计、审批与看板查询，并以多厂商 LLM 网关（21 家服务商、OpenAI 兼容 / Anthropic / Gemini 协议、管理端配置接口地址与加密密钥）对接国内外大模型；数据落 PostgreSQL 16 的 core / tenant schema 与附件存储，后台由 Queue Worker 与 Laravel Schedule 驱动。</p>
       </div>
       <div class="diagram-panel" id="diagram-pack" role="tabpanel" aria-labelledby="tab-pack">
         <div class="diagram-frame"><img src="assets/img/zh/diagrams/pack-engine.svg" alt="行业包引擎" width="980" height="700" loading="lazy"></div>
@@ -281,7 +281,7 @@
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P0</span><span class="tl-date">第 1-3 周 · 16.5 人天</span></div><h3>口径、元模型、原型与安全基线</h3><p>通用元模型与 manifest 规范 v1；7 个行业包业务口径；B1-B20 字段字典；通知通道与扫码拍照 PoC；安全合规基线。</p></li>
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P1</span><span class="tl-date">第 2-6 周 · 40 人天</span></div><h3>基础平台、通用底座与行业包引擎</h3><p>Laravel 工程骨架、Docker Compose、认证与 RBAC、B1-B20 migration、租户上下文、DDL 生成器、PackInstaller 与审计。<strong>（v1.2.0 已落地，见版本日志）</strong></p></li>
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P2</span><span class="tl-date">第 4-9 周 · 58.5 人天</span></div><h3>流程框架与模具参考包</h3><p>动态表单、状态机、自动化、通知、审批与看板框架；模具包 D1-D25 / R1-R14 / F1-F26 / A1-A22 / G1-G8 落地（PC + H5）。</p><p><strong>v1.2.0 已落地：</strong>动态表单、状态机、RecordService、审批、工作日历与附件服务；自动化/通知引擎、模具包与 PC + H5 界面继续推进。</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P3</span><span class="tl-date">第 7-11 周 · 25 人天</span></div><h3>工具网关、Agent 运行时与看板问答</h3><p>受控工具层 S1-S10、Agent 运行时与 8+ 类 Agent 框架、Schedule/队列触发、AI 问答、提示词注入防护与脱敏。</p></li>
+        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P3</span><span class="tl-date">第 7-11 周 · 25 人天</span></div><h3>工具网关、Agent 运行时与看板问答</h3><p>受控工具层 S1-S10、Agent 运行时与 8+ 类 Agent 框架、Schedule/队列触发、AI 问答、提示词注入防护与脱敏。</p><p><strong>v1.3.0 已落地：</strong>多厂商 LLM 网关与管理端配置（ProviderCatalog 21 个 Provider、三协议适配、管理 API 与 CLI、API Key 加密存储与脱敏审计）；受控工具层 S1-S10、Agent 运行时与看板问答继续推进。</p></li>
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P4</span><span class="tl-date">第 8-12 周 · 28.5 人天</span></div><h3>后台选行业与受控切换</h3><p>INIT1-INIT9 向导与预览；B4/B5/B6/B20；事务安装与补偿；覆盖层；升级 IP7；SW1-SW10 冻结/快照/归档/映射/校验/激活。</p></li>
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P5</span><span class="tl-date">第 10-15 周 · 80 人天</span></div><h3>其余 6 个行业包落地与验收</h3><p>纺织、3C、充电器、照明灯具、家具、设计逐包生成表、角色、表单、自动化、Agent、看板、字典、种子与测试，并做跨包切换演练。</p></li>
         <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P6</span><span class="tl-date">第 14-20 周 · 24 人天</span></div><h3>联调试运行与安全验收</h3><p>端到端试跑、初始化导入演练、权限与审计巡检、备份恢复演练、安全与渗透测试、切换/回滚演练、培训与上线护航。</p></li>
@@ -335,7 +335,7 @@
       <div class="section-head reveal">
         <p class="eyebrow">快速开始</p>
         <h2>从克隆到运行，三步上手</h2>
-        <p class="lead">当前版本 v1.2.0：后端服务层已可运行；下面三步用于获取仓库、本地运行并阅读规划与设计文档。</p>
+        <p class="lead">当前版本 v1.3.0：后端服务层已可运行（含多厂商 LLM 网关与管理端配置）；下面三步用于获取仓库、本地运行并阅读规划与设计文档。</p>
       </div>
       <div class="quick-grid">
         <div class="quick-card quick-card--steps reveal">
@@ -349,7 +349,7 @@
         </div>
         <div class="quick-card quick-card--term reveal">
           <h3>获取仓库</h3>
-          <p>后端服务层已可运行：认证、行业包引擎、配置、表单、状态机、RecordService、审批、工作日历与附件服务均已落地；Docker Compose + PostgreSQL 16 + oss / MinIO 部署见安装文档。</p>
+          <p>后端服务层已可运行：认证、行业包引擎、配置、表单、状态机、RecordService、审批、工作日历、附件服务与多厂商 LLM 网关均已落地；Docker Compose + PostgreSQL 16 + oss / MinIO 部署见安装文档。</p>
           <pre class="terminal"><span class="c"># 克隆仓库并启动后端服务</span>
 git clone --depth 1 https://github.com/erikwang2013/ai-industry.git
 cd ai-industry

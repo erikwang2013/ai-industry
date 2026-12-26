@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · AI Industry — Document baseline and site versions</title>
-<meta name="description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta name="description" content="AI Industry changelog: v1.3.0 (2026-12-26) multi-provider LLM gateway and admin configuration; v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
 <meta name="keywords" content="AI Industry changelog, release notes, common core, industry packs, detailed design, consistency design">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Changelog · AI Industry — Document baseline and site versions">
-<meta property="og:description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta property="og:description" content="AI Industry changelog: v1.3.0 (2026-12-26) multi-provider LLM gateway and admin configuration; v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/releases.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Changelog · AI Industry — Document baseline and site versions">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Changelog · AI Industry — Document baseline and site versions">
-<meta name="twitter:description" content="AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
+<meta name="twitter:description" content="AI Industry changelog: v1.3.0 (2026-12-26) multi-provider LLM gateway and admin configuration; v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry changelog: v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.",
+  "description": "AI Industry changelog: v1.3.0 (2026-12-26) multi-provider LLM gateway and admin configuration; v1.2.0 (2026-12-26) P1 foundation closed out and P2 core engines landed; v1.1.1 docs moved to dev; v1.1.0 P1 foundation; site v1.0 bilingual static site; docs v2.0.2 consistency design, v2.0.1 detailed design and task plan, v2.0.0 common core + industry packs refactor, v1.0.0 initial mold-only plan.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Changelog</p>
       <h1>From a mold-only plan to a multi-industry core</h1>
-      <p class="lead">Document versions come from each document header; the site version is maintained separately. The current document baseline is plan v2.0 plus detailed design and task plan v1.0; the latest code release is v1.2.0 (2026-12-26), and code, docs and the static site are all maintained on <code>main</code>.</p>
+      <p class="lead">Document versions come from each document header; the site version is maintained separately. The current document baseline is plan v2.0 plus detailed design and task plan v1.0; the latest code release is v1.3.0 (2026-12-26), adding the multi-provider LLM gateway and admin configuration; code, docs and the static site are all maintained on <code>main</code>.</p>
       <div class="doc-actions">
         <a class="btn" href="../features.html">View features <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../install.html">Read install guide</a>
@@ -100,7 +100,13 @@
 <div class="container">
   <div class="release-list">
   <article class="release-item reveal">
-    <div class="release-head"><span class="ver">v1.2.0</span><span class="date">2026-12-26</span><span class="latest">Current</span></div>
+    <div class="release-head"><span class="ver">v1.3.0</span><span class="date">2026-12-26</span><span class="latest">Current</span></div>
+    <h2 class="rel-title">Multi-provider LLM gateway and admin configuration</h2>
+    <p class="rel-summary">Added a multi-provider LLM gateway (App\Domain\Llm): ProviderCatalog ships 21 providers (6 international / 13 domestic / 2 local and custom) behind OpenAI-compatible / Anthropic / Gemini protocol adapters; LlmManager provides unified chat() / test() with normalized 502 errors and keys redacted to [REDACTED]; admin API (/api/v1/admin/llm/providers|config|test) and business chat POST /api/v1/llm/chat are gated by admin:config:* / ai.ask; tenant B14 config llm.default_provider / llm.providers stores API keys encrypted with AES-256-GCM (enc:v1:) and returns masked keys only, while B12 audit and llm.chat / llm.test logs exclude keys and message bodies; added llm:providers / llm:configure / llm:test commands and LLM_* env fallback; 493 tests (10451 assertions), PHPStan level 6 with 0 errors, Pint clean; README, design docs and 8 SVG diagrams updated.</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.3.0" target="_blank" rel="noopener">View commit ↗</a>
+  </article>
+  <article class="release-item reveal">
+    <div class="release-head"><span class="ver">v1.2.0</span><span class="date">2026-12-26</span></div>
     <h2 class="rel-title">P1 foundation closed out and P2 core engines landed</h2>
     <p class="rel-summary">P1 completed: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, /api/v1 versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, idempotency, compensating rollback), B14 config and B19 dictionaries. P2 core engines delivered: dynamic forms, state machine Guard DSL, RecordService unified writes with B18 idempotency, approval framework, work calendar and attachment service. Integrated erikwang2013/security-php, encryptable (sensitive-field encryption and column widening migration) and apidoc-php (/apidoc API docs); 397 tests (8459 assertions), PHPStan level 6 and Pint gates passing, CI dependency audit enabled; docs and static site updated and consolidated on main.</p>
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.2.0" target="_blank" rel="noopener">View commit ↗</a>
@@ -148,7 +154,7 @@
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/dc79b39" target="_blank" rel="noopener">View commit ↗</a>
   </article>
   </div>
-  <blockquote class="doc" style="max-width:920px"><p>Version map: v1.0.0 was the mold-only plan; from v2.0.0 the project is a common core plus industry packs; v2.0.1 added detailed design and the task plan; v2.0.2 added rollback, idempotency and consistency design for interruption; v1.2.0 delivered the P1 backend and P2 core engines (auth/RBAC/pack engine/config/forms/state/RecordService/approvals/calendar/attachments) and integrated the security, encryption and API-docs packages.</p></blockquote>
+  <blockquote class="doc" style="max-width:920px"><p>Version map: v1.0.0 was the mold-only plan; from v2.0.0 the project is a common core plus industry packs; v2.0.1 added detailed design and the task plan; v2.0.2 added rollback, idempotency and consistency design for interruption; v1.2.0 delivered the P1 backend and P2 core engines (auth/RBAC/pack engine/config/forms/state/RecordService/approvals/calendar/attachments) and integrated the security, encryption and API-docs packages; v1.3.0 added the multi-provider LLM gateway (21 providers / 3 protocols) and admin configuration (API/CLI, encrypted key storage and redacted audit).</p></blockquote>
 </div>
 </main>
 <footer class="site-footer" id="footer">

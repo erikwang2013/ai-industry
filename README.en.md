@@ -15,40 +15,23 @@ It adopts a **common core + industry packs** architecture:
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
 - **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
-- **Status (v1.2.0, 2026-12-26)**: P1 foundation closed out and P2 core engines landed (backend service layer). Delivered: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, B18 idempotency, transactional compensation), B14 config and B19 dictionaries, dynamic forms, state machine Guard DSL, RecordService unified writes, approval framework, work calendar and attachment service; integrated erikwang2013/security-php, encryptable (sensitive-field encryption) and apidoc-php (`/apidoc` API docs). Automation/notification engines, HTTP API controllers beyond auth, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.
+- **Status (v1.3.0, 2026-12-26)**: P1 foundation closed out and P2 core engines landed (backend service layer); v1.3.0 adds a multi-provider LLM gateway and admin configuration (21 providers, OpenAI-compatible / Anthropic / Gemini protocols, admin API and CLI, encrypted API key storage and redacted audit). Delivered: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, B18 idempotency, transactional compensation), B14 config and B19 dictionaries, dynamic forms, state machine Guard DSL, RecordService unified writes, approval framework, work calendar, attachment service, multi-provider LLM gateway and admin configuration, API hardening (rate limits, HMAC signature replay guard, payload encryption, tenant freeze/terminate gates) and SafeCache; integrated erikwang2013/security-php, encryptable (sensitive-field encryption), encryption and apidoc-php (`/apidoc` API docs); code-layer AES-256-GCM encrypted copyright watermark (`App\Support\Copyright`) and release obfuscation build script (`scripts/obfuscate-release.php`). Automation/notification engines, HTTP API controllers beyond auth, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
-## Technical Architecture
+## Architecture
 
-```
-[PC Admin Filament (Livewire/Blade)]   [Mobile H5/PWA Vue3]
-                 \                       /
-                  \___ HTTPS / Nginx ___/
-                            |
-            [Laravel API + Filament (php-fpm)]
-            ┌──────────────────────────────────────────┐
-            │ Common Core Service Layer                 │
-            │  Metamodel / Pack Engine / State Machine /│
-            │  Validation / Permissions / Audit         │
-            │  Notifications / Approvals / Agent Gateway│
-            │  Dashboard Query Service                  │
-            └───────┬──────────────────┬───────────────┘
-                    │                  │
-     PostgreSQL 16 (core + tenant_<id> schema)   Attachments / oss or MinIO
-                    │
-          [Queue Worker + Laravel Schedule]
-            Scheduled scans / notifications / Agent runs / pack install & migration
-                    │
-            [LLM Provider Adapter Layer]
-                    │
-            [Notification Channel Adapters: WeCom / WeChat Service Account / SMTP / SMS]
-```
+<img src="docs/diagrams/en/architecture.svg" alt="AI Industry architecture diagram: clients, HTTPS/Nginx, Laravel 13 middleware chain, domain services, LLM gateway and external model APIs, PostgreSQL 16 and security components" width="980">
 
-- **Modular monolith**: one repository, layered into common core / industry pack definitions / business API / Filament admin / mobile H5 / automation / Agent / notifications; no service decomposition
-- **Multi-tenancy and industry isolation**: the `core` schema holds generic tables B1-B20 and industry pack metadata; each tenant's `tenant_<id>` schema holds business tables for the current industry pack; switched/upgraded schemas are archived as read-only `archive_<tenant_id>_<timestamp>` schemas
-- **Deployment**: Docker Compose (nginx + php-fpm + queue worker + postgres + oss/MinIO), starting from a single 4C8G / 100GB host; HTTPS is mandatory (H5 camera scanning requires a secure context)
-- **Files**: form attachments (≤20MB) go to a local mounted volume; design files and large files go to [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible object storage) with signed download URLs and traceable versions
-- **Runtime and consistency**: database locks for task locks, no Redis; every write command has a single PostgreSQL transaction boundary (business tables + B12 audit + B9 outbox + B18 idempotency record + queue jobs committed together), with no external network calls inside transactions; write APIs support `Idempotency-Key` replay, queues and outbox use lease claims and expired-lease reclaim, external side effects are at-least-once, and long-running flows roll back per a compensation list
+- **Clients and entry**: PC admin Filament (Livewire/Blade + Widgets + ECharts) and mobile H5/PWA (Vue 3 + TypeScript + Vite) are planned (dashed in the diagram) and enter Laravel 13 (php-fpm) through HTTPS / Nginx (TLS termination, reverse proxy); API clients (H5, third-party services, integrations) use `/api/v1`.
+- **API v1 middleware chain**: RequestId → security-php → AuditContext / DenialAudit → `throttle:api` → `api-signature` (optional) → `api-encrypt` (optional) → `auth:sanctum` → `tenant` → RBAC / FieldMasker → Controller V1 → Service layer; see [Request lifecycle](#request-lifecycle).
+- **Modular monolith**: one repository, layered into common core / industry pack definitions / business API / Filament admin / mobile H5 / automation / Agent / notifications; no service decomposition.
+- **Domain services**: single write entry, single transaction boundary, append-only B12 audit; delivered: Auth V1/RBAC, Pack engine (DDL/migration/install-activate), Config B14/Dictionary B19, Form, Flow/Guard DSL, RecordService (B18 idempotency/optimistic lock/events), Approval, Calendar, Attachment, Audit B12, SafeCache, LLM gateway (`App\Domain\Llm`: ProviderCatalog / LlmManager / LlmConfigService).
+- **LLM gateway**: `ProviderCatalog` ships 21 providers (6 international / 13 domestic / 2 local and custom) behind three protocol adapters (OpenAI-compatible / Anthropic / Gemini) with unified `LlmManager::chat()` / `test()`; tenant config `llm.default_provider` / `llm.providers` lives in B14, `api_key` is stored as `enc:v1:` AES-256-GCM ciphertext; admin endpoints `/api/v1/admin/llm/*` and chat `/api/v1/llm/chat` call external model APIs through the Laravel HTTP client outside database transactions. See [LLM Providers and Administration](#llm-providers-and-administration).
+- **Multi-tenancy and industry isolation**: the `core` schema holds generic tables B1-B20 and industry pack metadata; each tenant's `tenant_<id>` schema holds business tables for the current industry pack; switched/upgraded schemas are archived as read-only `archive_<tenant_id>_<timestamp>` schemas.
+- **Storage and async**: PostgreSQL 16 (business + B12 + B18 + domain events committed in one transaction); form attachments (≤20MB) go to a local mounted volume, design files and large files go to [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible, signed download URLs, traceable versions); Queue Worker / Laravel Schedule are planned (dashed in the diagram) for scheduled scans, notifications, Agents and pack install/migration.
+- **Deployment**: Docker Compose (nginx + php-fpm + queue worker + postgres + oss/MinIO), starting from a single 4C8G / 100GB host; HTTPS is mandatory (H5 camera scanning requires a secure context).
+- **Runtime and consistency**: database locks for task locks, no Redis; every write command has a single PostgreSQL transaction boundary (business tables + B12 audit + B9 outbox + B18 idempotency record + queue jobs committed together), with no external network calls inside transactions; write APIs support `Idempotency-Key` replay, queues and outbox use lease claims and expired-lease reclaim, external side effects are at-least-once, and long-running flows roll back per a compensation list.
+- **Security and platform components**: erikwang2013/security-php (WAF and security headers), encryptable (sensitive-field encryption), encryption (used by `App\Support\Copyright` and LLM API key encryption), apidoc-php (`/apidoc`); `App\Support\Copyright` stores the encrypted copyright watermark via AES-256-GCM in code (not comments), LLM `api_key` is stored as `enc:v1:` ciphertext with masked read-back only, and `scripts/obfuscate-release.php` performs the release build obfuscation.
 
 ### Technology Stack
 
@@ -60,11 +43,162 @@ It adopts a **common core + industry packs** architecture:
 | Database | PostgreSQL 16 (`core` schema with generic tables B1-B20 + tenant schema business tables) |
 | Object storage | [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible) |
 | Auth & permissions | Session login (admin) / Sanctum tokens (H5) + RBAC + service-layer row-level data scope + dynamic authorization |
-| Security & API docs | erikwang2013/security-php (middleware and headers) + encryptable (sensitive-field encryption) + apidoc-php (`/apidoc` API docs) |
+| Security & API docs | erikwang2013/security-php (middleware and headers) + encryptable (sensitive-field encryption) + encryption + apidoc-php (`/apidoc` API docs); app-level rate limits, HMAC signature replay guard and payload encryption (`config/api_security.php`, `config/rate_limit.php`) |
+| Cache protection | Built-in `SafeCache` (Cache Aside + mutex + negative cache + TTL jitter + stale fallback, `config/cache_safe.php`) |
 | Scheduling & queues | Laravel Schedule + database queue + Supervisor-managed worker |
 | Notifications | Channel adapters: WeCom webhook / WeChat Service Account template message / SMTP email / SMS (fallback) |
-| AI | Laravel HTTP client for LLM calls (Anthropic / OpenAI-compatible, switched by environment variables), JSON Schema-validated structured output; industry packs define Agents/prompts/schemas |
-| Deployment & ops | Docker Compose + Nginx + Let's Encrypt + structured logs + `/healthz` + daily backups |
+| AI | Multi-provider LLM gateway `App\Domain\Llm`: ProviderCatalog with 21 providers, OpenAI-compatible / Anthropic / Gemini protocol adapters over the Laravel HTTP client; encrypted tenant B14 config (`base_url` / `api_key` / `model`), admin API and CLI for configuration, connection tests and chat; industry packs define Agents/prompts/schemas and JSON Schema-validated structured output |
+| Deployment & ops | Docker Compose + Nginx + Let's Encrypt + structured logs + `/healthz` + daily backups; release builds in [Release obfuscation and build](#release-obfuscation-and-build) |
+
+## Feature Design
+
+<img src="docs/diagrams/en/features.svg" alt="AI Industry feature design diagram: delivered backend capabilities (including LLM gateway and admin configuration) and in-progress/planned capabilities grouped by domain" width="980">
+
+**Delivered (backend services, 15 items)**: auth and account security; RBAC / data scope / field masking / Gate; industry pack engine; B14 config / B19 dictionaries; dynamic forms; state machine / Guard DSL; RecordService unified write entry; approvals; work calendar; attachment service; LLM gateway and multi-provider access; admin configuration (URL / key / model / test / chat); API hardening; SafeCache; platform security and copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`).
+
+**In progress / planned (7 items)**: automation engine; notification engine / message center; business HTTP API controller layer (`/api/v1` resource endpoints beyond auth); Filament + Vue 3 H5; upgrade / switch / override layers (P4); remaining six industry packs (P5); Agents / dashboards / Q&A (P3, with the LLM provider gateway already delivered).
+
+## Request Lifecycle
+
+<img src="docs/diagrams/en/request-lifecycle.svg" alt="AI Industry request lifecycle diagram: middleware order, LLM business/admin branches, error paths and single transaction boundary from client to unified response envelope" width="980">
+
+### Middleware order
+
+1. **Global prepend**: `RequestId` (validate or generate `X-Request-Id` and echo it on responses, including exceptions) → `security-php` `SecurityMiddleware` (WAF and security headers before routing and auth, so blocked requests never touch the database).
+2. **Global append**: `AuditContextMiddleware` (audit context: IP / terminal / source) → `DenialAuditMiddleware` (records 401/403/423 denials into B12 audit).
+3. **`/api/v1` route group** (`routes/api.php`): `throttle:api` → `api-signature` → `api-encrypt`, with `auth:sanctum` → `AuditIdentityMiddleware` → binding and authorization (`SubstituteBindings` → `Authorize`) sorted by priority. Priority is defined in `bootstrap/app.php`: throttling before signature, signature before payload crypto, authentication after crypto, and `AuditIdentityMiddleware` right after authentication.
+4. **Login route**: `POST /api/v1/auth/login` adds `throttle:login` and `throttle:login-ip`; it has neither `auth:sanctum` nor `tenant` (the login request resolves the tenant by `tenant_code`).
+5. **Authenticated routes**: `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me` and `PUT /api/v1/me/password` carry `auth:sanctum` + `tenant`; LLM routes share `auth:sanctum` + `tenant`: `GET /api/v1/admin/llm/providers`, `GET/PUT /api/v1/admin/llm/config`, `POST /api/v1/admin/llm/test` (`admin:config:read` / `admin:config:llm`) and `POST /api/v1/llm/chat` (`ai.ask`), with external LLM API calls made outside transactions; `tenant` resolves the active binding (`tenant_<id>` / `pack_id` / `pack_version`), returning 403 `TENANT_TERMINATED` for terminated tenants, 403 `TENANT_NOT_FOUND` when missing, and 423 `TENANT_FROZEN` for write methods (POST/PUT/PATCH/DELETE, with `/api/v1/auth/*` exempted) on frozen tenants.
+6. **Business handling**: RBAC / FieldMasker permission and data-scope checks → Controller V1 validation (422) → Service layer writes inside a single PostgreSQL transaction (business tables + B12 audit + B18 idempotency + domain events).
+7. **Response**: `ApiResponse` emits the unified envelope; `X-Request-Id` is always echoed; the `exceptions->respond` hook attaches `request_id` to exception responses and encrypts them when the request was encrypted.
+
+### Security switches (off by default)
+
+- **Request signing** (`api-signature`, off by default via `API_SIGNATURE_ENABLED=false`): when enabled, requires `X-Timestamp`, `X-Nonce` and `X-Signature` headers. The timestamp must be digits within the tolerance window (default 300 seconds); the nonce must match `[A-Za-z0-9._-]{8,64}`; the canonical string is `METHOD\nREQUEST_URI\nTIMESTAMP\nNONCE\nsha256(raw body)`, signed with HMAC-SHA256 (64 lowercase hex, constant-time comparison); the nonce is recorded with `Cache::add` only after the HMAC passes (default TTL 600 seconds).
+- **Payload encryption** (`api-encrypt`, off by default via `API_PAYLOAD_ENCRYPTION_ENABLED=false`; `API_PAYLOAD_ENCRYPTION_FORCE=true` forces encryption on every `/api/v1` request): request bodies are base64 ciphertext of a JSON object/array; responses are base64 ciphertext with `X-Payload-Encrypted: 1` and `Content-Type: text/plain; charset=UTF-8`; supported ciphers are `aes-256-gcm` (default), `aes-256-cbc-hmac`, `sm4-cbc`, `zuc-128`, plus `sodium-xchacha20` when the sodium extension is loaded.
+
+### Error codes
+
+| HTTP | code | Trigger |
+|------|------|---------|
+| 429 | `RATE_LIMITED` | `throttle:api` / `throttle:login` / `throttle:login-ip` exceeded; response carries `Retry-After` |
+| 401 | `SIGNATURE_MISSING` | Signature enabled but signature headers missing |
+| 401 | `SIGNATURE_EXPIRED` | Timestamp outside the tolerance window |
+| 401 | `SIGNATURE_INVALID` | Timestamp/nonce/signature format invalid or HMAC check failed |
+| 409 | `REPLAY_DETECTED` | Nonce replay (cache entry already exists) |
+| 500 | `SIGNATURE_MISCONFIGURED` | Signature enabled but secret empty or shorter than 16 chars (fail-closed) |
+| 400 | `PAYLOAD_DECRYPT_FAILED` | Request body decryption failed |
+| 400 | `PAYLOAD_INVALID` | Decrypted plaintext is not a JSON object/array |
+| 500 | `PAYLOAD_ENCRYPTION_MISCONFIGURED` | Payload encryption enabled but key invalid or cipher unsupported (fail-closed) |
+| 401 | `UNAUTHENTICATED` | `auth:sanctum` missing or invalid token |
+| 403 | `TENANT_TERMINATED` / `TENANT_NOT_FOUND` | Tenant terminated / tenant not found |
+| 423 | `TENANT_FROZEN` | Write request on a frozen tenant (`/api/v1/auth/*` exempted) |
+| 403 | `FORBIDDEN` | RBAC / data-scope denial (also recorded as denied-access audit) |
+| 422 | `VALIDATION_FAILED` | Request validation failed; `errors` lists field details |
+| 401 / 422 / 423 | `INVALID_CREDENTIALS` / `PASSWORD_POLICY_VIOLATION` / `PASSWORD_REUSED` / `INVALID_OLD_PASSWORD` / `ACCOUNT_LOCKED` / `TENANT_INACTIVE` etc. | Auth and account-security business errors (rendered uniformly by `AuthException`) |
+
+### Unified response envelope
+
+- Success: `{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
+- Failure: `{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}` (`errors` appears for validation-type errors only)
+
+## LLM Providers and Administration
+
+v1.3.0 adds a multi-provider LLM gateway and admin configuration: `ProviderCatalog` ships 21 providers and wraps three protocols (OpenAI-compatible, Anthropic, Gemini); administrators configure `base_url`, `api_key` and `model` and test connectivity through the API or CLI, and business callers use `POST /api/v1/llm/chat`.
+
+### Provider catalogue and protocols
+
+The catalogue is driven by `App\Domain\Llm\ProviderCatalog` (21 entries: 6 international, 13 domestic, 2 local/custom); list it live with `php artisan llm:providers` or `GET /api/v1/admin/llm/providers`.
+
+| Category | Provider IDs | Protocol | Default base URL / sample models |
+|----------|-------------|----------|----------------------------------|
+| International (6) | `openai`, `anthropic`, `gemini`, `openrouter`, `xai`, `mistral` | `openai`, `anthropic`, `gemini` | OpenAI `https://api.openai.com/v1` (`gpt-4o`); Anthropic `https://api.anthropic.com` (`claude-sonnet-5`); Gemini `https://generativelanguage.googleapis.com` (`gemini-2.5-flash`); OpenRouter `https://openrouter.ai/api/v1` (`openai/gpt-4o`); xAI `https://api.x.ai/v1` (`grok-4`); Mistral `https://api.mistral.ai/v1` (`mistral-large-latest`) |
+| Domestic (13) | `deepseek`, `qwen`, `zhipu`, `moonshot`, `doubao`, `hunyuan`, `baidu_qianfan`, `minimax`, `siliconflow`, `spark`, `baichuan`, `stepfun`, `lingyiwanwu` | all `openai` | DeepSeek `https://api.deepseek.com/v1` (`deepseek-chat`); Qwen `https://dashscope.aliyuncs.com/compatible-mode/v1` (`qwen-plus`); Zhipu `https://open.bigmodel.cn/api/paas/v4` (`glm-4-plus`); plus Kimi, Doubao, Hunyuan, ERNIE/Qianfan, MiniMax, SiliconFlow, iFlytek Spark, Baichuan, StepFun and 01.AI |
+| Local / custom (2) | `ollama`, `custom` | `ollama` uses `openai` (no key required); `custom` supports `openai` / `anthropic` / `gemini` | Ollama `http://localhost:11434/v1` (`llama3.1`); `custom` requires `base_url` and `model` (valid custom IDs matching `^[a-z][a-z0-9_]{0,31}$` are also accepted) |
+
+- **OpenAI-compatible**: `POST {base_url}/chat/completions` with `Authorization: Bearer <key>`; `messages` pass through; supports `temperature` / `max_tokens`.
+- **Anthropic**: `POST {base_url}/v1/messages` with `x-api-key` and `anthropic-version: 2023-06-01`; `system` messages are lifted to the top level, `max_tokens` is mandatory, usage maps to `input_tokens` / `output_tokens`.
+- **Gemini**: `POST {base_url}/v1beta/models/{model}:generateContent` with `x-goog-api-key` (never in the query string); `system` maps to `systemInstruction`, `assistant` maps to the `model` role, usage comes from `usageMetadata`.
+- Responses unify to `{provider, protocol, model, content, usage}`; connection failures, non-2xx responses and malformed bodies normalize to 502 `LLM_PROVIDER_UNREACHABLE` / `LLM_PROVIDER_ERROR` / `LLM_INVALID_RESPONSE`, and keys in error messages are redacted to `[REDACTED]`.
+
+### Admin configuration API
+
+Log in through `POST /api/v1/auth/login` (`tenant_code`, `username`, `password`) to obtain `data.token`; admin and chat endpoints all require `auth:sanctum` + `tenant` + RBAC.
+
+| Method and path | Permission | Description |
+|------|------|------|
+| `GET /api/v1/admin/llm/providers` | `admin:config:read` | Provider catalogue and `protocols` |
+| `GET /api/v1/admin/llm/config` | `admin:config:read` | Default provider, configured providers (`api_key_masked` / `has_api_key`) and `defaults` |
+| `PUT /api/v1/admin/llm/config` | `admin:config:llm` | Merge-update: unsubmitted providers are retained; an omitted or empty `api_key` keeps the stored key |
+| `POST /api/v1/admin/llm/test` | `admin:config:llm` | Minimal ping; returns `ok`, `provider`, `model`, `content`, `usage`, `latency_ms` |
+| `POST /api/v1/llm/chat` | `ai.ask` | Chat: `messages` (`system`/`user`/`assistant`), optional `provider`, `model`, `temperature` (0-2), `max_tokens` (1-32768) |
+
+```bash
+TOKEN=$(curl -sS -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"tenant_code":"acme","username":"admin","password":"<password>"}' | jq -r '.data.token')
+# Catalogue and current config
+curl -sS http://127.0.0.1:8000/api/v1/admin/llm/providers -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
+curl -sS http://127.0.0.1:8000/api/v1/admin/llm/config -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
+# Save config (deepseek/qwen/openai/anthropic/gemini examples; base_url can be overridden)
+curl -sS -X PUT http://127.0.0.1:8000/api/v1/admin/llm/config -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"default_provider":"deepseek","providers":{"deepseek":{"api_key":"sk-...","model":"deepseek-chat","base_url":"https://api.deepseek.com/v1"},"qwen":{"api_key":"sk-...","model":"qwen-plus","base_url":"https://dashscope.aliyuncs.com/compatible-mode/v1"},"openai":{"api_key":"sk-...","model":"gpt-4o","base_url":"https://api.openai.com/v1"},"anthropic":{"api_key":"sk-ant-...","model":"claude-sonnet-5","base_url":"https://api.anthropic.com"},"gemini":{"api_key":"AIza...","model":"gemini-2.5-flash"}}}'
+# Test connection and chat
+curl -sS -X POST http://127.0.0.1:8000/api/v1/admin/llm/test -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{"provider":"deepseek"}'
+curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"messages":[{"role":"user","content":"Introduce yourself in one sentence"}],"provider":"deepseek"}'
+```
+
+- **Permissions**: `system_admin` holds `admin:config:*` (`admin:config:read` / `admin:config:llm`), `executive` holds `ai.ask`; other roles receive 403 `FORBIDDEN` and `DenialAuditMiddleware` records the denial in B12.
+- **Storage and encryption**: configuration is stored in B14 `sys_config` as `llm.default_provider` / `llm.providers` (tenant scope); `api_key` is encrypted by `LlmSecretCipher` (erikwang2013/encryption AES-256-GCM, key derived from `APP_KEY` with a fixed context) and stored as `enc:v1:` + base64. The admin API only returns `api_key_masked` (`****` + last 4 chars) and `has_api_key`, never plaintext or ciphertext; only `protocol` / `base_url` / `model` / `enabled` / `api_key` are accepted (unknown fields return 422); enabling a provider that requires a key without one returns 422 `LLM_API_KEY_REQUIRED`; `default_provider` must be configured and enabled, otherwise 422 `LLM_CONFIG_INVALID`.
+- **Audit and validation**: saves go through `ConfigService` and write B12 `config.set` (before/after JSON never contains plaintext keys or `enc:v1:` ciphertext); `llm.chat` / `llm.test` record provider, protocol, model, latency and usage (usage is logged under neutral `prompt` / `completion` / `total` keys so the redaction rule does not mask `token`); `ConfigValidator` routes `llm.*` to `LlmConfigValidator` (provider ID, http(s)-only URL ≤255, model ≤128, api_key ≤4096).
+- **CLI**: `php artisan llm:providers [--json]`; `php artisan llm:configure --tenant=<id|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]`; `php artisan llm:test --tenant=<id|code> [--provider=<id>]`.
+
+### Environment fallback
+
+`config/llm.php`: `LLM_TIMEOUT_SECONDS` (default `30`, clamped 1-120), `LLM_MAX_TOKENS` (default `1024`, clamped 1-32768), plus `LLM_PROVIDER`, `LLM_PROTOCOL` (default `openai`), `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Resolution order: explicit `provider` in the request/CLI > tenant B14 `llm.default_provider` > environment fallback (effective only when the tenant has no default provider and the explicit provider matches the fallback ID; requires `LLM_PROVIDER` + `LLM_BASE_URL` + `LLM_MODEL`). A specified provider that is unconfigured / disabled / missing a key returns 422 `LLM_PROVIDER_NOT_CONFIGURED` / `LLM_PROVIDER_DISABLED` / `LLM_API_KEY_MISSING`; no usable configuration returns 422 `LLM_NOT_CONFIGURED`.
+
+### LLM error codes
+
+| HTTP | code | Trigger |
+|------|------|---------|
+| 422 | `LLM_NOT_CONFIGURED` | No default provider, no explicit provider and an incomplete env fallback |
+| 422 | `LLM_PROVIDER_NOT_CONFIGURED` | The requested provider is not configured |
+| 422 | `LLM_PROVIDER_DISABLED` | The requested provider is disabled |
+| 422 | `LLM_API_KEY_MISSING` | A provider that requires a key has no usable key |
+| 422 | `LLM_API_KEY_REQUIRED` | Saving enables a key-requiring provider without a key |
+| 422 | `LLM_INVALID_REQUEST` | Empty `messages` / invalid role / out-of-range options |
+| 422 / 500 | `LLM_CONFIG_INVALID` | Save validation failed (422); stored config has an unsupported protocol, missing base_url/model or undecryptable key (500) |
+| 502 | `LLM_PROVIDER_UNREACHABLE` / `LLM_PROVIDER_ERROR` / `LLM_INVALID_RESPONSE` | Upstream connection failure / non-2xx / malformed response or JSON |
+
+## Lifecycle
+
+<img src="docs/diagrams/en/lifecycle.svg" alt="AI Industry lifecycle diagram: industry pack/tenant binding lifecycle, business record lifecycle, LLM config lifecycle and P0-P6 delivery phases" width="980">
+
+### Industry pack / tenant binding lifecycle
+
+`provisioning` (tenant created, pack not yet selected; admin onboarding wizard is P4 planned) → `preview` (install preview: DDL / resources / conflicts; `PackInstaller::preview` delivered) → `installing` (single transaction, advisory lock, B18 idempotency, compensation rollback; `install` delivered) → `active` (binding active, read/write, `tenant_<id>` in service; `activate` delivered) → `frozen` (read-only, writes return 423, pre-state for upgrade / controlled switch; P4 planned, freeze gate delivered) → `archived` (`archive_<tenant>_<ts>` read-only, `archive_reader` queries; SchemaManager archive support delivered) → `retention cleanup` (retention expired, approved cleanup and deletion proof B16; P4 planned).
+
+### Business record lifecycle
+
+`create` (validate + RBAC/FieldMasker, `version = 1`, B12 audit and domain events, B18 `Idempotency-Key`) → `update / transition` (update checks optimistic lock `version`; transition evaluates the state machine Guard DSL with optional approval gate and domain events; conflicts or illegal transitions roll back the transaction) → `softDelete` (`record_status` marks logical deletion, B12 audit and B18 key, still queryable for audit) → archive / read-only (read-only when frozen or archived, `archive_reader` queries; retention cleanup P4 planned). All write paths are delivered by `RecordService`, and SchemaManager supports archive read-only access.
+
+**Cross-cutting**: append-only B12 audit (writes + denials); B18 idempotency replays the first result; domain events commit with the transaction; optimistic locking prevents concurrent overwrites.
+
+### LLM configuration lifecycle
+
+`configure` (admin PUT or CLI writes `base_url` / `api_key` / `model` / `protocol`) → `encrypt & store` (`api_key` is encrypted with AES-256-GCM into `enc:v1:` ciphertext in B14 `llm.providers`; B12 records config audit without keys) → `test` (`POST /api/v1/admin/llm/test` or `llm:test` sends a minimal ping) → `chat` (`POST /api/v1/llm/chat` resolves explicit provider > tenant default > env fallback and calls the external LLM API) → `audit` (`llm.chat` / `llm.test` record provider, protocol, model, latency and usage, never keys or message bodies).
+
+### Delivery phases P0 → P6
+
+| Phase | Status |
+|------|------|
+| P0 Scope / security baseline | Closed |
+| P1 Foundation | Closed |
+| P2 Core engines | Landed (backend service layer) |
+| P3 Agents / dashboards / Q&A | In progress / planned (LLM provider gateway and admin configuration delivered) |
+| P4 Onboarding / switch / overrides | In progress / planned (preview/install/activate and archive read-only delivered) |
+| P5 Remaining six industry packs | Planned (P1-PACK-01 MOLD draft validated) |
+| P6 Integration / trial run / acceptance | Planned |
 
 ## Launch Industry Packs
 
@@ -89,12 +223,25 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 | Controlled switching and upgrades | Request → impact report → approval → freeze → snapshot/export → archive old schema as read-only → install target pack → data mapping → verification → activate → audit → retention cleanup |
 | Common core | Tenants/users/organizations, RBAC + row-level scope + dynamic authorization, generic tables B1-B20, append-only audit logs, notification center, approval center, work calendar, dictionaries/coding, data requests and destruction |
 | Automation and workflows | State machines, event hooks + Laravel Schedule scans, reminders/escalation/digests/silence, idempotency keys and first-result replay for writes, single transaction boundary and interruption rollback, queue/outbox lease recovery, optimistic locking |
-| AI Agents and Q&A | In-process controlled service tool layer, JSON Schema validation, write-back allowlist, human confirmation gate, run records and feedback, management AI Q&A with cited records |
+| AI Agents and Q&A | In-process controlled service tool layer, JSON Schema validation, write-back allowlist, human confirmation gate, run records and feedback, management AI Q&A with cited records; multi-provider LLM gateway (21 providers, OpenAI-compatible / Anthropic / Gemini protocols), admin configuration (URL/key/model/test/chat) and CLI |
 | Dashboards | Filament Widgets + ECharts dynamic dashboard queries |
 | Data governance and security | Attachment and design file protection (authenticated downloads/watermarks/audit), data classification and masking, retention and destruction, backup and restore, host/database hardening, LLM data minimization, prompt injection protection |
+| API security and cache protection | Named rate limits (`api` / `login` / `login-ip`, 429 + `Retry-After`), HMAC-SHA256 signature and nonce replay guard, request/response payload encryption, tenant freeze/terminate gates; SafeCache against stampede (mutex + double-check + stale fallback), penetration (negative cache) and avalanche (TTL jitter + stale copy) |
 | Mobile H5/PWA | Metadata-driven dynamic forms/task cards, my todos, in-app message center, scanning, photo upload, retroactive entry, profile and account security |
 
-### Current implementation status (v1.2.0)
+### Hardening and security
+
+- **Rate limits**: `RateLimitServiceProvider` registers `api` (per actor + route: `user:<id>` for authenticated users, `ip:<ip>` for anonymous, default 120/min), `login` (per IP + username + `tenant_code`, default 10/min) and `login_ip` (per source IP, default 30/min); over-limit requests return 429 `RATE_LIMITED` with the `Retry-After` header passed through.
+- **Request signing and replay guard**: `ApiSignatureMiddleware` / `config/api_security.php`, off by default; when enabled, HMAC-SHA256 covers method, URI, timestamp, nonce and raw body hash; a secret shorter than 16 chars fails closed (500 `SIGNATURE_MISCONFIGURED`); nonces are cached only after the HMAC passes, and replays return 409 `REPLAY_DETECTED`.
+- **Payload encryption**: `ApiPayloadCipher` + `ApiPayloadEncryptionMiddleware`, off by default; base64 ciphertext request bodies are decrypted and replace request input, responses are encrypted as base64 with `X-Payload-Encrypted: 1`; exception responses (including signature errors) also pass through `maybeEncryptResponse`; misconfiguration fails closed.
+- **Tenant gates and denial audit**: terminated/missing tenants return 403, write requests on frozen tenants return 423 (`/api/v1/auth/*` exempted); 401/403/423 denials are written to B12 by `DenialAuditMiddleware`.
+- **SafeCache**: `SafeCache::remember($key, $loader, $options)` wraps Cache Aside; per-key mutex (`lock_prefix + key`) with double-check inside the lock; on lock-wait timeout it re-checks the main entry, then falls back to the stale copy, then computes directly when `fail_open` is on (otherwise throws `CacheLockTimeoutException`); `null` results are cached as a negative entry (default 30s); TTL jitter (default 60s) and stale copy (default 300s); lock 10s, wait 3s; options `ttl/jitter/negative_ttl/stale_ttl/lock_seconds/lock_wait_seconds/store/fail_open`, configured in `config/cache_safe.php`.
+- **Sensitive data and API docs**: encryptable encrypts `SysUser.mobile/email` and `SysTenant.contact_phone/contact_email` (column-widening migration + `ENCRYPTION_KEY`); security-php security headers; apidoc-php serves `/apidoc`, which production must protect with auth or a gateway block.
+- **LLM key protection**: `api_key` in `llm.providers` is stored as AES-256-GCM ciphertext (`enc:v1:`, key derived from `APP_KEY`); the API only returns `api_key_masked` (`****` + last 4 chars); keys in error messages are redacted to `[REDACTED]`; B12 config audit and `llm.chat` / `llm.test` runtime logs never contain plaintext keys, ciphertext or message bodies; permissions are split into `admin:config:*` (configure/test) and `ai.ask` (chat).
+- **Copyright protection**: code-layer AES-256-GCM encrypted watermark in `App\Support\Copyright` (not comments) and the release obfuscation build `scripts/obfuscate-release.php`; see [Copyright and license](#copyright-and-license) and [Release obfuscation and build](#release-obfuscation-and-build).
+- **Supply chain**: `composer audit --no-dev` is part of CI and local checks.
+
+### Current implementation status (v1.3.0)
 
 **Delivered backend services**
 - Auth & account security: login/password change/logout/logout-all, Sanctum 8h tokens, password policy (≥10 chars with 3 of 4 categories) and last-3 history, 5-attempt lockout for 30 minutes, B12 audit, unified error envelope.
@@ -102,11 +249,74 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 - Pack engine: `pack:validate` / `pack:publish`, field type mapping, deterministic DDL generation, declarative migration runner, `PackInstaller::preview/install/activate` (advisory lock, B18 idempotency key, transactional compensation, asset/definition/role/dictionary/coding-rule writes).
 - Common core: B14 `ConfigService` (tenant/pack scope, versioning, effective time, audit) and B19 `DictionaryService` (reference and source protection).
 - Workflow engines: dynamic form schema/validation/conditional visibility/action registry, state machine and Guard DSL (optimistic locking, approval gates, domain events), `RecordService` unified write entry (single transaction boundary, B18 idempotent replay, audit), approval framework (routing, approve/reject/transfer/withdraw, timeout reminders), work calendar and threshold service, attachment service (allowlist/size/count, presign, short-lived download, soft delete).
-- Platform enhancements: security-php middleware and security headers, encryptable sensitive-field encryption (`SysUser.mobile/email`, `SysTenant.contact_phone/contact_email` with column widening migration), apidoc-php API docs (`/apidoc`); versioned API directories (`routes/api/v1.php`, `app/Http/Controllers/Api/V1`, `app/Domain/Auth/V1`).
+- LLM gateway: `ProviderCatalog` (21 providers: 6 international / 13 domestic / 2 local and custom), `OpenAiCompatibleClient` / `AnthropicClient` / `GeminiClient` protocol adapters, `LlmManager::chat()` / `test()` with normalized errors; `LlmConfigService` (B14 `llm.default_provider` / `llm.providers`, AES-256-GCM `enc:v1:` key encryption and masking, `LlmConfigValidator`); admin API (providers / config / test) and `POST /api/v1/llm/chat` (`admin:config:*` / `ai.ask`, 403 denials audited); CLI `llm:providers` / `llm:configure` / `llm:test`; env fallback (`config/llm.php`).
+- API hardening: named rate limits (`api` / `login` / `login-ip`), HMAC-SHA256 request signing and nonce replay guard (off by default), payload encryption (off by default; AES-256-GCM / AES-256-CBC-HMAC / SM4-CBC / ZUC-128 / sodium-xchacha20), tenant terminate/freeze/missing gates (403/423) with denial audit, exception responses that attach `request_id` and encrypt for encrypted requests.
+- Cache protection: `SafeCache` (mutex + double-check + stale fallback, negative cache, TTL jitter, stale copy, configurable options).
+- Platform enhancements: security-php middleware and security headers, encryptable sensitive-field encryption (`SysUser.mobile/email`, `SysTenant.contact_phone/contact_email` with column widening migration), apidoc-php API docs (`/apidoc`); versioned API directories (`routes/api/v1.php`, `app/Http/Controllers/Api/V1`, `app/Domain/Auth/V1`); `App\Support\Copyright` encrypted copyright watermark and `scripts/obfuscate-release.php` release obfuscation build; root `NOTICE` and `composer.json` homepage/authors metadata.
 
 **In progress**: automation engine, notification engine and message center, business HTTP API controllers (beyond auth), Filament admin and Vue 3 H5, upgrade/controlled switch/override layers (P4), the remaining six packs (P5).
 
-**Quality gates**: 397 automated tests (8459 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 493 automated tests (10451 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+
+## Project Structure
+
+```
+ai-industry/
+├── app/
+│   ├── Console/Commands/        # pack:validate / pack:publish / llm:providers / llm:configure / llm:test
+│   ├── Domain/                  # domain service layer (modular monolith core)
+│   │   ├── Api/                 # ApiPayloadCipher payload encryption
+│   │   ├── Approval/            # approval framework (routing/actions/transfer/withdraw/timeout)
+│   │   ├── Attachment/          # attachment service (allowlist/presign/short-lived URL/soft delete)
+│   │   ├── Audit/               # audit context, OperationLogger, redaction
+│   │   ├── Auth/                # V1 auth (login/password/logout) and RBAC/DataScope/FieldMasker/Gate
+│   │   ├── Cache/               # SafeCache (stampede/penetration/avalanche guards)
+│   │   ├── Calendar/            # work calendar and timeout threshold service
+│   │   ├── Config/              # B14 ConfigService, B19 DictionaryService and LlmConfigValidator
+│   │   ├── Flow/                # state machine, Guard DSL, domain events
+│   │   ├── Form/                # dynamic form schema/validation/visibility/actions
+│   │   ├── Llm/                 # multi-provider LLM gateway (ProviderCatalog / LlmManager / LlmConfigService / protocol clients)
+│   │   ├── Meta/                # metamodel (field type mapping, form schema)
+│   │   ├── Pack/                # pack validation/DDL generation/migration/PackInstaller
+│   │   ├── Record/              # RecordService write entry (B18 idempotency/optimistic lock)
+│   │   ├── Storage/             # object storage adapters (oss / MinIO)
+│   │   └── Tenancy/             # tenant context, TenantContextMiddleware, SchemaManager, EntityRegistry
+│   ├── Http/
+│   │   ├── Controllers/Api/V1/  # /api/v1 auth (AuthController) and LLM admin/chat controllers (Llm/)
+│   │   ├── Middleware/          # RequestId, signature, payload crypto, audit, tenant middleware
+│   │   ├── Requests/Api/V1/     # form request validation (including Llm/*)
+│   │   └── Responses/           # ApiResponse unified response envelope
+│   ├── Models/                  # B1-B20 generic tables and platform Eloquent models
+│   ├── Providers/               # App / Authorization / RateLimit service providers
+│   └── Support/Copyright.php    # AES-256-GCM encrypted copyright watermark (code, not comments)
+├── bootstrap/                   # app bootstrap: middleware priority/aliases, exception rendering, providers
+├── config/                      # api_security, rate_limit, cache_safe, security, apidoc, audit, pack, rbac, database, encryptable, llm, ...
+├── database/migrations/         # core schema B1-B20, Sanctum, password history, encrypted column widening
+├── docs/
+│   ├── design/                  # 00-04 detailed functional design
+│   ├── industry-packs/          # 01-07 complete industry pack configurations
+│   ├── pet/                     # Xiaoye bilingual asset sets
+│   ├── diagrams/                # README architecture/features/request-lifecycle/lifecycle SVGs (zh / en)
+│   ├── 开发任务规划.md
+│   └── 通用底座-项目规划与功能拆分.md
+├── packs/mold/                  # mold pack declarative definitions (manifest/entities/states/...)
+├── public/                      # web entry (index.php, etc.)
+├── resources/                   # views and frontend asset placeholders
+├── routes/
+│   ├── api.php                  # /api group: throttle:api + api-signature + api-encrypt + v1 prefix
+│   ├── api/v1.php               # /api/v1 login, auth and LLM admin/chat routes (auth:sanctum + tenant)
+│   ├── console.php              # scheduled tasks / console routes
+│   └── web.php                  # web routes
+├── scripts/obfuscate-release.php # release build: copy runtime files, strip comments/whitespace, php -l, build-manifest.json
+├── site/                        # bilingual static site (features/releases/install/usage, ...)
+├── tests/                       # Unit + Feature (PHPUnit 12)
+├── docker/                      # Dockerfile, nginx, php, worker, scheduler, oss config
+├── docker-compose.yml           # nginx + app + worker + scheduler + postgres + oss
+├── composer.json / composer.lock
+├── phpstan.neon / phpunit.xml
+├── NOTICE / LICENSE / README.md / README.en.md
+└── .env.example
+```
 
 ## Project Pet · Xiaoye
 
@@ -178,7 +388,47 @@ php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz
 ```
 
-For local development, run `php artisan queue:work` and `php artisan schedule:work` in separate terminals. API docs are served under `/apidoc` by default (production must set `APIDOC_AUTH_ENABLE=true` with a strong `APIDOC_PASSWORD`/`APIDOC_SECRET_KEY` or block it at the gateway); auth endpoints live under `/api/v1/auth/*` and `/api/v1/me`. Sensitive-field encryption depends on `ENCRYPTION_KEY` (32 bytes, `base64:` prefix), which production must set independently and never change casually.
+For local development, run `php artisan queue:work` and `php artisan schedule:work` in separate terminals. API docs are served under `/apidoc` by default; auth endpoints live under `/api/v1/auth/*` and `/api/v1/me`.
+
+### Environment variables and security configuration (API hardening / cache protection / LLM)
+
+All variables below have templates in `.env.example`; rate limits and SafeCache are on by default, while request signing and payload encryption are off by default; LLM settings prefer tenant B14 config, and environment variables are a fallback only.
+
+| Variable | Default | Description |
+|------|--------|------|
+| `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` requests per minute per actor (authenticated `user:<id>`, anonymous IP) and route |
+| `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | Login endpoint limit per IP + username + `tenant_code` |
+| `RATE_LIMIT_LOGIN_IP_PER_MINUTE` | `30` | Login endpoint limit per source IP |
+| `API_SIGNATURE_ENABLED` | `false` | Enable `/api/v1` HMAC-SHA256 signature verification |
+| `API_SIGNATURE_SECRET` | empty | Signing secret, **at least 16 characters**; shorter secrets fail closed with 500 `SIGNATURE_MISCONFIGURED` |
+| `API_SIGNATURE_TIMESTAMP_HEADER` / `NONCE_HEADER` / `SIGNATURE_HEADER` | `X-Timestamp` / `X-Nonce` / `X-Signature` | Signature header names |
+| `API_SIGNATURE_TOLERANCE_SECONDS` | `300` | Timestamp tolerance window (seconds) |
+| `API_SIGNATURE_NONCE_TTL_SECONDS` | `600` | Nonce replay record TTL (seconds); multi-node deployments need a shared cache store |
+| `API_PAYLOAD_ENCRYPTION_ENABLED` | `false` | Enable payload encryption |
+| `API_PAYLOAD_ENCRYPTION_FORCE` | `false` | Force encryption on every `/api/v1` request (clients need no marker header) |
+| `API_PAYLOAD_KEY` | empty | 32-byte master key (`base64:` prefix, 64-char hex, raw 32 bytes or plain base64); **must resolve to 32 bytes**, otherwise 500 `PAYLOAD_ENCRYPTION_MISCONFIGURED` |
+| `API_PAYLOAD_CIPHER` | `aes-256-gcm` | Supports `aes-256-gcm`, `aes-256-cbc-hmac`, `sm4-cbc`, `zuc-128`, plus `sodium-xchacha20` when the sodium extension is loaded |
+| `API_PAYLOAD_ENCRYPTION_HEADER` | `X-Payload-Encrypted` | Request/response encryption marker header (request value `1`/`true` triggers; response writes `1` with `Content-Type: text/plain; charset=UTF-8`) |
+| `CACHE_SAFE_STORE` / `CACHE_SAFE_PREFIX` | default store / `safe_cache:` | SafeCache cache store and key prefix |
+| `CACHE_SAFE_DEFAULT_TTL` / `CACHE_SAFE_JITTER` | `300` / `60` | Default TTL and TTL jitter (seconds) |
+| `CACHE_SAFE_NEGATIVE_TTL` / `CACHE_SAFE_STALE_TTL` | `30` / `300` | Negative cache TTL and stale copy TTL (seconds) |
+| `CACHE_SAFE_LOCK_SECONDS` / `CACHE_SAFE_LOCK_WAIT_SECONDS` | `10` / `3` | Mutex lock hold time and wait time (seconds) |
+| `CACHE_SAFE_LOCK_PREFIX` | `safe_cache:lock:` | Mutex lock key prefix |
+| `LLM_TIMEOUT_SECONDS` | `30` | Default LLM request timeout (seconds), clamped 1-120 |
+| `LLM_MAX_TOKENS` | `1024` | Default max output tokens, clamped 1-32768 |
+| `LLM_PROVIDER` | empty | Env fallback provider ID; leave empty to disable fallback (used when the tenant has no default provider) |
+| `LLM_PROTOCOL` | `openai` | Fallback protocol: `openai` / `anthropic` / `gemini` |
+| `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | empty | Fallback base URL, model and key (`LLM_BASE_URL` and `LLM_MODEL` required; plaintext key in `.env`, never commit it) |
+
+**Production notes for signing / payload encryption**
+
+- Always run over HTTPS: signing and payload encryption do not replace TLS; they add request-level integrity and confidentiality. Clients and servers must agree on secrets, headers and encryption switches.
+- `API_SIGNATURE_SECRET` must be at least 16 characters (32+ random bytes recommended); `API_PAYLOAD_KEY` must resolve to 32 bytes; misconfiguration always fails closed (500) and never degrades to open access. `API_PAYLOAD_KEY` and `ENCRYPTION_KEY` are independent and must not be rotated casually.
+- Replay protection relies on `Cache::add`: multi-node/multi-instance deployments must share one cache store (default `CACHE_STORE=database`, or a shared store) and keep node clocks in sync; keep nonce TTL at least as long as the timestamp tolerance (default 600 ≥ 300).
+- SafeCache mutexes require a cache store implementing `LockProvider` (array / file / database / redis); multi-node deployments must share the store and lock prefix and use consistent `CACHE_SAFE_*` settings. On lock-wait timeout SafeCache falls back to the stale copy; with no stale copy and `fail_open=true` it loads directly, accepting brief stampede risk.
+- `/apidoc` production protection: set `APIDOC_AUTH_ENABLE=true` with a strong `APIDOC_PASSWORD` and `APIDOC_SECRET_KEY` (or block `/apidoc` at the gateway); never expose it anonymously on the public internet.
+- Sensitive-field encryption depends on `ENCRYPTION_KEY` (32 bytes, `base64:` prefix); see `.env.example` for rate limit, signing, payload encryption, LLM and cache protection variables, and never commit real secrets.
+- Tenant-level LLM `api_key` values are encrypted with a key derived from `APP_KEY` (`enc:v1:`): rotating `APP_KEY` makes stored keys undecryptable and returns 500 `LLM_CONFIG_INVALID`, so re-enter keys via the admin API/CLI before rotating; store production keys through the admin API or CLI rather than the `.env` fallback, which is intended for local/demo use.
 
 ### Common Commands
 
@@ -186,23 +436,56 @@ For local development, run `php artisan queue:work` and `php artisan schedule:wo
 |---------|---------|
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.pack_registry` |
+| `php artisan llm:providers [--json]` | List built-in LLM providers, protocols and sample models |
+| `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | Configure a tenant LLM provider (key encrypted at rest and never printed; omit `--api-key` to keep the existing key) |
+| `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | Send a minimal ping to the configured provider and print the result |
 | `php artisan test` | Run the test suite (same as `composer test`) |
 | `php artisan route:list` | List registered routes (including `/api/v1` auth and `/apidoc`) |
 | `composer analyse` / `composer lint` | PHPStan static analysis and Pint style check |
+| `composer validate` | Validate `composer.json` and `composer.lock` consistency |
+| `php scripts/obfuscate-release.php [output-dir]` | Generate the release build directory (default `build/obfuscated`) and `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
 
-> Current release v1.2.0: P1 foundation closed out and P2 core engines landed (backend service layer); automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5 continue per the development task plan.
+> Current release v1.3.0: P1 foundation closed out and P2 core engines landed (backend service layer), plus the multi-provider LLM gateway and admin configuration; automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5 continue per the development task plan.
+
+## Code Comments and Quality Conventions
+
+- **Types and static analysis**: PHP code uses strict types and full type declarations with PHPDoc; `composer analyse` runs PHPStan level 6 (larastan, 0-error target).
+- **Style**: `composer lint` runs Laravel Pint; naming, short array syntax and import order match the existing codebase.
+- **Testing**: PHPUnit 12 with `tests/Unit` and `tests/Feature`; code changes come with tests, and existing tests are not modified to dodge failures.
+- **Comment policy**: comments explain the "why" — constraints, boundaries, non-obvious decisions and `shortcut:` limits — never restate code. Never put secrets, passwords, plaintext copyright URLs or other sensitive data in comments.
+- **No copyright comment headers**: no PHP file carries a copyright comment header; the copyright watermark lives in the code layer (`App\Support\Copyright`), not in comments, so it is not stripped by comment removal or greppable as plaintext.
+- **`App\Support\Copyright` design**: uses erikwang2013/encryption AES-256-GCM (key derived from a fixed context via SHA-256) to decrypt the constant ciphertext `SEALED_URL`; `url()` returns the plaintext copyright URL, `watermark()` returns `ai-industry-copyright:` plus the first 16 hex chars of the URL's SHA-256, `sealed()` returns the ciphertext, and `verify($candidate)` compares in constant time with `hash_equals`. Neither source nor comments contain the plaintext URL or a `Copyright (c)` marker; `tests/Unit/CopyrightTest.php` verifies the decoded URL, watermark format, constant-time verification and the absence of a plaintext URL in source.
+- **Release build test**: `tests/Feature/ReleaseObfuscationTest.php` runs `scripts/obfuscate-release.php` into a temp directory and checks the `build-manifest.json` fields and that obfuscated PHP has no comments left.
+
+## Release Obfuscation and Build
+
+```bash
+php scripts/obfuscate-release.php [output-dir]   # default build/obfuscated; --help for usage
+```
+
+- **Read-only source**: the script only reads the source tree and writes to the output directory; it refuses the source root or a non-empty output directory. Composer dependencies must be installed first (the script loads `App\Support\Copyright` through `vendor/autoload.php`).
+- **Copied paths**: `app`, `bootstrap`, `config`, `database`, `public`, `resources`, `routes`, `artisan`, `composer.json`, `composer.lock`, `README.md`, `README.en.md`, `LICENSE`, `NOTICE`; excludes `tests`, `docs`, `site`, `vendor`, `.env`, `docker` and build artifacts. The output does not include `vendor`; run `composer install --no-dev` when deploying it.
+- **Obfuscation method**: PHP files under `app`, `bootstrap`, `config`, `database` and `routes` go through the tokenizer to strip `T_COMMENT` / `T_DOC_COMMENT` and collapse whitespace, then each is syntax-checked with `php -l`; all other files are copied unchanged.
+- **Build manifest `build-manifest.json`**: records `generated_at`, `php_version`, per-file `source_sha256` / `output_sha256` / `obfuscated`, the `obfuscated_php_files` count, and `watermark`, `sealed_copyright`, `copyright_sha256` (produced by `App\Support\Copyright`, with no plaintext URL).
+- **Strength limit**: this is light obfuscation (comment and whitespace removal), not strong encryption or DRM. For stronger protection, integrate ionCube Loader, Swoole Compiler or YakPro-PO into the release pipeline, or deploy compiled artifacts; the open-source code remains Apache-2.0 and obfuscation does not change license obligations.
+- **Copyright is not in comments**: obfuscation strips comments, so copyright is carried only by the `App\Support\Copyright` code-layer ciphertext and `build-manifest.json`, backed by `CopyrightTest` and `ReleaseObfuscationTest`.
+
+## Copyright and License
+
+**Copyright © 2026 erik · <https://erik.xyz> · Apache-2.0**
+
+- Code and documentation in this project are open source under [Apache-2.0](LICENSE).
+- Repository contents (`app/`, `packs/`, `docs/`, `site/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
+- The root [`NOTICE`](NOTICE) states the project name, `Copyright (c) 2026 erik`, <https://erik.xyz> and the Apache-2.0 notice, and is copied into release builds.
+- `composer.json` `homepage` and `authors` (erik <erik@erik.xyz>) carry the same attribution metadata.
+- The code-layer encrypted copyright watermark (`App\Support\Copyright`) and release obfuscation script (`scripts/obfuscate-release.php`) identify project ownership and do not change the Apache-2.0 license terms; see the two sections above.
+- Third-party dependencies follow their own licenses; see `site/assets/js/THREE-LICENSE.txt` for the three.js license.
 
 ## Documentation
 
+- Architecture / features / request lifecycle / lifecycle diagrams: `docs/diagrams/zh/` and `docs/diagrams/en/` (the embedded SVGs above)
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs
 - Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
 - API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)
 - Related repository: [`../ai-industry-saas`](../ai-industry-saas) (multi-platform edition: DingTalk / WeCom / Feishu)
-
-## License
-
-Code and documentation in this project are open source under [Apache-2.0](LICENSE).
-
-- Repository contents (`app/`, `packs/`, `docs/`, `site/`, `tests/`, etc.) are licensed under Apache-2.0 unless otherwise stated in the file.
-- Third-party dependencies follow their own licenses; see `site/assets/js/THREE-LICENSE.txt` for the three.js license.

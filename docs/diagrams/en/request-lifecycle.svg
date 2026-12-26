@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 920" width="980" height="920" role="img" aria-labelledby="dtitle ddesc">
+  <title id="dtitle">Request lifecycle</title>
+  <desc id="ddesc">Request lifecycle from client to unified response envelope: middleware order, error paths, single transaction boundary and the LLM admin/chat branch.</desc>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+  </defs>
+  <rect width="980" height="920" fill="#FFF9EC"/>
+  <rect width="980" height="920" fill="url(#dots)"/>
+  <rect x="0" y="0" width="980" height="74" rx="0" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Request lifecycle</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Client to unified response envelope: middleware order, error paths, single transaction boundary and LLM branch</text>
+  <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">Dashed arrow: error path</text>
+  <rect x="36" y="96" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="96" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="113" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Client</text>
+  <text x="50" y="128" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">PC Admin Filament · Mobile H5/PWA · API clients (HTTPS)</text>
+  <line x1="316.0" y1="136.0" x2="316.0" y2="142.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,150.0 311.5,142.0 320.5,142.0" fill="#1F6F86"/>
+  <rect x="36" y="150" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="150" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="167" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Nginx · HTTPS</text>
+  <text x="50" y="182" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">TLS termination · reverse proxy → Laravel 13 (php-fpm)</text>
+  <line x1="316.0" y1="190.0" x2="316.0" y2="196.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,204.0 311.5,196.0 320.5,196.0" fill="#1F6F86"/>
+  <rect x="36" y="204" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="204" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="221" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">RequestId</text>
+  <text x="50" y="236" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">validate / generate X-Request-Id; echo on every response (incl. errors)</text>
+  <line x1="316.0" y1="244.0" x2="316.0" y2="250.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,258.0 311.5,250.0 320.5,250.0" fill="#1F6F86"/>
+  <rect x="36" y="258" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="258" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="275" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">security-php middleware</text>
+  <text x="50" y="290" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">WAF · security headers; runs before routing/auth, blocks never touch DB</text>
+  <line x1="316.0" y1="298.0" x2="316.0" y2="304.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,312.0 311.5,304.0 320.5,304.0" fill="#1F6F86"/>
+  <rect x="36" y="312" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="312" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="329" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">AuditContext / DenialAudit</text>
+  <text x="50" y="344" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">audit context (IP / terminal / source) · 401/403/423 denial rows in B12</text>
+  <line x1="316.0" y1="352.0" x2="316.0" y2="358.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,366.0 311.5,358.0 320.5,358.0" fill="#1F6F86"/>
+  <rect x="36" y="366" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="366" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="383" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Routing /api/v1 · throttle:api</text>
+  <text x="50" y="398" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">named limiters api / login / login-ip (RATE_LIMIT_*) · over limit 429</text>
+  <line x1="316.0" y1="406.0" x2="316.0" y2="412.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,420.0 311.5,412.0 320.5,412.0" fill="#1F6F86"/>
+  <rect x="36" y="420" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="420" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="437" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">api-signature (optional · off by default)</text>
+  <text x="50" y="452" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">HMAC-SHA256 over METHOD/URI/timestamp/nonce/body; API_SIGNATURE_*</text>
+  <line x1="316.0" y1="460.0" x2="316.0" y2="466.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,474.0 311.5,466.0 320.5,466.0" fill="#1F6F86"/>
+  <rect x="36" y="474" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="474" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="491" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">api-encrypt (optional · off by default)</text>
+  <text x="50" y="506" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">AES-256-GCM / SM4 decrypt request, encrypt response; API_PAYLOAD_*</text>
+  <line x1="316.0" y1="514.0" x2="316.0" y2="520.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,528.0 311.5,520.0 320.5,520.0" fill="#1F6F86"/>
+  <rect x="36" y="528" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="528" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="545" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">auth:sanctum</text>
+  <text x="50" y="560" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">8h bearer token auth; failure 401 UNAUTHENTICATED</text>
+  <line x1="316.0" y1="568.0" x2="316.0" y2="574.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,582.0 311.5,574.0 320.5,574.0" fill="#1F6F86"/>
+  <rect x="36" y="582" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="582" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="599" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">tenant context</text>
+  <text x="50" y="614" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">resolve active binding (tenant_&lt;id&gt; / pack_id / pack_version) · frozen write 423</text>
+  <line x1="316.0" y1="622.0" x2="316.0" y2="628.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,636.0 311.5,628.0 320.5,628.0" fill="#1F6F86"/>
+  <rect x="36" y="636" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="636" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="653" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">RBAC / FieldMasker · Controller V1</text>
+  <text x="50" y="668" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">permission and data scope checks · field masking · request validation (422)</text>
+  <line x1="316.0" y1="676.0" x2="316.0" y2="682.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,690.0 311.5,682.0 320.5,682.0" fill="#1F6F86"/>
+  <rect x="36" y="690" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="690" width="6" height="40" rx="3" fill="#FFC12B"/>
+  <text x="50" y="707" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Service layer · single PostgreSQL transaction</text>
+  <text x="50" y="722" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">business tables + B12 audit + B18 idempotency + domain events in one tx</text>
+  <line x1="316.0" y1="730.0" x2="316.0" y2="736.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="316.0,744.0 311.5,736.0 320.5,736.0" fill="#1F6F86"/>
+  <rect x="36" y="744" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="36" y="744" width="6" height="40" rx="3" fill="#2E8FA8"/>
+  <text x="50" y="761" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Unified response envelope</text>
+  <text x="50" y="776" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">{code, message, data, request_id} · optional response encryption · security headers → Client</text>
+  <rect x="628" y="96" width="326" height="68" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="96" width="6" height="68" rx="3" fill="#F0A81E"/>
+  <text x="646" y="114" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">429 RATE_LIMITED</text>
+  <text x="646" y="131" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">Retry-After header (throttle middleware)</text>
+  <text x="646" y="147" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">throttle: api / login / login-ip exceeded</text>
+  <rect x="628" y="176" width="326" height="94" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="176" width="6" height="94" rx="3" fill="#F0A81E"/>
+  <text x="646" y="194" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Signature checks (401 / 409 / 500)</text>
+  <text x="646" y="211" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">401 SIGNATURE_MISSING / EXPIRED / INVALID</text>
+  <text x="646" y="227" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">409 REPLAY_DETECTED (nonce replay)</text>
+  <text x="646" y="243" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">500 SIGNATURE_MISCONFIGURED (secret &lt; 16)</text>
+  <rect x="628" y="282" width="326" height="82" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="282" width="6" height="82" rx="3" fill="#F0A81E"/>
+  <text x="646" y="300" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Payload crypto (400 / 500)</text>
+  <text x="646" y="317" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">400 PAYLOAD_DECRYPT_FAILED / PAYLOAD_INVALID</text>
+  <text x="646" y="333" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">500 PAYLOAD_ENCRYPTION_MISCONFIGURED</text>
+  <text x="646" y="349" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">32-byte key · AES-GCM / SM4 cipher</text>
+  <rect x="628" y="376" width="326" height="58" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="376" width="6" height="58" rx="3" fill="#F0A81E"/>
+  <text x="646" y="394" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">401 UNAUTHENTICATED</text>
+  <text x="646" y="411" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">auth:sanctum missing or invalid token</text>
+  <text x="646" y="427" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">unified error envelope, X-Request-Id echoed</text>
+  <rect x="628" y="446" width="326" height="80" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="446" width="6" height="80" rx="3" fill="#F0A81E"/>
+  <text x="646" y="464" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Tenant gate (403 / 423)</text>
+  <text x="646" y="481" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">403 TENANT_TERMINATED / TENANT_NOT_FOUND</text>
+  <text x="646" y="497" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">423 TENANT_FROZEN (writes blocked)</text>
+  <text x="646" y="513" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">/api/v1/auth/* exempt so logout/password work</text>
+  <rect x="628" y="538" width="326" height="80" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="538" width="6" height="80" rx="3" fill="#F0A81E"/>
+  <text x="646" y="556" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Access &amp; validation (403 / 422)</text>
+  <text x="646" y="573" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">403 FORBIDDEN (denied-access audit)</text>
+  <text x="646" y="589" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">422 VALIDATION_FAILED (field errors)</text>
+  <text x="646" y="605" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">public routes such as login skip tenant/auth</text>
+  <rect x="628" y="630" width="326" height="112" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="1.8" stroke-dasharray="8 6"/>
+  <rect x="628" y="630" width="6" height="112" rx="3" fill="#F0A81E"/>
+  <text x="646" y="648" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Unified envelope (success &amp; errors)</text>
+  <text x="646" y="665" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">{code, message, data?, errors?, request_id}</text>
+  <text x="646" y="681" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">401/403/423 denials recorded to B12</text>
+  <text x="646" y="697" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">error responses encrypted for encrypted calls</text>
+  <text x="646" y="713" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">X-Request-Id header always echoed</text>
+  <text x="646" y="729" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">throttle / security headers on every response</text>
+  <line x1="596.0" y1="386.0" x2="627.0" y2="137.9" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,130.0 631.5,138.5 622.5,137.4" fill="#F0A81E"/>
+  <line x1="596.0" y1="440.0" x2="626.8" y2="230.9" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,223.0 631.3,231.6 622.4,230.3" fill="#F0A81E"/>
+  <line x1="596.0" y1="494.0" x2="626.5" y2="330.9" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,323.0 631.0,331.7 622.1,330.0" fill="#F0A81E"/>
+  <line x1="596.0" y1="548.0" x2="626.3" y2="412.8" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,405.0 630.6,413.8 621.9,411.8" fill="#F0A81E"/>
+  <line x1="596.0" y1="602.0" x2="625.9" y2="493.7" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,486.0 630.2,494.9 621.5,492.5" fill="#F0A81E"/>
+  <line x1="596.0" y1="656.0" x2="625.0" y2="585.4" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,578.0 629.1,587.1 620.8,583.7" fill="#F0A81E"/>
+  <line x1="596.0" y1="764.0" x2="625.0" y2="693.4" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="628.0,686.0 629.1,695.1 620.8,691.7" fill="#F0A81E"/>
+  <path d="M36 656 L26 656 L26 846 L30 846" fill="none" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="36.0" y1="710.0" x2="26.0" y2="710.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="36.0,846.0 30.0,841.5 30.0,850.5" fill="#1F6F86"/>
+  <rect x="36" y="800" width="916" height="92" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.2"/>
+  <text x="54" y="822" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="start">LLM branch (v1.3.0) · admin config and model chat</text>
+  <text x="936" y="822" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">External model calls outside DB transactions · keys redacted [REDACTED]</text>
+  <rect x="52" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="52" y="832" width="6" height="46" rx="3" fill="#2E8FA8"/>
+  <text x="66" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">/api/v1/admin/llm/*</text>
+  <text x="66" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">admin:config:read · admin:config:llm</text>
+  <rect x="276" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="276" y="832" width="6" height="46" rx="3" fill="#FFC12B"/>
+  <text x="290" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">/api/v1/llm/chat</text>
+  <text x="290" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">ai.ask · LlmManager::chat · 502 errors</text>
+  <rect x="500" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="500" y="832" width="6" height="46" rx="3" fill="#2E8FA8"/>
+  <text x="514" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">LlmConfigService · B14</text>
+  <text x="514" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">enc:v1: · merge-update · B12 audit</text>
+  <rect x="724" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="724" y="832" width="6" height="46" rx="3" fill="#FFC12B"/>
+  <text x="738" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">External LLM APIs (HTTPS)</text>
+  <text x="738" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">OpenAI / Anthropic / Gemini and more</text>
+  <text x="952" y="910" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
+</svg>

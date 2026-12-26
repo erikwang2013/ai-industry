@@ -98,18 +98,23 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <h2 id="progress">0. 当前实现进度（v1.2.0，2026-12-26）</h2>
-  <p>后端服务层已按详细设计与行业包定义落地以下模块；自动化引擎、通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按路线图继续推进。</p>
+  <h2 id="progress">0. 当前实现进度（v1.3.0，2026-12-26）</h2>
+  <p>后端服务层已按详细设计与行业包定义落地以下模块（含 v1.3.0 多厂商 LLM 网关与管理端配置）；自动化引擎、通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按路线图继续推进。</p>
   <table><thead><tr><th>模块</th><th>状态</th><th>已落地内容</th></tr></thead><tbody>
 <tr><td>认证与账号安全</td><td><strong>已落地</strong></td><td>登录、首次改密、密码策略与最近 3 次历史、连续失败锁定、Sanctum 8h 令牌、登出全部、B12 审计、统一错误包络、<code>/api/v1</code> 版本化目录</td></tr>
 <tr><td>权限与数据范围</td><td><strong>已落地</strong></td><td>角色原型默认权限、RBAC 判定、DataScope（all/self/owner_or_org/org_tree/dynamic）、FieldMasker 字段裁剪、多角色并集、Laravel Gate 集成、越权审计</td></tr>
 <tr><td>行业包引擎</td><td><strong>已落地（安装路径）</strong></td><td>manifest 校验/发布 CLI、字段类型映射、确定性 DDL 生成、声明式迁移执行、preview/install/activate（advisory lock、B18 幂等、事务与补偿回滚、资产/定义/角色/字典/编码规则写入）</td></tr>
 <tr><td>通用底座配置</td><td><strong>已落地</strong></td><td>B14 ConfigService（tenant/pack 作用域、版本、生效时间、审计）与 B19 DictionaryService（引用/源保护）</td></tr>
 <tr><td>表单与流程</td><td><strong>已落地</strong></td><td>动态表单 schema 与校验引擎、状态机与 Guard DSL、RecordService 统一写入口（单事务边界、B18 幂等键、乐观锁、审计与领域事件）、通用审批框架、工作日历与阈值服务</td></tr>
+<tr><td>LLM 网关与多厂商接入</td><td><strong>已落地</strong></td><td><code>App\Domain\Llm</code>：ProviderCatalog 内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），OpenAI 兼容 / Anthropic / Gemini 三协议适配，LlmManager <code>chat()</code> / <code>test()</code> 统一调用与 502 错误归一化，错误信息 Key 脱敏 <code>[REDACTED]</code>，外部调用在数据库事务外发起</td></tr>
+<tr><td>LLM 管理端配置</td><td><strong>已落地</strong></td><td>管理端 <code>/api/v1/admin/llm/providers|config|test</code>（<code>admin:config:read</code> / <code>admin:config:llm</code>）与业务对话 <code>POST /api/v1/llm/chat</code>（<code>ai.ask</code>）；租户 B14 <code>llm.default_provider</code> / <code>llm.providers</code>，API Key 以 AES-256-GCM（<code>enc:v1:</code>）加密落库并仅回显掩码，B12 审计与 <code>llm.chat</code> / <code>llm.test</code> 日志不含密钥与对话正文；CLI <code>llm:providers</code> / <code>llm:configure</code> / <code>llm:test</code> 与 <code>LLM_*</code> 环境变量回退</td></tr>
 <tr><td>附件与安全</td><td><strong>已落地</strong></td><td>附件存储/预签名/短时下载/逻辑删除与审计；security-php 安全中间件与响应头；encryptable 敏感字段加密与列加宽迁移；apidoc-php <code>/apidoc</code> 接口文档</td></tr>
+<tr><td>接口安全加固</td><td><strong>已落地</strong></td><td>命名限流（<code>api</code> / <code>login</code> / <code>login-ip</code>，429 与 <code>Retry-After</code>）、HMAC-SHA256 签名与 nonce 防重放（默认关闭，401/409/500 错误码）、请求/响应报文加解密（AES-256-GCM / AES-256-CBC-HMAC / SM4-CBC / ZUC-128 / sodium-xchacha20，默认关闭，400/500 错误码）、租户终止/冻结/缺失闸门（403/423）与拒绝审计、异常响应统一补 <code>request_id</code> 并按加密请求加密</td></tr>
+<tr><td>缓存防护 SafeCache</td><td><strong>已落地</strong></td><td>Cache Aside + 每键互斥锁 + 双重检查 + 过期副本回退（<code>fail_open</code> 可配）、空值负缓存、TTL 抖动与过期副本，防击穿/穿透/雪崩；可配置 <code>CACHE_SAFE_*</code> 选项</td></tr>
+<tr><td>版权与发布保护</td><td><strong>已落地</strong></td><td><code>App\Support\Copyright</code> 以 AES-256-GCM 保存加密版权水印（非注释代码，源码与注释无明文 URL）；<code>scripts/obfuscate-release.php</code> 复制运行时文件、剥离 PHP 注释/空白、<code>php -l</code> 语法校验并输出 <code>build-manifest.json</code>；根目录 <code>NOTICE</code> 与 composer 元数据。轻量混淆，强保护可接 ionCube Loader / Swoole Compiler / YakPro-PO，Apache-2.0 仍适用</td></tr>
 <tr><td>自动化/通知/界面/切换</td><td>推进中</td><td>自动化引擎、通知引擎与消息中心、HTTP API 控制器层、Filament + Vue 3 H5、升级/受控切换/覆盖层与其余 6 个行业包</td></tr>
   </tbody></table>
-  <p>质量门禁：397 项自动化测试（8459 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计。</p>
+  <p>质量门禁：493 项自动化测试（10451 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计。</p>
 
   <h2 id="map">1. 功能地图（M0-M14）</h2>
   <p>14 个模块覆盖行业包引擎、基础平台、数据与业务 API、PC/H5 两端、自动化、Agent、通知、看板、运维安全、验收、主数据、技术保障、合规治理与行业包管理。</p>
