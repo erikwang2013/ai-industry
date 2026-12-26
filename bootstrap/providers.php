@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Attachment\AttachmentServiceProvider;
+use App\Domain\Automation\AutomationServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\AuthorizationServiceProvider;
 use App\Providers\RateLimitServiceProvider;
@@ -10,4 +11,5 @@ return [
     AuthorizationServiceProvider::class,
     RateLimitServiceProvider::class,
     AttachmentServiceProvider::class,
+    AutomationServiceProvider::class,
 ];
