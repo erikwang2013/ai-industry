@@ -19,6 +19,7 @@
 - **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **v1.7.0 延续批次（P0 生产/安全/运维）**：`deploy/monitoring/`（Prometheus 抓取、8 条告警规则、Grafana 仪表盘与接入文档）；恢复演练证据链（`restore-drill.sh` 自动报告目录 + `ops:health-report` 的 `restore_drill` 新鲜度/成功检查）；`audit:archive`（NDJSON + SHA-256 manifest + WORM 上传钩子）；`maintenance:prune`（高增长表终态行 dry-run/确认清理与审计）；管理端「账号安全（MFA）」页 `/admin/account-security`；`docs/ops/{runbooks,performance,uat}.md`、`scripts/perf/k6-smoke.js`。
 - **v1.8.0 安全会话增量（已发布）**：API 会话管理（`/me/sessions*` 列表/撤销/撤销其他，管理端会话管理，`session.revoke*` 审计）；管理员 MFA 重置 API（`POST /api/v1/admin/users/{id}/mfa/reset`，`mfa.admin_reset` 审计）与管理端账号安全页 API 会话区；功能开关租户级灰度 `feature.<key>.rollout_percent`（API/CLI/Validator，确定性分桶）；`scripts/security/dast-smoke.sh` 未认证 DAST 冒烟脚本；商业授权联系 `erik@erik.xyz`。
+- **下一版本增量（dev）**：管理端审计日志只读页 `/admin/audit-logs`（`admin:audit:read`，筛选/详情/租户隔离/脱敏）；故障注入测试（发件箱积压、`failed_jobs`、备份缺失/过期、恢复演练失败）；`scripts/ops/scheduled-drill.sh` 定期恢复演练包装；`docs/ops/runbooks.md`/`backup-restore.md`/`security.md` 更新。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -371,7 +372,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：1000 项自动化测试（82802 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：1003 项自动化测试（82833 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 

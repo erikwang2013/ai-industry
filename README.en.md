@@ -19,6 +19,7 @@ It adopts a **common core + industry packs** architecture:
 - **v1.6.0 production-readiness hardening (released)**: observability and ops health (`/metrics` token-protected, `ops:heartbeat`, `ops:health-report`, `/api/v1/admin/ops/health`, Filament ops-health page); MFA/TOTP (API, admin login and account-security page, H5 login and profile enrollment/recovery/throttling); attachment malware scanning (`signature` built-in / `clamav` stream scan, fail closed with audit); NDJSON audit export (API/CLI); high-growth table lifecycle report (`maintenance:lifecycle-report`); security gate scripts (secret scan, SBOM, `scripts/security/security-check.sh`); remaining production/operations/ecosystem items are listed in `docs/开发任务规划.md`.
 - **v1.7.0 P0 follow-up batch**: `deploy/monitoring/` (Prometheus scrape, 8 alert rules, Grafana dashboard and runbook); restore-drill evidence (`restore-drill.sh` auto report dir + `ops:health-report` `restore_drill` freshness/success check); `audit:archive` (NDJSON + SHA-256 manifest + WORM upload hook); `maintenance:prune` (dry-run/confirm terminal-row pruning with audit); admin Account Security (MFA) page `/admin/account-security`; `docs/ops/{runbooks,performance,uat}.md` and `scripts/perf/k6-smoke.js`.
 - **v1.8.0 security session increment (released)**: API session management (`/me/sessions*` list/revoke/revoke-others, admin session management, `session.revoke*` audit); admin MFA reset API (`POST /api/v1/admin/users/{id}/mfa/reset`, `mfa.admin_reset` audit) and API-session section on admin Account Security; tenant-level feature rollout `feature.<key>.rollout_percent` (API/CLI/Validator, deterministic bucketing); `scripts/security/dast-smoke.sh` unauthenticated DAST smoke; commercial licensing contact `erik@erik.xyz`.
+- **Next-version increment (dev)**: read-only admin audit log page `/admin/audit-logs` (`admin:audit:read`, filters/detail/tenant isolation/masking); fault-injection tests (outbox backlog, `failed_jobs`, missing/stale backup, failed restore drill); `scripts/ops/scheduled-drill.sh` periodic restore-drill wrapper; `docs/ops/runbooks.md`/`backup-restore.md`/`security.md` updated.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Architecture
@@ -373,7 +374,7 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 
 **In progress / planned**: P6 integration trial, security acceptance, capacity/recovery drills and phase-two extensions X1-X25; pack cross-entity service-layer actions and edge cases.
 
-**Quality gates**: 1000 automated tests (82802 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 1003 automated tests (82833 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Structure
 
