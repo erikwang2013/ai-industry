@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install · AI Industry — Local run, Docker Compose and docs</title>
-<meta name="description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
+<meta name="description" content="AI Industry install guide (v1.4.0): the backend service layer and ops scripts run today; covers local run, erik_ table prefix and legacy upgrade, Docker Compose deployment, encryption/security configuration, LLM gateway, backup/PITR and log partitioning, notification/import runtime config, API docs and project documents.">
 <meta name="keywords" content="AI Industry install, documentation, Docker Compose, PostgreSQL 16, oss/MinIO, PHP 8.5, Laravel">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Install · AI Industry — Docs and planned production">
-<meta property="og:description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
+<meta property="og:description" content="AI Industry install guide (v1.4.0): the backend service layer and ops scripts run today; covers local run, erik_ table prefix and legacy upgrade, Docker Compose deployment, encryption/security configuration, LLM gateway, backup/PITR and log partitioning, notification/import runtime config, API docs and project documents.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/install.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Install · AI Industry — Docs and planned production">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Install · AI Industry — Docs and planned production">
-<meta name="twitter:description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
+<meta name="twitter:description" content="AI Industry install guide (v1.4.0): the backend service layer and ops scripts run today; covers local run, erik_ table prefix and legacy upgrade, Docker Compose deployment, encryption/security configuration, LLM gateway, backup/PITR and log partitioning, notification/import runtime config, API docs and project documents.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,10 +35,10 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.",
+  "description": "AI Industry install guide (v1.4.0): the backend service layer and ops scripts run today; covers local run, erik_ table prefix and legacy upgrade, Docker Compose deployment, encryption/security configuration, LLM gateway, backup/PITR and log partitioning, notification/import runtime config, API docs and project documents.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "2.0",
+  "softwareVersion": "1.4.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Install</p>
       <h1>From local run to Docker Compose</h1>
-      <p class="lead">Current release v1.3.0: the backend service layer runs today — auth and RBAC, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway and admin configuration are in place. This page covers local run, Docker Compose deployment, key environment variables, LLM configuration and call examples, and where the planning/design documents live.</p>
+      <p class="lead">Current release v1.4.0: the backend service layer and ops scripts run today — auth and RBAC, pack engine, admin config APIs, forms/state machine/RecordService, approvals, work calendar, attachments, LLM gateway, automation, notifications, CSV import/data requests/archive, tool gateway and dashboard API, onboarding APIs, plus backup/PITR, log partitioning and the erik_ table-prefix upgrade. This page covers local run, legacy upgrade, Docker Compose deployment, key environment variables, LLM configuration, restore drills and document locations.</p>
       <div class="doc-actions">
         <a class="btn" href="../index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../usage.html">Usage guide</a>
@@ -98,7 +98,7 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p><strong>Status note</strong>: the backend service layer runs today (auth, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments, LLM gateway and admin configuration, API docs). Filament admin, Vue 3 H5 UIs, automation/notification engines and business HTTP API controllers are still in progress. The local and Docker Compose steps below apply to the current v1.3.0.</p></blockquote>
+  <blockquote><p><strong>Status note</strong>: the backend service layer and ops scripts run today (auth, pack engine, config/master-data APIs, forms, state machine, RecordService, approvals, work calendar, attachments, LLM gateway, automation/notification engines, CSV import/data requests/archive, tool gateway/dashboard API, onboarding APIs, backup/PITR and partition patrol). Filament admin, Vue 3 H5 UI, Agent runtime/Q&amp;A, the INIT7 wizard and controlled switch/upgrade are still in progress. The local and Docker Compose steps below apply to the current v1.4.0.</p></blockquote>
 
   <h2 id="requirements">0. Requirements</h2>
   <table><thead><tr><th>Component</th><th>Requirement</th><th>Notes</th></tr></thead><tbody>
@@ -125,7 +125,12 @@ php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz</code></pre>
   <p>Run <code>php artisan queue:work</code> and <code>php artisan schedule:work</code> in separate terminals when needed; <code>php artisan test</code> runs the test suite (requires <code>pdo_pgsql</code>).</p>
-  <p><code>.env.example</code> provides templates for <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code>, <code>APIDOC_*</code> and <code>LLM_*</code>; <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
+  <p><code>.env.example</code> provides templates for <code>DB_PREFIX=erik_</code>, <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code>, <code>APIDOC_*</code>, <code>RATE_LIMIT_*</code>, <code>API_SIGNATURE_*</code> / <code>API_PAYLOAD_*</code>, <code>CACHE_SAFE_*</code>, <code>LLM_*</code> and <code>BACKUP_*</code>; all physical tables use the <code>erik_</code> prefix (upgrade an existing database with <code>php artisan migrate --force</code>); <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
+  <h3 id="prefix">Database table prefix and legacy upgrade (DB_PREFIX=erik_)</h3>
+  <p>The default <code>DB_PREFIX=erik_</code> makes physical tables <code>core.erik_*</code>, <code>tenant_&lt;id&gt;.erik_*</code> and Laravel system tables <code>erik_*</code> (migrations recorded in <code>core.erik_migrations</code>); pack manifests keep logical <code>table_name</code> values, mapped automatically by the connection prefix and DDL. Upgrade an existing database with <code>php artisan migrate --force</code>: the precheck first renames <code>core.erik_migrations</code>, then compatibility migration <code>2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php</code> renames legacy core/tenant/archive tables in bulk. Back up first.</p>
+  <pre><code>php artisan migrate --force
+# legacy upgrades rename existing tables; back up and review the plan first</code></pre>
+
   <ul>
 <li>Auth endpoints: <code>POST /api/v1/auth/login</code>, <code>POST /api/v1/auth/logout</code>, <code>POST /api/v1/auth/logout-all</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>; API code is organized by version directory (<code>routes/api/v1.php</code>, <code>App\Http\Controllers\Api\V1</code>).</li>
 <li>API docs (apidoc): served under <code>/apidoc</code> by default (e.g. <code>GET /apidoc/config</code>, <code>GET /apidoc/apiMenus?appKey=v1</code>). Production must set <code>APIDOC_AUTH_ENABLE=true</code> with a strong <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>, or block <code>/apidoc</code> at the gateway.</li>
@@ -167,45 +172,79 @@ php artisan llm:providers --json</code></pre>
 <li><strong>Endpoints</strong>: admin <code>GET /api/v1/admin/llm/providers</code> (provider catalogue and protocols), <code>GET/PUT /api/v1/admin/llm/config</code> (merge-update; omitting <code>api_key</code> keeps the existing key), <code>POST /api/v1/admin/llm/test</code> (connectivity test); business chat <code>POST /api/v1/llm/chat</code> (unified <code>{provider, protocol, model, content, usage}</code>); all carry <code>auth:sanctum</code> + <code>tenant</code>; see “LLM Providers and Administration” in the README for error codes.</li>
   </ul>
 
-  <h2 id="docs">4. Read the plan and design</h2>
+  <h2 id="backup">4. Backup/PITR, log partitioning and runtime config (v1.4.0)</h2>
+  <p><strong>Backup &amp; PITR</strong>: the <code>docker/backup</code> service loops <code>scripts/ops/backup.sh</code>, together with <code>backup-verify.sh</code>, <code>restore.sh</code> and <code>restore-drill.sh</code>; it supports continuous WAL archiving, encrypted base backups (<code>BACKUP_PASSPHRASE</code> is required — the script fails unless plaintext is explicitly allowed), retention/min-keep cleanup, offsite copies/commands, post-backup verification and point-in-time restore from a base backup plus WAL replay. Restore drills run against local PostgreSQL (standalone script tests: 5 tests / 209 assertions passing). See <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>.</p>
+  <pre><code># manual backup / verify / restore / drill (always use BACKUP_PASSPHRASE in production)
+php scripts/ops/backup.sh
+php scripts/ops/backup-verify.sh --latest
+php scripts/ops/restore.sh --backup-dir /backups/backup_YYYYMMDDTHHMMSSZ --target-db ai_industry --confirm
+php scripts/ops/restore-drill.sh --latest
+
+# log partitions and storage report (daily schedule)
+php artisan maintenance:partitions --report
+php artisan maintenance:partitions --ensure --months=2
+php artisan maintenance:partitions --archive-before=2026-01-01 --confirm
+php artisan maintenance:storage-report --top=15 --warn-mb=1024
+
+# pack catalogue and tenant health (MOLD always last)
+php artisan pack:list
+php artisan pack:health --tenant=demo</code></pre>
+  <p><strong>Log partitioning</strong>: migration <code>2026_12_27_000000_partition_operation_log.php</code> converts <code>core.erik_operation_log</code> to monthly RANGE partitions (<code>core.erik_operation_log_YYYY_MM</code> + default, keeping primary key/indexes and the append-only trigger); <code>maintenance:partitions --archive-before=... --confirm</code> only <code>DETACH PARTITION</code> + <code>RENAME</code>s, never <code>DROP</code>s; <code>maintenance:storage-report</code> lists top tables/indexes with threshold alerts. See <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>.</p>
+  <table><thead><tr><th>Variable</th><th>Default</th><th>Notes</th></tr></thead><tbody>
+<tr><td><code>DB_PREFIX</code></td><td><code>erik_</code></td><td>Physical table prefix (<code>core.erik_*</code> / <code>tenant_&lt;id&gt;.erik_*</code> / Laravel system tables <code>erik_*</code>); manifests keep logical names; legacy upgrade runs <code>php artisan migrate --force</code></td></tr>
+<tr><td><code>BACKUP_PASSPHRASE</code></td><td>required (script-checked)</td><td>Encryption passphrase; the script fails when empty unless <code>BACKUP_ALLOW_PLAINTEXT=1</code> is set</td></tr>
+<tr><td><code>BACKUP_RETENTION_DAYS</code> / <code>BACKUP_MIN_KEEP</code> / <code>BACKUP_INTERVAL_SECONDS</code></td><td><code>30</code> / <code>3</code> / <code>86400</code></td><td>Batch retention days, minimum batches kept and container loop interval (seconds)</td></tr>
+<tr><td><code>BACKUP_ON_START</code> / <code>BACKUP_BASEBACKUP</code> / <code>BACKUP_VERIFY_AFTER</code></td><td><code>0</code> / <code>0</code> / <code>1</code></td><td>Backup on container start, extra <code>pg_basebackup</code> for PITR, verify after backup; also <code>BACKUP_DIR</code>, <code>BACKUP_OFFSITE_DIR</code>, <code>BACKUP_OFFSITE_COMMAND</code>, <code>BACKUP_ALLOW_PLAINTEXT</code></td></tr>
+<tr><td><code>NOTIFICATION_LEASE_MINUTES</code> / <code>NOTIFICATION_MAX_RETRIES</code> / <code>NOTIFICATION_FAILURE_THRESHOLD</code> / <code>NOTIFICATION_ESCALATION_WINDOW_DAYS</code></td><td><code>5</code> / <code>5</code> / <code>5</code> / <code>7</code></td><td>Notification lease, max retries, channel failure alert threshold and escalation window; fixed backoff 1/5/15/60/240 minutes, batch size 100, daily digest at 08:30</td></tr>
+<tr><td><code>WECOM_WEBHOOK_URL</code> / <code>WECOM_WEBHOOK_SECRET</code> / <code>WECOM_TIMEOUT_SECONDS</code>; <code>WECHAT_APP_ID</code> / <code>WECHAT_APP_SECRET</code> / <code>WECHAT_TEMPLATE_ID</code> / <code>WECHAT_API_BASE</code> / <code>WECHAT_TOKEN_TTL</code> / <code>WECHAT_TIMEOUT_SECONDS</code>; <code>NOTIFICATION_SMS_DRIVER</code> / <code>NOTIFICATION_SMS_ENDPOINT</code> / <code>NOTIFICATION_SMS_API_KEY</code> / <code>NOTIFICATION_SMS_SIGN</code> / <code>NOTIFICATION_SMS_TIMEOUT_SECONDS</code></td><td>empty / defaults (<code>config/notification.php</code>)</td><td>WeCom webhook, WeChat service-account template message and SMS channel config; unconfigured channels fall back and raise failure-threshold alerts</td></tr>
+<tr><td><code>IMPORT_MAX_BYTES</code> / <code>IMPORT_MAX_ROWS</code> / <code>IMPORT_TOKEN_TTL_MINUTES</code> / <code>IMPORT_PREVIEW_ROWS</code></td><td><code>5242880</code> (5MB) / <code>5000</code> / <code>15</code> / <code>5</code></td><td>CSV import limits, preview batch-token TTL and preview rows; XLSX unsupported</td></tr>
+<tr><td><code>DATA_REQUEST_REQUIRE_APPROVAL</code></td><td><code>false</code></td><td>Whether completing a data request requires approval evidence</td></tr>
+<tr><td><code>MAINTENANCE_PARTITION_MONTHS_AHEAD</code> / <code>MAINTENANCE_STORAGE_WARN_TABLE_MB</code> / <code>MAINTENANCE_STORAGE_TOP_TABLES</code></td><td><code>2</code> / <code>1024</code> / <code>15</code></td><td>Future months pre-created by <code>--ensure</code>, per-table size warning threshold (MB) and top table count</td></tr>
+  </tbody></table>
+  <p><code>.env.example</code> lists <code>DB_PREFIX</code> and <code>BACKUP_*</code> templates; notification/import/data-request/maintenance variables are read only by the matching <code>config/*.php</code> (not listed in <code>.env.example</code>), with the defaults above; set them in <code>.env</code> as needed.</p>
+
+  <h2 id="docs">5. Read the plan and design</h2>
   <p>All documents, code and the static site are maintained on <code>main</code>; the site source lives in <code>site/</code>.</p>
   <table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
 <tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features, progress and installation/usage</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 common core plan: B1-B20, IP1-IP12, INIT1-INIT9, SW1-SW10, S1-S10, T1-T19, SEC1-SEC20 and GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
-<tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
-<tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides</td></tr>
-<tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
-<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway; §5.7 multi-provider LLM gateway and admin configuration addendum</td></tr>
+<tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, <code>erik_</code> table prefix, B1-B20 fields and interruption rollback/idempotency/consistency (v1.4.0 addendum)</td></tr>
+<tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides; v1.4.0 addendum on INIT1-6/8/9 API boundaries and <code>pack:list</code>/<code>pack:health</code></td></tr>
+<tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation engine, notification engine and message center, work calendar; v1.4.0 addendum on admin config APIs and import/data-request/retention/archive implementation</td></tr>
+<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, safe query DSL, Dashboard API, Agent runtime and tool gateway; §5.7 multi-provider LLM gateway/admin config, plus v1.4.0 tool-gateway 9 tools and dashboard implementation addendum</td></tr>
 <tr><td><code>docs/design/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
-<tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort, acceptance gates and current progress</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort, acceptance gates and v1.4.0 current progress</td></tr>
+<tr><td><code>docs/ops/backup-restore.md</code></td><td>Backup &amp; PITR: <code>docker/backup</code>, <code>scripts/ops/*</code>, WAL archiving, encrypted base backups, retention/offsite policy, PITR and drills</td></tr>
+<tr><td><code>docs/ops/partitioning.md</code></td><td>Log partitioning &amp; storage report: monthly partitions for <code>core.erik_operation_log</code>, <code>maintenance:partitions</code>/<code>maintenance:storage-report</code> and alerts</td></tr>
 <tr><td><code>docker/README.md</code></td><td>Docker Compose services, oss initialisation, MinIO switch and backup notes</td></tr>
 <tr><td><code>site/README.md</code></td><td>Bilingual static site structure, maintenance conventions and search index</td></tr>
   </tbody></table>
 
-  <h2 id="production">5. Docker Compose deployment (recommended)</h2>
-  <p>Single-host Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + PostgreSQL 16 + oss / MinIO. PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis; HTTPS is mandatory.</p>
-  <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="System architecture diagram" width="980" height="880" loading="lazy"></div>
+  <h2 id="production">6. Docker Compose deployment (recommended)</h2>
+  <p>Single-host Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + backup + PostgreSQL 16 + oss / MinIO (WAL archive volume). PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis; HTTPS is mandatory.</p>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="System architecture diagram" width="980" height="1320" loading="lazy"></div>
   <ol class="steps">
 <li><div>Prepare a Linux host and HTTPS certificate (the mobile camera scanner needs a secure context); open 80/443.</div></li>
-<li><div>Configure database, <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code>, <code>OSS_*</code> (or <code>OBJECT_STORAGE_DISK=minio</code> + <code>MINIO_*</code>) in <code>.env</code>; LLM providers landed in v1.3.0 — configure tenant providers via the admin API or CLI after deployment (see section 3), while notification channels are wired with their engine phase.</div></li>
-<li><div>Run <code>docker compose up -d --build</code> (the first build compiles oss, about 10 minutes); follow <a href="https://github.com/erikwang2013/ai-industry/blob/main/docker/README.md" target="_blank" rel="noopener">docker/README.md</a> to initialise the oss admin password, S3 keys and bucket.</div></li>
+<li><div>Configure database and <code>DB_PREFIX=erik_</code>, <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code>, <code>OSS_*</code> (or <code>OBJECT_STORAGE_DISK=minio</code> + <code>MINIO_*</code>), <code>BACKUP_PASSPHRASE</code> and <code>BACKUP_*</code> in <code>.env</code>; configure LLM providers via the admin API or CLI (section 3); configure notification channels (WeCom/WeChat/SMTP/SMS) via the matching <code>WECOM_*</code> / <code>WECHAT_*</code> / <code>NOTIFICATION_SMS_*</code> variables in <code>config/notification.php</code> (section 4).</div></li>
+<li><div>Run <code>docker compose up -d --build</code> (the first build compiles oss, about 10 minutes); follow <a href="https://github.com/erikwang2013/ai-industry/blob/main/docker/README.md" target="_blank" rel="noopener">docker/README.md</a> to initialise the oss admin password, S3 keys and bucket; confirm the <code>backup</code> service and WAL archive volume are running.</div></li>
 <li><div>Run <code>curl -fsS http://127.0.0.1:8000/healthz</code> to check database / queue / storage; run commands inside containers via <code>docker compose exec app php artisan ...</code>.</div></li>
-<li><div>Configure daily <code>pg_dump</code> (core + all tenant schemas), off-host attachment/object backups and periodic restore drills; the onboarding wizard (INIT) and controlled switch land in the later P4 / Filament stage.</div></li>
+<li><div><code>docker/backup</code> runs encrypted base backups and WAL archiving every <code>BACKUP_INTERVAL_SECONDS</code>; configure offsite copies (<code>BACKUP_OFFSITE_DIR</code> / <code>BACKUP_OFFSITE_COMMAND</code>) and run <code>scripts/ops/restore-drill.sh</code> periodically; onboarding APIs INIT1-6/8/9 plus <code>pack:list</code>/<code>pack:health</code> are available, while the INIT7 wizard, Filament UI and controlled switch/upgrade land later.</div></li>
   </ol>
   <table><thead><tr><th>Layer</th><th>Current implementation and plan</th></tr></thead><tbody>
 <tr><td>Backend</td><td>PHP 8.5 + Laravel 13 + Laravel Sanctum (Filament + Filament Shield wired in the UI stage)</td></tr>
 <tr><td>Security &amp; API docs</td><td>erikwang2013/security-php (middleware and headers), encryptable (sensitive-field encryption), apidoc-php (<code>/apidoc</code> API docs)</td></tr>
 <tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts (planned/in progress)</td></tr>
 <tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA (planned/in progress)</td></tr>
-<tr><td>Database</td><td>PostgreSQL 16: core (B1-B20 + pack metadata) + tenant_&lt;id&gt; (pack tables) + archive schema</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16: core (B1-B20 + pack metadata) + tenant_&lt;id&gt; (pack tables) + archive schema; physical tables carry the <code>erik_</code> prefix and <code>core.erik_operation_log</code> is monthly RANGE-partitioned</td></tr>
 <tr><td>Object storage</td><td>oss or MinIO (S3-compatible); form attachments ≤20MB on a local volume or object storage</td></tr>
-<tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule (jobs arrive with the automation/notification engines)</td></tr>
-<tr><td>AI</td><td>Multi-provider LLM gateway (<code>App\Domain\Llm</code>, 21 providers / 3 protocols) landed in v1.3.0, configurable via admin API/CLI and callable through <code>POST /api/v1/llm/chat</code>; JSON Schema validation for structured output, write allowlist and human gates (P3) arrive with the Agent phase</td></tr>
-<tr><td>Notification</td><td>WeCom webhook / WeChat service account / SMTP / SMS fallback; in-app to-dos (P2 notification engine in progress)</td></tr>
+<tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule: <code>automation:scan</code> (every 10 minutes), <code>notifications:dispatch</code> (every minute), <code>recover-leases</code>, <code>digest</code> (daily 08:30), <code>scan-escalations</code>, <code>retention:scan</code>, <code>maintenance:partitions --ensure</code> and <code>maintenance:storage-report --json</code> (daily)</td></tr>
+<tr><td>AI</td><td>Multi-provider LLM gateway (<code>App\Domain\Llm</code>, 21 providers / 3 protocols, v1.3.0) + Agent tool gateway with 9 controlled tools, safe query DSL and Dashboard API (v1.4.0); Agent runtime, Q&amp;A UI and prompt-injection defense arrive with the Agent phase</td></tr>
+<tr><td>Notification</td><td>Five channels: inapp / WeCom / WeChat / SMTP / SMS with templates/preferences/recipient resolution, lease retry/fallback alerts, <code>notifications:*</code> schedules and APIs (v1.4.0)</td></tr>
+<tr><td>Backup/ops</td><td><code>docker/backup</code> + <code>scripts/ops/*</code> (WAL archiving, encrypted base backups, PITR, retention/offsite, verify and drill); <code>maintenance:partitions</code>/<code>maintenance:storage-report</code> daily schedule; <code>erik_</code> physical table prefix</td></tr>
   </tbody></table>
 
-  <h2 id="performance">6. Performance and response</h2>
+  <h2 id="performance">7. Performance and response</h2>
   <p>The site is built for a sub-10ms response target: all pages are pre-generated; CSS and JS are local and small; three.js loads on demand only on the home page; the search index loads only when search opens; images are local SVG/PNG with lazy loading. Local loopback measurements are shown below.</p>
   <table>
 <tr><td>Item</td><td>Approach</td></tr>
@@ -216,13 +255,14 @@ php artisan llm:providers --json</code></pre>
 <tr><td>Measured</td><td>local loopback TTFB around 0.3-0.7ms (pages, CSS, SVG and 404 all below 1ms)</td></tr>
   </table>
 
-  <h2 id="faq">7. FAQ</h2>
-<details><summary>Where are the install commands?</summary><p>See “Run locally” and “Docker Compose deployment” above, plus <code>README.md</code> and <code>docker/README.md</code>; the backend service layer runs today, while Filament admin, Vue 3 H5 UIs and automation/notification engines continue per the roadmap.</p></details>
-<details><summary>What works today?</summary><p>Auth and account security (Sanctum tokens, lockout, password policy/history, <code>/api/v1</code> versioned routing), RBAC/data scope/field masking, pack preview/install/activate, B14/B19 config, dynamic form validation, state machine and Guard DSL, RecordService writes (idempotency keys and optimistic locking), approval framework, work calendar and attachment service, multi-provider LLM gateway (21 providers / 3 protocols) and admin configuration (API/CLI, encrypted key storage and redacted audit), security middleware, sensitive-field encryption and <code>/apidoc</code> API docs.</p></details>
-<details><summary>Where should I start reading?</summary><p>Start with <code>README.md</code>, then <code>docs/industry-packs/01~07</code>, <code>docs/design/00~04</code> and <code>docs/开发任务规划.md</code>; all documents live on <code>main</code>.</p></details>
+  <h2 id="faq">8. FAQ</h2>
+<details><summary>Where are the install commands?</summary><p>See “Run locally” and “Docker Compose deployment” above, plus <code>README.md</code> and <code>docker/README.md</code>; in v1.4.0 the backend service layer and ops scripts run today, while Filament admin, Vue 3 H5 UI, Agent runtime and controlled switch/upgrade continue per the roadmap.</p></details>
+<details><summary>What works today?</summary><p>Auth and account security (Sanctum tokens, lockout, password policy/history, <code>/api/v1</code> versioned routing), RBAC/data scope/field masking, pack preview/install/activate with <code>pack:list</code>/<code>pack:health</code>, B14/B19/B17/B15 admin config and master-data APIs, dynamic form validation, state machine and Guard DSL, RecordService, approval framework, work calendar and attachments, LLM gateway (21 providers / 3 protocols) and admin configuration, automation engine (<code>automation:scan</code> + allowlisted actions), notification engine and message center (5 channels, templates/preferences/retry/fallback, notification APIs), CSV import/data requests/retention scan/archive export, tool gateway (9 tools) with safe query DSL/dashboard API, onboarding INIT1-6/8/9 APIs, security middleware, sensitive-field encryption, <code>/apidoc</code>, plus backup/PITR, log partitioning and the <code>erik_</code> prefix upgrade.</p></details>
+<details><summary>Where should I start reading?</summary><p>Start with <code>README.md</code>, then <code>docs/industry-packs/01~07</code>, <code>docs/design/00~04</code>, <code>docs/开发任务规划.md</code> and <code>docs/ops/</code> (backup/restore, log partitioning); all documents live on <code>main</code>.</p></details>
 <details><summary>How do I generate ENCRYPTION_KEY?</summary><p>Run <code>php -r "echo 'base64:'.base64_encode(random_bytes(32));"</code> and put it in <code>ENCRYPTION_KEY</code> in <code>.env</code> (or use the <code>openssl rand -base64 32</code> command above). It encrypts sensitive fields at rest; production must set its own key and never change it casually. Random-IV ciphertext cannot be searched by plaintext equality in SQL.</p></details>
 <details><summary>Where is the LLM API key stored?</summary><p>Tenant keys are encrypted with AES-256-GCM into <code>enc:v1:</code> ciphertext in B14 <code>llm.providers</code>, with the encryption key derived from <code>APP_KEY</code>; the admin API returns only a masked key (<code>****</code> + last 4 chars). Changing <code>APP_KEY</code> makes stored keys undecryptable (500 <code>LLM_CONFIG_INVALID</code>), so re-enter keys via the admin API or CLI before rotating. In production, save keys through the admin API/CLI; the <code>LLM_*</code> <code>.env</code> fallback is for local or demo use.</p></details>
-<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler; Filament/Filament Shield, Vue 3 H5 and notification channels arrive in their phases; the LLM provider gateway and admin configuration landed in v1.3.0; no Redis.</p></details>
+<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler + backup; the LLM gateway and admin configuration (v1.3.0), notification channels, automation, import/archive and backup/PITR landed in v1.4.0; Filament/Filament Shield and Vue 3 H5 arrive in their phases; no Redis.</p></details>
+<details><summary>How do I use backup, partitions and the erik_ prefix?</summary><p>See “Database table prefix and legacy upgrade” and section 4 above: run <code>php artisan migrate --force</code> for legacy upgrades (back up first); backups run via <code>docker/backup</code> or <code>scripts/ops/backup.sh</code> with <code>BACKUP_PASSPHRASE</code> required; restore drills use <code>scripts/ops/restore-drill.sh</code>; partitions use <code>php artisan maintenance:partitions</code> and <code>maintenance:storage-report</code>; runbooks live in <code>docs/ops/</code>.</p></details>
 <details><summary>Where can I give feedback or contribute?</summary><p>Open an issue or pull request on the GitHub repository.</p></details>
 
 </article></div>
@@ -256,6 +296,7 @@ php artisan llm:providers --json</code></pre>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">Ops runbooks ↗</a></li>
         </ul>
       </div>
       <div>
@@ -271,7 +312,7 @@ php artisan llm:providers --json</code></pre>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.4.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

@@ -11,7 +11,7 @@ return new class extends Migration
     public function up(): void
     {
         DB::unprepared(<<<'SQL'
-            create table core.approval_record (
+            create table core.erik_approval_record (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 business_type varchar(64) not null,
@@ -26,14 +26,14 @@ return new class extends Migration
                 acted_at timestamptz not null,
                 created_at timestamptz not null default now()
             );
-            create index idx_approval_biz on core.approval_record (tenant_id, business_type, business_id);
-            create index idx_approval_approver on core.approval_record (tenant_id, approver_id, acted_at);
+            create index idx_approval_biz on core.erik_approval_record (tenant_id, business_type, business_id);
+            create index idx_approval_approver on core.erik_approval_record (tenant_id, approver_id, acted_at);
 
-            alter table core.pack_operation_record
+            alter table core.erik_pack_operation_record
                 add constraint pack_operation_record_approval_id_fkey
-                foreign key (approval_id) references core.approval_record (id);
+                foreign key (approval_id) references core.erik_approval_record (id);
 
-            create table core.operation_log (
+            create table core.erik_operation_log (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 actor_type varchar(16) not null check (actor_type in ('human', 'automation', 'ai_agent', 'system')),
@@ -54,25 +54,25 @@ return new class extends Migration
                 ip varchar(64),
                 created_at timestamptz not null default now()
             );
-            create index idx_log_tenant_obj on core.operation_log (tenant_id, object_type, object_id, created_at);
-            create index idx_log_req on core.operation_log (request_id);
-            create index idx_log_tenant_time on core.operation_log (tenant_id, created_at);
+            create index idx_log_tenant_obj on core.erik_operation_log (tenant_id, object_type, object_id, created_at);
+            create index idx_log_req on core.erik_operation_log (request_id);
+            create index idx_log_tenant_time on core.erik_operation_log (tenant_id, created_at);
 
             create or replace function core.operation_log_append_only() returns trigger
             language plpgsql as $$
             begin
-                raise exception 'core.operation_log is append-only; % is not allowed', tg_op
+                raise exception 'core.erik_operation_log is append-only; % is not allowed', tg_op
                     using errcode = '42501';
             end;
             $$;
             create trigger trg_operation_log_append_only
-                before update or delete on core.operation_log
+                before update or delete on core.erik_operation_log
                 for each row execute function core.operation_log_append_only();
             create trigger trg_operation_log_no_truncate
-                before truncate on core.operation_log
+                before truncate on core.erik_operation_log
                 for each statement execute function core.operation_log_append_only();
 
-            create table core.agent_run (
+            create table core.erik_agent_run (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 agent_code varchar(32) not null,
@@ -94,10 +94,10 @@ return new class extends Migration
                 finished_at timestamptz,
                 created_at timestamptz not null default now()
             );
-            create index idx_agent_run on core.agent_run (tenant_id, agent_code, created_at);
-            create index idx_agent_status on core.agent_run (tenant_id, status);
+            create index idx_agent_run on core.erik_agent_run (tenant_id, agent_code, created_at);
+            create index idx_agent_status on core.erik_agent_run (tenant_id, status);
 
-            create table core.sys_config (
+            create table core.erik_sys_config (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 scope varchar(16) not null check (scope in ('tenant', 'pack')),
@@ -111,9 +111,9 @@ return new class extends Migration
                 created_at timestamptz not null default now(),
                 updated_at timestamptz not null default now()
             );
-            create unique index uq_sys_config_key on core.sys_config (tenant_id, scope, (coalesce(pack_id, '')), config_key);
+            create unique index uq_sys_config_key on core.erik_sys_config (tenant_id, scope, (coalesce(pack_id, '')), config_key);
 
-            create table core.work_calendar (
+            create table core.erik_work_calendar (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 date date not null,
@@ -128,9 +128,9 @@ return new class extends Migration
                 created_at timestamptz not null default now(),
                 updated_at timestamptz not null default now()
             );
-            create unique index uq_work_calendar_slot on core.work_calendar (tenant_id, date, shift_code, (coalesce(dept_id, 0)), (coalesce(equipment_id, 0)));
+            create unique index uq_work_calendar_slot on core.erik_work_calendar (tenant_id, date, shift_code, (coalesce(dept_id, 0)), (coalesce(equipment_id, 0)));
 
-            create table core.data_request (
+            create table core.erik_data_request (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 request_type varchar(24) not null check (request_type in ('subject_access', 'subject_correct', 'subject_delete', 'tenant_delete', 'retention_cleanup')),
@@ -146,7 +146,7 @@ return new class extends Migration
                 updated_at timestamptz not null default now()
             );
 
-            create table core.partner_master (
+            create table core.erik_partner_master (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 code varchar(32) not null,
@@ -162,10 +162,10 @@ return new class extends Migration
                 updated_at timestamptz not null default now(),
                 unique (tenant_id, code)
             );
-            create index idx_partner on core.partner_master (tenant_id, type, status);
-            create index idx_partner_name on core.partner_master (tenant_id, name);
+            create index idx_partner on core.erik_partner_master (tenant_id, type, status);
+            create index idx_partner_name on core.erik_partner_master (tenant_id, name);
 
-            create table core.job_run_state (
+            create table core.erik_job_run_state (
                 id bigint generated always as identity primary key,
                 tenant_id bigint,
                 job_key varchar(128) not null,
@@ -187,10 +187,10 @@ return new class extends Migration
                 updated_at timestamptz not null default now(),
                 unique (tenant_id, idempotency_key)
             );
-            create index idx_job on core.job_run_state (job_key, status, last_run_at);
-            create index idx_job_expires on core.job_run_state (expires_at);
+            create index idx_job on core.erik_job_run_state (job_key, status, last_run_at);
+            create index idx_job_expires on core.erik_job_run_state (expires_at);
 
-            create table core.dictionary_item (
+            create table core.erik_dictionary_item (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 dict_code varchar(64) not null,
@@ -206,7 +206,7 @@ return new class extends Migration
                 unique (tenant_id, dict_code, item_code)
             );
 
-            create table core.tenant_pack_override (
+            create table core.erik_tenant_pack_override (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 pack_id varchar(32) not null,
@@ -221,7 +221,7 @@ return new class extends Migration
                 updated_at timestamptz not null default now()
             );
 
-            create table core.pack_installed_asset (
+            create table core.erik_pack_installed_asset (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 pack_id varchar(32) not null,
@@ -233,9 +233,9 @@ return new class extends Migration
                 meta jsonb,
                 created_at timestamptz not null default now()
             );
-            create index idx_pack_installed_asset on core.pack_installed_asset (tenant_id, pack_id, pack_version, asset_type);
+            create index idx_pack_installed_asset on core.erik_pack_installed_asset (tenant_id, pack_id, pack_version, asset_type);
 
-            create table core.pack_installed_definition (
+            create table core.erik_pack_installed_definition (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 pack_id varchar(32) not null,
@@ -249,7 +249,7 @@ return new class extends Migration
                 unique (tenant_id, def_type, code)
             );
 
-            create table core.pack_snapshot (
+            create table core.erik_pack_snapshot (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 operation_id bigint not null,
@@ -269,21 +269,21 @@ return new class extends Migration
     public function down(): void
     {
         DB::unprepared(<<<'SQL'
-            drop table if exists core.pack_snapshot;
-            drop table if exists core.pack_installed_definition;
-            drop table if exists core.pack_installed_asset;
-            drop table if exists core.tenant_pack_override;
-            drop table if exists core.dictionary_item;
-            drop table if exists core.job_run_state;
-            drop table if exists core.partner_master;
-            drop table if exists core.data_request;
-            drop table if exists core.work_calendar;
-            drop table if exists core.sys_config;
-            drop table if exists core.agent_run;
-            drop table if exists core.operation_log;
+            drop table if exists core.erik_pack_snapshot;
+            drop table if exists core.erik_pack_installed_definition;
+            drop table if exists core.erik_pack_installed_asset;
+            drop table if exists core.erik_tenant_pack_override;
+            drop table if exists core.erik_dictionary_item;
+            drop table if exists core.erik_job_run_state;
+            drop table if exists core.erik_partner_master;
+            drop table if exists core.erik_data_request;
+            drop table if exists core.erik_work_calendar;
+            drop table if exists core.erik_sys_config;
+            drop table if exists core.erik_agent_run;
+            drop table if exists core.erik_operation_log;
             drop function if exists core.operation_log_append_only();
-            alter table core.pack_operation_record drop constraint if exists pack_operation_record_approval_id_fkey;
-            drop table if exists core.approval_record;
+            alter table core.erik_pack_operation_record drop constraint if exists pack_operation_record_approval_id_fkey;
+            drop table if exists core.erik_approval_record;
         SQL);
     }
 };

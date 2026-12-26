@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
 ])]
 class WorkCalendar extends Model
 {
-    protected $table = 'core.work_calendar';
+    protected $table = 'work_calendar';
 
     /**
      * @return array<string, string>

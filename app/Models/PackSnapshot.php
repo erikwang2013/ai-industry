@@ -26,7 +26,7 @@ class PackSnapshot extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.pack_snapshot';
+    protected $table = 'pack_snapshot';
 
     /**
      * @return array<string, string>

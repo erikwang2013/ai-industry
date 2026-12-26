@@ -113,7 +113,7 @@ return [
             'username' => env('DB_USERNAME', 'ai_industry'),
             'password' => env('DB_PASSWORD', ''),
             'charset' => env('DB_CHARSET', 'utf8'),
-            'prefix' => '',
+            'prefix' => env('DB_PREFIX', 'erik_'),
             'prefix_indexes' => true,
             'search_path' => env('DB_SEARCH_PATH', 'core,public'),
             // timestamptz is stored in UTC; keep the session in UTC so Eloquent's naive datetimes round-trip.
@@ -132,7 +132,7 @@ return [
             'username' => env('DB_SCHEMA_ADMIN_USERNAME', env('DB_USERNAME', 'ai_industry')),
             'password' => env('DB_SCHEMA_ADMIN_PASSWORD', env('DB_PASSWORD', '')),
             'charset' => env('DB_CHARSET', 'utf8'),
-            'prefix' => '',
+            'prefix' => env('DB_PREFIX', 'erik_'),
             'prefix_indexes' => true,
             'search_path' => env('DB_SEARCH_PATH', 'core,public'),
             'timezone' => env('DB_TIMEZONE', 'UTC'),

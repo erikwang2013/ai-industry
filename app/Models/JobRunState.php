@@ -35,7 +35,7 @@ use Illuminate\Support\Carbon;
 ])]
 class JobRunState extends Model
 {
-    protected $table = 'core.job_run_state';
+    protected $table = 'job_run_state';
 
     /**
      * @return array<string, string>

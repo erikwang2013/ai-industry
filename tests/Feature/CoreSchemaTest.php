@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -212,24 +213,22 @@ class CoreSchemaTest extends TestCase
 
     public function test_all_b1_b10_tables_live_in_the_core_schema(): void
     {
-        $tables = DB::table('pg_catalog.pg_tables')
-            ->where('schemaname', 'core')
-            ->pluck('tablename')
-            ->all();
+        $rows = DB::select("select tablename from pg_catalog.pg_tables where schemaname = 'core'");
+        $tables = array_map(static fn (object $row): string => (string) $row->tablename, $rows);
 
         foreach (array_keys(self::COLUMNS) as $table) {
-            $this->assertContains($table, $tables, "Table [{$table}] should live in the core schema.");
+            $physical = SqlNaming::physicalTable($table);
+            $this->assertContains($physical, $tables, "Table [{$physical}] should live in the core schema.");
         }
     }
 
     public function test_columns_match_the_design_doc(): void
     {
         foreach (self::COLUMNS as $table => $expected) {
-            $rows = DB::table('information_schema.columns')
-                ->where('table_schema', 'core')
-                ->where('table_name', $table)
-                ->orderBy('ordinal_position')
-                ->get();
+            $rows = DB::select(
+                'select * from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+                ['core', SqlNaming::physicalTable($table)]
+            );
 
             $actual = [];
 
@@ -264,18 +263,25 @@ class CoreSchemaTest extends TestCase
         }
 
         foreach (array_keys(self::COLUMNS) as $table) {
+            $physical = SqlNaming::physicalTable($table);
             $this->assertSame(
                 $table === 'sys_user_role' ? ['user_id', 'role_id'] : ['id'],
-                $primaryKeys[$table] ?? [],
-                "Primary key mismatch for [{$table}]."
+                $primaryKeys[$physical] ?? [],
+                "Primary key mismatch for [{$physical}]."
             );
         }
 
-        $identity = DB::table('information_schema.columns')
-            ->where('table_schema', 'core')
-            ->where('column_name', 'id')
-            ->whereIn('table_name', array_keys(array_diff_key(self::COLUMNS, ['sys_user_role' => true])))
-            ->get(['table_name', 'data_type', 'is_identity', 'identity_generation']);
+        $identityTables = array_map(
+            static fn (string $table): string => SqlNaming::physicalTable($table),
+            array_keys(array_diff_key(self::COLUMNS, ['sys_user_role' => true]))
+        );
+        $placeholders = implode(', ', array_fill(0, count($identityTables), '?'));
+        $identity = DB::select(
+            "select table_name, data_type, is_identity, identity_generation
+             from information_schema.columns
+             where table_schema = 'core' and column_name = 'id' and table_name in ({$placeholders})",
+            $identityTables
+        );
 
         $this->assertCount(count(self::COLUMNS) - 1, $identity);
 
@@ -288,10 +294,12 @@ class CoreSchemaTest extends TestCase
 
     public function test_named_indexes_exist(): void
     {
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->pluck('indexdef', 'indexname')
-            ->all();
+        $rows = DB::select("select indexname, indexdef from pg_catalog.pg_indexes where schemaname = 'core'");
+        $indexes = [];
+
+        foreach ($rows as $row) {
+            $indexes[(string) $row->indexname] = (string) $row->indexdef;
+        }
 
         $expected = [
             'idx_sys_tenant_status' => ['sys_tenant', 'status'],
@@ -310,9 +318,10 @@ class CoreSchemaTest extends TestCase
         ];
 
         foreach ($expected as $name => [$table, $columns]) {
+            $physical = SqlNaming::physicalTable($table);
             $this->assertArrayHasKey($name, $indexes, "Index [{$name}] is missing.");
             $this->assertStringContainsString(
-                "ON core.{$table} USING btree ({$columns})",
+                "ON core.{$physical} USING btree ({$columns})",
                 $indexes[$name],
                 "Index [{$name}] does not target the expected table/columns."
             );
@@ -321,10 +330,8 @@ class CoreSchemaTest extends TestCase
 
     public function test_unique_constraints_exist(): void
     {
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->pluck('indexdef')
-            ->all();
+        $rows = DB::select("select indexdef from pg_catalog.pg_indexes where schemaname = 'core'");
+        $indexes = array_map(static fn (object $row): string => (string) $row->indexdef, $rows);
 
         $expected = [
             ['sys_tenant', 'tenant_code'],
@@ -339,11 +346,12 @@ class CoreSchemaTest extends TestCase
         ];
 
         foreach ($expected as [$table, $columns]) {
+            $physical = SqlNaming::physicalTable($table);
             $found = false;
 
             foreach ($indexes as $definition) {
                 if (str_starts_with($definition, 'CREATE UNIQUE INDEX')
-                    && str_contains($definition, "ON core.{$table} USING btree ({$columns})")) {
+                    && str_contains($definition, "ON core.{$physical} USING btree ({$columns})")) {
                     $found = true;
                     break;
                 }
@@ -361,8 +369,8 @@ class CoreSchemaTest extends TestCase
             join pg_class i on i.oid = ix.indexrelid
             join pg_class t on t.oid = ix.indrelid
             join pg_namespace n on n.oid = t.relnamespace
-            where n.nspname = 'core' and t.relname = 'tenant_pack_binding' and i.relname = 'uq_tenant_active_binding'
-        SQL);
+            where n.nspname = 'core' and t.relname = ? and i.relname = 'uq_tenant_active_binding'
+        SQL, [SqlNaming::physicalTable('tenant_pack_binding')]);
 
         $this->assertNotNull($row, 'Partial unique index uq_tenant_active_binding is missing.');
         $this->assertTrue((bool) $row->is_unique);
@@ -397,57 +405,56 @@ class CoreSchemaTest extends TestCase
         }
 
         $this->assertSame([
-            'pack_operation_record.approval_id' => 'approval_record.id:a',
-            'sys_org.parent_id' => 'sys_org.id:a',
-            'sys_org.tenant_id' => 'sys_tenant.id:a',
-            'sys_user.org_id' => 'sys_org.id:a',
+            SqlNaming::physicalTable('pack_operation_record').'.approval_id' => SqlNaming::physicalTable('approval_record').'.id:a',
+            SqlNaming::physicalTable('sys_org').'.parent_id' => SqlNaming::physicalTable('sys_org').'.id:a',
+            SqlNaming::physicalTable('sys_org').'.tenant_id' => SqlNaming::physicalTable('sys_tenant').'.id:a',
+            SqlNaming::physicalTable('sys_user').'.org_id' => SqlNaming::physicalTable('sys_org').'.id:a',
         ], $actual);
     }
 
     public function test_check_constraints_exist(): void
     {
-        $names = DB::table('pg_constraint')
-            ->where('contype', 'c')
-            ->where('connamespace', DB::raw("'core'::regnamespace"))
-            ->pluck('conname')
-            ->all();
+        $rows = DB::select(
+            "select conname from pg_catalog.pg_constraint where contype = 'c' and conislocal = true and connamespace = 'core'::regnamespace"
+        );
+        $names = array_map(static fn (object $row): string => (string) $row->conname, $rows);
 
         $expected = [
-            'sys_tenant_status_check',
-            'sys_org_status_check',
-            'sys_user_status_check',
-            'sys_role_archetype_check',
-            'pack_registry_status_check',
-            'tenant_pack_binding_binding_status_check',
-            'pack_operation_record_op_type_check',
-            'pack_operation_record_status_check',
-            'attachment_storage_driver_check',
-            'attachment_sensitivity_level_check',
-            'attachment_status_check',
-            'notification_template_channel_check',
-            'notification_outbox_recipient_type_check',
-            'notification_outbox_status_check',
-            'notification_outbox_retry_count_check',
-            'approval_record_action_check',
-            'operation_log_actor_type_check',
-            'operation_log_terminal_check',
-            'operation_log_result_check',
-            'agent_run_trigger_type_check',
-            'agent_run_status_check',
-            'agent_run_feedback_type_check',
-            'sys_config_scope_check',
-            'data_request_request_type_check',
-            'data_request_status_check',
-            'partner_master_type_check',
-            'partner_master_status_check',
-            'job_run_state_status_check',
-            'dictionary_item_status_check',
-            'dictionary_item_source_check',
-            'tenant_pack_override_override_type_check',
-            'tenant_pack_override_status_check',
-            'pack_installed_asset_asset_type_check',
-            'pack_installed_definition_def_type_check',
-            'pack_snapshot_snapshot_type_check',
+            'erik_sys_tenant_status_check',
+            'erik_sys_org_status_check',
+            'erik_sys_user_status_check',
+            'erik_sys_role_archetype_check',
+            'erik_pack_registry_status_check',
+            'erik_tenant_pack_binding_binding_status_check',
+            'erik_pack_operation_record_op_type_check',
+            'erik_pack_operation_record_status_check',
+            'erik_attachment_storage_driver_check',
+            'erik_attachment_sensitivity_level_check',
+            'erik_attachment_status_check',
+            'erik_notification_template_channel_check',
+            'erik_notification_outbox_recipient_type_check',
+            'erik_notification_outbox_status_check',
+            'erik_notification_outbox_retry_count_check',
+            'erik_approval_record_action_check',
+            'erik_operation_log_actor_type_check',
+            'erik_operation_log_terminal_check',
+            'erik_operation_log_result_check',
+            'erik_agent_run_trigger_type_check',
+            'erik_agent_run_status_check',
+            'erik_agent_run_feedback_type_check',
+            'erik_sys_config_scope_check',
+            'erik_data_request_request_type_check',
+            'erik_data_request_status_check',
+            'erik_partner_master_type_check',
+            'erik_partner_master_status_check',
+            'erik_job_run_state_status_check',
+            'erik_dictionary_item_status_check',
+            'erik_dictionary_item_source_check',
+            'erik_tenant_pack_override_override_type_check',
+            'erik_tenant_pack_override_status_check',
+            'erik_pack_installed_asset_asset_type_check',
+            'erik_pack_installed_definition_def_type_check',
+            'erik_pack_snapshot_snapshot_type_check',
         ];
 
         sort($expected);

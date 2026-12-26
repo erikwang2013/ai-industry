@@ -1,8 +1,22 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
+use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
+use App\Http\Controllers\Api\V1\Admin\PackAdminController;
+use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
+use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
+use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
+use App\Http\Controllers\Api\V1\Archive\ArchiveController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DataRequest\DataRequestController;
+use App\Http\Controllers\Api\V1\Import\ImportController;
 use App\Http\Controllers\Api\V1\Llm\LlmAdminController;
 use App\Http\Controllers\Api\V1\Llm\LlmChatController;
+use App\Http\Controllers\Api\V1\Notification\AdminNotificationTemplateController;
+use App\Http\Controllers\Api\V1\Notification\NotificationController;
+use App\Http\Controllers\Api\V1\Notification\NotificationPreferenceController;
+use App\Http\Controllers\Api\V1\Retention\RetentionController;
 use Illuminate\Support\Facades\Route;
 
 // API v1 routes; mounted under /api/v1 by routes/api.php.
@@ -22,4 +36,62 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/admin/llm/config', [LlmAdminController::class, 'updateConfig'])->middleware('tenant')->name('api.admin.llm.config.update');
     Route::post('/admin/llm/test', [LlmAdminController::class, 'test'])->middleware('tenant')->name('api.admin.llm.test');
     Route::post('/llm/chat', [LlmChatController::class, 'chat'])->middleware('tenant')->name('api.llm.chat');
+
+    Route::get('/admin/configs', [ConfigAdminController::class, 'index'])->middleware('tenant')->name('api.admin.configs.index');
+    Route::get('/admin/configs/{key}', [ConfigAdminController::class, 'show'])->middleware('tenant')->name('api.admin.configs.show');
+    Route::put('/admin/configs/{key}', [ConfigAdminController::class, 'update'])->middleware('tenant')->name('api.admin.configs.update');
+
+    Route::get('/admin/dictionaries/{dict_code}/items', [DictionaryAdminController::class, 'index'])->middleware('tenant')->name('api.admin.dictionaries.items.index');
+    Route::post('/admin/dictionaries/{dict_code}/items', [DictionaryAdminController::class, 'store'])->middleware('tenant')->name('api.admin.dictionaries.items.store');
+    Route::match(['patch', 'put'], '/admin/dictionaries/{dict_code}/items/{item_code}', [DictionaryAdminController::class, 'update'])->middleware('tenant')->name('api.admin.dictionaries.items.update');
+    Route::delete('/admin/dictionaries/{dict_code}/items/{item_code}', [DictionaryAdminController::class, 'destroy'])->middleware('tenant')->name('api.admin.dictionaries.items.destroy');
+
+    Route::get('/admin/partners', [PartnerAdminController::class, 'index'])->middleware('tenant')->name('api.admin.partners.index');
+    Route::post('/admin/partners', [PartnerAdminController::class, 'store'])->middleware('tenant')->name('api.admin.partners.store');
+    Route::get('/admin/partners/{id}', [PartnerAdminController::class, 'show'])->middleware('tenant')->whereNumber('id')->name('api.admin.partners.show');
+    Route::match(['patch', 'put'], '/admin/partners/{id}', [PartnerAdminController::class, 'update'])->middleware('tenant')->whereNumber('id')->name('api.admin.partners.update');
+    Route::delete('/admin/partners/{id}', [PartnerAdminController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.admin.partners.destroy');
+
+    Route::get('/admin/work-calendar', [WorkCalendarAdminController::class, 'index'])->middleware('tenant')->name('api.admin.work-calendar.index');
+    Route::post('/admin/work-calendar', [WorkCalendarAdminController::class, 'store'])->middleware('tenant')->name('api.admin.work-calendar.store');
+    Route::delete('/admin/work-calendar/{id}', [WorkCalendarAdminController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.admin.work-calendar.destroy');
+
+    Route::get('/import/template', [ImportController::class, 'template'])->middleware('tenant')->name('api.import.template');
+    Route::post('/import/preview', [ImportController::class, 'preview'])->middleware('tenant')->name('api.import.preview');
+    Route::post('/import/commit', [ImportController::class, 'commit'])->middleware('tenant')->name('api.import.commit');
+
+    Route::get('/data-requests', [DataRequestController::class, 'index'])->middleware('tenant')->name('api.data-requests.index');
+    Route::post('/data-requests', [DataRequestController::class, 'store'])->middleware('tenant')->name('api.data-requests.store');
+    Route::get('/data-requests/{id}', [DataRequestController::class, 'show'])->middleware('tenant')->name('api.data-requests.show');
+    Route::post('/data-requests/{id}/process', [DataRequestController::class, 'process'])->middleware('tenant')->name('api.data-requests.process');
+
+    Route::post('/admin/archives/export', [ArchiveController::class, 'export'])->middleware('tenant')->name('api.admin.archives.export');
+    Route::get('/admin/retention/summary', [RetentionController::class, 'summary'])->middleware('tenant')->name('api.admin.retention.summary');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->middleware('tenant')->name('api.notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('tenant')->name('api.notifications.read-all');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->middleware('tenant')->whereNumber('id')->name('api.notifications.read');
+
+    Route::get('/me/notification-preferences', [NotificationPreferenceController::class, 'index'])->middleware('tenant')->name('api.me.notification-preferences');
+    Route::put('/me/notification-preferences', [NotificationPreferenceController::class, 'update'])->middleware('tenant')->name('api.me.notification-preferences.update');
+
+    Route::get('/admin/notification-templates', [AdminNotificationTemplateController::class, 'index'])->middleware('tenant')->name('api.admin.notification-templates.index');
+    Route::post('/admin/notification-templates', [AdminNotificationTemplateController::class, 'store'])->middleware('tenant')->name('api.admin.notification-templates.store');
+    Route::put('/admin/notification-templates/{code}', [AdminNotificationTemplateController::class, 'update'])->middleware('tenant')->where('code', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}')->name('api.admin.notification-templates.update');
+    Route::post('/admin/notification-templates/{code}/test', [AdminNotificationTemplateController::class, 'test'])->middleware('tenant')->where('code', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}')->name('api.admin.notification-templates.test');
+
+    Route::get('/dashboards', [DashboardController::class, 'index'])->middleware('tenant')->name('api.dashboards.index');
+    Route::get('/dashboards/{code}/data', [DashboardController::class, 'data'])->middleware('tenant')->name('api.dashboards.data');
+
+    Route::post('/admin/tenants', [TenantAdminController::class, 'store'])->middleware('tenant')->name('api.admin.tenants.store');
+    Route::put('/admin/tenants/{id}/pack-params', [TenantAdminController::class, 'packParams'])->middleware('tenant')->name('api.admin.tenants.pack-params');
+    Route::post('/admin/tenants/{id}/activate', [TenantAdminController::class, 'activate'])->middleware('tenant')->name('api.admin.tenants.activate');
+    Route::get('/admin/tenants/{id}/bootstrap-report', [TenantAdminController::class, 'bootstrapReport'])->middleware('tenant')->name('api.admin.tenants.bootstrap-report');
+
+    Route::get('/admin/packs', [PackAdminController::class, 'index'])->middleware('tenant')->name('api.admin.packs.index');
+    Route::get('/admin/packs/{packId}', [PackAdminController::class, 'show'])->middleware('tenant')->name('api.admin.packs.show');
+    Route::post('/admin/tenants/{id}/pack-preview', [PackAdminController::class, 'preview'])->middleware('tenant')->name('api.admin.tenants.pack-preview');
+    Route::post('/admin/tenants/{id}/pack-install', [PackAdminController::class, 'install'])->middleware('tenant')->name('api.admin.tenants.pack-install');
+    Route::get('/admin/pack-operations/{opId}', [PackAdminController::class, 'operation'])->middleware('tenant')->name('api.admin.pack-operations.show');
+    Route::get('/admin/pack-operations/{opId}/health', [PackAdminController::class, 'health'])->middleware('tenant')->name('api.admin.pack-operations.health');
 });

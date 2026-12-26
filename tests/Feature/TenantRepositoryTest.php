@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\EntityDefinition;
 use App\Domain\Tenancy\EntityRegistry;
 use App\Domain\Tenancy\Exceptions\TenantFrozenException;
@@ -70,7 +71,7 @@ class TenantRepositoryTest extends TestCase
     private function createMoldTable(string $schema): void
     {
         DB::statement(
-            'create table "'.$schema.'"."mold_order" (
+            'create table "'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable('mold_order')).' (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 mold_no varchar(32) not null,

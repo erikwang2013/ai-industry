@@ -2,6 +2,7 @@
 
 namespace App\Domain\Record;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\PackRegistry;
 use App\Models\SysTenant;
@@ -36,45 +37,7 @@ final class EntitySchemaLoader
             throw new RecordException('ENTITY_INVALID', 422, 'Entity key is invalid.');
         }
 
-        $tenant = SysTenant::query()->find($tenantId);
-
-        if (! $tenant instanceof SysTenant) {
-            throw new RecordException('TENANT_NOT_FOUND', 404, "Tenant [{$tenantId}] was not found.");
-        }
-
-        if ($tenant->status === 'terminated') {
-            throw new RecordException('TENANT_TERMINATED', 403, "Tenant [{$tenantId}] is terminated.");
-        }
-
-        if ($tenant->status === 'frozen') {
-            throw new RecordException('TENANT_FROZEN', 423, "Tenant [{$tenantId}] is frozen.");
-        }
-
-        if ($tenant->status !== 'active') {
-            throw new RecordException('TENANT_INACTIVE', 403, "Tenant [{$tenantId}] is not active.");
-        }
-
-        $binding = TenantPackBinding::query()
-            ->where('tenant_id', $tenantId)
-            ->where('binding_status', 'active')
-            ->orderByDesc('id')
-            ->first();
-
-        if (! $binding instanceof TenantPackBinding) {
-            throw new RecordException('PACK_BINDING_MISSING', 422, "Tenant [{$tenantId}] has no active pack binding.");
-        }
-
-        $registry = PackRegistry::query()
-            ->where('pack_id', $binding->pack_id)
-            ->where('version', $binding->pack_version)
-            ->first();
-
-        $manifest = $registry instanceof PackRegistry ? $registry->manifest : null;
-        $entities = is_array($manifest) ? ($manifest['files']['entities']['entities'] ?? $manifest['entities'] ?? null) : null;
-
-        if (! is_array($entities)) {
-            throw new RecordException('PACK_REGISTRY_MISSING', 422, "Pack [{$binding->pack_id}@{$binding->pack_version}] has no entity manifest.");
-        }
+        [$binding, $entities] = $this->activeManifest($tenantId, false);
 
         $entity = null;
 
@@ -132,17 +95,15 @@ final class EntitySchemaLoader
 
         $uniqueKeys = $this->uniqueKeys($entityKey, $entity, $fields);
         $schemaName = $this->schemas->tenantSchema($tenantId);
-        $tableColumns = DB::table('information_schema.columns')
-            ->where('table_schema', $schemaName)
-            ->where('table_name', $table)
-            ->orderBy('ordinal_position')
-            ->pluck('column_name')
-            ->all();
+        $tableColumns = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+            [$schemaName, SqlNaming::physicalTable($table)]
+        );
         $columns = [];
 
-        foreach ($tableColumns as $column) {
-            if (is_string($column)) {
-                $columns[] = $column;
+        foreach ($tableColumns as $row) {
+            if (isset($row->column_name) && is_string($row->column_name)) {
+                $columns[] = $row->column_name;
             }
         }
 
@@ -167,6 +128,79 @@ final class EntitySchemaLoader
             (string) $binding->pack_id,
             (string) $binding->pack_version,
         );
+    }
+
+    /**
+     * Entity keys from the active pack binding (active or frozen tenant).
+     *
+     * @return list<string>
+     */
+    public function entityKeys(int $tenantId): array
+    {
+        if ($tenantId <= 0) {
+            throw new RecordException('TENANT_NOT_FOUND', 404, 'Tenant was not found.');
+        }
+
+        [, $entities] = $this->activeManifest($tenantId, true);
+        $keys = [];
+
+        foreach ($entities as $candidate) {
+            if (is_array($candidate) && is_string($candidate['key'] ?? null) && $candidate['key'] !== '') {
+                $keys[] = $candidate['key'];
+            }
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    /**
+     * @return array{0: TenantPackBinding, 1: array<mixed>}
+     */
+    private function activeManifest(int $tenantId, bool $allowFrozen): array
+    {
+        $tenant = SysTenant::query()->find($tenantId);
+
+        if (! $tenant instanceof SysTenant) {
+            throw new RecordException('TENANT_NOT_FOUND', 404, "Tenant [{$tenantId}] was not found.");
+        }
+
+        if ($tenant->status === 'terminated') {
+            throw new RecordException('TENANT_TERMINATED', 403, "Tenant [{$tenantId}] is terminated.");
+        }
+
+        if ($tenant->status === 'frozen' && ! $allowFrozen) {
+            throw new RecordException('TENANT_FROZEN', 423, "Tenant [{$tenantId}] is frozen.");
+        }
+
+        $allowed = $allowFrozen ? ['active', 'frozen'] : ['active'];
+
+        if (! in_array($tenant->status, $allowed, true)) {
+            throw new RecordException('TENANT_INACTIVE', 403, "Tenant [{$tenantId}] is not active.");
+        }
+
+        $binding = TenantPackBinding::query()
+            ->where('tenant_id', $tenantId)
+            ->where('binding_status', 'active')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $binding instanceof TenantPackBinding) {
+            throw new RecordException('PACK_BINDING_MISSING', 422, "Tenant [{$tenantId}] has no active pack binding.");
+        }
+
+        $registry = PackRegistry::query()
+            ->where('pack_id', $binding->pack_id)
+            ->where('version', $binding->pack_version)
+            ->first();
+
+        $manifest = $registry instanceof PackRegistry ? $registry->manifest : null;
+        $entities = is_array($manifest) ? ($manifest['files']['entities']['entities'] ?? $manifest['entities'] ?? null) : null;
+
+        if (! is_array($entities)) {
+            throw new RecordException('PACK_REGISTRY_MISSING', 422, "Pack [{$binding->pack_id}@{$binding->pack_version}] has no entity manifest.");
+        }
+
+        return [$binding, $entities];
     }
 
     /**

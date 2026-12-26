@@ -16,7 +16,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'role_id', 'tenant_id'])]
 class SysUserRole extends Pivot
 {
-    protected $table = 'core.sys_user_role';
+    protected $table = 'sys_user_role';
 
     protected $primaryKey = null;
 }

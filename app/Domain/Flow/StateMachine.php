@@ -158,7 +158,7 @@ class StateMachine
                 fn (): array => $this->executeTransition($user, $tenantId, $entityKey, $recordId, $action, $payload, $context, $definition, $table)
             );
         } catch (InvalidTransitionException $exception) {
-            $this->logDenied($user, $tenantId, $entityKey, $recordId, $definition, $exception);
+            $this->logDenied($user, $tenantId, $entityKey, $recordId, $definition, $exception, $context);
 
             throw $exception;
         } catch (StateDefinitionNotFoundException $exception) {
@@ -167,7 +167,7 @@ class StateMachine
                 objectType: $entityKey,
                 reason: 'state_definition_not_found',
                 objectId: (string) $recordId,
-                overrides: $this->auditOverrides($tenantId, (int) $user->id, null),
+                overrides: $this->auditOverrides($tenantId, (int) $user->id, null, $context),
             );
 
             throw $exception;
@@ -283,13 +283,18 @@ class StateMachine
             objectId: (string) $recordId,
             before: $before,
             after: $after,
-            overrides: $this->auditOverrides($tenantId, (int) $user->id, $definition),
+            overrides: $this->auditOverrides($tenantId, (int) $user->id, $definition, $context),
         );
+
+        $actorType = $this->actorType($context);
+        $actorId = array_key_exists('actor_id', $context)
+            ? (is_int($context['actor_id']) ? $context['actor_id'] : null)
+            : (int) $user->id;
 
         $eventContext = array_merge($context, [
             'tenant_id' => $tenantId,
-            'actor_type' => 'human',
-            'actor_id' => (int) $user->id,
+            'actor_type' => $actorType,
+            'actor_id' => $actorId,
             'transition' => $action,
             'from' => $status,
             'to' => $newStatus,
@@ -357,8 +362,9 @@ class StateMachine
 
     /**
      * @param  StateDefinition|null  $definition
+     * @param  array<string, mixed>  $context
      */
-    private function logDenied(SysUser $user, int $tenantId, string $entityKey, int $recordId, ?array $definition, InvalidTransitionException $exception): void
+    private function logDenied(SysUser $user, int $tenantId, string $entityKey, int $recordId, ?array $definition, InvalidTransitionException $exception, array $context = []): void
     {
         $statusField = $definition['status_field'] ?? 'status';
         $before = null;
@@ -377,22 +383,39 @@ class StateMachine
             reason: mb_substr($exception->reason, 0, 255),
             objectId: (string) $recordId,
             before: $before,
-            overrides: $this->auditOverrides($tenantId, (int) $user->id, $definition),
+            overrides: $this->auditOverrides($tenantId, (int) $user->id, $definition, $context),
         );
     }
 
     /**
      * @param  StateDefinition|null  $definition
-     * @return array{tenant_id: int, actor_type: string, actor_id: int, pack_id: string|null, pack_version: string|null}
+     * @param  array<string, mixed>  $context
+     * @return array{tenant_id: int, actor_type: string, actor_id: int|null, pack_id: string|null, pack_version: string|null}
      */
-    private function auditOverrides(int $tenantId, int $actorId, ?array $definition): array
+    private function auditOverrides(int $tenantId, int $actorId, ?array $definition, array $context = []): array
     {
+        $actorIdOverride = array_key_exists('actor_id', $context)
+            ? (is_int($context['actor_id']) ? $context['actor_id'] : null)
+            : $actorId;
+
         return [
             'tenant_id' => $tenantId,
-            'actor_type' => 'human',
-            'actor_id' => $actorId,
+            'actor_type' => $this->actorType($context),
+            'actor_id' => $actorIdOverride,
             'pack_id' => $definition['pack_id'] ?? null,
             'pack_version' => $definition['pack_version'] ?? null,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     */
+    private function actorType(array $context): string
+    {
+        $actorType = $context['actor_type'] ?? null;
+
+        return is_string($actorType) && in_array($actorType, ['human', 'automation', 'ai_agent', 'system'], true)
+            ? $actorType
+            : 'human';
     }
 }

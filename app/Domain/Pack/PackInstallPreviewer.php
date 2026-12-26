@@ -67,9 +67,10 @@ final class PackInstallPreviewer
         $estimated = 0;
         $ddlGenerated = false;
         $plan = null;
+        $connectionName = $this->support->adminConnectionName();
 
         try {
-            $plan = $this->ddl->plan($manifest, $schema);
+            $plan = $this->ddl->plan($manifest, $schema, $connectionName);
             $estimated = $this->support->estimateDuration(count($plan->statements));
             $ddlGenerated = true;
         } catch (Throwable $error) {
@@ -81,7 +82,7 @@ final class PackInstallPreviewer
         }
 
         if ($ddlGenerated) {
-            $ddlConflict = $this->validatePreviewDdl($manifest, $tenantId);
+            $ddlConflict = $this->validatePreviewDdl($manifest, $tenantId, $connectionName);
 
             if ($ddlConflict !== null) {
                 $conflicts[] = $ddlConflict;
@@ -91,16 +92,15 @@ final class PackInstallPreviewer
         return $this->support->buildReport($tenant, $manifest, $plan, $estimated, $conflicts);
     }
 
-    private function validatePreviewDdl(PackManifest $manifest, int $tenantId): ?string
+    private function validatePreviewDdl(PackManifest $manifest, int $tenantId, ?string $connectionName): ?string
     {
         $previewSchema = DdlGenerator::previewSchemaName($tenantId);
-        $connectionName = $this->support->adminConnectionName();
         $db = DB::connection($connectionName);
         $level = $db->transactionLevel();
         $conflict = null;
 
         try {
-            $previewPlan = $this->ddl->plan($manifest, $previewSchema);
+            $previewPlan = $this->ddl->plan($manifest, $previewSchema, $connectionName);
             $db->beginTransaction();
             $db->statement('create schema '.SqlNaming::quote($previewSchema));
             $this->ddl->execute($previewPlan, $connectionName);

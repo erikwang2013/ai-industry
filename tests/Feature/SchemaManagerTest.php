@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -29,7 +30,7 @@ class SchemaManagerTest extends TestCase
     private function createProbeTable(string $schema, string $table = 'items'): void
     {
         DB::statement(
-            'create table "'.$schema.'"."'.$table.'" (
+            'create table "'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable($table)).' (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 name varchar(64) not null
@@ -163,7 +164,10 @@ class SchemaManagerTest extends TestCase
         $this->createProbeTable($schema, 'second_table');
         $this->createProbeTable($schema, 'first_table');
 
-        $this->assertSame(['first_table', 'second_table'], $this->manager->listTables($schema));
+        $this->assertSame([
+            SqlNaming::physicalTable('first_table'),
+            SqlNaming::physicalTable('second_table'),
+        ], $this->manager->listTables($schema));
 
         $this->assertThrowsAndReturn(RuntimeException::class, fn () => $this->manager->createTenantSchema(5001));
         $this->assertThrowsAndReturn(InvalidArgumentException::class, fn () => $this->manager->createTenantSchema(0));
@@ -185,7 +189,7 @@ class SchemaManagerTest extends TestCase
         $this->assertFalse($this->manager->schemaExists($schema));
         $this->assertTrue($this->manager->schemaExists($archive));
         $this->assertSame('archived row', DB::table($archive.'.items')->value('name'));
-        $this->assertSame(['items'], $this->manager->listTables($archive));
+        $this->assertSame([SqlNaming::physicalTable('items')], $this->manager->listTables($archive));
 
         $this->assertThrowsAndReturn(RuntimeException::class, fn () => $this->manager->renameTenantSchema(5002, $archive));
 
@@ -311,7 +315,7 @@ class SchemaManagerTest extends TestCase
         $this->assertSame(1, (int) $schemaPrivs->can_usage);
         $this->assertSame(0, (int) $schemaPrivs->can_create);
 
-        $table = $schema.'.items';
+        $table = $schema.'.'.SqlNaming::physicalTable('items');
         $privileges = $this->tablePrivileges('archive_reader', $table);
         $this->assertSame(1, $privileges['SELECT']);
         $this->assertSame(0, $privileges['INSERT']);
@@ -319,7 +323,7 @@ class SchemaManagerTest extends TestCase
         $this->assertSame(0, $privileges['DELETE']);
         $this->assertSame(0, $privileges['TRUNCATE']);
 
-        DB::statement('grant insert, update on "'.$schema.'"."items" to "archive_reader"');
+        DB::statement('grant insert, update on "'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable('items')).' to "archive_reader"');
         $before = $this->tablePrivileges('archive_reader', $table);
         $this->assertSame(1, $before['INSERT']);
         $this->assertSame(1, $before['UPDATE']);
@@ -362,7 +366,7 @@ class SchemaManagerTest extends TestCase
         $this->assertFalse((bool) $role->rolbypassrls);
 
         $this->createProbeTable($schema, 'future_items');
-        $privileges = $this->tablePrivileges('archive_reader', $schema.'.future_items');
+        $privileges = $this->tablePrivileges('archive_reader', $schema.'.'.SqlNaming::physicalTable('future_items'));
         $this->assertSame(1, $privileges['SELECT']);
         $this->assertSame(0, $privileges['INSERT']);
         $this->assertSame(0, $privileges['UPDATE']);

@@ -318,7 +318,7 @@ class AttachmentServiceTest extends TestCase
         $attachment = $this->upload();
         $this->reject(fn () => $this->service->delete($this->outsider, $attachment->id), 'FORBIDDEN', 403);
         $this->reject(fn () => $this->service->delete($this->viewer, $attachment->id), 'FORBIDDEN', 403);
-        $both = OperationLog::query()->where('action', 'attachment.delete')->where('result', 'denied')->get();
+        $both = OperationLog::query()->where('action', 'attachment.delete')->where('result', 'denied')->orderBy('id')->get();
         $this->assertSame(['tenant_mismatch', 'permission_denied'], [$both[0]->reason, $both[1]->reason]);
 
         $this->service->delete($this->uploader, $attachment->id);

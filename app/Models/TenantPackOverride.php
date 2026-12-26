@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class TenantPackOverride extends Model
 {
-    protected $table = 'core.tenant_pack_override';
+    protected $table = 'tenant_pack_override';
 
     /**
      * @return array<string, string>

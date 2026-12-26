@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class NotificationTemplate extends Model
 {
-    protected $table = 'core.notification_template';
+    protected $table = 'notification_template';
 
     /**
      * @return array<string, string>

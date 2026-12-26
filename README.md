@@ -15,21 +15,21 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.3.0，2026-12-26）**：P1 基础平台已收口，P2 核心引擎已落地（后端服务层）；v1.3.0 新增多厂商大模型网关（LLM Gateway）与管理端配置（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 三协议、管理 API 与 CLI、API Key 加密存储与脱敏审计）。已完成：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 生成与声明式迁移、PackInstaller 预览/安装/激活（advisory lock、B18 幂等、事务与补偿回滚）、B14 配置与 B19 字典、动态表单、状态机 Guard DSL、RecordService 统一写入口、通用审批框架、工作日历、附件服务、多厂商 LLM 网关与管理端配置、API 安全加固（限流、HMAC 签名防重放、报文加解密、租户冻结/终止闸门）、SafeCache 缓存防护；接入 erikwang2013/security-php、encryptable（敏感字段加密）、encryption、apidoc-php（`/apidoc` 接口文档）；代码层 AES-256-GCM 加密版权水印（`App\Support\Copyright`）与发布混淆构建脚本（`scripts/obfuscate-release.php`）。自动化引擎、通知引擎、HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、其余行业包、升级/切换/覆盖层按开发任务规划推进。
+- **状态（v1.4.0，2026-12-26）**：P1 基础平台收口，P2/P3/P4 后端能力集中落地；v1.4.0 新增自动化引擎、通知引擎与消息中心、管理端配置 API（B14/B19/B17/B15）、CSV 导入/数据请求/留存扫描/归档导出、Agent 工具网关（9 个工具）与安全看板查询 DSL、后台选行业初始化 INIT1-6/8/9 API、备份/PITR/恢复演练、日志分区与存储巡检，以及统一 `erik_` 数据库表前缀与旧库升级迁移。此前已交付：认证与账号安全（Sanctum、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL/安装/激活（advisory lock、B18 幂等、补偿回滚）、动态表单、状态机 Guard DSL、RecordService、审批、工作日历、附件、多厂商 LLM 网关（21 个 Provider、三协议、管理 API/CLI、Key 加密与脱敏审计）、API 安全加固、SafeCache、平台安全与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。推进中：P2-PACK-MOLD-02 部分扩展、受控切换/升级/覆盖层（INIT7 初始导入、pack:upgrade/switch/rollback）、Filament 管理端、Vue 3 H5/PWA、其余 6 个行业包与 P6 验收。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
 
-<img src="docs/diagrams/zh/architecture.svg" alt="AI Industry 总体架构图：客户端、HTTPS/Nginx、Laravel 13 中间件链、领域服务层、LLM 网关与外部模型 API、PostgreSQL 16 与安全平台组件" width="980">
+<img src="docs/diagrams/zh/architecture.svg" alt="AI Industry 总体架构图：客户端、HTTPS/Nginx、Laravel 13 中间件链、已落地领域服务（含自动化、通知、工具网关、看板、导入/数据治理与初始化 API）、LLM 网关、PostgreSQL 16 与对象存储、队列/调度器及运维治理（备份/PITR、分区、erik_ 前缀）" width="980">
 
 - **客户端与入口**：PC 管理端 Filament（Livewire/Blade + Widgets + ECharts）与移动端 H5/PWA（Vue 3 + TypeScript + Vite）为规划态（图中虚线），统一经 HTTPS / Nginx（TLS 终止、反向代理）进入 Laravel 13（php-fpm）；API 客户端（H5、第三方服务、系统集成）走 `/api/v1`。
 - **API v1 中间件链**：RequestId → security-php → AuditContext / DenialAudit → `throttle:api` → `api-signature`（可选）→ `api-encrypt`（可选）→ `auth:sanctum` → `tenant` → RBAC / FieldMasker → Controller V1 → Service 层，详见[请求周期](#请求周期)。
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务。
-- **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活）、Config B14/字典 B19、Form、Flow/Guard DSL、RecordService（B18 幂等/乐观锁/事件）、Approval、Calendar、Attachment、Audit B12、SafeCache、LLM 网关（`App\Domain\Llm`：ProviderCatalog / LlmManager / LlmConfigService）。
+- **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活/健康检查/目录）、Automation（引擎/扫描/动作执行/幂等/audit）、Notification（服务/模板/偏好/收件人/通道适配/发送任务/升级扫描/通道健康）、Config B14/字典 B19/往来主数据 B17/工作日历 B15 API、Form/Import/DataRequest/Retention/ArchiveExport、Query 安全查询 DSL、Dashboard 查询服务、Agent 工具网关（9 工具）、Calendar、Attachment、SafeCache、LLM 网关（`App\Domain\Llm`）。
 - **LLM 网关**：`ProviderCatalog` 内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），三套协议适配器（OpenAI 兼容 / Anthropic / Gemini），统一 `LlmManager::chat()` / `test()`；租户配置 `llm.default_provider` / `llm.providers` 写入 B14，`api_key` 以 `enc:v1:` AES-256-GCM 密文落库；管理端 `/api/v1/admin/llm/*` 与业务对话 `/api/v1/llm/chat`，外部模型 API 均在数据库事务外经 Laravel HTTP 客户端调用。详见[大模型支持与管理配置](#大模型支持与管理配置llm-gateway)。
-- **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema。
-- **存储与异步**：PostgreSQL 16（业务 + B12 + B18 + 领域事件同一事务提交）；附件表单文件（≤20MB）存本地挂载卷，设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容，预签名下载、版本可追溯）；Queue Worker / Laravel Schedule 为规划态（虚线），落地后承担定时扫描、通知、Agent 与行业包安装迁移。
-- **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）。
+- **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema。所有物理表统一使用 `erik_` 前缀（`DB_PREFIX=erik_`，如 `core.erik_sys_user`、`core.erik_operation_log`、`tenant_<id>.erik_mold_project`）；manifest 中的 `table_name` 仍写逻辑名，连接前缀与 DDL 自动映射到物理名。
+- **存储与异步**：PostgreSQL 16（业务 + B12 + B18 + 领域事件同一事务提交，核心表与租户表统一 `erik_` 前缀；`core.erik_operation_log` 按 `created_at` 月度 RANGE 分区）；附件表单文件（≤20MB）存本地挂载卷，设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容，预签名下载、版本可追溯）；Queue Worker / Laravel Schedule 承担定时扫描、通知发送与升级、留存扫描、分区维护与存储巡检；备份服务 `docker/backup` 负责持续 WAL 归档、加密基线备份、校验与恢复演练（PITR）。
+- **部署**：Docker Compose（nginx + php-fpm + queue worker + scheduler + backup + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）；备份/PITR、日志分区与存储巡检见 `docs/ops/backup-restore.md` 与 `docs/ops/partitioning.md`。
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚。
 - **安全与平台组件**：erikwang2013/security-php（WAF 与安全响应头）、encryptable（敏感字段加密）、encryption（`App\Support\Copyright` 与 LLM API Key 加密使用）、apidoc-php（`/apidoc`）；`App\Support\Copyright` 以 AES-256-GCM 保存加密版权水印（非注释代码），LLM `api_key` 以 `enc:v1:` 密文存储并只回显掩码，`scripts/obfuscate-release.php` 负责发布构建混淆。
 
@@ -52,15 +52,15 @@
 
 ## 功能设计
 
-<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：按域分组的已落地后端能力（含 LLM 网关与管理端配置）与推进中/规划能力" width="980">
+<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：基础后端能力、v1.4.0 新增后端能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、备份/PITR、分区与 erik_ 前缀）与 P2-P6 剩余路线图" width="980">
 
-**已落地（后端服务层，15 项）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎；B14 配置 / B19 字典；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；工作日历；附件服务；LLM 网关与多厂商接入；管理端配置（URL / Key / 模型 / 测试 / 对话）；API 安全加固；SafeCache 缓存防护；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
+**已落地（后端服务层）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
 
-**推进中 / 规划（7 项）**：自动化引擎；通知引擎 / 消息中心；业务 HTTP API 控制器层（认证之外的 `/api/v1` 资源接口）；Filament + Vue 3 H5；升级 / 切换 / 覆盖层（P4）；其余 6 个行业包（P5）；Agent / 看板 / 问答（P3，LLM Provider 网关已先行落地）。
+**推进中 / 规划（7 项）**：INIT7 初始数据导入向导（CSV 导入 API 已提供）与受控切换/升级/回滚（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）；Filament 管理端（PC 界面）；Vue 3 H5/PWA 消息中心与业务表单；Agent 运行时与 AI 问答界面（LLM 网关、工具网关、看板查询服务已落地）；模具包剩余扩展（P2-PACK-MOLD-02）与其余 6 个行业包（P5）；租户覆盖层 B20 写入流程（B20 读取合并已用于看板）；P6 联调试运行与安全验收。
 
 ## 请求周期
 
-<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、LLM 业务/管理分支、错误路径与单一事务边界" width="980">
+<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、LLM 分支、v1.4.0 领域/异步分支（自动化、通知、导入、数据请求、工具网关/看板、管理配置/初始化、归档、运维治理）、错误路径与单一事务边界" width="980">
 
 ### 中间件顺序
 
@@ -68,8 +68,8 @@
 2. **全局后置**：`AuditContextMiddleware`（审计上下文：IP / 终端 / 来源）→ `DenialAuditMiddleware`（401/403/423 拒绝写入 B12 审计）。
 3. **`/api/v1` 路由组**（`routes/api.php`）：`throttle:api` → `api-signature` → `api-encrypt`，再按优先级插入 `auth:sanctum` → `AuditIdentityMiddleware` → 绑定与授权（`SubstituteBindings` → `Authorize`）。优先级在 `bootstrap/app.php` 定义：限流早于签名，签名早于报文加解密，认证排在加解密之后，`AuditIdentityMiddleware` 紧随认证。
 4. **登录路由**：`POST /api/v1/auth/login` 额外叠加 `throttle:login` 与 `throttle:login-ip`，不挂 `auth:sanctum` 与 `tenant`（登录请求内按 `tenant_code` 解析租户）。
-5. **认证路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；LLM 路由同挂 `auth:sanctum` + `tenant`：`GET /api/v1/admin/llm/providers`、`GET/PUT /api/v1/admin/llm/config`、`POST /api/v1/admin/llm/test`（`admin:config:read` / `admin:config:llm`）与 `POST /api/v1/llm/chat`（`ai.ask`），外部 LLM API 调用在事务外发起；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
-6. **业务处理**：RBAC / FieldMasker 判定权限与数据范围 → Controller V1 校验（422）→ Service 层在单一 PostgreSQL 事务内落库（业务表 + B12 审计 + B18 幂等 + 领域事件）。
+5. **认证与业务路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；LLM 路由（`admin/llm/*`、`llm/chat`）、管理端配置（`admin/configs*`、`admin/dictionaries/*`、`admin/partners*`、`admin/work-calendar*`、`admin/tenant*`、`admin/packs*`、`admin/pack-operations/*`、`admin/retention/summary`、`admin/archives/export`、`admin/notification-templates*`）、通知中心（`notifications*`、`me/notification-preferences`）、导入（`import/preview|commit|template`）、数据请求（`data-requests*`）与看板（`dashboards*`）均挂 `auth:sanctum` + `tenant` 并按 `admin:*` / 业务权限校验；详细路由与权限见[后端 API 与领域能力](#v140-新增能力后端-api-与领域能力)；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
+6. **业务处理**：RBAC / FieldMasker 判定权限与数据范围 → Controller V1 校验（422）→ Service 层在单一 PostgreSQL 事务内落库（业务表 + B12 审计 + B18 幂等 + 领域事件）；通知经 outbox/队列任务（`SendNotificationJob` 租约、重试、降级通道）发送；自动化由事件或 `automation:scan` 定时触发，动作白名单默认拒绝 `call_webhook`；工具网关与看板查询在服务层统一应用 DataScope/FieldMasker 与安全查询 DSL 限制。
 7. **响应**：`ApiResponse` 输出统一 envelope；`X-Request-Id` 始终回写；异常响应经由 `exceptions->respond` 钩子补 `request_id`，加密请求的异常响应同样加密返回。
 
 ### 安全开关（默认关闭）
@@ -101,6 +101,56 @@
 
 - 成功：`{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
 - 失败：`{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}`（`errors` 仅校验类错误出现）
+
+## v1.4.0 新增能力（后端 API 与领域能力）
+
+v1.4.0 补齐了 P2/P3/P4 的后端闭环，全部能力沿用 `auth:sanctum` + `tenant` + RBAC/DataScope/FieldMasker 与 B12 审计。
+
+### 自动化引擎（`App\Domain\Automation`）
+
+- `AutomationEngine` 消费领域事件，`AutomationScanner` 按 `AutomationDefinitionLoader` 载入行业包 A 系列规则并通过 `ScanRegistry` 提供扫描入口；`php artisan automation:scan` 每 10 分钟调度。
+- `AutomationActionExecutor` 仅允许白名单动作：`create_record`、`update_record`、`transition`、`create_task`、`update_ai_field`、`notify`、`create_approval`、`invoke_agent`；`call_webhook` 默认拒绝（`config/pack.php` 的 `allow_webhook_automation=false`）。`notify` 经 `NotificationServiceSender` 接入通知引擎。
+- 写动作统一走 `RecordService` 与 B18 幂等（`core.erik_job_run_state`），带递归防护与连续失败告警；每次执行写入 B12 审计。
+
+### 通知引擎与消息中心（`App\Domain\Notification`）
+
+- 服务层：`NotificationService`、`TemplateService`（渲染/校验与通道长度限制）、`PreferenceService`、`RecipientResolver`、`NotificationRuleCatalog`、`EscalationScanner`、`ChannelHealthMonitor` / `NotificationAlertService`；通道适配器 `inapp` / `wecom` / `wechat` / `smtp` / `sms`。
+- 投递链路：`SendNotificationJob` 租约抢占、重试（退避 `1/5/15/60/240` 分钟、最多 5 次）、降级通道与失败阈值告警；命令 `notifications:dispatch`（每分钟）、`notifications:recover-leases`、`notifications:digest`（每日 08:30）、`notifications:scan-escalations` 由调度器执行。
+- API：`GET /api/v1/notifications`、`POST /api/v1/notifications/{id}/read`、`POST /api/v1/notifications/read-all`；`GET/PUT /api/v1/me/notification-preferences`；管理端 `GET/POST/PUT/DELETE /api/v1/admin/notification-templates` 与 `POST /api/v1/admin/notification-templates/{id}/test`。
+
+### 管理端配置与主数据 API（B14/B19/B17/B15）
+
+| 方法与路径 | 说明 |
+|------------|------|
+| `GET/PUT /api/v1/admin/configs`、`GET /api/v1/admin/configs/{key}` | B14 通用配置读写；`llm.*` 强制经 `/api/v1/admin/llm/*` 管理，敏感值掩码返回（`admin:config:read` / `admin:config:write`） |
+| `GET/POST/PUT/DELETE /api/v1/admin/dictionaries/{dict_code}/items` | B19 字典项 CRUD，引用与来源保护 |
+| `GET/POST/PUT/DELETE /api/v1/admin/partners` | B17 往来主数据；编码不可变，被引用时保护、可停用，联系方式掩码与审计掩码（`admin:partner:*`） |
+| `GET/PUT/DELETE /api/v1/admin/work-calendar` | B15 工作日历查询、单条或批量原子 upsert、删除（`admin:calendar:*`） |
+
+### 导入、数据请求、留存与归档导出
+
+- **CSV 导入（`App\Domain\Import`）**：`GET /api/v1/import/template` 下载 UTF-8/BOM CSV 模板；`POST /api/v1/import/preview` 做 dry-run 并返回 HMAC 批次令牌（15 分钟有效）；`POST /api/v1/import/commit` 校验令牌后在单事务内提交（幂等、失败整体回滚）；限制 5MB / 5000 行，XLSX 不支持；权限 `admin:import:*`。
+- **数据请求 B16（`App\Domain\DataRequest`）**：`GET/POST /api/v1/data-requests`、`GET /api/v1/data-requests/{id}`、`POST /api/v1/data-requests/{id}/process`；状态 `pending → processing → completed / rejected`，记录步骤时间线，完成需校验删除证明附件，可选择是否要求审批证据；权限 `admin:data:*`。
+- **留存扫描**：`RetentionService` + `php artisan retention:scan` 按 B14 `retention.*` 规则生成 `retention_cleanup` 待办（不物理删除）；`GET /api/v1/admin/retention/summary` 查看汇总。
+- **归档导出（`App\Domain\Archive`）**：`ArchiveExportService` 生成 zip/JSON 归档包（NDJSON 数据、字段脱敏、校验和、审计），`POST /api/v1/admin/archives/export` 触发导出。
+
+### 工具网关、安全查询 DSL 与看板 API
+
+- `App\Domain\Agent\ToolGateway` / `ToolRegistry` / `ToolReadHandler` / `ToolWriteHandler` 提供 9 个受控工具：`read_entity`、`query_aggregate`、`search_records`、`get_record_detail`、`update_ai_summary`、`update_ai_impact_summary`、`create_outbox_notification`、`list_dictionaries`、`get_work_calendar`；统一白名单、字段脱敏、DataScope、B12 审计与结构化错误；AI 字段写回经 `RecordService` 带 `WriteContext::aiAgent` 标记；外发通知经 `NotificationServiceGateway`。
+- `App\Domain\Query` 安全查询 DSL：实体/字段/操作符/聚合白名单，limit ≤1000，参数化查询，DataScope 与 FieldMasker 统一生效；`App\Domain\Dashboard\DashboardQueryService` 读取 `core.erik_pack_installed_definition` 中 `def_type=dashboard` 定义并合并 B20 覆盖层，结果经 SafeCache 缓存 60 秒，支持 Widget 与下钻并写审计。
+- API：`GET /api/v1/dashboards`、`GET /api/v1/dashboards/{code}/data`。
+
+### 后台选行业初始化 API 与行业包运维
+
+- API：`POST /api/v1/admin/tenants`（创建租户）；`GET /api/v1/admin/packs`、`GET /api/v1/admin/packs/{packId}`；`POST /api/v1/admin/tenants/{id}/pack-preview|pack-install|activate`；`PUT /api/v1/admin/tenants/{id}/pack-params`；`GET /api/v1/admin/pack-operations/{opId}`（含 `/health`）；`GET /api/v1/admin/tenants/{id}/bootstrap-report`。对应 INIT1-6/8/9（创建租户、选包、预览、参数、安装、自检、激活）。权限：`admin:tenant:create`、`admin:pack:read`、`admin:pack:install`。
+- 服务：`TenantProvisioningService`、`PackCatalogService`、`PackInstallJob` / `TenantPackInstallService`、`PackOperationService`、`PackHealthChecker` / `PackHealthInspector`、`TenantActivationService`、`TenantPackParamsService`；CLI `pack:list`（目录固定排序 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，MOLD 最后）、`pack:health --tenant=`。
+- 边界：INIT7 初始导入走已提供的 CSV 导入 API；`pack:upgrade` / `pack:switch` / `pack:rollback` 与受控切换/覆盖层写入仍在 P4 后续。
+
+### 运维治理（备份/PITR、分区、表前缀）
+
+- **备份与 PITR**：`docker/backup` 服务 + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh`；持续 WAL 归档、加密基线备份（`BACKUP_PASSPHRASE`）、按保留策略与最小份数清理、可选异地副本与备份后校验；恢复脚本支持基础备份 + WAL 回放至时间点；恢复演练脚本在本地 PostgreSQL 验证（独立脚本测试 5 项 / 209 断言通过）。详见 `docs/ops/backup-restore.md`。
+- **日志分区与存储巡检**：迁移 `2026_12_27_000000_partition_operation_log.php` 将 `core.erik_operation_log` 改为按月 RANGE 分区（`core.erik_operation_log_YYYY_MM` + default，保留主键/索引与 append-only 触发器）；`PartitionManager` 提供 `maintenance:partitions`（默认报告、`--ensure` 幂等建未来分区、`--archive-before ... --confirm` 安全摘除归档不 DROP）与 `maintenance:storage-report`（Top 表/索引体积与阈值告警），每日调度。详见 `docs/ops/partitioning.md`。
+- **`erik_` 表前缀与旧库升级**：默认 `DB_PREFIX=erik_`，物理表为 `core.erik_*`、`tenant_<id>.erik_*` 与 Laravel 系统表 `erik_*`；manifest `table_name` 保持逻辑名；旧库执行 `php artisan migrate --force`，预检先重命名 `core.erik_migrations`，再由兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧表。
 
 ## 大模型支持与管理配置（LLM Gateway）
 
@@ -172,15 +222,15 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 ## 生命周期
 
-<img src="docs/diagrams/zh/lifecycle.svg" alt="AI Industry 生命周期图：行业包/租户绑定生命周期、业务记录生命周期、LLM 配置生命周期与 P0-P6 交付阶段带" width="980">
+<img src="docs/diagrams/zh/lifecycle.svg" alt="AI Industry 生命周期图：行业包/租户绑定生命周期（含 INIT1-6/8/9 初始化与健康检查）、业务记录生命周期、LLM 配置生命周期、运维治理生命周期（备份/PITR、恢复演练、分区、erik_ 前缀旧库升级）与 P0-P6 交付阶段带" width="980">
 
 ### 行业包 / 租户绑定生命周期
 
-`provisioning`（租户创建、待选行业包；后台选行业向导 P4 规划）→ `preview`（安装预览：DDL / 资源 / 冲突；`PackInstaller::preview` 已实现）→ `installing`（单一事务安装、advisory lock、B18 幂等、补偿回滚；`install` 已实现）→ `active`（激活绑定、业务可读写、`tenant_<id>` 生效；`activate` 已实现）→ `frozen`（只读、写操作返回 423，作为升级/受控切换前置状态；P4 规划，冻结写闸门已实现）→ `archived`（`archive_<tenant>_<ts>` 只读、`archive_reader` 只读查询；SchemaManager 归档只读已实现）→ `retention cleanup`（留存期满、审批清理与删除证明 B16；P4 规划）。
+`provisioning`（创建租户、待选行业包；`POST /api/v1/admin/tenants` 已实现）→ `preview`（安装预览：DDL / 资源 / 冲突；`PackInstaller::preview` 与 `pack-preview` API 已实现）→ `installing`（单一事务/JOB 安装、advisory lock、B18 幂等、补偿回滚；`pack-install` 与操作进度查询已实现）→ `active`（参数配置、自检报告、激活绑定；`pack-params` / `activate` / `bootstrap-report` / `pack:health` 已实现）→ `frozen`（只读、写操作返回 423，作为升级/受控切换前置状态；冻结闸门已实现，切换流程 P4 后续）→ `archived`（`archive_<tenant>_<ts>` 只读、`archive_reader` 只读查询；归档导出 API 已实现）→ `retention cleanup`（留存扫描生成待办、数据请求步骤与删除证明；`retention:scan` 与 B16 API 已实现，物理销毁仍需人工执行）。
 
 ### 业务记录生命周期
 
-`create`（校验 + RBAC/FieldMasker，`version = 1`，B12 审计、领域事件，B18 `Idempotency-Key`）→ `update / transition`（update 校验乐观锁 `version`；transition 由状态机 Guard DSL 求值，可带审批闸门与领域事件；冲突或非法转移回滚事务）→ `softDelete`（`record_status` 标记逻辑删除，B12 审计与 B18 幂等键，记录仍可审计查询）→ 归档 / 只读（冻结或归档后只读，`archive_reader` 只读查询；留存期满清理 P4 规划）。以上写路径均由 `RecordService` 落地，SchemaManager 已支持归档只读。
+`create`（校验 + RBAC/FieldMasker，`version = 1`，B12 审计、领域事件，B18 `Idempotency-Key`）→ `update / transition`（update 校验乐观锁 `version`；transition 由状态机 Guard DSL 求值，可带审批闸门与领域事件；冲突或非法转移回滚事务；Agent 写回携带 `WriteContext::aiAgent` 来源标记）→ `softDelete`（`record_status` 标记逻辑删除，B12 审计与 B18 幂等键，记录仍可审计查询）→ 归档 / 只读（冻结或归档后只读，`archive_reader` 只读查询，归档导出生成 zip/JSON 包；留存扫描生成清理待办）。以上写路径均由 `RecordService` 落地，SchemaManager 已支持归档只读。
 
 **贯穿约束**：B12 审计仅追加（写操作 + 拒绝）；B18 幂等键重放首次结果；领域事件随事务提交；乐观锁防并发覆盖。
 
@@ -194,13 +244,15 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 |------|------|
 | P0 口径 / 安全基线 | 已收口 |
 | P1 基础平台 | 已收口 |
-| P2 核心引擎 | 已落地（后端服务层） |
-| P3 Agent / 看板 / 问答 | 推进中 / 规划（LLM Provider 网关与管理端配置已落地） |
-| P4 选行业初始化 / 切换 / 覆盖层 | 推进中 / 规划（preview/install/activate 与归档只读已实现） |
+| P2 核心引擎 | 已落地（自动化/通知/导入/数据请求/留存/归档导出后端均已交付；模具包扩展 P2-PACK-MOLD-02 与前端界面推进中） |
+| P3 Agent / 看板 / 问答 | 推进中（LLM 网关、9 工具工具网关、安全查询 DSL 与看板数据 API 已落地；Agent 运行时/问答界面待建） |
+| P4 选行业初始化 / 切换 / 覆盖层 | 推进中（INIT1-6/8/9 API、pack:list/health 已落地；INIT7 走导入 API，升级/切换/回滚与覆盖层写入待建） |
 | P5 其余 6 个行业包 | 规划（P1-PACK-01 MOLD 草案已校验） |
 | P6 联调 / 试运行 / 验收 | 规划 |
 
 ## 首批行业包
+
+> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，**MOLD 始终排在最后**；下表按文档编号顺序展示。
 
 | 编号 | 行业包 | 包标识 | 主对象（主线键） | 文档 |
 |------|--------|--------|------------------|------|
@@ -224,8 +276,8 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 | 通用底座 | 租户/用户/组织、RBAC + 行级范围 + 动态授权、B1-B20 通用表、审计日志（仅追加）、通知中心、审批中心、工作日历、字典/编码、数据请求与销毁 |
 | 自动化与工作流 | 状态机、事件钩子 + Laravel Schedule 定时扫描、提醒/升级/汇总/静默、写请求幂等键与首次结果重放、单事务边界与中断回滚、队列/发件箱租约恢复、乐观锁 |
 | AI Agent 与问答 | 进程内受控 service 工具层、JSON Schema 校验、写回白名单、人工确认闸门、运行记录与人工反馈、管理层 AI 问答（附记录依据）；多厂商 LLM 网关（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 协议）、管理端配置（URL/Key/模型/测试/对话）与 CLI |
-| 看板 | Filament Widgets + ECharts 动态看板查询 |
-| 数据治理与安全 | 附件与设计文件保护（鉴权下载/水印/审计）、数据分级与脱敏、留存与销毁、备份恢复、主机与数据库加固、LLM 数据最小化、提示词注入防护 |
+| 看板 | 安全查询 DSL + `DashboardQueryService`（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并、Widget/下钻）；Filament Widgets + ECharts 前端规划中 |
+| 数据治理与安全 | 附件与设计文件保护（鉴权下载/水印/审计）、数据分级与脱敏、留存扫描与数据请求 B16、归档导出、备份/PITR/恢复演练、日志分区与存储巡检、主机与数据库加固、LLM 数据最小化、提示词注入防护 |
 | 接口安全与缓存防护 | 命名限流（`api` / `login` / `login-ip`，429 + `Retry-After`）、HMAC-SHA256 签名与 nonce 防重放、请求/响应报文加解密、租户冻结/终止闸门；SafeCache 防击穿（互斥锁 + 双重检查 + 过期回退）、防穿透（负缓存）、防雪崩（TTL 抖动 + 过期副本） |
 | 移动端 H5/PWA | 元数据驱动动态表单/任务卡、我的待办、站内消息中心、扫码、拍照上传、补录、个人中心与账号安全 |
 
@@ -241,9 +293,18 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - **版权保护**：`App\Support\Copyright` 代码层 AES-256-GCM 加密水印（非注释）与 `scripts/obfuscate-release.php` 发布构建混淆，详见[版权与许可](#版权与许可)与[代码混淆与发布构建](#代码混淆与发布构建)。
 - **供应链**：`composer audit --no-dev` 纳入 CI 与本地检查。
 
-### 当前实现进度（v1.3.0）
+### 当前实现进度（v1.4.0）
 
-**已落地的后端服务**
+**v1.4.0 新增落地**
+- 自动化：`AutomationEngine` / `AutomationScanner` / `AutomationActionExecutor`（8 个白名单动作，`call_webhook` 默认拒绝）、`AutomationDefinitionLoader` / `ScanRegistry`、B18 幂等与递归防护、连续失败告警、`automation:scan` 每 10 分钟调度，`notify` 接入通知引擎。
+- 通知：`NotificationService` / 模板 / 偏好 / 收件人 / 规则目录 / 升级扫描 / 通道健康监控；5 通道适配；`SendNotificationJob` 租约/重试/降级；消息中心与偏好 API、管理端模板 CRUD + 测试；`notifications:dispatch|recover-leases|digest|scan-escalations` 调度。
+- 管理端配置 API：B14 配置读写（敏感值掩码、`llm.*` 走 LLM 专用接口）、B19 字典项 CRUD、B17 往来主数据（编码不可变/引用保护/停用/掩码审计）、B15 工作日历（查询/批量原子 upsert/删除），权限 `admin:config:read|write` 等。
+- 数据与导入：CSV 模板/预览（HMAC 批次令牌）/提交（单事务、幂等、失败回滚，5MB/5000 行，不支持 XLSX）；数据请求 B16 状态流转、步骤时间线与删除证明附件校验；`retention:scan` 生成清理待办与汇总 API；归档导出 zip/JSON/NDJSON、脱敏、校验和与审计。
+- Agent 与看板：9 个工具的工具网关（白名单/脱敏/DataScope/B12/结构化错误，AI 字段经 `RecordService` 写回，通知经 `NotificationServiceGateway`）；安全查询 DSL（白名单/参数化/limit ≤1000）；看板查询服务（B20 合并 + 60s SafeCache + 下钻审计）与看板 API。
+- 后台初始化与行业包运维：INIT1-6/8/9 API（租户创建、目录、预览、安装 Job、参数、激活、操作进度/健康、自检报告）、`pack:list`（MOLD 最后）/ `pack:health`、相关服务与权限。
+- 运维治理：`docker/backup` + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh`（加密基线、WAL 归档/PITR、校验、演练）；`core.erik_operation_log` 月度分区与 `maintenance:partitions`、`maintenance:storage-report` 每日调度；`DB_PREFIX=erik_` 统一前缀与旧库升级迁移。
+
+**此前已落地的后端服务**
 - 认证与账号安全：登录/改密/登出/登出全部、Sanctum 8 小时令牌、密码策略（≥10 位且 3/4 类字符）与最近 3 次历史、连续失败 5 次锁定 30 分钟、B12 审计、统一错误 envelope。
 - 权限：RBAC（角色原型默认权限 + 显式配置并集）、DataScope（all/self/owner_or_org/org_tree/dynamic）、FieldMasker 字段掩码、Laravel Gate 集成与越权审计。
 - 行业包引擎：`pack:validate` / `pack:publish`、字段类型映射、确定性 DDL 生成、声明式迁移执行、`PackInstaller::preview/install/activate`（advisory lock、B18 幂等键、事务与补偿回滚、资产/定义/角色/字典/编码规则写入）。
@@ -254,47 +315,59 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - 缓存防护：`SafeCache`（互斥锁 + 双重检查 + 过期回退、负缓存、TTL 抖动、过期副本、可配置选项）。
 - 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）；`App\Support\Copyright` 加密版权水印与 `scripts/obfuscate-release.php` 发布混淆构建；根目录 `NOTICE` 与 `composer.json` homepage/authors 元数据。
 
-**推进中**：自动化引擎、通知引擎与消息中心、业务 HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、升级/受控切换/覆盖层（P4）、其余 6 个行业包（P5）。
+**推进中 / 规划**：INIT7 初始导入向导（导入 API 已提供）、受控切换/升级/回滚与覆盖层写入（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）、Filament 管理端、Vue 3 H5/PWA、Agent 运行时与问答界面、模具包剩余扩展与其余 6 个行业包（P5）、P6 验收。
 
-**质量门禁**：493 项自动化测试（10451 断言）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：723 项自动化测试（15426 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
 ```
 ai-industry/
 ├── app/
-│   ├── Console/Commands/        # pack:validate / pack:publish / llm:providers / llm:configure / llm:test
+│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / llm:* 等
 │   ├── Domain/                  # 领域服务层（模块化单体核心）
+│   │   ├── Agent/               # 工具网关（9 工具/白名单/脱敏/DataScope/结构化错误/通知网关）
 │   │   ├── Api/                 # ApiPayloadCipher 报文加解密
 │   │   ├── Approval/            # 通用审批框架（路由/审批/转交/撤回/超时）
+│   │   ├── Archive/             # ArchiveExportService 归档导出（zip/JSON/NDJSON/脱敏/校验和）
 │   │   ├── Attachment/          # 附件服务（白名单/预签名/短时下载/逻辑删除）
 │   │   ├── Audit/               # 审计上下文、OperationLogger、脱敏
 │   │   ├── Auth/                # V1 认证（登录/改密/登出）与 RBAC/DataScope/FieldMasker/Gate
+│   │   ├── Automation/          # 自动化引擎/扫描/动作执行/幂等/递归防护/失败告警
 │   │   ├── Cache/               # SafeCache 缓存防护（防击穿/穿透/雪崩）
 │   │   ├── Calendar/            # 工作日历与超时阈值服务
-│   │   ├── Config/              # B14 ConfigService、B19 DictionaryService 与 LlmConfigValidator
+│   │   ├── Config/              # B14 ConfigService、B19 DictionaryService、B17 往来、B15 日历与校验器
+│   │   ├── Dashboard/           # DashboardQueryService（B20 合并/60s 缓存/Widget/下钻）
+│   │   ├── DataRequest/         # B16 数据请求状态流转、时间线、删除证明校验
 │   │   ├── Flow/                # 状态机、Guard DSL、领域事件
 │   │   ├── Form/                # 动态表单 schema/校验/条件可见/动作
+│   │   ├── Import/              # CSV 模板/预览（HMAC 批次令牌）/提交（单事务/幂等/回滚）
 │   │   ├── Llm/                 # 多厂商 LLM 网关（ProviderCatalog / LlmManager / LlmConfigService / 协议客户端）
 │   │   ├── Meta/                # 元模型（字段类型映射、表单 schema）
-│   │   ├── Pack/                # 行业包校验/DDL 生成/迁移/PackInstaller
+│   │   ├── Notification/        # 通知服务/模板/偏好/收件人/通道适配/SendNotificationJob/升级/健康
+│   │   ├── Pack/                # 行业包校验/DDL/迁移/安装器/目录/健康检查/租户初始化服务
+│   │   ├── Query/               # 安全查询 DSL（白名单/参数化/limit/DataScope/FieldMasker）
 │   │   ├── Record/              # RecordService 统一写入口（B18 幂等/乐观锁）
+│   │   ├── Retention/           # RetentionService 留存扫描（生成清理待办，不物理删除）
 │   │   ├── Storage/             # 对象存储适配（oss / MinIO）
 │   │   └── Tenancy/             # 租户上下文、TenantContextMiddleware、SchemaManager、EntityRegistry
 │   ├── Http/
-│   │   ├── Controllers/Api/V1/  # /api/v1 认证（AuthController）与 LLM 管理/对话控制器（Llm/）
+│   │   ├── Controllers/Api/V1/  # /api/v1 控制器（Auth、Llm、Admin、Notification、Import、DataRequest、Dashboard 等子目录）
 │   │   ├── Middleware/          # RequestId、签名、报文加解密、审计、租户等中间件
-│   │   ├── Requests/Api/V1/     # 表单请求校验（含 Llm/*）
+│   │   ├── Requests/Api/V1/     # 表单请求校验（含 Admin/Llm/Notification/Import/DataRequest 等）
 │   │   └── Responses/           # ApiResponse 统一响应 envelope
+│   ├── Jobs/                    # 队列任务（SendNotificationJob、PackInstallJob 等）
 │   ├── Models/                  # B1-B20 通用表与平台 Eloquent 模型
-│   ├── Providers/               # App / Authorization / RateLimit 服务提供者
+│   ├── Providers/               # App / Authorization / RateLimit / Automation / Notification / Attachment 服务提供者
 │   └── Support/Copyright.php    # AES-256-GCM 加密版权水印（非注释代码）
 ├── bootstrap/                   # 应用引导：中间件优先级/别名、异常渲染、服务提供者
-├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable、llm 等
-├── database/migrations/         # core schema B1-B20、Sanctum、密码历史、加密列加宽
+├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable、llm、notification、import、data_request、maintenance 等
+├── database/migrations/         # core B1-B20（erik_ 前缀）、Sanctum、密码历史、加密列加宽、旧表前缀升级、operation_log 分区
+├── docker/backup/               # 备份/PITR 服务入口脚本
 ├── docs/
-│   ├── design/                  # 00-04 详细功能设计
+│   ├── design/                  # 00-04 详细功能设计（含各批次实现补充）
 │   ├── industry-packs/          # 01-07 行业包完整配置
+│   ├── ops/                     # backup-restore.md、partitioning.md 运维手册
 │   ├── pet/                     # 小业（Xiaoye）中英文图集
 │   ├── diagrams/                # README 架构/功能/请求周期/生命周期 SVG（zh / en）
 │   ├── 开发任务规划.md
@@ -304,14 +377,15 @@ ai-industry/
 ├── resources/                   # 视图与前端资源占位
 ├── routes/
 │   ├── api.php                  # /api 分组：throttle:api + api-signature + api-encrypt + v1 前缀
-│   ├── api/v1.php               # /api/v1 登录、认证与 LLM 管理/对话路由（auth:sanctum + tenant）
-│   ├── console.php              # 定时任务 / 控制台路由
+│   ├── api/v1.php               # /api/v1 全部业务路由（auth、llm、admin、notifications、import、data-requests、dashboards）
+│   ├── console.php              # 调度任务 / 控制台路由
 │   └── web.php                  # Web 路由
+├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
 ├── scripts/obfuscate-release.php # 发布构建：复制运行时文件、去注释/空白、php -l、build-manifest.json
 ├── site/                        # 中英双语静态站点（features/releases/install/usage 等）
 ├── tests/                       # Unit + Feature（PHPUnit 12）
-├── docker/                      # Dockerfile、nginx、php、worker、scheduler、oss 配置
-├── docker-compose.yml           # nginx + app + worker + scheduler + postgres + oss
+├── docker/                      # Dockerfile、nginx、php、worker、scheduler、backup、oss 配置
+├── docker-compose.yml           # nginx + app + worker + scheduler + backup + postgres + oss（WAL 归档卷）
 ├── composer.json / composer.lock
 ├── phpstan.neon / phpunit.xml
 ├── NOTICE / LICENSE / README.md / README.en.md
@@ -392,10 +466,11 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 ### 环境变量与安全配置（API 加固 / 缓存防护 / LLM）
 
-以下变量在 `.env.example` 中均有模板，限流与缓存防护默认启用，接口签名与报文加密默认关闭；LLM 配置优先读写租户 B14，环境变量仅作回退。
+以下变量在 `.env.example` 中均有模板（通知/导入/数据请求/维护配置部分仅由对应 `config/*.php` 读取，默认值见下表，`.env.example` 未列出）；限流与缓存防护默认启用，接口签名与报文加密默认关闭；LLM 配置优先读写租户 B14，环境变量仅作回退。
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
+| `DB_PREFIX` | `erik_` | 数据库物理表前缀（`core.erik_*`、`tenant_<id>.erik_*`、Laravel 系统表 `erik_*`）；manifest `table_name` 保持逻辑名，Laravel 连接/DDL 自动加前缀；已有旧库升级执行 `php artisan migrate --force`（预检重命名 `core.erik_migrations`，兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧 core/tenant/archive 表） |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` 每主体（认证用户按 `user:<id>`，匿名按 IP）+ 每路由每分钟请求数 |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | 登录端点按 IP + 用户名 + `tenant_code` 限流 |
 | `RATE_LIMIT_LOGIN_IP_PER_MINUTE` | `30` | 登录端点按来源 IP 限流 |
@@ -419,6 +494,14 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `LLM_PROVIDER` | 空 | 环境回退 Provider ID；留空关闭回退（租户未配置默认 Provider 时生效） |
 | `LLM_PROTOCOL` | `openai` | 回退协议：`openai` / `anthropic` / `gemini` |
 | `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | 空 | 回退 Provider 的地址、模型与 Key（`LLM_BASE_URL` 与 `LLM_MODEL` 必填；Key 明文放 `.env`，勿提交） |
+| `BACKUP_PASSPHRASE` | 必填（脚本校验） | 备份加密口令（GPG 对称加密）；同时配置 `BACKUP_DIR` / `BACKUP_OFFSITE_DIR` 等脚本变量，详见 `.env.example` 与 `docs/ops/backup-restore.md` |
+| `BACKUP_RETENTION_DAYS` / `BACKUP_MIN_KEEP` / `BACKUP_INTERVAL_SECONDS` | `30` / `3` / `86400` | 备份保留天数、最小保留份数与备份循环周期（秒）；`BACKUP_BASEBACKUP` 控制是否使用 pg_basebackup |
+| `BACKUP_ON_START` / `BACKUP_BASEBACKUP` / `BACKUP_VERIFY_AFTER` / `BACKUP_OFFSITE_COMMAND` | `0` / `0` / `1` / 空 | 容器启动是否立即备份、是否启用 pg_basebackup、备份后是否校验、异地副本命令；`BACKUP_OFFSITE_DIR` 为异地目录；`BACKUP_ALLOW_PLAINTEXT`、`BACKUP_DIR`、`PG_BIN` 见 `.env.example` 注释 |
+| `NOTIFICATION_LEASE_MINUTES` / `NOTIFICATION_MAX_RETRIES` / `NOTIFICATION_FAILURE_THRESHOLD` / `NOTIFICATION_ESCALATION_WINDOW_DAYS` | `5` / `5` / `5` / `7`（`config/notification.php` 默认） | 通知发送租约时长、最大重试次数（1-5）、通道连续失败告警阈值与升级窗口天数；退避 `1/5/15/60/240` 分钟、批大小 100、每日 08:30 汇总（该组变量仅由 `config/notification.php` 读取，`.env.example` 未列出） |
+| `WECOM_WEBHOOK_URL` / `WECOM_WEBHOOK_SECRET` / `WECOM_TIMEOUT_SECONDS`；`WECHAT_APP_ID` / `WECHAT_APP_SECRET` / `WECHAT_TEMPLATE_ID` / `WECHAT_API_BASE` / `WECHAT_TOKEN_TTL` / `WECHAT_TIMEOUT_SECONDS`；`NOTIFICATION_SMS_DRIVER` / `NOTIFICATION_SMS_ENDPOINT` / `NOTIFICATION_SMS_API_KEY` / `NOTIFICATION_SMS_SIGN` / `NOTIFICATION_SMS_TIMEOUT_SECONDS` | 空 / 默认（超时 5 秒、`WECHAT_TOKEN_TTL=7000`、`NOTIFICATION_SMS_DRIVER=http`，`config/notification.php`） | 企业微信 webhook、微信服务号模板消息、短信通道配置；未配置时通道降级并按失败阈值告警 |
+| `IMPORT_MAX_BYTES` / `IMPORT_MAX_ROWS` / `IMPORT_TOKEN_TTL_MINUTES` / `IMPORT_PREVIEW_ROWS` | `5242880`（5MB） / `5000` / `15` / `5`（`config/import.php`） | CSV 导入大小/行数上限、预览批次令牌有效期与预览返回行数；XLSX 不支持（仅由 `config/import.php` 读取，`.env.example` 未列出） |
+| `DATA_REQUEST_REQUIRE_APPROVAL` | `false`（`config/data_request.php`） | 数据请求处理是否要求审批证据；为 true 时未附审批证据的完成操作被拒绝（`config/data_request.php` 读取） |
+| `MAINTENANCE_PARTITION_MONTHS_AHEAD` / `MAINTENANCE_STORAGE_WARN_TABLE_MB` / `MAINTENANCE_STORAGE_TOP_TABLES` | `2` / `1024` / `15`（`config/maintenance.php`） | `maintenance:partitions` 预建未来月份分区数、`maintenance:storage-report` 单表体积告警阈值与 Top 表数量（`config/maintenance.php` 读取，`.env.example` 未列出） |
 
 **生产开启签名 / 加解密注意事项**
 
@@ -434,19 +517,28 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 | 命令 | 说明 |
 |------|------|
+| `php artisan automation:scan` | 扫描并执行行业包自动化规则（每 10 分钟调度；事件触发经 `AutomationEngine`） |
+| `php artisan notifications:dispatch` / `notifications:recover-leases` / `notifications:digest` / `notifications:scan-escalations` | 投递通知（每分钟）、回收过期租约、每日 08:30 汇总、升级扫描 |
+| `php artisan retention:scan` | 按 B14 `retention.*` 规则生成 `retention_cleanup` 待办（不物理删除） |
 | `php artisan pack:validate MOLD` | 校验行业包清单与引用文件 |
-| `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.pack_registry` |
+| `php artisan pack:list [--status=published] [--json]` | 列出行业包目录（固定排序，MOLD 置于最后） |
+| `php artisan pack:health --tenant=<id\|code> [--json]` | 检查租户已安装行业包的 schema/表/索引/定义健康状态 |
+| `php scripts/ops/backup.sh` / `backup-verify.sh` / `restore.sh` / `restore-drill.sh` | 加密基线备份与 WAL 归档（PITR）、校验、时间点恢复与恢复演练（`docker/backup` 服务自动调度；见 `.env.example` 与 `docs/ops/backup-restore.md`） |
+| `php artisan maintenance:partitions [--report] [--ensure --months=2] [--archive-before=YYYY-MM --confirm]` | `core.erik_operation_log` 分区报告、幂等建未来分区、安全摘除归档（不 DROP）；每日调度 |
+| `php artisan maintenance:storage-report [--json] [--top=15] [--warn-mb=1024]` | 输出 Top 大表、索引体积与阈值告警；每日调度 |
+| `php artisan migrate --force` | 执行迁移（含旧库 `erik_` 表前缀升级预检与表重命名） |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | 列出内置 LLM Provider 目录、协议与示例模型 |
 | `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | 配置租户 LLM Provider（Key 加密存储、不打印；省略 `--api-key` 保留旧 Key） |
 | `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | 对已配置 Provider 发送最小探测并输出结果 |
 | `php artisan test` | 运行测试套件（与 `composer test` 等价） |
-| `php artisan route:list` | 查看已注册路由（含 `/api/v1` 认证与 `/apidoc`） |
+| `php artisan route:list` | 查看已注册路由（含 `/api/v1` 全部业务接口与 `/apidoc`） |
 | `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
 | `composer validate` | 校验 `composer.json` 与 `composer.lock` 一致性 |
 | `php scripts/obfuscate-release.php [output-dir]` | 生成发布构建目录（默认 `build/obfuscated`）与 `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
 
-> 当前版本 v1.3.0：P1 基础平台收口、P2 核心引擎落地（后端服务层），新增多厂商 LLM 网关与管理端配置；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按开发任务规划继续推进。
+> 当前版本 v1.4.0：在 v1.3.0 基础上落地自动化/通知引擎、管理端配置 API、CSV 导入/数据请求/留存/归档导出、Agent 工具网关与看板 DSL、后台选行业初始化 API 与备份/PITR/分区治理；INIT7 向导、受控切换/升级/回滚、Filament 管理端与 Vue 3 H5 前端及其余行业包按开发任务规划继续推进。
 
 ## 代码注释与质量约定
 
@@ -485,6 +577,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ## 文档
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
+- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）与 `docs/ops/partitioning.md`（日志分区与存储巡检）
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`：首批 7 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）

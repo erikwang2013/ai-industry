@@ -32,6 +32,7 @@ final class MigrationStepExecutor
     ): string {
         $quotedSchema = SqlNaming::quote($schema);
         $context = "migration step ({$type})";
+        $tablePrefix = (string) $db->getTablePrefix();
 
         if ($type === 'add_column') {
             $entityKey = $this->requireEntityKey($step, $tables, $context, $type);
@@ -50,7 +51,7 @@ final class MigrationStepExecutor
             // shortcut: add_column creates the column only; constraints/indexes need their own steps.
             $definition = $this->fieldTypes->columnDefinition($fieldKey, $field);
             $db->statement(
-                'alter table '.$quotedSchema.'.'.SqlNaming::quote($tables[$entityKey]).' add column '.$definition
+                'alter table '.$quotedSchema.'.'.SqlNaming::quote($tablePrefix.$tables[$entityKey]).' add column '.$definition
             );
             $columns[$entityKey][$fieldKey] = true;
 
@@ -79,7 +80,7 @@ final class MigrationStepExecutor
             }
 
             $db->statement(
-                'create index '.SqlNaming::quote($name).' on '.$quotedSchema.'.'.SqlNaming::quote($table)
+                'create index '.SqlNaming::quote($name).' on '.$quotedSchema.'.'.SqlNaming::quote($tablePrefix.$table)
                 .' ('.implode(', ', $quotedColumns).')'
             );
 
@@ -96,7 +97,7 @@ final class MigrationStepExecutor
 
             $nullable = ($step['nullable'] ?? false) === true;
             $db->statement(
-                'alter table '.$quotedSchema.'.'.SqlNaming::quote($tables[$entityKey])
+                'alter table '.$quotedSchema.'.'.SqlNaming::quote($tablePrefix.$tables[$entityKey])
                 .' alter column '.SqlNaming::quote($fieldKey).' '.($nullable ? 'drop not null' : 'set not null')
             );
 

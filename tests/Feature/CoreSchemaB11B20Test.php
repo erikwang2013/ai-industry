@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -221,24 +222,22 @@ class CoreSchemaB11B20Test extends TestCase
 
     public function test_all_b11_b20_and_engine_tables_live_in_the_core_schema(): void
     {
-        $tables = DB::table('pg_catalog.pg_tables')
-            ->where('schemaname', 'core')
-            ->pluck('tablename')
-            ->all();
+        $rows = DB::select("select tablename from pg_catalog.pg_tables where schemaname = 'core'");
+        $tables = array_map(static fn (object $row): string => (string) $row->tablename, $rows);
 
         foreach (array_keys(self::COLUMNS) as $table) {
-            $this->assertContains($table, $tables, "Table [{$table}] should live in the core schema.");
+            $physical = SqlNaming::physicalTable($table);
+            $this->assertContains($physical, $tables, "Table [{$physical}] should live in the core schema.");
         }
     }
 
     public function test_columns_match_the_design_doc(): void
     {
         foreach (self::COLUMNS as $table => $expected) {
-            $rows = DB::table('information_schema.columns')
-                ->where('table_schema', 'core')
-                ->where('table_name', $table)
-                ->orderBy('ordinal_position')
-                ->get();
+            $rows = DB::select(
+                'select * from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+                ['core', SqlNaming::physicalTable($table)]
+            );
 
             $actual = [];
 
@@ -257,13 +256,22 @@ class CoreSchemaB11B20Test extends TestCase
 
     public function test_column_defaults_match_the_design_doc(): void
     {
-        $defaults = DB::table('information_schema.columns')
-            ->where('table_schema', 'core')
-            ->whereIn('table_name', array_keys(self::COLUMNS))
-            ->whereNotNull('column_default')
-            ->get(['table_name', 'column_name', 'column_default'])
-            ->mapWithKeys(fn ($row) => ["{$row->table_name}.{$row->column_name}" => $row->column_default])
-            ->all();
+        $physicalTables = array_map(
+            static fn (string $table): string => SqlNaming::physicalTable($table),
+            array_keys(self::COLUMNS)
+        );
+        $placeholders = implode(', ', array_fill(0, count($physicalTables), '?'));
+        $rows = DB::select(
+            "select table_name, column_name, column_default
+             from information_schema.columns
+             where table_schema = 'core' and table_name in ({$placeholders}) and column_default is not null",
+            $physicalTables
+        );
+        $defaults = [];
+
+        foreach ($rows as $row) {
+            $defaults[$this->logicalName((string) $row->table_name).'.'.$row->column_name] = $row->column_default;
+        }
 
         $expected = [
             'approval_record.step_no' => '1',
@@ -322,20 +330,29 @@ class CoreSchemaB11B20Test extends TestCase
         SQL);
 
         foreach ($rows as $row) {
-            if (array_key_exists($row->table_name, self::COLUMNS)) {
-                $primaryKeys[$row->table_name][] = $row->column_name;
+            $logical = $this->logicalName((string) $row->table_name);
+
+            if (array_key_exists($logical, self::COLUMNS)) {
+                $primaryKeys[$logical][] = $row->column_name;
             }
         }
 
         foreach (array_keys(self::COLUMNS) as $table) {
-            $this->assertSame(['id'], $primaryKeys[$table] ?? [], "Primary key mismatch for [{$table}].");
+            $expected = $table === 'operation_log' ? ['id', 'created_at'] : ['id'];
+            $this->assertSame($expected, $primaryKeys[$table] ?? [], "Primary key mismatch for [{$table}].");
         }
 
-        $identity = DB::table('information_schema.columns')
-            ->where('table_schema', 'core')
-            ->where('column_name', 'id')
-            ->whereIn('table_name', array_keys(self::COLUMNS))
-            ->get(['table_name', 'data_type', 'is_identity', 'identity_generation']);
+        $identityTables = array_map(
+            static fn (string $table): string => SqlNaming::physicalTable($table),
+            array_keys(self::COLUMNS)
+        );
+        $placeholders = implode(', ', array_fill(0, count($identityTables), '?'));
+        $identity = DB::select(
+            "select table_name, data_type, is_identity, identity_generation
+             from information_schema.columns
+             where table_schema = 'core' and column_name = 'id' and table_name in ({$placeholders})",
+            $identityTables
+        );
 
         $this->assertCount(count(self::COLUMNS), $identity);
 
@@ -348,10 +365,12 @@ class CoreSchemaB11B20Test extends TestCase
 
     public function test_named_indexes_exist(): void
     {
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->pluck('indexdef', 'indexname')
-            ->all();
+        $rows = DB::select("select indexname, indexdef from pg_catalog.pg_indexes where schemaname = 'core'");
+        $indexes = [];
+
+        foreach ($rows as $row) {
+            $indexes[(string) $row->indexname] = (string) $row->indexdef;
+        }
 
         $expected = [
             'idx_approval_biz' => ['approval_record', 'tenant_id, business_type, business_id'],
@@ -369,10 +388,11 @@ class CoreSchemaB11B20Test extends TestCase
         ];
 
         foreach ($expected as $name => [$table, $columns]) {
+            $physical = SqlNaming::physicalTable($table);
             $this->assertArrayHasKey($name, $indexes, "Index [{$name}] is missing.");
             $this->assertStringContainsString(
-                "ON core.{$table} USING btree ({$columns})",
-                $indexes[$name],
+                "ON core.{$physical} USING btree ({$columns})",
+                str_replace(' ON ONLY ', ' ON ', $indexes[$name]),
                 "Index [{$name}] does not target the expected table/columns."
             );
         }
@@ -380,10 +400,8 @@ class CoreSchemaB11B20Test extends TestCase
 
     public function test_unique_constraints_exist(): void
     {
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->pluck('indexdef')
-            ->all();
+        $rows = DB::select("select indexdef from pg_catalog.pg_indexes where schemaname = 'core'");
+        $indexes = array_map(static fn (object $row): string => (string) $row->indexdef, $rows);
 
         $expected = [
             ['partner_master', 'tenant_id, code'],
@@ -394,11 +412,12 @@ class CoreSchemaB11B20Test extends TestCase
         ];
 
         foreach ($expected as [$table, $columns]) {
+            $physical = SqlNaming::physicalTable($table);
             $found = false;
 
             foreach ($indexes as $definition) {
                 if (str_starts_with($definition, 'CREATE UNIQUE INDEX')
-                    && str_contains($definition, "ON core.{$table} USING btree ({$columns})")) {
+                    && str_contains($definition, "ON core.{$physical} USING btree ({$columns})")) {
                     $found = true;
                     break;
                 }
@@ -410,34 +429,43 @@ class CoreSchemaB11B20Test extends TestCase
 
     public function test_expression_unique_indexes_exist(): void
     {
-        $definitions = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->pluck('indexdef', 'indexname')
-            ->all();
+        $rows = DB::select("select indexname, indexdef from pg_catalog.pg_indexes where schemaname = 'core'");
+        $definitions = [];
+
+        foreach ($rows as $row) {
+            $definitions[(string) $row->indexname] = (string) $row->indexdef;
+        }
 
         $this->assertArrayHasKey('uq_sys_config_key', $definitions);
         $this->assertStringStartsWith(
-            "CREATE UNIQUE INDEX uq_sys_config_key ON core.sys_config USING btree (tenant_id, scope, COALESCE(pack_id, ''::character varying), config_key)",
+            'CREATE UNIQUE INDEX uq_sys_config_key ON core.'.SqlNaming::physicalTable('sys_config')." USING btree (tenant_id, scope, COALESCE(pack_id, ''::character varying), config_key)",
             $definitions['uq_sys_config_key']
         );
 
         $this->assertArrayHasKey('uq_work_calendar_slot', $definitions);
         $this->assertStringStartsWith(
-            'CREATE UNIQUE INDEX uq_work_calendar_slot ON core.work_calendar USING btree (tenant_id, date, shift_code, COALESCE(dept_id, (0)::bigint), COALESCE(equipment_id, (0)::bigint))',
+            'CREATE UNIQUE INDEX uq_work_calendar_slot ON core.'.SqlNaming::physicalTable('work_calendar').' USING btree (tenant_id, date, shift_code, COALESCE(dept_id, (0)::bigint), COALESCE(equipment_id, (0)::bigint))',
             $definitions['uq_work_calendar_slot']
         );
     }
 
     public function test_operation_log_append_only_triggers_exist(): void
     {
-        $triggers = DB::table('pg_trigger')
-            ->where('tgrelid', DB::raw("'core.operation_log'::regclass"))
-            ->whereRaw('not tgisinternal')
-            ->pluck('tgname')
-            ->all();
+        $rows = DB::select(
+            'select tgname from pg_catalog.pg_trigger where tgrelid = ?::regclass and not tgisinternal',
+            ['core.'.SqlNaming::physicalTable('operation_log')]
+        );
+        $triggers = array_map(static fn (object $row): string => (string) $row->tgname, $rows);
 
         sort($triggers);
 
         $this->assertSame(['trg_operation_log_append_only', 'trg_operation_log_no_truncate'], $triggers);
+    }
+
+    private function logicalName(string $physical): string
+    {
+        $prefix = SqlNaming::tablePrefix();
+
+        return str_starts_with($physical, $prefix) ? substr($physical, strlen($prefix)) : $physical;
     }
 }

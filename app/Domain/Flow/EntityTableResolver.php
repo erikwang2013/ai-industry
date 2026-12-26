@@ -2,6 +2,7 @@
 
 namespace App\Domain\Flow;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\EntityRegistry;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\PackRegistry;
@@ -102,13 +103,11 @@ final class EntityTableResolver
      */
     private function tableColumns(string $schema, string $table): array
     {
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', $table)
-            ->orderBy('ordinal_position')
-            ->pluck('column_name')
-            ->all();
+        $columns = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+            [$schema, SqlNaming::physicalTable($table)]
+        );
 
-        return array_values(array_map(static fn (mixed $column): string => (string) $column, $columns));
+        return array_values(array_map(static fn (object $row): string => (string) $row->column_name, $columns));
     }
 }

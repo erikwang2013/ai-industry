@@ -40,7 +40,7 @@ class OperationLog extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.operation_log';
+    protected $table = 'operation_log';
 
     /**
      * @return array<string, string>

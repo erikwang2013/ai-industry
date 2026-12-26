@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 ])]
 class SysTenant extends Model
 {
-    protected $table = 'core.sys_tenant';
+    protected $table = 'sys_tenant';
 
     /**
      * @return array<string, string>

@@ -1,28 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 950" width="980" height="950" role="img" aria-labelledby="dtitle ddesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1120" width="980" height="1120" role="img" aria-labelledby="dtitle ddesc">
   <title id="dtitle">生命周期</title>
-  <desc id="ddesc">行业包/租户绑定生命周期、业务记录生命周期、LLM 配置生命周期（配置→加密存储→测试→对话→审计）与 P0-P6 交付阶段带。</desc>
+  <desc id="ddesc">行业包/租户绑定生命周期（含 INIT1-6/8/9 初始化 API）、业务记录生命周期、LLM 配置生命周期、运维治理生命周期（备份/PITR、恢复演练、分区、erik_ 前缀旧库升级）与 P0-P6 交付阶段带。</desc>
   <defs>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
   </defs>
-  <rect width="980" height="950" fill="#FFF9EC"/>
-  <rect width="980" height="950" fill="url(#dots)"/>
+  <rect width="980" height="1120" fill="#FFF9EC"/>
+  <rect width="980" height="1120" fill="url(#dots)"/>
   <rect x="0" y="0" width="980" height="74" rx="0" fill="#FFF3D6"/>
   <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
   <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
   <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">生命周期</text>
-  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">行业包 / 租户绑定 · 业务记录写路径 · LLM 配置生命周期 · 交付阶段 P0→P6</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">行业包 / 租户绑定 · 业务记录写路径 · LLM 配置生命周期 · 运维治理 · 交付阶段 P0→P6</text>
   <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">实线：已实现　虚线：规划</text>
   <rect x="28" y="92" width="924" height="276" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
   <rect x="44" y="102" width="110" height="24" rx="12" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="99.0" y="119" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">行业包 / 租户</text>
   <text x="170" y="119" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">行业包 / 租户绑定生命周期</text>
-  <rect x="44" y="138" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="44" y="138" width="6" height="84" rx="3" fill="#F0A81E"/>
+  <rect x="44" y="138" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="138" width="6" height="84" rx="3" fill="#2E8FA8"/>
   <text x="58" y="158" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">provisioning</text>
-  <text x="58" y="177" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">租户创建 · 待选行业包</text>
-  <text x="58" y="193" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">后台选行业向导（INIT1-9）</text>
-  <text x="58" y="211" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">P4 规划</text>
+  <text x="58" y="177" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">租户创建 · 待选行业包 · 后台初始化</text>
+  <text x="58" y="193" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">INIT1-6/8/9 API · pack:list/health</text>
+  <text x="58" y="211" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">API 已落地 · INIT7 向导待办</text>
   <rect x="268" y="138" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
   <rect x="268" y="138" width="6" height="84" rx="3" fill="#FFC12B"/>
   <text x="282" y="158" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">preview</text>
@@ -52,19 +52,19 @@
   <text x="730" y="278" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">frozen</text>
   <text x="730" y="297" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">只读；写操作返回 423</text>
   <text x="730" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">升级 / 受控切换前置状态</text>
-  <text x="730" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">P4 规划 · 冻结写 423 已实现</text>
+  <text x="730" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">冻结写 423 已实现 · 切换/回滚待办</text>
   <rect x="492" y="258" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
   <rect x="492" y="258" width="6" height="84" rx="3" fill="#2E8FA8"/>
   <text x="506" y="278" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">archived</text>
   <text x="506" y="297" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">archive_&lt;tenant&gt;_&lt;ts&gt;</text>
-  <text x="506" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">只读（archive_reader）</text>
-  <text x="506" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#2E8FA8" text-anchor="start">已实现 · SchemaManager 归档只读</text>
-  <rect x="268" y="258" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="268" y="258" width="6" height="84" rx="3" fill="#F0A81E"/>
+  <text x="506" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">只读 · 归档导出（脱敏/校验和）</text>
+  <text x="506" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#2E8FA8" text-anchor="start">已实现 · SchemaManager · 归档导出</text>
+  <rect x="268" y="258" width="196" height="84" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="268" y="258" width="6" height="84" rx="3" fill="#2E8FA8"/>
   <text x="282" y="278" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">retention cleanup</text>
-  <text x="282" y="297" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">留存期满 · 审批清理</text>
-  <text x="282" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">删除证明（B16）</text>
-  <text x="282" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">P4 规划</text>
+  <text x="282" y="297" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">留存期满 · retention:scan 扫描</text>
+  <text x="282" y="313" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">生成清理待办 · 不物理删</text>
+  <text x="282" y="331" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">已实现 · retention:scan（不物理删）</text>
   <line x1="814.0" y1="222.0" x2="814.0" y2="250.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
   <polygon points="814.0,258.0 809.5,250.0 818.5,250.0" fill="#1F6F86"/>
   <line x1="716.0" y1="300.0" x2="696.0" y2="300.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
@@ -80,7 +80,7 @@
   <text x="58" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">create</text>
   <text x="58" y="469" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">校验 + 权限（RBAC/FieldMasker）</text>
   <text x="58" y="485" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">version = 1</text>
-  <text x="58" y="501" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">B12 审计 · 领域事件</text>
+  <text x="58" y="501" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">B12 审计 · 领域事件/自动化触发</text>
   <text x="58" y="517" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">B18 幂等键（Idempotency-Key）</text>
   <text x="58" y="543" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#2E8FA8" text-anchor="start">已实现 · RecordService</text>
   <rect x="268" y="430" width="196" height="124" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
@@ -98,20 +98,20 @@
   <text x="506" y="485" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">B12 审计 · B18 幂等键</text>
   <text x="506" y="501" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">记录仍可审计查询</text>
   <text x="506" y="543" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#2E8FA8" text-anchor="start">已实现 · RecordService</text>
-  <rect x="716" y="430" width="196" height="124" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="716" y="430" width="6" height="124" rx="3" fill="#F0A81E"/>
+  <rect x="716" y="430" width="196" height="124" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="716" y="430" width="6" height="124" rx="3" fill="#2E8FA8"/>
   <text x="730" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">归档 / 只读</text>
   <text x="730" y="469" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">冻结或归档后只读</text>
   <text x="730" y="485" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">archive_reader 角色只读查询</text>
-  <text x="730" y="501" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">留存期满清理（P4 规划）</text>
-  <text x="730" y="543" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">SchemaManager 已支持归档只读</text>
+  <text x="730" y="501" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" font-weight="500" fill="#6B5A45" text-anchor="start">留存扫描生成待办（不物理删）</text>
+  <text x="730" y="543" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="700" fill="#F0A81E" text-anchor="start">SchemaManager · ArchiveExport 已支持</text>
   <line x1="240.0" y1="492.0" x2="260.0" y2="492.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
   <polygon points="268.0,492.0 260.0,496.5 260.0,487.5" fill="#1F6F86"/>
   <line x1="464.0" y1="492.0" x2="484.0" y2="492.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
   <polygon points="492.0,492.0 484.0,496.5 484.0,487.5" fill="#1F6F86"/>
   <line x1="688.0" y1="492.0" x2="708.0" y2="492.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
   <polygon points="716.0,492.0 708.0,496.5 708.0,487.5" fill="#1F6F86"/>
-  <text x="48" y="584" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">贯穿：B12 审计仅追加（写操作 + 拒绝）· B18 幂等键重放首次结果 · 领域事件随事务提交 · 乐观锁防并发覆盖</text>
+  <text x="48" y="584" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">贯穿：B12 仅追加（写+拒绝）· B18 幂等重放 · 领域事件随事务提交 · 乐观锁防覆盖 · 工具网关/自动化经 RecordService 写入</text>
   <rect x="28" y="624" width="924" height="132" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
   <rect x="44" y="634" width="110" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
   <text x="99.0" y="651" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">LLM 配置</text>
@@ -155,6 +155,36 @@
   <text x="778" y="700" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">B12 config.set / llm.chat</text>
   <text x="778" y="715" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">脱敏 [REDACTED] · 无明文</text>
   <text x="778" y="732" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="700" fill="#2E8FA8" text-anchor="start">已实现 · ConfigService</text>
+  <rect x="28" y="772" width="924" height="150" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
+  <rect x="44" y="782" width="110" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="99.0" y="799" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">运维治理</text>
+  <text x="170" y="799" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">运维治理生命周期（v1.4.0 已落地）</text>
+  <text x="932" y="799" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="end">详见 docs/ops/backup-restore.md 与 partitioning.md</text>
+  <rect x="44" y="812" width="216" height="86" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="812" width="6" height="86" rx="3" fill="#2E8FA8"/>
+  <text x="58" y="832" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">备份 / PITR</text>
+  <text x="58" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">docker/backup · WAL 归档</text>
+  <text x="58" y="866" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">scripts/ops: backup / verify</text>
+  <text x="58" y="884" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="700" fill="#2E8FA8" text-anchor="start">已落地 · 基础备份与 PITR</text>
+  <rect x="270" y="812" width="216" height="86" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="270" y="812" width="6" height="86" rx="3" fill="#FFC12B"/>
+  <text x="284" y="832" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">恢复 / 演练</text>
+  <text x="284" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">restore.sh · restore-drill.sh</text>
+  <text x="284" y="866" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">恢复演练测试 5 项 / 209 断言</text>
+  <text x="284" y="884" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="700" fill="#2E8FA8" text-anchor="start">已落地 · 本地 PostgreSQL 通过</text>
+  <rect x="496" y="812" width="216" height="86" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="496" y="812" width="6" height="86" rx="3" fill="#2E8FA8"/>
+  <text x="510" y="832" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">分区与存储报告</text>
+  <text x="510" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">operation_log 月 RANGE 分区</text>
+  <text x="510" y="866" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">归档后安全摘除 · 不 DROP</text>
+  <text x="510" y="884" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="700" fill="#2E8FA8" text-anchor="start">已落地 · 每日调度巡检</text>
+  <rect x="722" y="812" width="216" height="86" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="722" y="812" width="6" height="86" rx="3" fill="#FFC12B"/>
+  <text x="736" y="832" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">erik_ 前缀 / 旧库升级</text>
+  <text x="736" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">物理表统一 erik_ 前缀</text>
+  <text x="736" y="866" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.2" font-weight="500" fill="#6B5A45" text-anchor="start">migrate --force 预检查+重命名</text>
+  <text x="736" y="884" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="700" fill="#2E8FA8" text-anchor="start">已落地 · 旧库平滑升级</text>
+  <g transform="translate(0,166)">
   <rect x="28" y="772" width="924" height="124" rx="14" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
   <text x="48" y="796" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="800" fill="#2E2114" text-anchor="start">交付阶段 P0 → P6</text>
   <text x="932" y="796" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="end">实线 = 已收口 / 已落地　虚线 = 推进中 / 规划</text>
@@ -166,18 +196,21 @@
   <text x="185" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">基础平台已收口</text>
   <rect x="304" y="812" width="112" height="54" rx="10" fill="#FFC12B" stroke="#3A2A1A" stroke-width="1.8"/>
   <text x="315" y="829" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">P2</text>
-  <text x="315" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">核心引擎已落地</text>
+  <text x="315" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">核心/自动化/通知</text>
   <rect x="434" y="812" width="112" height="54" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
   <text x="445" y="829" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">P3</text>
-  <text x="445" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">Agent / 看板 / 问答</text>
+  <text x="445" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">工具网关/看板已落地</text>
+  <text x="445" y="862" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="600" fill="#6B5A45" text-anchor="start">Agent/Q&amp;A 待办</text>
   <rect x="564" y="812" width="112" height="54" rx="10" fill="#FFFDF7" stroke="#F0A81E" stroke-width="2.2" stroke-dasharray="8 6"/>
   <text x="575" y="829" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">P4</text>
-  <text x="575" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">选行业/切换/覆盖层</text>
+  <text x="575" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">初始化 API 已落地</text>
+  <text x="575" y="862" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.5" font-weight="600" fill="#6B5A45" text-anchor="start">切换/覆盖层待办</text>
   <rect x="694" y="812" width="112" height="54" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
   <text x="705" y="829" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">P5</text>
   <text x="705" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">其余 6 个行业包</text>
   <rect x="824" y="812" width="112" height="54" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
   <text x="835" y="829" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">P6</text>
   <text x="835" y="850" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="600" fill="#6B5A45" text-anchor="start">联调 / 试运行 / 验收</text>
-  <text x="952" y="938" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
+  </g>
+  <text x="952" y="1104" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
 </svg>

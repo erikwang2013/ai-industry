@@ -19,26 +19,28 @@ class DatabaseConnectionTest extends TestCase
         );
 
         $tables = [
-            'migrations',
-            'users',
-            'sessions',
-            'cache',
-            'cache_locks',
-            'jobs',
-            'job_batches',
-            'failed_jobs',
-            'personal_access_tokens',
+            'erik_migrations',
+            'erik_users',
+            'erik_sessions',
+            'erik_cache',
+            'erik_cache_locks',
+            'erik_jobs',
+            'erik_job_batches',
+            'erik_failed_jobs',
+            'erik_password_reset_tokens',
+            'erik_personal_access_tokens',
         ];
 
         foreach ($tables as $table) {
-            $this->assertSame(
-                'core',
-                DB::table('pg_catalog.pg_tables')->where('tablename', $table)->value('schemaname'),
-                "Table [{$table}] should live in the core schema."
+            $row = DB::selectOne(
+                'select schemaname from pg_catalog.pg_tables where schemaname = ? and tablename = ?',
+                ['core', $table]
             );
+            $this->assertNotNull($row, "Table [{$table}] should live in the core schema.");
         }
 
-        $this->assertSame(0, DB::table('pg_catalog.pg_tables')->where('schemaname', 'public')->count());
+        $publicCount = DB::selectOne("select count(*) as count from pg_catalog.pg_tables where schemaname = 'public'");
+        $this->assertSame(0, (int) $publicCount->count);
     }
 
     public function test_database_check_query_runs(): void

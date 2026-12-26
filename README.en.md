@@ -15,21 +15,21 @@ It adopts a **common core + industry packs** architecture:
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
 - **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
-- **Status (v1.3.0, 2026-12-26)**: P1 foundation closed out and P2 core engines landed (backend service layer); v1.3.0 adds a multi-provider LLM gateway and admin configuration (21 providers, OpenAI-compatible / Anthropic / Gemini protocols, admin API and CLI, encrypted API key storage and redacted audit). Delivered: auth and account security (Sanctum tokens, password policy and history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL generation and declarative migrations, PackInstaller preview/install/activate (advisory lock, B18 idempotency, transactional compensation), B14 config and B19 dictionaries, dynamic forms, state machine Guard DSL, RecordService unified writes, approval framework, work calendar, attachment service, multi-provider LLM gateway and admin configuration, API hardening (rate limits, HMAC signature replay guard, payload encryption, tenant freeze/terminate gates) and SafeCache; integrated erikwang2013/security-php, encryptable (sensitive-field encryption), encryption and apidoc-php (`/apidoc` API docs); code-layer AES-256-GCM encrypted copyright watermark (`App\Support\Copyright`) and release obfuscation build script (`scripts/obfuscate-release.php`). Automation/notification engines, HTTP API controllers beyond auth, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.
+- **Status (v1.4.0, 2026-12-26)**: P1 foundation closed out, and P2/P3/P4 backend capabilities landed in one batch; v1.4.0 adds the automation engine, notification engine and message center, admin configuration APIs (B14/B19/B17/B15), CSV import / data requests / retention scan / archive export, Agent tool gateway (9 tools) and safe dashboard query DSL, admin industry onboarding INIT1-6/8/9 APIs, backup/PITR/restore drill, operation-log partitioning and storage report, plus the unified `erik_` database table prefix and legacy upgrade migration. Previously delivered: auth and account security (Sanctum, password policy/history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL/install/activate (advisory lock, B18 idempotency, compensation rollback), dynamic forms, state machine Guard DSL, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway (21 providers, three protocols, admin API/CLI, encrypted keys and redacted audit), API hardening, SafeCache, and platform security/copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`). In progress: remaining P2-PACK-MOLD-02 extensions, controlled switch/upgrade/override (INIT7 initial import, pack:upgrade/switch/rollback), Filament admin, Vue 3 H5/PWA, the other six packs and P6 acceptance.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Architecture
 
-<img src="docs/diagrams/en/architecture.svg" alt="AI Industry architecture diagram: clients, HTTPS/Nginx, Laravel 13 middleware chain, domain services, LLM gateway and external model APIs, PostgreSQL 16 and security components" width="980">
+<img src="docs/diagrams/en/architecture.svg" alt="AI Industry architecture diagram: clients, HTTPS/Nginx, Laravel 13 middleware chain, delivered domain services (automation, notifications, tool gateway, dashboards, import/data governance, onboarding APIs), LLM gateway, PostgreSQL 16 and object storage, queue/scheduler and ops governance (backup/PITR, partitioning, erik_ prefix)" width="980">
 
 - **Clients and entry**: PC admin Filament (Livewire/Blade + Widgets + ECharts) and mobile H5/PWA (Vue 3 + TypeScript + Vite) are planned (dashed in the diagram) and enter Laravel 13 (php-fpm) through HTTPS / Nginx (TLS termination, reverse proxy); API clients (H5, third-party services, integrations) use `/api/v1`.
 - **API v1 middleware chain**: RequestId → security-php → AuditContext / DenialAudit → `throttle:api` → `api-signature` (optional) → `api-encrypt` (optional) → `auth:sanctum` → `tenant` → RBAC / FieldMasker → Controller V1 → Service layer; see [Request lifecycle](#request-lifecycle).
 - **Modular monolith**: one repository, layered into common core / industry pack definitions / business API / Filament admin / mobile H5 / automation / Agent / notifications; no service decomposition.
-- **Domain services**: single write entry, single transaction boundary, append-only B12 audit; delivered: Auth V1/RBAC, Pack engine (DDL/migration/install-activate), Config B14/Dictionary B19, Form, Flow/Guard DSL, RecordService (B18 idempotency/optimistic lock/events), Approval, Calendar, Attachment, Audit B12, SafeCache, LLM gateway (`App\Domain\Llm`: ProviderCatalog / LlmManager / LlmConfigService).
+- **Domain services**: single write entry, single transaction boundary, append-only B12 audit; delivered: Auth V1/RBAC, Pack engine (DDL/migration/install-activate/health/catalog), Automation (engine/scanner/action executor/idempotency/audit), Notification (service/templates/preferences/recipients/channel adapters/SendNotificationJob/escalation/health), Config B14/B19/B17/B15 APIs, Form/Import/DataRequest/Retention/ArchiveExport, Query safe DSL, Dashboard query service, Agent tool gateway (9 tools), Calendar, Attachment, SafeCache and LLM gateway (`App\Domain\Llm`).
 - **LLM gateway**: `ProviderCatalog` ships 21 providers (6 international / 13 domestic / 2 local and custom) behind three protocol adapters (OpenAI-compatible / Anthropic / Gemini) with unified `LlmManager::chat()` / `test()`; tenant config `llm.default_provider` / `llm.providers` lives in B14, `api_key` is stored as `enc:v1:` AES-256-GCM ciphertext; admin endpoints `/api/v1/admin/llm/*` and chat `/api/v1/llm/chat` call external model APIs through the Laravel HTTP client outside database transactions. See [LLM Providers and Administration](#llm-providers-and-administration).
 - **Multi-tenancy and industry isolation**: the `core` schema holds generic tables B1-B20 and industry pack metadata; each tenant's `tenant_<id>` schema holds business tables for the current industry pack; switched/upgraded schemas are archived as read-only `archive_<tenant_id>_<timestamp>` schemas.
-- **Storage and async**: PostgreSQL 16 (business + B12 + B18 + domain events committed in one transaction); form attachments (≤20MB) go to a local mounted volume, design files and large files go to [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible, signed download URLs, traceable versions); Queue Worker / Laravel Schedule are planned (dashed in the diagram) for scheduled scans, notifications, Agents and pack install/migration.
-- **Deployment**: Docker Compose (nginx + php-fpm + queue worker + postgres + oss/MinIO), starting from a single 4C8G / 100GB host; HTTPS is mandatory (H5 camera scanning requires a secure context).
+- **Storage and async**: PostgreSQL 16 (business + B12 + B18 + domain events committed in one transaction; core and tenant tables uniformly use the `erik_` prefix; `core.erik_operation_log` is monthly RANGE-partitioned by `created_at`); form attachments (≤20MB) go to a local mounted volume, design files and large files go to [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible, signed download URLs, traceable versions); Queue Worker / Laravel Schedule run scheduled scans, notification delivery and retries, retention scans, partition maintenance and storage reports; the `docker/backup` service handles continuous WAL archiving, encrypted base backups, verification and restore drills (PITR).
+- **Deployment**: Docker Compose (nginx + php-fpm + queue worker + scheduler + backup + postgres + oss/MinIO), starting from a single 4C8G / 100GB host; HTTPS is mandatory (H5 camera scanning requires a secure context); see `docs/ops/backup-restore.md` and `docs/ops/partitioning.md` for backup/PITR, partitioning and storage inspection.
 - **Runtime and consistency**: database locks for task locks, no Redis; every write command has a single PostgreSQL transaction boundary (business tables + B12 audit + B9 outbox + B18 idempotency record + queue jobs committed together), with no external network calls inside transactions; write APIs support `Idempotency-Key` replay, queues and outbox use lease claims and expired-lease reclaim, external side effects are at-least-once, and long-running flows roll back per a compensation list.
 - **Security and platform components**: erikwang2013/security-php (WAF and security headers), encryptable (sensitive-field encryption), encryption (used by `App\Support\Copyright` and LLM API key encryption), apidoc-php (`/apidoc`); `App\Support\Copyright` stores the encrypted copyright watermark via AES-256-GCM in code (not comments), LLM `api_key` is stored as `enc:v1:` ciphertext with masked read-back only, and `scripts/obfuscate-release.php` performs the release build obfuscation.
 
@@ -52,15 +52,15 @@ It adopts a **common core + industry packs** architecture:
 
 ## Feature Design
 
-<img src="docs/diagrams/en/features.svg" alt="AI Industry feature design diagram: delivered backend capabilities (including LLM gateway and admin configuration) and in-progress/planned capabilities grouped by domain" width="980">
+<img src="docs/diagrams/en/features.svg" alt="AI Industry feature design diagram: foundational backend capabilities, newly delivered v1.4.0 capabilities (automation, notifications, admin config APIs, import and data governance, tool gateway and dashboards, onboarding, backup/PITR, partitioning and erik_ prefix) and remaining P2-P6 roadmap" width="980">
 
-**Delivered (backend services, 15 items)**: auth and account security; RBAC / data scope / field masking / Gate; industry pack engine; B14 config / B19 dictionaries; dynamic forms; state machine / Guard DSL; RecordService unified write entry; approvals; work calendar; attachment service; LLM gateway and multi-provider access; admin configuration (URL / key / model / test / chat); API hardening; SafeCache; platform security and copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`).
+**Delivered (backend services)**: auth and account security; RBAC / data scope / field masking / Gate; industry pack engine (including `pack:list` / `pack:health` with MOLD ordered last); admin industry onboarding APIs (INIT1-6/8/9: tenant creation, preview, install, parameters, activation, operation progress and bootstrap report); admin configuration APIs (B14 config, B19 dictionary items, B17 partners, B15 work calendar); dynamic forms; state machine / Guard DSL; RecordService unified write entry; approvals; attachment service; LLM gateway and multi-provider access; automation engine (event triggers + `automation:scan` schedule + action allowlist + B18 idempotency/recursion guard/failure alerts); notification engine and message center (templates/preferences/recipients, channel adapters and fallback, lease/retry, `notifications:*` commands, escalation scan); CSV import (dry-run preview + HMAC batch token + single-transaction commit/idempotency/rollback); B16 data requests and retention scan (`retention:scan` creates cleanup todos without physical deletion); archive export package (zip/JSON, NDJSON, masking, checksum, audit); Agent tool gateway (9 controlled tools, field masking and DataScope, structured errors) and safe query DSL/dashboard APIs (`/api/v1/dashboards`, 60s SafeCache, B20 override merge); API hardening; SafeCache; backup/PITR/restore drill scripts and `docker/backup`; monthly partitioning of `core.erik_operation_log` and `maintenance:*` commands; `erik_` table prefix and legacy upgrade migration; platform security and copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`).
 
-**In progress / planned (7 items)**: automation engine; notification engine / message center; business HTTP API controller layer (`/api/v1` resource endpoints beyond auth); Filament + Vue 3 H5; upgrade / switch / override layers (P4); remaining six industry packs (P5); Agents / dashboards / Q&A (P3, with the LLM provider gateway already delivered).
+**In progress / planned (7 items)**: INIT7 initial import wizard (CSV import API provided) and controlled switch/upgrade/rollback (INIT7/SW1-SW10, `pack:upgrade/switch/rollback`); Filament admin (PC UI); Vue 3 H5/PWA message center and business forms; Agent runtime and AI Q&A UI (LLM gateway, tool gateway and dashboard query service delivered); remaining MOLD extensions (P2-PACK-MOLD-02) and the other six packs (P5); tenant override B20 write flow (B20 read merge is used by dashboards); P6 trial run and security acceptance.
 
 ## Request Lifecycle
 
-<img src="docs/diagrams/en/request-lifecycle.svg" alt="AI Industry request lifecycle diagram: middleware order, LLM business/admin branches, error paths and single transaction boundary from client to unified response envelope" width="980">
+<img src="docs/diagrams/en/request-lifecycle.svg" alt="AI Industry request lifecycle diagram: middleware order, LLM branch, v1.4.0 domain/async branches (automation, notifications, import, data requests, tool gateway/dashboards, admin config/onboarding, archive, ops governance), error paths and single transaction boundary from client to unified response envelope" width="980">
 
 ### Middleware order
 
@@ -68,8 +68,8 @@ It adopts a **common core + industry packs** architecture:
 2. **Global append**: `AuditContextMiddleware` (audit context: IP / terminal / source) → `DenialAuditMiddleware` (records 401/403/423 denials into B12 audit).
 3. **`/api/v1` route group** (`routes/api.php`): `throttle:api` → `api-signature` → `api-encrypt`, with `auth:sanctum` → `AuditIdentityMiddleware` → binding and authorization (`SubstituteBindings` → `Authorize`) sorted by priority. Priority is defined in `bootstrap/app.php`: throttling before signature, signature before payload crypto, authentication after crypto, and `AuditIdentityMiddleware` right after authentication.
 4. **Login route**: `POST /api/v1/auth/login` adds `throttle:login` and `throttle:login-ip`; it has neither `auth:sanctum` nor `tenant` (the login request resolves the tenant by `tenant_code`).
-5. **Authenticated routes**: `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me` and `PUT /api/v1/me/password` carry `auth:sanctum` + `tenant`; LLM routes share `auth:sanctum` + `tenant`: `GET /api/v1/admin/llm/providers`, `GET/PUT /api/v1/admin/llm/config`, `POST /api/v1/admin/llm/test` (`admin:config:read` / `admin:config:llm`) and `POST /api/v1/llm/chat` (`ai.ask`), with external LLM API calls made outside transactions; `tenant` resolves the active binding (`tenant_<id>` / `pack_id` / `pack_version`), returning 403 `TENANT_TERMINATED` for terminated tenants, 403 `TENANT_NOT_FOUND` when missing, and 423 `TENANT_FROZEN` for write methods (POST/PUT/PATCH/DELETE, with `/api/v1/auth/*` exempted) on frozen tenants.
-6. **Business handling**: RBAC / FieldMasker permission and data-scope checks → Controller V1 validation (422) → Service layer writes inside a single PostgreSQL transaction (business tables + B12 audit + B18 idempotency + domain events).
+5. **Authenticated and business routes**: `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me` and `PUT /api/v1/me/password` carry `auth:sanctum` + `tenant`; LLM routes (`admin/llm/*`, `llm/chat`), admin configuration (`admin/configs*`, `admin/dictionaries/*`, `admin/partners*`, `admin/work-calendar*`, `admin/tenant*`, `admin/packs*`, `admin/pack-operations/*`, `admin/retention/summary`, `admin/archives/export`, `admin/notification-templates*`), message center (`notifications*`, `me/notification-preferences`), import (`import/preview|commit|template`), data requests (`data-requests*`) and dashboards (`dashboards*`) all carry `auth:sanctum` + `tenant` with `admin:*` / business permissions; see [What's new in v1.4.0](#whats-new-in-v140-backend-apis-and-domain-capabilities) for routes and permissions; `tenant` resolves the active binding (`tenant_<id>` / `pack_id` / `pack_version`), returning 403 `TENANT_TERMINATED` for terminated tenants, 403 `TENANT_NOT_FOUND` when missing, and 423 `TENANT_FROZEN` for write methods (POST/PUT/PATCH/DELETE, with `/api/v1/auth/*` exempted) on frozen tenants.
+6. **Business handling**: RBAC / FieldMasker permission and data-scope checks → Controller V1 validation (422) → Service layer writes inside a single PostgreSQL transaction (business tables + B12 audit + B18 idempotency + domain events); notifications are delivered via outbox/queue jobs (`SendNotificationJob` lease, retries, fallback channels); automations fire from events or the `automation:scan` schedule with an action allowlist that denies `call_webhook` by default; the tool gateway and dashboards enforce DataScope/FieldMasker and safe query DSL limits in the service layer.
 7. **Response**: `ApiResponse` emits the unified envelope; `X-Request-Id` is always echoed; the `exceptions->respond` hook attaches `request_id` to exception responses and encrypts them when the request was encrypted.
 
 ### Security switches (off by default)
@@ -101,6 +101,56 @@ It adopts a **common core + industry packs** architecture:
 
 - Success: `{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
 - Failure: `{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}` (`errors` appears for validation-type errors only)
+
+## What's new in v1.4.0 (Backend APIs and Domain Capabilities)
+
+v1.4.0 closes the backend loop for P2/P3/P4. Every capability follows the same `auth:sanctum` + `tenant` + RBAC/DataScope/FieldMasker and B12 audit rules.
+
+### Automation engine (`App\Domain\Automation`)
+
+- `AutomationEngine` consumes domain events; `AutomationScanner` loads pack A-series rules through `AutomationDefinitionLoader` and exposes scan entry points via `ScanRegistry`; `php artisan automation:scan` runs every 10 minutes.
+- `AutomationActionExecutor` only allows allowlisted actions: `create_record`, `update_record`, `transition`, `create_task`, `update_ai_field`, `notify`, `create_approval`, `invoke_agent`; `call_webhook` is denied by default (`allow_webhook_automation=false` in `config/pack.php`). `notify` is wired into the notification engine through `NotificationServiceSender`.
+- Write actions go through `RecordService` with B18 idempotency (`core.erik_job_run_state`), recursion guard and consecutive-failure alerts; each execution writes B12 audit.
+
+### Notification engine and message center (`App\Domain\Notification`)
+
+- Services: `NotificationService`, `TemplateService` (render/validation and per-channel length limits), `PreferenceService`, `RecipientResolver`, `NotificationRuleCatalog`, `EscalationScanner`, `ChannelHealthMonitor` / `NotificationAlertService`; channel adapters `inapp` / `wecom` / `wechat` / `smtp` / `sms`.
+- Delivery: `SendNotificationJob` claims leases, retries (`1/5/15/60/240` minute backoff, max 5), falls back across channels and alerts on failure thresholds; scheduled commands `notifications:dispatch` (every minute), `notifications:recover-leases`, `notifications:digest` (daily 08:30) and `notifications:scan-escalations`.
+- API: `GET /api/v1/notifications`, `POST /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read-all`; `GET/PUT /api/v1/me/notification-preferences`; admin `GET/POST/PUT/DELETE /api/v1/admin/notification-templates` and `POST /api/v1/admin/notification-templates/{id}/test`.
+
+### Admin configuration and master-data APIs (B14/B19/B17/B15)
+
+| Method and path | Description |
+|------|------|
+| `GET/PUT /api/v1/admin/configs`, `GET /api/v1/admin/configs/{key}` | B14 config read/write; `llm.*` is forced through `/api/v1/admin/llm/*`; sensitive values are masked (`admin:config:read` / `admin:config:write`) |
+| `GET/POST/PUT/DELETE /api/v1/admin/dictionaries/{dict_code}/items` | B19 dictionary item CRUD with reference and source protection |
+| `GET/POST/PUT/DELETE /api/v1/admin/partners` | B17 partners: immutable code, reference protection, deactivation, contact masking and audit masking (`admin:partner:*`) |
+| `GET/PUT/DELETE /api/v1/admin/work-calendar` | B15 work calendar query, single/batch atomic upsert and delete (`admin:calendar:*`) |
+
+### Import, data requests, retention and archive export
+
+- **CSV import (`App\Domain\Import`)**: `GET /api/v1/import/template` returns a UTF-8/BOM CSV template; `POST /api/v1/import/preview` runs a dry-run and returns an HMAC batch token (valid 15 minutes); `POST /api/v1/import/commit` validates the token and commits in a single transaction (idempotent, full rollback on failure); limits 5MB / 5000 rows, XLSX unsupported; permission `admin:import:*`.
+- **B16 data requests (`App\Domain\DataRequest`)**: `GET/POST /api/v1/data-requests`, `GET /api/v1/data-requests/{id}`, `POST /api/v1/data-requests/{id}/process`; state `pending → processing → completed / rejected` with step timeline, deletion-proof attachment validation on completion and optional approval evidence; permission `admin:data:*`.
+- **Retention scan**: `RetentionService` + `php artisan retention:scan` create `retention_cleanup` todos from B14 `retention.*` rules (no physical deletion); `GET /api/v1/admin/retention/summary` returns the summary.
+- **Archive export (`App\Domain\Archive`)**: `ArchiveExportService` builds zip/JSON archive packages (NDJSON data, field masking, checksum, audit); `POST /api/v1/admin/archives/export` triggers export.
+
+### Tool gateway, safe query DSL and dashboard API
+
+- `App\Domain\Agent\ToolGateway` / `ToolRegistry` / `ToolReadHandler` / `ToolWriteHandler` expose 9 controlled tools: `read_entity`, `query_aggregate`, `search_records`, `get_record_detail`, `update_ai_summary`, `update_ai_impact_summary`, `create_outbox_notification`, `list_dictionaries`, `get_work_calendar`; unified allowlist, field masking, DataScope, B12 audit and structured errors; AI field writes go through `RecordService` with `WriteContext::aiAgent`; outbound notifications go through `NotificationServiceGateway`.
+- `App\Domain\Query` safe query DSL: allowlisted entities/fields/operators/aggregates, limit ≤1000, parameterized queries, DataScope and FieldMasker enforced; `App\Domain\Dashboard\DashboardQueryService` loads `def_type=dashboard` definitions from `core.erik_pack_installed_definition`, merges B20 overrides, caches results for 60s via SafeCache, and supports widgets and drilldown with audit.
+- API: `GET /api/v1/dashboards`, `GET /api/v1/dashboards/{code}/data`.
+
+### Admin industry onboarding API and pack operations
+
+- API: `POST /api/v1/admin/tenants` (create tenant); `GET /api/v1/admin/packs`, `GET /api/v1/admin/packs/{packId}`; `POST /api/v1/admin/tenants/{id}/pack-preview|pack-install|activate`; `PUT /api/v1/admin/tenants/{id}/pack-params`; `GET /api/v1/admin/pack-operations/{opId}` (including `/health`); `GET /api/v1/admin/tenants/{id}/bootstrap-report`. This covers INIT1-6/8/9 (create tenant, choose pack, preview, parameters, install, self-check, activate). Permissions: `admin:tenant:create`, `admin:pack:read`, `admin:pack:install`.
+- Services: `TenantProvisioningService`, `PackCatalogService`, `PackInstallJob` / `TenantPackInstallService`, `PackOperationService`, `PackHealthChecker` / `PackHealthInspector`, `TenantActivationService`, `TenantPackParamsService`; CLI `pack:list` (fixed catalog order `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`, MOLD last) and `pack:health --tenant=`.
+- Boundary: INIT7 initial import uses the provided CSV import API; `pack:upgrade` / `pack:switch` / `pack:rollback` and controlled switch/override writes remain P4 follow-up work.
+
+### Operations governance (backup/PITR, partitioning, table prefix)
+
+- **Backup and PITR**: `docker/backup` service + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh`; continuous WAL archiving, encrypted base backup (`BACKUP_PASSPHRASE`), retention/minimum-keep cleanup, optional offsite copy and post-backup verification; restore supports base backup + WAL replay to a point in time; the restore drill is verified on local PostgreSQL (script tests: 5 tests / 209 assertions pass). See `docs/ops/backup-restore.md`.
+- **Operation-log partitioning and storage report**: migration `2026_12_27_000000_partition_operation_log.php` converts `core.erik_operation_log` to monthly RANGE partitions (`core.erik_operation_log_YYYY_MM` + default, preserving PK/indexes and append-only triggers); `PartitionManager` backs `maintenance:partitions` (report by default, idempotent `--ensure`, safe detach/archive `--archive-before ... --confirm` without DROP) and `maintenance:storage-report` (top tables/index sizes and threshold warnings), both scheduled daily. See `docs/ops/partitioning.md`.
+- **`erik_` table prefix and legacy upgrade**: default `DB_PREFIX=erik_`; physical tables are `core.erik_*`, `tenant_<id>.erik_*` and Laravel system tables `erik_*`; manifest `table_name` stays logical; for existing databases run `php artisan migrate --force`, whose precheck renames `core.erik_migrations` and whose compatibility migration `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` renames legacy core/tenant/archive tables.
 
 ## LLM Providers and Administration
 
@@ -172,15 +222,15 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 ## Lifecycle
 
-<img src="docs/diagrams/en/lifecycle.svg" alt="AI Industry lifecycle diagram: industry pack/tenant binding lifecycle, business record lifecycle, LLM config lifecycle and P0-P6 delivery phases" width="980">
+<img src="docs/diagrams/en/lifecycle.svg" alt="AI Industry lifecycle diagram: industry pack/tenant binding lifecycle (including INIT1-6/8/9 onboarding and health checks), business record lifecycle, LLM config lifecycle, ops governance lifecycle (backup/PITR, restore drill, partitions, erik_ prefix legacy upgrade) and P0-P6 delivery phases" width="980">
 
 ### Industry pack / tenant binding lifecycle
 
-`provisioning` (tenant created, pack not yet selected; admin onboarding wizard is P4 planned) → `preview` (install preview: DDL / resources / conflicts; `PackInstaller::preview` delivered) → `installing` (single transaction, advisory lock, B18 idempotency, compensation rollback; `install` delivered) → `active` (binding active, read/write, `tenant_<id>` in service; `activate` delivered) → `frozen` (read-only, writes return 423, pre-state for upgrade / controlled switch; P4 planned, freeze gate delivered) → `archived` (`archive_<tenant>_<ts>` read-only, `archive_reader` queries; SchemaManager archive support delivered) → `retention cleanup` (retention expired, approved cleanup and deletion proof B16; P4 planned).
+`provisioning` (create tenant, pack not yet selected; `POST /api/v1/admin/tenants` delivered) → `preview` (install preview: DDL / resources / conflicts; `PackInstaller::preview` and `pack-preview` API delivered) → `installing` (single transaction/job install, advisory lock, B18 idempotency, compensation rollback; `pack-install` and operation progress delivered) → `active` (parameters, bootstrap report, self-check and activation; `pack-params` / `activate` / `bootstrap-report` / `pack:health` delivered) → `frozen` (read-only, writes return 423, pre-state for upgrade / controlled switch; freeze gate delivered, switch flow P4 follow-up) → `archived` (`archive_<tenant>_<ts>` read-only, `archive_reader` queries; archive export API delivered) → `retention cleanup` (retention scan todos, data request steps and deletion proof; `retention:scan` and B16 API delivered, physical destruction remains manual).
 
 ### Business record lifecycle
 
-`create` (validate + RBAC/FieldMasker, `version = 1`, B12 audit and domain events, B18 `Idempotency-Key`) → `update / transition` (update checks optimistic lock `version`; transition evaluates the state machine Guard DSL with optional approval gate and domain events; conflicts or illegal transitions roll back the transaction) → `softDelete` (`record_status` marks logical deletion, B12 audit and B18 key, still queryable for audit) → archive / read-only (read-only when frozen or archived, `archive_reader` queries; retention cleanup P4 planned). All write paths are delivered by `RecordService`, and SchemaManager supports archive read-only access.
+`create` (validate + RBAC/FieldMasker, `version = 1`, B12 audit and domain events, B18 `Idempotency-Key`) → `update / transition` (update checks optimistic lock `version`; transition evaluates the state machine Guard DSL with optional approval gate and domain events; conflicts or illegal transitions roll back the transaction; Agent writes carry the `WriteContext::aiAgent` source marker) → `softDelete` (`record_status` marks logical deletion, B12 audit and B18 key, still queryable for audit) → archive / read-only (read-only when frozen or archived, `archive_reader` queries, archive export builds zip/JSON packages; retention scan creates cleanup todos). All write paths are delivered by `RecordService`, and SchemaManager supports archive read-only access.
 
 **Cross-cutting**: append-only B12 audit (writes + denials); B18 idempotency replays the first result; domain events commit with the transaction; optimistic locking prevents concurrent overwrites.
 
@@ -194,13 +244,15 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 |------|------|
 | P0 Scope / security baseline | Closed |
 | P1 Foundation | Closed |
-| P2 Core engines | Landed (backend service layer) |
-| P3 Agents / dashboards / Q&A | In progress / planned (LLM provider gateway and admin configuration delivered) |
-| P4 Onboarding / switch / overrides | In progress / planned (preview/install/activate and archive read-only delivered) |
+| P2 Core engines | Landed (automation/notifications/import/data requests/retention/archive export delivered; MOLD extensions P2-PACK-MOLD-02 and frontend UI in progress) |
+| P3 Agents / dashboards / Q&A | In progress (LLM gateway, 9-tool tool gateway, safe query DSL and dashboard data API delivered; Agent runtime/Q&A UI pending) |
+| P4 Onboarding / switch / overrides | In progress (INIT1-6/8/9 APIs and pack:list/health delivered; INIT7 uses the import API, upgrade/switch/rollback and override writes pending) |
 | P5 Remaining six industry packs | Planned (P1-PACK-01 MOLD draft validated) |
 | P6 Integration / trial run / acceptance | Planned |
 
 ## Launch Industry Packs
+
+> The pack catalog/API order is fixed as `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 (Other) → MOLD`: **MOLD is always ordered last**. The table below follows the documentation numbering.
 
 | No. | Industry pack | Pack ID | Main object (key) | Document |
 |------|--------|--------|------------------|------|
@@ -224,8 +276,8 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 | Common core | Tenants/users/organizations, RBAC + row-level scope + dynamic authorization, generic tables B1-B20, append-only audit logs, notification center, approval center, work calendar, dictionaries/coding, data requests and destruction |
 | Automation and workflows | State machines, event hooks + Laravel Schedule scans, reminders/escalation/digests/silence, idempotency keys and first-result replay for writes, single transaction boundary and interruption rollback, queue/outbox lease recovery, optimistic locking |
 | AI Agents and Q&A | In-process controlled service tool layer, JSON Schema validation, write-back allowlist, human confirmation gate, run records and feedback, management AI Q&A with cited records; multi-provider LLM gateway (21 providers, OpenAI-compatible / Anthropic / Gemini protocols), admin configuration (URL/key/model/test/chat) and CLI |
-| Dashboards | Filament Widgets + ECharts dynamic dashboard queries |
-| Data governance and security | Attachment and design file protection (authenticated downloads/watermarks/audit), data classification and masking, retention and destruction, backup and restore, host/database hardening, LLM data minimization, prompt injection protection |
+| Dashboards | Safe query DSL + `DashboardQueryService` (`/api/v1/dashboards`, 60s SafeCache, B20 override merge, widgets/drilldown); Filament Widgets + ECharts UI planned |
+| Data governance and security | Attachment and design file protection (authenticated downloads/watermarks/audit), data classification and masking, retention scan and B16 data requests, archive export, backup/PITR/restore drill, operation-log partitioning and storage report, host/database hardening, LLM data minimization, prompt injection protection |
 | API security and cache protection | Named rate limits (`api` / `login` / `login-ip`, 429 + `Retry-After`), HMAC-SHA256 signature and nonce replay guard, request/response payload encryption, tenant freeze/terminate gates; SafeCache against stampede (mutex + double-check + stale fallback), penetration (negative cache) and avalanche (TTL jitter + stale copy) |
 | Mobile H5/PWA | Metadata-driven dynamic forms/task cards, my todos, in-app message center, scanning, photo upload, retroactive entry, profile and account security |
 
@@ -241,9 +293,18 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 - **Copyright protection**: code-layer AES-256-GCM encrypted watermark in `App\Support\Copyright` (not comments) and the release obfuscation build `scripts/obfuscate-release.php`; see [Copyright and license](#copyright-and-license) and [Release obfuscation and build](#release-obfuscation-and-build).
 - **Supply chain**: `composer audit --no-dev` is part of CI and local checks.
 
-### Current implementation status (v1.3.0)
+### Current implementation status (v1.4.0)
 
-**Delivered backend services**
+**Newly delivered in v1.4.0**
+- Automation: `AutomationEngine` / `AutomationScanner` / `AutomationActionExecutor` (8 allowlisted actions, `call_webhook` denied by default), `AutomationDefinitionLoader` / `ScanRegistry`, B18 idempotency and recursion guard, consecutive-failure alerts, `automation:scan` every 10 minutes, `notify` wired to the notification engine.
+- Notifications: `NotificationService` / templates / preferences / recipients / rule catalog / escalation scan / channel health monitor; 5 channel adapters; `SendNotificationJob` lease/retry/fallback; message center and preference APIs; admin template CRUD + test; scheduled `notifications:dispatch|recover-leases|digest|scan-escalations`.
+- Admin configuration APIs: B14 config read/write (sensitive values masked, `llm.*` routed to LLM endpoints), B19 dictionary item CRUD, B17 partners (immutable code/reference protection/deactivation/masked audit), B15 work calendar (query/batch atomic upsert/delete), permissions `admin:config:read|write` etc.
+- Data and import: CSV template/preview (HMAC batch token)/commit (single transaction, idempotent, rollback; 5MB/5000 rows; XLSX unsupported); B16 data request transitions, step timeline and deletion-proof attachment validation; `retention:scan` cleanup todos and summary API; archive export zip/JSON/NDJSON, masking, checksum and audit.
+- Agent and dashboards: 9-tool tool gateway (allowlist/masking/DataScope/B12/structured errors, AI field writes via `RecordService`, notifications via `NotificationServiceGateway`); safe query DSL (allowlist/parameterized/limit ≤1000); dashboard query service (B20 merge + 60s SafeCache + drilldown audit) and dashboard API.
+- Admin onboarding and pack operations: INIT1-6/8/9 APIs (tenant creation, catalog, preview, install job, parameters, activation, operation progress/health, bootstrap report), `pack:list` (MOLD last) / `pack:health`, related services and permissions.
+- Operations governance: `docker/backup` + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh` (encrypted base, WAL archive/PITR, verification, drills); monthly partitioning of `core.erik_operation_log` with scheduled `maintenance:partitions` and `maintenance:storage-report`; `DB_PREFIX=erik_` unified prefix and legacy upgrade migration.
+
+**Previously delivered backend services**
 - Auth & account security: login/password change/logout/logout-all, Sanctum 8h tokens, password policy (≥10 chars with 3 of 4 categories) and last-3 history, 5-attempt lockout for 30 minutes, B12 audit, unified error envelope.
 - Permissions: RBAC (archetype defaults + explicit grants union), DataScope (all/self/owner_or_org/org_tree/dynamic), FieldMasker, Laravel Gate integration and denied-access audit.
 - Pack engine: `pack:validate` / `pack:publish`, field type mapping, deterministic DDL generation, declarative migration runner, `PackInstaller::preview/install/activate` (advisory lock, B18 idempotency key, transactional compensation, asset/definition/role/dictionary/coding-rule writes).
@@ -254,47 +315,59 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 - Cache protection: `SafeCache` (mutex + double-check + stale fallback, negative cache, TTL jitter, stale copy, configurable options).
 - Platform enhancements: security-php middleware and security headers, encryptable sensitive-field encryption (`SysUser.mobile/email`, `SysTenant.contact_phone/contact_email` with column widening migration), apidoc-php API docs (`/apidoc`); versioned API directories (`routes/api/v1.php`, `app/Http/Controllers/Api/V1`, `app/Domain/Auth/V1`); `App\Support\Copyright` encrypted copyright watermark and `scripts/obfuscate-release.php` release obfuscation build; root `NOTICE` and `composer.json` homepage/authors metadata.
 
-**In progress**: automation engine, notification engine and message center, business HTTP API controllers (beyond auth), Filament admin and Vue 3 H5, upgrade/controlled switch/override layers (P4), the remaining six packs (P5).
+**In progress / planned**: INIT7 initial import wizard (import API provided), controlled switch/upgrade/rollback and override writes (INIT7/SW1-SW10, `pack:upgrade/switch/rollback`), Filament admin, Vue 3 H5/PWA, Agent runtime and Q&A UI, remaining MOLD extensions and the other six packs (P5), P6 acceptance.
 
-**Quality gates**: 493 automated tests (10451 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 723 automated tests (15426 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Structure
 
 ```
 ai-industry/
 ├── app/
-│   ├── Console/Commands/        # pack:validate / pack:publish / llm:providers / llm:configure / llm:test
+│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / llm:* etc.
 │   ├── Domain/                  # domain service layer (modular monolith core)
+│   │   ├── Agent/               # tool gateway (9 tools/allowlist/masking/DataScope/structured errors/notification gateway)
 │   │   ├── Api/                 # ApiPayloadCipher payload encryption
 │   │   ├── Approval/            # approval framework (routing/actions/transfer/withdraw/timeout)
+│   │   ├── Archive/             # ArchiveExportService (zip/JSON/NDJSON/masking/checksum)
 │   │   ├── Attachment/          # attachment service (allowlist/presign/short-lived URL/soft delete)
 │   │   ├── Audit/               # audit context, OperationLogger, redaction
 │   │   ├── Auth/                # V1 auth (login/password/logout) and RBAC/DataScope/FieldMasker/Gate
+│   │   ├── Automation/          # automation engine/scanner/action executor/idempotency/recursion guard/failure alerts
 │   │   ├── Cache/               # SafeCache (stampede/penetration/avalanche guards)
 │   │   ├── Calendar/            # work calendar and timeout threshold service
-│   │   ├── Config/              # B14 ConfigService, B19 DictionaryService and LlmConfigValidator
+│   │   ├── Config/              # B14 ConfigService, B19 DictionaryService, B17 partners, B15 calendar and validators
+│   │   ├── Dashboard/           # DashboardQueryService (B20 merge/60s cache/widgets/drilldown)
+│   │   ├── DataRequest/         # B16 data request transitions, timeline, deletion-proof validation
 │   │   ├── Flow/                # state machine, Guard DSL, domain events
 │   │   ├── Form/                # dynamic form schema/validation/visibility/actions
+│   │   ├── Import/              # CSV template/preview (HMAC batch token)/commit (single transaction/idempotent/rollback)
 │   │   ├── Llm/                 # multi-provider LLM gateway (ProviderCatalog / LlmManager / LlmConfigService / protocol clients)
 │   │   ├── Meta/                # metamodel (field type mapping, form schema)
-│   │   ├── Pack/                # pack validation/DDL generation/migration/PackInstaller
+│   │   ├── Notification/        # notification service/templates/preferences/recipients/channel adapters/SendNotificationJob/escalation/health
+│   │   ├── Pack/                # pack validation/DDL/migration/installer/catalog/health/tenant onboarding services
+│   │   ├── Query/               # safe query DSL (allowlist/parameterized/limit/DataScope/FieldMasker)
 │   │   ├── Record/              # RecordService write entry (B18 idempotency/optimistic lock)
+│   │   ├── Retention/           # RetentionService scan (creates cleanup todos, no physical deletion)
 │   │   ├── Storage/             # object storage adapters (oss / MinIO)
 │   │   └── Tenancy/             # tenant context, TenantContextMiddleware, SchemaManager, EntityRegistry
 │   ├── Http/
-│   │   ├── Controllers/Api/V1/  # /api/v1 auth (AuthController) and LLM admin/chat controllers (Llm/)
+│   │   ├── Controllers/Api/V1/  # /api/v1 controllers (Auth, Llm, Admin, Notification, Import, DataRequest, Dashboard subdirs)
 │   │   ├── Middleware/          # RequestId, signature, payload crypto, audit, tenant middleware
-│   │   ├── Requests/Api/V1/     # form request validation (including Llm/*)
+│   │   ├── Requests/Api/V1/     # form request validation (Admin/Llm/Notification/Import/DataRequest, etc.)
 │   │   └── Responses/           # ApiResponse unified response envelope
+│   ├── Jobs/                    # queue jobs (SendNotificationJob, PackInstallJob, etc.)
 │   ├── Models/                  # B1-B20 generic tables and platform Eloquent models
-│   ├── Providers/               # App / Authorization / RateLimit service providers
+│   ├── Providers/               # App / Authorization / RateLimit / Automation / Notification / Attachment service providers
 │   └── Support/Copyright.php    # AES-256-GCM encrypted copyright watermark (code, not comments)
 ├── bootstrap/                   # app bootstrap: middleware priority/aliases, exception rendering, providers
-├── config/                      # api_security, rate_limit, cache_safe, security, apidoc, audit, pack, rbac, database, encryptable, llm, ...
-├── database/migrations/         # core schema B1-B20, Sanctum, password history, encrypted column widening
+├── config/                      # api_security, rate_limit, cache_safe, security, apidoc, audit, pack, rbac, database, encryptable, llm, notification, import, data_request, maintenance, ...
+├── database/migrations/         # core B1-B20 (erik_ prefix), Sanctum, password history, encrypted column widening, legacy prefix upgrade, operation_log partitioning
+├── docker/backup/               # backup/PITR service entry script
 ├── docs/
-│   ├── design/                  # 00-04 detailed functional design
+│   ├── design/                  # 00-04 detailed functional design (with batch implementation supplements)
 │   ├── industry-packs/          # 01-07 complete industry pack configurations
+│   ├── ops/                     # backup-restore.md, partitioning.md operations guides
 │   ├── pet/                     # Xiaoye bilingual asset sets
 │   ├── diagrams/                # README architecture/features/request-lifecycle/lifecycle SVGs (zh / en)
 │   ├── 开发任务规划.md
@@ -304,14 +377,15 @@ ai-industry/
 ├── resources/                   # views and frontend asset placeholders
 ├── routes/
 │   ├── api.php                  # /api group: throttle:api + api-signature + api-encrypt + v1 prefix
-│   ├── api/v1.php               # /api/v1 login, auth and LLM admin/chat routes (auth:sanctum + tenant)
+│   ├── api/v1.php               # /api/v1 business routes (auth, llm, admin, notifications, import, data-requests, dashboards)
 │   ├── console.php              # scheduled tasks / console routes
 │   └── web.php                  # web routes
+├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
 ├── scripts/obfuscate-release.php # release build: copy runtime files, strip comments/whitespace, php -l, build-manifest.json
 ├── site/                        # bilingual static site (features/releases/install/usage, ...)
 ├── tests/                       # Unit + Feature (PHPUnit 12)
-├── docker/                      # Dockerfile, nginx, php, worker, scheduler, oss config
-├── docker-compose.yml           # nginx + app + worker + scheduler + postgres + oss
+├── docker/                      # Dockerfile, nginx, php, worker, scheduler, backup, oss config
+├── docker-compose.yml           # nginx + app + worker + scheduler + backup + postgres + oss (WAL archive volume)
 ├── composer.json / composer.lock
 ├── phpstan.neon / phpunit.xml
 ├── NOTICE / LICENSE / README.md / README.en.md
@@ -392,10 +466,11 @@ For local development, run `php artisan queue:work` and `php artisan schedule:wo
 
 ### Environment variables and security configuration (API hardening / cache protection / LLM)
 
-All variables below have templates in `.env.example`; rate limits and SafeCache are on by default, while request signing and payload encryption are off by default; LLM settings prefer tenant B14 config, and environment variables are a fallback only.
+All variables below have templates in `.env.example` (notification/import/data-request/maintenance settings are read only by their `config/*.php` files and are not listed in `.env.example`; defaults are shown below); rate limits and SafeCache are on by default, while request signing and payload encryption are off by default; LLM settings prefer tenant B14 config, and environment variables are a fallback only.
 
 | Variable | Default | Description |
 |------|--------|------|
+| `DB_PREFIX` | `erik_` | Physical table prefix (`core.erik_*`, `tenant_<id>.erik_*`, Laravel system tables `erik_*`); manifest `table_name` stays logical and Laravel/DDL add the prefix; upgrade an existing database with `php artisan migrate --force` (precheck renames `core.erik_migrations`, compatibility migration `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` renames legacy core/tenant/archive tables) |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` requests per minute per actor (authenticated `user:<id>`, anonymous IP) and route |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | Login endpoint limit per IP + username + `tenant_code` |
 | `RATE_LIMIT_LOGIN_IP_PER_MINUTE` | `30` | Login endpoint limit per source IP |
@@ -419,6 +494,14 @@ All variables below have templates in `.env.example`; rate limits and SafeCache 
 | `LLM_PROVIDER` | empty | Env fallback provider ID; leave empty to disable fallback (used when the tenant has no default provider) |
 | `LLM_PROTOCOL` | `openai` | Fallback protocol: `openai` / `anthropic` / `gemini` |
 | `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | empty | Fallback base URL, model and key (`LLM_BASE_URL` and `LLM_MODEL` required; plaintext key in `.env`, never commit it) |
+| `BACKUP_PASSPHRASE` | required (script-checked) | Backup encryption passphrase (GPG symmetric); configure script vars `BACKUP_DIR` / `BACKUP_OFFSITE_DIR` etc.; see `.env.example` and `docs/ops/backup-restore.md` |
+| `BACKUP_RETENTION_DAYS` / `BACKUP_MIN_KEEP` / `BACKUP_INTERVAL_SECONDS` | `30` / `3` / `86400` | Backup retention days, minimum copies kept and backup loop interval (seconds); `BACKUP_BASEBACKUP` toggles pg_basebackup |
+| `BACKUP_ON_START` / `BACKUP_BASEBACKUP` / `BACKUP_VERIFY_AFTER` / `BACKUP_OFFSITE_COMMAND` | `0` / `0` / `1` / empty | Backup immediately on container start, enable pg_basebackup, verify after backup, offsite copy command; `BACKUP_OFFSITE_DIR` is the offsite directory; see `.env.example` comments for `BACKUP_ALLOW_PLAINTEXT`, `BACKUP_DIR` and `PG_BIN` |
+| `NOTIFICATION_LEASE_MINUTES` / `NOTIFICATION_MAX_RETRIES` / `NOTIFICATION_FAILURE_THRESHOLD` / `NOTIFICATION_ESCALATION_WINDOW_DAYS` | `5` / `5` / `5` / `7` (`config/notification.php` defaults) | Notification job lease minutes, max retries (1-5), channel failure alert threshold and escalation window days; backoff `1/5/15/60/240` minutes, batch size 100, daily digest at 08:30 (read only by `config/notification.php`; not listed in `.env.example`) |
+| `WECOM_WEBHOOK_URL` / `WECOM_WEBHOOK_SECRET` / `WECOM_TIMEOUT_SECONDS`; `WECHAT_APP_ID` / `WECHAT_APP_SECRET` / `WECHAT_TEMPLATE_ID` / `WECHAT_API_BASE` / `WECHAT_TOKEN_TTL` / `WECHAT_TIMEOUT_SECONDS`; `NOTIFICATION_SMS_DRIVER` / `NOTIFICATION_SMS_ENDPOINT` / `NOTIFICATION_SMS_API_KEY` / `NOTIFICATION_SMS_SIGN` / `NOTIFICATION_SMS_TIMEOUT_SECONDS` | empty / defaults (timeouts 5s, `WECHAT_TOKEN_TTL=7000`, `NOTIFICATION_SMS_DRIVER=http`, `config/notification.php`) | WeCom webhook, WeChat service-account template message and SMS channel settings; unconfigured channels fall back and alert on failure threshold |
+| `IMPORT_MAX_BYTES` / `IMPORT_MAX_ROWS` / `IMPORT_TOKEN_TTL_MINUTES` / `IMPORT_PREVIEW_ROWS` | `5242880` (5MB) / `5000` / `15` / `5` (`config/import.php`) | CSV import size/row limits, preview batch token TTL and preview row count; XLSX unsupported (read only by `config/import.php`; not listed in `.env.example`) |
+| `DATA_REQUEST_REQUIRE_APPROVAL` | `false` (`config/data_request.php`) | Whether data request processing requires approval evidence; when true, completion without approval evidence is rejected (read by `config/data_request.php`) |
+| `MAINTENANCE_PARTITION_MONTHS_AHEAD` / `MAINTENANCE_STORAGE_WARN_TABLE_MB` / `MAINTENANCE_STORAGE_TOP_TABLES` | `2` / `1024` / `15` (`config/maintenance.php`) | Future months pre-created by `maintenance:partitions`, per-table warning threshold and top-table count for `maintenance:storage-report` (read by `config/maintenance.php`; not listed in `.env.example`) |
 
 **Production notes for signing / payload encryption**
 
@@ -434,19 +517,28 @@ All variables below have templates in `.env.example`; rate limits and SafeCache 
 
 | Command | Purpose |
 |---------|---------|
+| `php artisan automation:scan` | Scan and execute pack automation rules (scheduled every 10 minutes; events via `AutomationEngine`) |
+| `php artisan notifications:dispatch` / `notifications:recover-leases` / `notifications:digest` / `notifications:scan-escalations` | Dispatch notifications (every minute), reclaim expired leases, daily 08:30 digest, escalation scan |
+| `php artisan retention:scan` | Create `retention_cleanup` todos from B14 `retention.*` rules (no physical deletion) |
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
-| `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.pack_registry` |
+| `php artisan pack:list [--status=published] [--json]` | List the pack catalogue (fixed order, MOLD last) |
+| `php artisan pack:health --tenant=<id\|code> [--json]` | Check installed pack schema/table/index/definition health |
+| `php scripts/ops/backup.sh` / `backup-verify.sh` / `restore.sh` / `restore-drill.sh` | Encrypted base backup with WAL archiving (PITR), verification, point-in-time restore and restore drill (`docker/backup` schedules automatically; see `.env.example` and `docs/ops/backup-restore.md`) |
+| `php artisan maintenance:partitions [--report] [--ensure --months=2] [--archive-before=YYYY-MM --confirm]` | `core.erik_operation_log` partition report, idempotent future partitions, safe detach/archive (no DROP); scheduled daily |
+| `php artisan maintenance:storage-report [--json] [--top=15] [--warn-mb=1024]` | Print top tables, index sizes and threshold warnings; scheduled daily |
+| `php artisan migrate --force` | Run migrations (including legacy `erik_` prefix upgrade precheck and table renames) |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | List built-in LLM providers, protocols and sample models |
 | `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | Configure a tenant LLM provider (key encrypted at rest and never printed; omit `--api-key` to keep the existing key) |
 | `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | Send a minimal ping to the configured provider and print the result |
 | `php artisan test` | Run the test suite (same as `composer test`) |
-| `php artisan route:list` | List registered routes (including `/api/v1` auth and `/apidoc`) |
+| `php artisan route:list` | List registered routes (including all `/api/v1` business APIs and `/apidoc`) |
 | `composer analyse` / `composer lint` | PHPStan static analysis and Pint style check |
 | `composer validate` | Validate `composer.json` and `composer.lock` consistency |
 | `php scripts/obfuscate-release.php [output-dir]` | Generate the release build directory (default `build/obfuscated`) and `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
 
-> Current release v1.3.0: P1 foundation closed out and P2 core engines landed (backend service layer), plus the multi-provider LLM gateway and admin configuration; automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5 continue per the development task plan.
+> Current release v1.4.0: on top of v1.3.0, adds automation/notification engines, admin configuration APIs, CSV import/data requests/retention/archive export, Agent tool gateway and dashboard DSL, admin industry onboarding APIs and backup/PITR/partition governance; INIT7 wizard, controlled switch/upgrade/rollback, Filament admin and Vue 3 H5 frontend and remaining packs continue per the development task plan.
 
 ## Code Comments and Quality Conventions
 
@@ -485,6 +577,7 @@ php scripts/obfuscate-release.php [output-dir]   # default build/obfuscated; --h
 ## Documentation
 
 - Architecture / features / request lifecycle / lifecycle diagrams: `docs/diagrams/zh/` and `docs/diagrams/en/` (the embedded SVGs above)
+- Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill) and `docs/ops/partitioning.md` (operation-log partitioning and storage report)
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs
 - Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
 - API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)

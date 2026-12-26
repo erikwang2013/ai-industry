@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Domain\Auth\Rbac\DataScope;
+use App\Domain\Pack\SqlNaming;
 use App\Models\SysOrg;
 use App\Models\SysTenant;
 use App\Models\SysUser;
@@ -52,8 +53,9 @@ class RbacDataScopeTest extends TestCase
 
         $this->scope = $this->app->make(DataScope::class);
 
-        DB::statement('drop table if exists public.rbac_scope_records');
-        DB::statement('create table public.rbac_scope_records (
+        $physical = 'public.'.SqlNaming::quote(SqlNaming::physicalTable('rbac_scope_records'));
+        DB::statement('drop table if exists '.$physical);
+        DB::statement('create table '.$physical.' (
             id bigint generated always as identity primary key,
             tenant_id bigint not null,
             owner_id bigint,

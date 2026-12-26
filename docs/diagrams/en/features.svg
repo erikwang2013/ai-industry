@@ -1,22 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 780" width="980" height="780" role="img" aria-labelledby="dtitle ddesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1064" width="980" height="1064" role="img" aria-labelledby="dtitle ddesc">
   <title id="dtitle">Feature design</title>
-  <desc id="ddesc">AI Industry feature map: delivered backend services (including the LLM gateway and admin configuration) and in-progress/planned capabilities grouped by domain.</desc>
+  <desc id="ddesc">AI Industry feature map: delivered foundational backend capabilities (15 items), newly delivered v1.4.0 backend capabilities (automation, notifications, admin config APIs, import and data governance, tool gateway and dashboards, onboarding, backup/PITR, partitioning and erik_ prefix) and remaining P2-P6 roadmap.</desc>
   <defs>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
   </defs>
-  <rect width="980" height="780" fill="#FFF9EC"/>
-  <rect width="980" height="780" fill="url(#dots)"/>
+  <rect width="980" height="1064" fill="#FFF9EC"/>
+  <rect width="980" height="1064" fill="url(#dots)"/>
   <rect x="0" y="0" width="980" height="74" rx="0" fill="#FFF3D6"/>
   <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
   <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
   <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Feature design</text>
-  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Feature map by domain: delivered (backend services) vs in progress / planned</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">Feature map by domain: delivered foundation · v1.4.0 additions · remaining P2-P6 roadmap</text>
   <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">Solid: delivered · Dashed: planned</text>
   <rect x="28" y="92" width="924" height="432" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
   <rect x="44" y="102" width="92" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
   <text x="90" y="119" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">Delivered</text>
-  <text x="154" y="119" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Delivered backend capabilities (15 items)</text>
+  <text x="154" y="119" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Foundational backend capabilities (15 items · v1.3.0 and earlier)</text>
   <rect x="44" y="136" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
   <rect x="44" y="136" width="6" height="64" rx="3" fill="#FFC12B"/>
   <text x="58" y="156" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Auth &amp; account security</text>
@@ -92,44 +92,89 @@
   <text x="666" y="460" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Platform security &amp; copyright</text>
   <text x="666" y="479" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">security-php · encryptable · apidoc-php</text>
   <text x="666" y="495" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">Copyright encrypted watermark · obfuscation</text>
-  <rect x="28" y="540" width="924" height="188" rx="14" fill="#FFFDF7" stroke="#F0A81E" stroke-width="2.2" stroke-dasharray="8 6"/>
-  <rect x="44" y="550" width="92" height="24" rx="12" fill="#F0A81E" stroke="#3A2A1A" stroke-width="2"/>
-  <text x="90" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">Planned</text>
-  <text x="154" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">On the roadmap (P2-P5)</text>
-  <rect x="44" y="584" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="44" y="584" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="58" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Automation engine</text>
-  <text x="58" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">event triggers · scheduled scans</text>
-  <text x="58" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">action executors · dedupe</text>
-  <rect x="270" y="584" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="270" y="584" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="284" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Notification engine</text>
-  <text x="284" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">templates · channels · outbox</text>
-  <text x="284" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">message center · preferences</text>
-  <rect x="496" y="584" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="496" y="584" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="510" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Business HTTP API layer</text>
-  <text x="510" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">resource endpoints beyond auth</text>
-  <text x="510" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">queries / actions / import-export</text>
-  <rect x="722" y="584" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="722" y="584" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="736" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Filament + Vue 3 H5</text>
-  <text x="736" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">PC admin · mobile dynamic forms</text>
-  <text x="736" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">todos · approvals · scan/photo</text>
-  <rect x="44" y="654" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="44" y="654" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="58" y="674" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Upgrade / switch / overrides</text>
-  <text x="58" y="693" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P4 · freeze, snapshot, archive</text>
-  <text x="58" y="709" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">data mapping · override layer</text>
-  <rect x="270" y="654" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="270" y="654" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="284" y="674" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Remaining six packs</text>
-  <text x="284" y="693" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P5 · Textile / 3C / Charger</text>
-  <text x="284" y="709" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">Lighting / Furniture / Design</text>
-  <rect x="496" y="654" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8" stroke-dasharray="8 6"/>
-  <rect x="496" y="654" width="6" height="60" rx="3" fill="#F0A81E"/>
-  <text x="510" y="674" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Agents / dashboards / Q&amp;A</text>
-  <text x="510" y="693" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P3 · tool gateway · agent runtime</text>
-  <text x="510" y="709" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">dynamic dashboards · Q&amp;A</text>
-  <text x="952" y="768" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
+  <rect x="28" y="540" width="924" height="276" rx="14" fill="#FFFFFF" stroke="#2E8FA8" stroke-width="2.5"/>
+  <rect x="44" y="550" width="92" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="90" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">v1.4.0</text>
+  <text x="154" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Newly delivered backend capabilities in v1.4.0 (9 items)</text>
+  <text x="932" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">Automation/notification/admin APIs/import/dashboards/onboarding/backup/partition/prefix delivered</text>
+  <rect x="44" y="584" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="584" width="6" height="64" rx="3" fill="#FFC12B"/>
+  <text x="58" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Automation engine</text>
+  <text x="58" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">event/scheduled scans · 8-action allowlist</text>
+  <text x="58" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">B18 idempotency · recursion guard · alerts</text>
+  <rect x="348" y="584" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="348" y="584" width="6" height="64" rx="3" fill="#2E8FA8"/>
+  <text x="362" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Notification engine &amp; message center</text>
+  <text x="362" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">templates/preferences/5 channels · outbox retry</text>
+  <text x="362" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">message center API · admin templates/test</text>
+  <rect x="652" y="584" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="652" y="584" width="6" height="64" rx="3" fill="#FFC12B"/>
+  <text x="666" y="604" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Admin config APIs</text>
+  <text x="666" y="623" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">config B14 · dict B19 · partner B17 · calendar B15</text>
+  <text x="666" y="639" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">admin:config:* · masking · reference guard</text>
+  <rect x="44" y="660" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="660" width="6" height="64" rx="3" fill="#2E8FA8"/>
+  <text x="58" y="680" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Import &amp; data governance</text>
+  <text x="58" y="699" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">CSV preview/commit (5MB / 5000 rows) · B16 requests</text>
+  <text x="58" y="715" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">retention:scan todos · archive export</text>
+  <rect x="348" y="660" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="348" y="660" width="6" height="64" rx="3" fill="#FFC12B"/>
+  <text x="362" y="680" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Agent tool gateway</text>
+  <text x="362" y="699" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">9 tools · allowlist/field mask/DataScope</text>
+  <text x="362" y="715" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">AI field writes · notify gateway · typed errors</text>
+  <rect x="652" y="660" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="652" y="660" width="6" height="64" rx="3" fill="#2E8FA8"/>
+  <text x="666" y="680" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Query DSL &amp; dashboard API</text>
+  <text x="666" y="699" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">entity/field/operator/aggregate allowlist · limit 1000</text>
+  <text x="666" y="715" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">dashboard defs + B20 read-only merge · 60s cache</text>
+  <rect x="44" y="736" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="736" width="6" height="64" rx="3" fill="#FFC12B"/>
+  <text x="58" y="756" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Admin onboarding APIs</text>
+  <text x="58" y="775" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">INIT1-6/8/9 · tenant create/preview/install/activate</text>
+  <text x="58" y="791" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">pack:list/health · catalog MOLD last</text>
+  <rect x="348" y="736" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="348" y="736" width="6" height="64" rx="3" fill="#2E8FA8"/>
+  <text x="362" y="756" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Backup / PITR / restore drill</text>
+  <text x="362" y="775" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">docker/backup · WAL archive · scripts/ops</text>
+  <text x="362" y="791" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">restore drill tests: 5 tests / 209 assertions</text>
+  <rect x="652" y="736" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="652" y="736" width="6" height="64" rx="3" fill="#FFC12B"/>
+  <text x="666" y="756" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Partitioning &amp; erik_ prefix</text>
+  <text x="666" y="775" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">operation_log monthly partitions · no DROP</text>
+  <text x="666" y="791" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">erik_ physical prefix · legacy upgrade migration</text>
+  <rect x="28" y="832" width="924" height="188" rx="14" fill="#FFFDF7" stroke="#F0A81E" stroke-width="2.2" stroke-dasharray="8 6"/>
+  <rect x="44" y="842" width="92" height="24" rx="12" fill="#F0A81E" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="90" y="859" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#2E2114" text-anchor="middle">Planned</text>
+  <text x="154" y="859" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">On the roadmap (remaining P2-P6)</text>
+  <rect x="44" y="876" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="876" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="58" y="896" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Filament admin UI</text>
+  <text x="58" y="915" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">PC admin · dynamic forms/approvals</text>
+  <text x="58" y="931" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">config/dashboard/message center UI</text>
+  <rect x="270" y="876" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="270" y="876" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="284" y="896" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Vue 3 H5 / PWA</text>
+  <text x="284" y="915" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">mobile dynamic forms · todos/approvals</text>
+  <text x="284" y="931" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">scan/photo · message center</text>
+  <rect x="496" y="876" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="496" y="876" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="510" y="896" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Upgrade / switch / overrides</text>
+  <text x="510" y="915" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P4 · INIT7 import wizard · controlled switch</text>
+  <text x="510" y="931" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">freeze/snapshot/archive · override writes</text>
+  <rect x="722" y="876" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="722" y="876" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="736" y="896" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Agent runtime &amp; Q&amp;A</text>
+  <text x="736" y="915" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P3 · runtime/prompts/sessions</text>
+  <text x="736" y="931" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">Q&amp;A/chat UI; gateway/DSL delivered</text>
+  <rect x="44" y="946" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="44" y="946" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="58" y="966" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Remaining six packs</text>
+  <text x="58" y="985" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">P5 · Textile / 3C / Charger</text>
+  <text x="58" y="1001" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">Lighting / Furniture / Design</text>
+  <rect x="270" y="946" width="216" height="60" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="270" y="946" width="6" height="60" rx="3" fill="#F0A81E"/>
+  <text x="284" y="966" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">P6 integration &amp; acceptance</text>
+  <text x="284" y="985" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">integration / trial / acceptance</text>
+  <text x="284" y="1001" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">end-to-end regression and handover</text>
+  <text x="952" y="1052" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
 </svg>

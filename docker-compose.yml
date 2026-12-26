@@ -87,18 +87,66 @@ services:
 
   postgres:
     image: postgres:16-alpine
+    entrypoint: ["/bin/sh", "/usr/local/bin/wal-archive-entrypoint"]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_timeout=60
+      - -c
+      - "archive_command=test -f /wal-archive/%f || (cp %p /wal-archive/%f.partial && mv /wal-archive/%f.partial /wal-archive/%f)"
     environment:
       POSTGRES_DB: ${DB_DATABASE:-ai_industry}
       POSTGRES_USER: ${DB_USERNAME:-ai_industry}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-ai_industry}
     volumes:
       - postgres-data:/var/lib/postgresql/data
+      - postgres-wal-archive:/wal-archive
+      - ./docker/postgres/entrypoint.sh:/usr/local/bin/wal-archive-entrypoint:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ai_industry} -d ${DB_DATABASE:-ai_industry}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
+    networks:
+      - app
+    restart: unless-stopped
+
+  backup:
+    build:
+      context: .
+      dockerfile: docker/backup/Dockerfile
+    image: ai-industry-backup:local
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE:-ai_industry}
+      DB_USERNAME: ${DB_USERNAME:-ai_industry}
+      DB_PASSWORD: ${DB_PASSWORD:-ai_industry}
+      BACKUP_DIR: /backups
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+      BACKUP_MIN_KEEP: ${BACKUP_MIN_KEEP:-3}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_ON_START: ${BACKUP_ON_START:-0}
+      BACKUP_BASEBACKUP: ${BACKUP_BASEBACKUP:-0}
+      BACKUP_VERIFY_AFTER: ${BACKUP_VERIFY_AFTER:-1}
+      BACKUP_OFFSITE_DIR: ${BACKUP_OFFSITE_DIR:-}
+      BACKUP_OFFSITE_COMMAND: ${BACKUP_OFFSITE_COMMAND:-}
+    volumes:
+      - backup-data:/backups
+      - postgres-wal-archive:/wal-archive:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - app
     restart: unless-stopped
@@ -132,6 +180,8 @@ services:
 
 volumes:
   postgres-data:
+  postgres-wal-archive:
+  backup-data:
   attachments:
   oss-data:
   oss-staging:

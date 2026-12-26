@@ -38,7 +38,7 @@ use Illuminate\Support\Carbon;
 ])]
 class NotificationOutbox extends Model
 {
-    protected $table = 'core.notification_outbox';
+    protected $table = 'notification_outbox';
 
     /**
      * @return array<string, string>

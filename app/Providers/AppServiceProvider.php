@@ -3,9 +3,12 @@
 namespace App\Providers;
 
 use App\Domain\Audit\AuditContext;
+use App\Domain\Partner\NullPartnerReferenceChecker;
+use App\Domain\Partner\PartnerReferenceChecker;
 use App\Domain\Storage\ObjectStorage;
 use App\Domain\Storage\OssObjectStorage;
 use App\Domain\Tenancy\EntityRegistry;
+use App\Domain\Tenancy\TablePrefixMigrator;
 use App\Domain\Tenancy\TenantContext;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -28,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AuditContext::class, fn (): AuditContext => new AuditContext);
         $this->app->scoped(TenantContext::class, fn (): TenantContext => new TenantContext);
         $this->app->scoped(EntityRegistry::class, fn (): EntityRegistry => new EntityRegistry);
+        $this->app->singleton(PartnerReferenceChecker::class, NullPartnerReferenceChecker::class);
     }
 
     /**
@@ -62,6 +66,17 @@ class AppServiceProvider extends ServiceProvider
 
             if ($exists === null) {
                 $event->connection->statement('create schema if not exists "core"');
+            }
+
+            $prefix = (string) $event->connection->getTablePrefix();
+
+            if ($prefix !== '') {
+                (new TablePrefixMigrator)->renameLegacyTable(
+                    $event->connection,
+                    $prefix,
+                    'core',
+                    (string) config('database.migrations.table', 'migrations'),
+                );
             }
         });
     }
