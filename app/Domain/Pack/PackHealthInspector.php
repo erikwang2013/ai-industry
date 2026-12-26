@@ -31,9 +31,10 @@ final class PackHealthInspector
                 continue;
             }
 
-            $table = is_string($entity['table_name'] ?? null) && $entity['table_name'] !== ''
+            $logical = is_string($entity['table_name'] ?? null) && $entity['table_name'] !== ''
                 ? $entity['table_name']
                 : $entity['key'];
+            $table = SqlNaming::physicalTable($logical);
             $fields = $tables[$table] ?? [];
             $rawFields = $entity['fields'] ?? [];
 

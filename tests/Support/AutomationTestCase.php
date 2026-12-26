@@ -8,6 +8,7 @@ use App\Domain\Automation\AutomationEngine;
 use App\Domain\Automation\AutomationException;
 use App\Domain\Automation\Contracts\AgentRunDispatcher;
 use App\Domain\Automation\Contracts\NotificationSender;
+use App\Domain\Pack\SqlNaming;
 use App\Models\OperationLog;
 use App\Models\PackInstalledDefinition;
 use App\Models\PackRegistry;
@@ -100,7 +101,7 @@ abstract class AutomationTestCase extends RecordServiceTestCase
         $manifest['files']['entities']['entities'] = $entities;
         $registry->forceFill(['manifest' => $manifest])->save();
         $column = $backingColumn !== '' ? $backingColumn : $key;
-        DB::statement('alter table "tenant_'.$tenant->id.'"."demo_item" add column "'.$column.'" '.$sqlType);
+        DB::statement('alter table "tenant_'.$tenant->id.'"."'.SqlNaming::physicalTable('demo_item').'" add column "'.$column.'" '.$sqlType);
     }
 
     protected function expectAutomationError(string $errorCode, callable $callback): AutomationException

@@ -322,7 +322,15 @@ final class PackHealthChecker
 
             $this->section('roles', fn (): array => $this->roleProblems($tenantId, $packId, $assetsByType, $manifest), $checks, $errors);
 
-            $entityKeys = array_keys($manifestTables);
+            $entityKeys = [];
+
+            if ($manifest !== null) {
+                foreach ($manifest->entities() as $entity) {
+                    if (is_string($entity['key'] ?? null) && $entity['key'] !== '') {
+                        $entityKeys[] = $entity['key'];
+                    }
+                }
+            }
 
             $this->section('definitions', fn (): array => $this->definitionProblems($packVersion, $definitions, $definitionsByType, $assetsByType, $manifest, $entityKeys), $checks, $errors);
 

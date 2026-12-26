@@ -14,7 +14,7 @@ Runs a restore drill against the newest (or given) backup batch:
   1. backup-verify.sh on the batch
   2. restore the full dump into a unique temporary database
      ai_industry_restore_drill_<UTC>_<pid>
-  3. sanity checks: core key tables, core.operation_log / core.sys_tenant queryable,
+  3. sanity checks: core key tables, core.erik_operation_log / core.erik_sys_tenant queryable,
      restored schema count matches the manifest
   4. drop the temporary database (also via trap on failure)
 A structured JSON report is printed to stdout; --report also writes it to FILE.
@@ -205,7 +205,7 @@ else
     finish 1
 fi
 
-KEY_TABLES_SQL="select count(*) from information_schema.tables where table_schema = 'core' and table_name in ('sys_tenant','sys_user','operation_log','sys_config','sys_role','sys_org','attachment','migrations')"
+KEY_TABLES_SQL="select count(*) from information_schema.tables where table_schema = 'core' and table_name in ('erik_sys_tenant','erik_sys_user','erik_operation_log','erik_sys_config','erik_sys_role','erik_sys_org','erik_attachment','erik_migrations')"
 if key_count="$(run_psql "$KEY_TABLES_SQL")"; then
     if [ "$key_count" = "8" ]; then
         add_check core_key_tables 1 "$key_count/8"
@@ -216,16 +216,16 @@ else
     add_check core_key_tables 0 "query failed: $(psql_error)"
 fi
 
-if op_log_count="$(run_psql "select count(*) from core.operation_log")" && [[ "$op_log_count" =~ ^[0-9]+$ ]]; then
+if op_log_count="$(run_psql "select count(*) from core.erik_operation_log")" && [[ "$op_log_count" =~ ^[0-9]+$ ]]; then
     add_check operation_log_queryable 1 "count=$op_log_count"
 else
-    add_check operation_log_queryable 0 "core.operation_log query failed: $(psql_error)"
+    add_check operation_log_queryable 0 "core.erik_operation_log query failed: $(psql_error)"
 fi
 
-if tenant_count="$(run_psql "select count(*) from core.sys_tenant")" && [[ "$tenant_count" =~ ^[0-9]+$ ]]; then
+if tenant_count="$(run_psql "select count(*) from core.erik_sys_tenant")" && [[ "$tenant_count" =~ ^[0-9]+$ ]]; then
     add_check sys_tenant_queryable 1 "count=$tenant_count"
 else
-    add_check sys_tenant_queryable 0 "core.sys_tenant query failed: $(psql_error)"
+    add_check sys_tenant_queryable 0 "core.erik_sys_tenant query failed: $(psql_error)"
 fi
 
 manifest="$BACKUP_PATH/manifest.json"

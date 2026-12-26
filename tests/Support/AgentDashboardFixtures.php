@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Domain\Pack\SqlNaming;
 use App\Models\PackInstalledDefinition;
 use App\Models\PackRegistry;
 use Illuminate\Support\Facades\DB;
@@ -63,10 +64,11 @@ trait AgentDashboardFixtures
     protected function addAgentColumns(int $tenantId): void
     {
         $schema = 'tenant_'.$tenantId;
-        DB::statement("alter table \"{$schema}\".\"demo_item\" add column if not exists ai_summary text");
-        DB::statement("alter table \"{$schema}\".\"demo_item\" add column if not exists ai_impact_summary text");
-        DB::statement("alter table \"{$schema}\".\"demo_item\" add column if not exists ai_note text");
-        DB::statement("alter table \"{$schema}\".\"demo_item\" add column if not exists ai_status varchar(16)");
+        $table = SqlNaming::physicalTable('demo_item');
+        DB::statement("alter table \"{$schema}\".\"{$table}\" add column if not exists ai_summary text");
+        DB::statement("alter table \"{$schema}\".\"{$table}\" add column if not exists ai_impact_summary text");
+        DB::statement("alter table \"{$schema}\".\"{$table}\" add column if not exists ai_note text");
+        DB::statement("alter table \"{$schema}\".\"{$table}\" add column if not exists ai_status varchar(16)");
     }
 
     /**

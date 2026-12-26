@@ -55,7 +55,7 @@ class StorageReportCommand extends Command
             return null;
         }
 
-        if (! is_string($option) || ! is_numeric($option) || (float) $option < 0) {
+        if (! is_numeric($option) || (float) $option < 0) {
             throw new InvalidArgumentException('--warn-mb must be a non-negative number.');
         }
 
@@ -70,7 +70,7 @@ class StorageReportCommand extends Command
             return null;
         }
 
-        if (! is_string($option) || preg_match('/^[1-9][0-9]*$/', $option) !== 1) {
+        if (preg_match('/^[1-9][0-9]*$/', $option) !== 1) {
             throw new InvalidArgumentException('--top must be a positive integer.');
         }
 

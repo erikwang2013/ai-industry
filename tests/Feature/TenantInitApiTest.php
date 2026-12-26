@@ -354,7 +354,7 @@ class TenantInitApiTest extends TestCase
             ->assertJsonPath('data.compatible', true)
             ->assertJsonPath('data.conflicts', [])
             ->assertJsonPath('data.ddl.schema', 'tenant_'.$tenant->id)
-            ->assertJsonPath('data.ddl.tables', [['name' => 'mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1]])
+            ->assertJsonPath('data.ddl.tables', [['name' => 'erik_mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1]])
             ->assertJsonPath('data.resources', ['roles' => 2, 'forms' => 1, 'automations' => 2, 'agents' => 1, 'dashboards' => 1, 'dictionaries' => 1, 'seed_rows' => 0])
             ->assertJsonPath('data.defaults', ['timezone' => 'Asia/Shanghai', 'attachment_max_mb' => 20, 'scan_interval_min' => 10])
             ->assertJsonPath('data.fallbacks', [])

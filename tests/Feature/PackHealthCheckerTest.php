@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Pack\PackHealthChecker;
 use App\Domain\Pack\PackManifest;
+use App\Domain\Pack\SqlNaming;
 use App\Models\DictionaryItem;
 use App\Models\OperationLog;
 use App\Models\PackInstalledAsset;
@@ -149,40 +150,41 @@ class PackHealthCheckerTest extends TestCase
         [$tenant] = $this->installedTenant();
         $schema = 'tenant_'.$tenant->id;
 
-        DB::statement('alter table "'.$schema.'"."mold_project" drop column "remark"');
+        $physical = SqlNaming::physicalTable('mold_project');
+        DB::statement('alter table "'.$schema.'"."'.$physical.'" drop column "remark"');
         $columnErrors = $checker->check($tenant->id)['errors'];
         $this->assertContains(
-            '[columns] Table [mold_project] column count mismatch (expected 22, found 21).',
+            '[columns] Table ['.$physical.'] column count mismatch (expected 22, found 21).',
             $columnErrors,
         );
-        $this->assertContains("[columns] Missing column [mold_project.remark] in schema [{$schema}].", $columnErrors);
+        $this->assertContains("[columns] Missing column [{$physical}.remark] in schema [{$schema}].", $columnErrors);
         $this->assertSame(21, (int) (DB::selectOne(
             'select count(*) as c from information_schema.columns where table_schema = ? and table_name = ?',
-            [$schema, 'mold_project'],
+            [$schema, $physical],
         )->c ?? -1));
 
         $index = $this->dropFirstPackIndex($tenant);
         $byName = $this->checksByName($checker, $tenant->id);
         $this->assertFalse($byName['indexes']['ok']);
         $this->assertStringContainsString(
-            "Missing index [{$index}] on table [mold_project] in schema [{$schema}].",
+            "Missing index [{$index}] on table [{$physical}] in schema [{$schema}].",
             (string) ($byName['indexes']['detail'] ?? ''),
         );
 
-        DB::statement('alter table "'.$schema.'"."mold_project" drop constraint "fk_mold_project_parent_id"');
+        DB::statement('alter table "'.$schema.'"."'.$physical.'" drop constraint "fk_mold_project_parent_id"');
         $byName = $this->checksByName($checker, $tenant->id);
         $this->assertFalse($byName['constraints']['ok']);
         $this->assertStringContainsString(
-            "Missing constraint [fk_mold_project_parent_id] on table [mold_project] in schema [{$schema}].",
+            "Missing constraint [fk_mold_project_parent_id] on table [{$physical}] in schema [{$schema}].",
             (string) ($byName['constraints']['detail'] ?? ''),
         );
 
-        DB::statement('drop table "'.$schema.'"."mold_project" cascade');
+        DB::statement('drop table "'.$schema.'"."'.$physical.'" cascade');
         $byName = $this->checksByName($checker, $tenant->id);
         $this->assertTrue($byName['schema']['ok']);
         $this->assertFalse($byName['tables']['ok']);
         $this->assertStringContainsString(
-            "Missing table [mold_project] in schema [{$schema}].",
+            "Missing table [{$physical}] in schema [{$schema}].",
             (string) ($byName['tables']['detail'] ?? ''),
         );
         $this->assertFalse($byName['columns']['ok']);
@@ -236,7 +238,7 @@ class PackHealthCheckerTest extends TestCase
         $tableAsset = PackInstalledAsset::query()
             ->where('tenant_id', $tenantId)
             ->where('asset_type', 'table')
-            ->where('asset_key', 'mold_project')
+            ->where('asset_key', SqlNaming::physicalTable('mold_project'))
             ->firstOrFail();
         $tableAsset->checksum = 'tampered';
         $tableAsset->save();
@@ -265,7 +267,7 @@ class PackHealthCheckerTest extends TestCase
         $this->assertStringContainsString("[roles] Role [R2] is missing or disabled for tenant [{$tenantId}].", $joined);
         $this->assertStringContainsString('[dictionaries] Dictionary [MOLD.project_status] has 5 enabled items, expected at least 6.', $joined);
         $this->assertStringContainsString('[config] Coding rule [coding.mold_no] is missing from configuration.', $joined);
-        $this->assertStringContainsString('[columns] Asset [table:mold_project] checksum mismatch.', $joined);
+        $this->assertStringContainsString('[columns] Asset [table:'.SqlNaming::physicalTable('mold_project').'] checksum mismatch.', $joined);
         $this->assertStringContainsString("[indexes] Asset [index:{$indexKey}] checksum mismatch.", $joined);
         $this->assertStringContainsString('[constraints] Asset [constraint:fk_mold_project_parent_id] checksum mismatch.', $joined);
 

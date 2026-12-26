@@ -357,14 +357,28 @@ class PartitionManager
 
         SchemaManager::assertIdentifier($defaultPartition, 'default partition');
 
+        $tablePrefix = (string) $this->connection()->getTablePrefix();
+        $physicalName = $tablePrefix.$name;
+        SchemaManager::assertIdentifier($physicalName, 'partition table');
+        $physicalPrefix = $tablePrefix.$prefix;
+        $physicalArchivePrefix = $tablePrefix.$archivePrefix;
+        $physicalDefault = $tablePrefix.$defaultPartition;
+
+        if (preg_match('/^[a-z][a-z0-9_]*_$/', $physicalPrefix) !== 1
+            || preg_match('/^[a-z][a-z0-9_]*_$/', $physicalArchivePrefix) !== 1) {
+            throw new InvalidArgumentException("Physical partition prefixes for [{$table}] are invalid.");
+        }
+
+        SchemaManager::assertIdentifier($physicalDefault, 'default partition');
+
         return [
-            'table' => $table,
+            'table' => $schema.'.'.$physicalName,
             'schema' => $schema,
-            'name' => $name,
+            'name' => $physicalName,
             'key' => $key,
-            'prefix' => $prefix,
-            'archive_prefix' => $archivePrefix,
-            'default_partition' => $defaultPartition,
+            'prefix' => $physicalPrefix,
+            'archive_prefix' => $physicalArchivePrefix,
+            'default_partition' => $physicalDefault,
             'lock_key' => 'maintenance:partitions:'.$table,
         ];
     }

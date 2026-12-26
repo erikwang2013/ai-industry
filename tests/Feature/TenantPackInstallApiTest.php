@@ -241,10 +241,10 @@ class TenantPackInstallApiTest extends TestCase
         $this->assertSame('1.0.0', $binding->pack_version);
         $this->assertSame('tenant_'.$tenant->id, $binding->schema_name);
         $this->assertNull($binding->activated_at);
-        $this->assertTrue(DB::table('information_schema.tables')
-            ->where('table_schema', 'tenant_'.$tenant->id)
-            ->where('table_name', 'mold_project')
-            ->exists());
+        $this->assertTrue(DB::selectOne(
+            'select 1 as found from information_schema.tables where table_schema = ? and table_name = ?',
+            ['tenant_'.$tenant->id, 'erik_mold_project'],
+        ) !== null);
 
         $record = PackOperationRecord::query()->findOrFail($opId);
         $this->assertSame('succeeded', $record->status);

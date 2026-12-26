@@ -145,17 +145,17 @@ class NotificationAlertService
     private function systemAdmins(int $tenantId): array
     {
         $rows = SysUser::query()
-            ->select('core.sys_user.*')
-            ->join('core.sys_user_role', 'core.sys_user_role.user_id', '=', 'core.sys_user.id')
-            ->join('core.sys_role', 'core.sys_role.id', '=', 'core.sys_user_role.role_id')
-            ->where('core.sys_user.tenant_id', $tenantId)
-            ->where('core.sys_user.status', 'active')
-            ->where('core.sys_user_role.tenant_id', $tenantId)
-            ->where('core.sys_role.tenant_id', $tenantId)
-            ->where('core.sys_role.enabled', true)
-            ->where('core.sys_role.archetype', 'system_admin')
+            ->select('sys_user.*')
+            ->join('core.sys_user_role', 'sys_user_role.user_id', '=', 'sys_user.id')
+            ->join('core.sys_role', 'sys_role.id', '=', 'sys_user_role.role_id')
+            ->where('sys_user.tenant_id', $tenantId)
+            ->where('sys_user.status', 'active')
+            ->where('sys_user_role.tenant_id', $tenantId)
+            ->where('sys_role.tenant_id', $tenantId)
+            ->where('sys_role.enabled', true)
+            ->where('sys_role.archetype', 'system_admin')
             ->distinct()
-            ->orderBy('core.sys_user.id')
+            ->orderBy('sys_user.id')
             ->get();
 
         return array_values($rows->all());

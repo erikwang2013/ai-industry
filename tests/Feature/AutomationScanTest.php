@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Automation\AutomationException;
 use App\Domain\Automation\ScanRegistry;
 use App\Domain\Config\ConfigService;
+use App\Domain\Pack\SqlNaming;
 use App\Models\JobRunState;
 use App\Models\PackRegistry;
 use Carbon\CarbonImmutable;
@@ -141,8 +142,9 @@ class AutomationScanTest extends AutomationTestCase
         $registry->forceFill(['manifest' => $manifest])->save();
 
         $schema = 'tenant_'.$this->tenant->id;
+        $poTable = SqlNaming::physicalTable('purchase_order');
         DB::statement(<<<SQL
-            create table "{$schema}"."purchase_order" (
+            create table "{$schema}"."{$poTable}" (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 order_no varchar(32) not null,

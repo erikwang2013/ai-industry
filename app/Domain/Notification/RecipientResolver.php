@@ -115,15 +115,15 @@ class RecipientResolver
         }
 
         $userIds = SysUser::query()
-            ->select('core.sys_user.id')
-            ->join('core.sys_user_role', 'core.sys_user_role.user_id', '=', 'core.sys_user.id')
-            ->where('core.sys_user.tenant_id', $tenantId)
-            ->where('core.sys_user.status', 'active')
-            ->where('core.sys_user_role.role_id', $role->id)
-            ->where('core.sys_user_role.tenant_id', $tenantId)
+            ->select('sys_user.id')
+            ->join('core.sys_user_role', 'sys_user_role.user_id', '=', 'sys_user.id')
+            ->where('sys_user.tenant_id', $tenantId)
+            ->where('sys_user.status', 'active')
+            ->where('sys_user_role.role_id', $role->id)
+            ->where('sys_user_role.tenant_id', $tenantId)
             ->distinct()
-            ->orderBy('core.sys_user.id')
-            ->pluck('core.sys_user.id');
+            ->orderBy('sys_user.id')
+            ->pluck('sys_user.id');
 
         if ($userIds->isEmpty()) {
             $skipped[] = ['type' => 'role', 'id' => (int) $role->id, 'reason' => 'role_empty'];

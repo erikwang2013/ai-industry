@@ -36,7 +36,7 @@ class PartitionsCommand extends Command
             $archiveBefore = $this->option('archive-before');
 
             if ($archiveBefore !== null) {
-                if (! is_string($archiveBefore) || trim($archiveBefore) === '') {
+                if (trim($archiveBefore) === '') {
                     throw new InvalidArgumentException('--archive-before requires a date value (YYYY-MM-DD).');
                 }
 
@@ -81,7 +81,7 @@ class PartitionsCommand extends Command
             return $registered;
         }
 
-        if (! is_string($option) || trim($option) === '') {
+        if (trim($option) === '') {
             throw new InvalidArgumentException('--table requires a schema.table value.');
         }
 
@@ -286,7 +286,7 @@ class PartitionsCommand extends Command
             return is_numeric($configured) ? (int) $configured : 2;
         }
 
-        if (! is_string($option) || preg_match('/^[0-9]+$/', $option) !== 1) {
+        if (preg_match('/^[0-9]+$/', $option) !== 1) {
             throw new InvalidArgumentException('--months must be a non-negative integer.');
         }
 

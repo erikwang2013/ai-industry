@@ -25,7 +25,7 @@ class PartitionMaintenanceTest extends TestCase
             from pg_class c
             join pg_namespace n on n.oid = c.relnamespace
             join pg_partitioned_table pt on pt.partrelid = c.oid
-            where n.nspname = 'core' and c.relname = 'operation_log'
+            where n.nspname = 'core' and c.relname = 'erik_operation_log'
         SQL);
 
         $this->assertNotNull($relation);
@@ -38,12 +38,12 @@ class PartitionMaintenanceTest extends TestCase
         $status = (new PartitionManager)->status('core.operation_log');
         $names = array_column($status['partitions'], 'name');
 
-        $this->assertContains('operation_log_'.$current->format('Y_m'), $names);
-        $this->assertContains('operation_log_'.$next->format('Y_m'), $names);
-        $this->assertContains('operation_log_default', $names);
+        $this->assertContains('erik_operation_log_'.$current->format('Y_m'), $names);
+        $this->assertContains('erik_operation_log_'.$next->format('Y_m'), $names);
+        $this->assertContains('erik_operation_log_default', $names);
         $this->assertTrue($status['partitioned']);
 
-        $default = collect($status['partitions'])->firstWhere('name', 'operation_log_default');
+        $default = collect($status['partitions'])->firstWhere('name', 'erik_operation_log_default');
         $this->assertIsArray($default);
         $this->assertTrue($default['is_default']);
         $this->assertSame('DEFAULT', strtoupper(trim($default['bound'])));
@@ -64,16 +64,16 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertGreaterThan(0, $log->id);
         $current = CarbonImmutable::now('UTC')->startOfMonth();
         $this->assertSame(
-            'operation_log_'.$current->format('Y_m'),
+            'erik_operation_log_'.$current->format('Y_m'),
             $this->partitionOf($log->id),
         );
 
         $nextStart = $current->addMonthsNoOverflow(1);
         $nextId = $this->insertLogAt($nextStart, 'next-boundary');
-        $this->assertSame('operation_log_'.$nextStart->format('Y_m'), $this->partitionOf($nextId));
+        $this->assertSame('erik_operation_log_'.$nextStart->format('Y_m'), $this->partitionOf($nextId));
 
         $oldId = $this->insertLogAt(CarbonImmutable::parse('2020-01-15T00:00:00Z'), 'old-row');
-        $this->assertSame('operation_log_default', $this->partitionOf($oldId));
+        $this->assertSame('erik_operation_log_default', $this->partitionOf($oldId));
 
         $second = OperationLog::create([
             'tenant_id' => 1,
@@ -108,7 +108,7 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertSqlState('42501', fn () => DB::table('core.operation_log')
             ->where('id', $log->id)
             ->delete());
-        $this->assertSqlState('42501', fn () => DB::statement('truncate table core.operation_log'));
+        $this->assertSqlState('42501', fn () => DB::statement('truncate table core.erik_operation_log'));
 
         $this->assertSame('create', DB::table('core.operation_log')->where('id', $log->id)->value('action'));
     }
@@ -120,23 +120,23 @@ class PartitionMaintenanceTest extends TestCase
 
         $first = $manager->ensurePartitions($from, 2);
 
-        $this->assertSame('core.operation_log', $first['table']);
+        $this->assertSame('core.erik_operation_log', $first['table']);
         $this->assertSame([
-            'operation_log_2030_01',
-            'operation_log_2030_02',
-            'operation_log_2030_03',
+            'erik_operation_log_2030_01',
+            'erik_operation_log_2030_02',
+            'erik_operation_log_2030_03',
         ], $first['created']);
-        $this->assertContains('operation_log_default', $first['existing']);
+        $this->assertContains('erik_operation_log_default', $first['existing']);
 
         $second = $manager->ensurePartitions($from, 2);
 
         $this->assertSame([], $second['created']);
-        foreach (['operation_log_2030_01', 'operation_log_2030_02', 'operation_log_2030_03', 'operation_log_default'] as $name) {
+        foreach (['erik_operation_log_2030_01', 'erik_operation_log_2030_02', 'erik_operation_log_2030_03', 'erik_operation_log_default'] as $name) {
             $this->assertContains($name, $second['existing']);
         }
 
         $names = array_column($manager->status('core.operation_log')['partitions'], 'name');
-        $this->assertContains('operation_log_2030_03', $names);
+        $this->assertContains('erik_operation_log_2030_03', $names);
     }
 
     public function test_ensure_partitions_rejects_negative_months_ahead(): void
@@ -159,14 +159,14 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertSame([], $result['archived']);
         $this->assertCount(1, $result['candidates']);
         $candidate = $result['candidates'][0];
-        $this->assertSame('operation_log_2025_01', $candidate['partition']);
-        $this->assertSame('operation_log_archive_2025_01', $candidate['archive_name']);
+        $this->assertSame('erik_operation_log_2025_01', $candidate['partition']);
+        $this->assertSame('erik_operation_log_archive_2025_01', $candidate['archive_name']);
         $this->assertSame('2025-02-01T00:00:00+00:00', $candidate['upper_bound']);
 
-        $this->assertTrue($this->relationExists('operation_log_2025_01'));
-        $this->assertFalse($this->relationExists('operation_log_archive_2025_01'));
-        $this->assertSame('operation_log_2025_01', $this->partitionOf($januaryId));
-        $this->assertSame('operation_log_2025_02', $this->partitionOf($februaryId));
+        $this->assertTrue($this->relationExists('erik_operation_log_2025_01'));
+        $this->assertFalse($this->relationExists('erik_operation_log_archive_2025_01'));
+        $this->assertSame('erik_operation_log_2025_01', $this->partitionOf($januaryId));
+        $this->assertSame('erik_operation_log_2025_02', $this->partitionOf($februaryId));
         $this->assertSame(2, OperationLog::count());
     }
 
@@ -181,10 +181,10 @@ class PartitionMaintenanceTest extends TestCase
 
         $this->assertFalse($result['dry_run']);
         $this->assertCount(1, $result['archived']);
-        $this->assertSame('operation_log_archive_2025_01', $result['archived'][0]['archive_name']);
+        $this->assertSame('erik_operation_log_archive_2025_01', $result['archived'][0]['archive_name']);
 
-        $this->assertFalse($this->relationExists('operation_log_2025_01'));
-        $this->assertTrue($this->relationExists('operation_log_archive_2025_01'));
+        $this->assertFalse($this->relationExists('erik_operation_log_2025_01'));
+        $this->assertTrue($this->relationExists('erik_operation_log_archive_2025_01'));
 
         $archiveRows = DB::table('core.operation_log_archive_2025_01')->get();
         $this->assertCount(1, $archiveRows);
@@ -195,8 +195,8 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertNull(OperationLog::query()->find($januaryId));
 
         $names = array_column($manager->status('core.operation_log')['partitions'], 'name');
-        $this->assertNotContains('operation_log_2025_01', $names);
-        $this->assertContains('operation_log_2025_02', $names);
+        $this->assertNotContains('erik_operation_log_2025_01', $names);
+        $this->assertContains('erik_operation_log_2025_02', $names);
 
         $fresh = OperationLog::create([
             'tenant_id' => 1,
@@ -219,7 +219,7 @@ class PartitionMaintenanceTest extends TestCase
         $manager = new PartitionManager;
         $manager->ensurePartitions(CarbonImmutable::parse('2025-01-01T00:00:00Z'), 0);
         $this->insertLogAt(CarbonImmutable::parse('2025-01-10T08:00:00Z'), 'january');
-        DB::statement('create table core.operation_log_archive_2025_01 (id bigint)');
+        DB::statement('create table core.erik_operation_log_archive_2025_01 (id bigint)');
 
         try {
             $manager->archiveBefore(CarbonImmutable::parse('2025-02-01T00:00:00Z'));
@@ -228,7 +228,7 @@ class PartitionMaintenanceTest extends TestCase
             $this->assertStringContainsString('already exists', $exception->getMessage());
         }
 
-        $this->assertTrue($this->relationExists('operation_log_2025_01'));
+        $this->assertTrue($this->relationExists('erik_operation_log_2025_01'));
         $this->assertSame(1, OperationLog::count());
     }
 
@@ -246,7 +246,7 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertSame(0, $exit);
         $report = $this->decodeJson(Artisan::output());
         $this->assertSame('report', $report['action']);
-        $this->assertSame('core.operation_log', $report['tables'][0]['table']);
+        $this->assertSame('core.erik_operation_log', $report['tables'][0]['table']);
         $this->assertNotEmpty($report['tables'][0]['partitions']);
 
         $exit = Artisan::call('maintenance:partitions', ['--ensure' => true, '--months' => '3', '--json' => true]);
@@ -282,7 +282,7 @@ class PartitionMaintenanceTest extends TestCase
         $this->assertTrue($dryRun['dry_run']);
         $this->assertCount(1, $dryRun['tables'][0]['candidates']);
         $this->assertSame([], $dryRun['tables'][0]['archived']);
-        $this->assertTrue($this->relationExists('operation_log_2025_01'));
+        $this->assertTrue($this->relationExists('erik_operation_log_2025_01'));
 
         $exit = Artisan::call('maintenance:partitions', [
             '--archive-before' => '2025-02-01',
@@ -293,8 +293,8 @@ class PartitionMaintenanceTest extends TestCase
         $archived = $this->decodeJson(Artisan::output());
         $this->assertFalse($archived['dry_run']);
         $this->assertCount(1, $archived['tables'][0]['archived']);
-        $this->assertTrue($this->relationExists('operation_log_archive_2025_01'));
-        $this->assertFalse($this->relationExists('operation_log_2025_01'));
+        $this->assertTrue($this->relationExists('erik_operation_log_archive_2025_01'));
+        $this->assertFalse($this->relationExists('erik_operation_log_2025_01'));
 
         $this->assertSame(1, OperationLog::query()->where('action', 'maintenance.partitions.archive')->count());
     }
@@ -330,31 +330,29 @@ class PartitionMaintenanceTest extends TestCase
 
         $migration->down();
 
-        $this->assertSame('r', $this->relkind('operation_log'));
+        $this->assertSame('r', $this->relkind('erik_operation_log'));
         $this->assertSame('id', DB::selectOne(<<<'SQL'
             select a.attname
             from pg_constraint c
             cross join lateral unnest(c.conkey) as k(attnum)
             join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
-            where c.conrelid = 'core.operation_log'::regclass and c.contype = 'p'
+            where c.conrelid = 'core.erik_operation_log'::regclass and c.contype = 'p'
         SQL)->attname);
 
         $after = DB::table('core.operation_log')->orderBy('id')->get(['id', 'action', 'created_at'])->all();
         $this->assertEquals($before, $after);
 
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', 'core')
-            ->where('tablename', 'operation_log')
-            ->pluck('indexname')
-            ->all();
+        $indexes = array_map(
+            static fn (object $row): string => (string) $row->indexname,
+            DB::select("select indexname from pg_catalog.pg_indexes where schemaname = 'core' and tablename = ?", ['erik_operation_log']),
+        );
         sort($indexes);
-        $this->assertSame(['idx_log_req', 'idx_log_tenant_obj', 'idx_log_tenant_time', 'operation_log_pkey'], $indexes);
+        $this->assertSame(['erik_operation_log_pkey', 'idx_log_req', 'idx_log_tenant_obj', 'idx_log_tenant_time'], $indexes);
 
-        $triggers = DB::table('pg_trigger')
-            ->where('tgrelid', DB::raw("'core.operation_log'::regclass"))
-            ->whereRaw('not tgisinternal')
-            ->pluck('tgname')
-            ->all();
+        $triggers = array_map(
+            static fn (object $row): string => (string) $row->tgname,
+            DB::select("select tgname from pg_catalog.pg_trigger where tgrelid = 'core.erik_operation_log'::regclass and not tgisinternal"),
+        );
         sort($triggers);
         $this->assertSame(['trg_operation_log_append_only', 'trg_operation_log_no_truncate'], $triggers);
 
@@ -372,11 +370,11 @@ class PartitionMaintenanceTest extends TestCase
 
         $migration->up();
 
-        $this->assertSame('p', $this->relkind('operation_log'));
+        $this->assertSame('p', $this->relkind('erik_operation_log'));
         $this->assertSame(3, OperationLog::count());
         $this->assertSame('first', OperationLog::query()->findOrFail($firstId)->action);
         $this->assertContains(
-            'operation_log_default',
+            'erik_operation_log_default',
             array_column((new PartitionManager)->status('core.operation_log')['partitions'], 'name'),
         );
 
@@ -435,7 +433,7 @@ class PartitionMaintenanceTest extends TestCase
 
     private function partitionOf(int $id): string
     {
-        $partition = DB::selectOne('select tableoid::regclass::text as partition from core.operation_log where id = ?', [$id]);
+        $partition = DB::selectOne('select tableoid::regclass::text as partition from core.erik_operation_log where id = ?', [$id]);
 
         $this->assertNotNull($partition);
 
@@ -444,18 +442,20 @@ class PartitionMaintenanceTest extends TestCase
 
     private function relationExists(string $name): bool
     {
-        return DB::table('pg_class')
-            ->where('relname', $name)
-            ->where('relnamespace', DB::raw("'core'::regnamespace"))
-            ->exists();
+        return DB::selectOne(
+            "select 1 as found from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where n.nspname = 'core' and c.relname = ?",
+            [$name],
+        ) !== null;
     }
 
     private function relkind(string $table): string
     {
-        return (string) DB::table('pg_class')
-            ->where('relname', $table)
-            ->where('relnamespace', DB::raw("'core'::regnamespace"))
-            ->value('relkind');
+        $row = DB::selectOne(
+            "select c.relkind from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where n.nspname = 'core' and c.relname = ?",
+            [$table],
+        );
+
+        return is_object($row) ? (string) $row->relkind : '';
     }
 
     /**
