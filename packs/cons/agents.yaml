@@ -1,0 +1,335 @@
+# Agent 依据 docs/industry-packs/03-3C行业包.md §3.7（G1-G9）。
+# - 读写仅经统一工具网关：read 声明可读实体；write_tools 仅使用运行时白名单工具
+#   （update_ai_impact_summary / create_outbox_notification，摘要工具显式传 field 指向 ai: true 字段），write_fields 仅指向 entities.yaml 中 ai: true 的字段
+#   （D1 work_order_ai_summary、D2 npi_ai_summary、D10 ecn_ai_summary、D15 rma_ai_summary）。
+# - 状态、审批、数量、日期、责任判定、放行与冻结一律无写工具，仅输出建议并由 human_gate 人工确认。
+# - 输出 schema 见 schemas/G#.json，提示词见 prompts/G#.md；schema 校验失败至多重试 2 次，仍失败跳过写回并告警。
+agents:
+- code: G1
+  name: 工单总控 Agent
+  enabled: true
+  triggers:
+  - type: schedule
+    cron: 0 8 * * *
+  - type: schedule
+    cron: 0 9 * * 1
+  - type: qa
+  read:
+  - work_order
+  - npi_trial
+  - purchase_order
+  - incoming_inspection
+  - production_task
+  - ipqc_fqc_record
+  - shipment_record
+  - ecn_change
+  - unplanned_change
+  - material_master
+  - product_master
+  - cons_process_dict
+  - production_line
+  - defect_code_dict
+  - aql_standard
+  output_schema: schemas/G1.json
+  prompt: prompts/G1.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R15
+  write_tools:
+  - update_ai_impact_summary
+  - create_outbox_notification
+  write_fields:
+  - work_order.work_order_ai_summary
+  human_gate:
+  - human_review_work_order_summary
+  - human_confirm_approval
+  limits:
+    max_tool_rounds: 10
+    timeout_seconds: 60
+    max_tokens: 2560
+- code: G2
+  name: NPI 试产 Agent
+  enabled: true
+  triggers:
+  - type: event
+    event: npi_trial.updated
+  - type: schedule
+    cron: 30 8 * * *
+  read:
+  - work_order
+  - npi_trial
+  - bom_version
+  - bom_item
+  - production_task
+  - ipqc_fqc_record
+  - reliability_test
+  output_schema: schemas/G2.json
+  prompt: prompts/G2.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R3
+  - R11
+  - R12
+  - R15
+  write_tools:
+  - update_ai_impact_summary
+  - create_outbox_notification
+  write_fields:
+  - npi_trial.npi_ai_summary
+  human_gate:
+  - human_confirm_gate_review
+  - human_review_npi_summary
+  limits:
+    max_tool_rounds: 10
+    timeout_seconds: 60
+    max_tokens: 2560
+- code: G3
+  name: BOM/ECN 影响 Agent
+  enabled: true
+  triggers:
+  - type: event
+    event: ecn_change.created
+  - type: schedule
+    cron: 0 8 * * *
+  read:
+  - bom_version
+  - bom_item
+  - ecn_change
+  - work_order
+  - production_task
+  - sn_master
+  - sn_station_log
+  - shipment_record
+  output_schema: schemas/G3.json
+  prompt: prompts/G3.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R4
+  - R11
+  - R12
+  - R15
+  write_tools:
+  - update_ai_impact_summary
+  - create_outbox_notification
+  write_fields:
+  - ecn_change.ecn_ai_summary
+  human_gate:
+  - human_confirm_ecn_execution
+  - human_review_ecn_summary
+  limits:
+    max_tool_rounds: 10
+    timeout_seconds: 60
+    max_tokens: 2560
+- code: G4
+  name: 采购齐套 Agent
+  enabled: true
+  triggers:
+  - type: schedule
+    cron: 0 8 * * *
+  read:
+  - purchase_order
+  - incoming_inspection
+  - bom_item
+  - work_order
+  - cons_delivery_change
+  - material_master
+  - product_master
+  output_schema: schemas/G4.json
+  prompt: prompts/G4.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R5
+  - R6
+  - R12
+  - R15
+  write_tools:
+  - create_outbox_notification
+  write_fields: []
+  human_gate:
+  - human_confirm_purchase_action
+  - human_review_kitting_risk
+  limits:
+    max_tool_rounds: 8
+    timeout_seconds: 60
+    max_tokens: 2048
+- code: G5
+  name: IQC 质量 Agent
+  enabled: true
+  triggers:
+  - type: schedule
+    cron: 15 8 * * *
+  - type: event
+    event: incoming_inspection.updated
+  read:
+  - incoming_inspection
+  - defect_code_dict
+  - aql_standard
+  - cons_responsibility_record
+  - material_master
+  - purchase_order
+  output_schema: schemas/G5.json
+  prompt: prompts/G5.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R5
+  - R8
+  - R12
+  - R15
+  write_tools:
+  - create_outbox_notification
+  write_fields: []
+  human_gate:
+  - human_confirm_concession
+  - human_review_supplier_quality
+  limits:
+    max_tool_rounds: 8
+    timeout_seconds: 60
+    max_tokens: 2048
+- code: G6
+  name: 生产与良率 Agent
+  enabled: true
+  triggers:
+  - type: schedule
+    cron: 0 8 * * *
+  - type: schedule
+    cron: 0 20 * * *
+  read:
+  - production_task
+  - ipqc_fqc_record
+  - sn_station_log
+  - production_line
+  - cons_process_dict
+  - reliability_test
+  output_schema: schemas/G6.json
+  prompt: prompts/G6.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R9
+  - R10
+  - R12
+  - R15
+  write_tools:
+  - create_outbox_notification
+  write_fields: []
+  human_gate:
+  - human_confirm_line_stop
+  - human_review_yield_plan
+  limits:
+    max_tool_rounds: 8
+    timeout_seconds: 60
+    max_tokens: 2048
+- code: G7
+  name: 外协跟踪 Agent
+  enabled: true
+  triggers:
+  - type: schedule
+    cron: 20 8 * * *
+  read:
+  - outsourcing_record
+  - purchase_order
+  - incoming_inspection
+  - ipqc_fqc_record
+  - cons_delivery_change
+  - material_master
+  output_schema: schemas/G7.json
+  prompt: prompts/G7.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R5
+  - R12
+  - R14
+  - R15
+  write_tools:
+  - create_outbox_notification
+  write_fields: []
+  human_gate:
+  - human_confirm_outsourcing_action
+  - human_review_outsourcing_risk
+  limits:
+    max_tool_rounds: 8
+    timeout_seconds: 60
+    max_tokens: 2048
+- code: G8
+  name: 出货与追溯 Agent
+  enabled: true
+  triggers:
+  - type: event
+    event: shipment_record.created
+  - type: schedule
+    cron: 45 8 * * *
+  read:
+  - shipment_record
+  - sn_master
+  - sn_station_log
+  - work_order
+  - ipqc_fqc_record
+  - reliability_test
+  - ecn_change
+  output_schema: schemas/G8.json
+  prompt: prompts/G8.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R4
+  - R12
+  - R13
+  - R15
+  write_tools:
+  - create_outbox_notification
+  write_fields: []
+  human_gate:
+  - human_confirm_shipment_release
+  - human_review_trace_gap
+  limits:
+    max_tool_rounds: 8
+    timeout_seconds: 60
+    max_tokens: 2048
+- code: G9
+  name: 返修与客诉 Agent
+  enabled: true
+  triggers:
+  - type: event
+    event: rma_repair.updated
+  - type: schedule
+    cron: 0 9 * * 1
+  read:
+  - rma_repair
+  - sn_master
+  - ipqc_fqc_record
+  - cons_responsibility_record
+  - defect_code_dict
+  output_schema: schemas/G9.json
+  prompt: prompts/G9.md
+  prompt_version: 1.0.0
+  qa_roles:
+  - R1
+  - R2
+  - R4
+  - R12
+  - R15
+  write_tools:
+  - update_ai_impact_summary
+  - create_outbox_notification
+  write_fields:
+  - rma_repair.rma_ai_summary
+  human_gate:
+  - human_confirm_responsibility
+  - human_review_rma_summary
+  limits:
+    max_tool_rounds: 10
+    timeout_seconds: 60
+    max_tokens: 2560

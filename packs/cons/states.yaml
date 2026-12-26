@@ -1,0 +1,220 @@
+# 主状态机依据 docs/industry-packs/03-3C行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 CONS.work_order_status 字典一一对应；A1 工单申请进入初始状态 pending_initiation。
+# 说明：
+# - 文档状态流转由表单/自动化（F2/F3/F4/F9/F10/F11/F12/F13/F14/F17/F18/F19/F25 与 A2/A5/A9/A11/A14/A15/A19/A20/A22 等）驱动；
+#   trigger 指向实际驱动的 form:F# 或 automation:A#，doc_form/doc_automation 保留文档来源。
+# - 子单据（采购单/外协记录/生产任务等）取消/作废为 record_status 逻辑删除，不是工单主状态迁移。
+# - 静态状态机不保存历史状态：F17 返工完成复检合格后返回原状态在状态机中拆分为
+#   finish_rework_to_production / finish_rework_to_shipment 两条迁移，由服务层/F17 按原状态选择；
+#   F25 恢复（paused/terminated）与归档解冻重开（completed）统一回到 pending_production（原状态恢复、
+#   不重开的原地解冻/更正 F25 由服务层处理，见报告解释）。
+# - 跨实体前置条件（齐套、SN 顺序、FQC 放行数、BOM 生效版本等）无法在 GuardExpressionValidator 中表达，
+#   由服务层/自动化守卫实现；此处 guard 仅表达工单自身字段前提（含 fqc_released/aging_passed/ecn_confirmed 放行标记）。
+# - shortcut: 静态状态机无法按返工前状态/冻结前状态回写历史状态，原状态恢复由服务层记录并在 F17/F25 选择目标迁移。
+main_entity: work_order
+status_field: status
+initial: pending_initiation
+states:
+- code: pending_initiation
+  label: 待立项
+  allows_edit: true
+- code: pending_material
+  label: 待备料
+  allows_edit: true
+- code: material_preparing
+  label: 备料中
+  allows_edit: true
+- code: pending_production
+  label: 待生产
+  allows_edit: true
+- code: in_production
+  label: 生产中
+  allows_edit: true
+- code: pending_shipment
+  label: 待出货
+  allows_edit: true
+- code: shipped
+  label: 已出货
+  allows_edit: true
+- code: completed
+  label: 已完成
+  is_terminal: true
+- code: reworking
+  label: 返工中
+  is_exception: true
+  allows_edit: true
+- code: paused
+  label: 已暂停
+  is_exception: true
+  sensitive: true
+  allows_edit: true
+- code: terminated
+  label: 已终止
+  is_terminal: true
+  is_exception: true
+  sensitive: true
+transitions:
+- code: approve_initiation
+  from:
+  - pending_initiation
+  to: pending_material
+  guard: not_frozen
+  actions:
+  - notify:R3
+  - notify:R4
+  trigger: automation:A2
+  doc_automation: A2
+- code: start_material_preparation
+  from:
+  - pending_material
+  to: material_preparing
+  guard: not_frozen
+  actions:
+  - notify:R5
+  - notify:R6
+  trigger: automation:A5
+  doc_automation: A5
+- code: kit_ready
+  from:
+  - material_preparing
+  to: pending_production
+  guard: not_frozen
+  actions:
+  - notify:R2
+  - notify:R9
+  trigger: automation:A9
+  doc_automation: A9
+- code: first_article_confirm
+  from:
+  - pending_production
+  to: in_production
+  guard: not_frozen
+  actions:
+  - notify:R9
+  - notify:R10
+  trigger: automation:A11
+  doc_automation: A11
+- code: release_to_shipment
+  from:
+  - in_production
+  to: pending_shipment
+  guard: not_frozen and fqc_released == true and aging_passed == true and ecn_confirmed == true
+  actions:
+  - notify:R13
+  - notify:R2
+  trigger: automation:A15
+  doc_automation: A15
+- code: confirm_shipment
+  from:
+  - pending_shipment
+  to: shipped
+  guard: not_frozen and fqc_released == true and aging_passed == true and ecn_confirmed == true
+  actions:
+  - notify:R4
+  - notify:R2
+  trigger: form:F19
+  doc_form: F19
+  doc_automation: A20
+- code: complete_order
+  from:
+  - shipped
+  to: completed
+  guard: not_frozen
+  actions:
+  - freeze:work_order
+  - notify:R2
+  trigger: automation:A20
+  doc_automation: A20
+- code: start_rework
+  from:
+  - pending_material
+  - material_preparing
+  - pending_production
+  - in_production
+  - pending_shipment
+  to: reworking
+  guard: not_frozen
+  actions:
+  - notify:R9
+  - notify:R12
+  trigger: automation:A19
+  doc_automation: A19
+- code: finish_rework_to_production
+  from:
+  - reworking
+  to: pending_production
+  requires_approval: true
+  guard: not_frozen
+  actions:
+  - notify:R2
+  - notify:R9
+  trigger: form:F17
+  doc_form: F17
+  doc_automation: A19
+- code: finish_rework_to_shipment
+  from:
+  - reworking
+  to: pending_shipment
+  requires_approval: true
+  guard: not_frozen
+  actions:
+  - notify:R2
+  - notify:R13
+  trigger: form:F17
+  doc_form: F17
+  doc_automation: A19
+- code: pause_work_order
+  from:
+  - pending_initiation
+  - pending_material
+  - material_preparing
+  - pending_production
+  - in_production
+  - pending_shipment
+  to: paused
+  requires_approval: true
+  guard: not_frozen
+  actions:
+  - notify:initiator
+  trigger: form:F18
+  doc_form: F18
+  doc_automation: A22
+- code: terminate_work_order
+  from:
+  - pending_initiation
+  - pending_material
+  - material_preparing
+  - pending_production
+  - in_production
+  - pending_shipment
+  to: terminated
+  requires_approval: true
+  guard: not_frozen
+  actions:
+  - notify:initiator
+  trigger: form:F18
+  doc_form: F18
+  doc_automation: A22
+- code: resume_work_order
+  from:
+  - paused
+  - terminated
+  to: pending_production
+  requires_approval: true
+  guard: not_frozen
+  actions:
+  - notify:R2
+  trigger: form:F25
+  doc_form: F25
+- code: reopen_completed
+  from:
+  - completed
+  to: pending_production
+  requires_approval: true
+  guard: is_frozen == true
+  actions:
+  - unfreeze:work_order
+  - record:unfreeze_record
+  - notify:initiator
+  trigger: form:F25
+  doc_form: F25

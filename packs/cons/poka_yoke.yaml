@@ -1,0 +1,118 @@
+# 防错规则依据 docs/industry-packs/03-3C行业包.md §3.8（PY1-PY28）。
+# - guard 使用 GuardExpressionValidator 表达式；底座的附件/必填校验以 implemented: builtin:<name> 声明。
+# - 包级校验只能覆盖实体/表单/自动化声明的静态约束；跨表、状态历史、权限矩阵与前端交互防错由服务层与表单/状态机共同实现，
+#   对应规则在 message 中给出业务原因与修复指引，并在报告说明与文档场景的映射近似。
+# - shortcut: 防错执行以平台校验器与表单/自动化守卫为准，跨表实时校验与移动端交互提示待服务层升级。
+poka_yoke:
+- code: PY1
+  scope: entity:work_order
+  guard: work_order_no != null
+  message: 工单号不可为空，由编码规则自动生成只读；请检查编码规则配置或重试生成，重复编号按原工单处理。
+- code: PY2
+  scope: entity:work_order
+  guard: customer_id != null
+  message: 客户必须从启用的客户主数据选择，不能自由填写；请先在 F22 维护或启用对应客户主数据后再提交。
+- code: PY3
+  scope: form:F4
+  implemented: builtin:attachment_required
+  message: BOM 发布必须上传 BOM 附件（表格或受控文件链接）；请补充有效附件并确认类型、大小后再提交。
+- code: PY4
+  scope: entity:bom_item
+  guard: unit_qty > 0 and loss_rate >= 0 and loss_rate <= 20
+  message: BOM 明细物料用量必须大于 0 且损耗率限制在 0-20% 之间；请修正用量或损耗率后再保存。
+- code: PY5
+  scope: entity:cons_delivery_change
+  guard: new_plan_date != original_plan_date
+  message: 交期变更的新计划日期不得与原计划日期相同；请选择不同的新交期并填写延期原因后再提交。
+- code: PY6
+  scope: form:F10
+  guard: sn_id != null
+  message: 过站报工必须扫码或选择属于当前工单的 SN，且与当前工序匹配；请重新扫码核对后提交。
+- code: PY7
+  scope: entity:sn_station_log
+  guard: is_rework == true or station_status == 'active'
+  message: 普通过站只允许有效状态并遵循工艺路线顺序；返工过站需标记返工来源，请校验工序顺序后再报工。
+- code: PY8
+  scope: automation:A2
+  guard: not_frozen
+  message: 状态迁移必须满足状态机闸门与冻结检查，非法迁移将被拒绝并提示当前允许动作；请按 F2/F18 等表单发起并确认前置条件。
+- code: PY9
+  scope: entity:work_order
+  guard: is_frozen == false
+  message: 工单已冻结或终止时不可新增或修改子记录；请先通过 F25 解冻或恢复流程并核对前置条件后再操作。
+- code: PY10
+  scope: form:F1
+  guard: customer_order_no != null
+  message: 工单申请按客户订单号与机型唯一去重，重复提交将返回原工单；请先核对原记录并补全唯一客户订单号后再提交。
+- code: PY11
+  scope: form:F14
+  guard: initiator_id != null
+  message: 审批人按审批路由确定且提交人不得审批本人申请；请补录发起人并确认审批路由与驳回意见后再执行审批。
+- code: PY12
+  scope: entity:outsourcing_record
+  guard: owner_id != null
+  message: 外协记录必须指定启用的负责人且仅本人可操作；请先在 F15 补录负责人并确认账号在岗后再提交。
+- code: PY13
+  scope: form:F18
+  guard: reason != null
+  message: 工单暂停或终止必须填写原因并按路由审批，执行前需二次确认影响范围；请补充原因并完成审批后再执行。
+- code: PY14
+  scope: entity:cons_notification_rule
+  guard: rule_node != null and recipient_roles != null
+  message: 通知规则保存前必须校验接收角色存在且启用、模板变量齐全；请补全节点与接收角色并确认通道配置后再启用。
+- code: PY15
+  scope: automation:A6
+  implemented: builtin:required_fields
+  message: 临期与超期提醒按去重键及静默/汇总策略发送，升级与必达通知不受静默限制；请确认阈值与接收角色配置完整。
+- code: PY16
+  scope: form:F24
+  implemented: builtin:required_fields
+  message: 初始化导入必须先 dry-run 预校验并输出行号、字段与原因错误清单，失败批次不落库；请修正错误清单后重新导入。
+- code: PY17
+  scope: entity:aql_standard
+  guard: accept_no == null or reject_no == null or reject_no > accept_no
+  message: AQL 标准必须满足 Ac 小于 Re、批量区间有效，且被引用后不可删除或改码；请修正判定数或批量区间后再保存。
+- code: PY18
+  scope: entity:cons_responsibility_record
+  guard: judge_id != null
+  message: 责任判定必须由授权判定人执行并按角色数据范围隔离，越权写操作将被拒绝并留审计；请确认判定人权限后再提交。
+- code: PY19
+  scope: form:F14
+  implemented: builtin:attachment_required
+  message: ECN 附件必须按类型白名单、大小与张数校验并存入受控存储，下载导出留审计；请补充合规附件后再提交。
+- code: PY20
+  scope: automation:A13
+  guard: defect_rate == null or defect_rate >= 0
+  message: AI Agent 必须经统一工具网关读写并禁止执行 SQL，仅写 AI 专属字段且输出需通过结构校验与 XSS 过滤，写回标记来源：AI Agent。
+- code: PY21
+  scope: automation:A25
+  implemented: builtin:required_fields
+  message: 每日一致性对账需核对工单、BOM、齐套、任务、质检、出货与 SN 追溯差异，生成差异告警并由人工确认修正后写审计。
+- code: PY22
+  scope: form:F19
+  guard: shipped_qty > 0
+  message: 移动端分步表单与扫码优先，提交失败须保留已填内容并按幂等键防重复提交；请确认出货数量与 SN 扫码结果后重新提交。
+- code: PY23
+  scope: form:F30
+  guard: not_frozen
+  message: 首次登录强制改密并校验密码策略，管理员重置或解锁留审计并通知本人，停用账号立即失效；请通过 F30 或联系管理员处理。
+- code: PY24
+  scope: automation:A24
+  guard: not_frozen
+  message: 所有人工、自动化与 Agent 写操作及敏感查询、下载、导出、打印统一写审计日志，拒绝操作同样记录并告警；请确认来源与请求标识已写入。
+- code: PY25
+  scope: entity:sn_station_log
+  guard: key_material_batch != null
+  message: 关键工序过站必须扫码绑定关键物料批次（主控 IC、PCB、电池等），SN 唯一且不可跨工单或跳站；请补充批次绑定并核对工艺路线。
+- code: PY26
+  scope: entity:ecn_change
+  guard: approval_status != null and execution_mode != null
+  message: ECN 未审批通过不可修改 BOM、工艺、程序或检验标准，生效只可新建 BOM 版本并写回工单；请完成审批并确认影响范围与执行方式。
+- code: PY27
+  scope: entity:bom_version
+  guard: version_status != null and version_no != null
+  message: BOM 必须版本化管理，生效版本只读且同产品同时仅允许一个生效版本，明细须使用启用物料且用量与损耗合规；请新建版本走审批后发布。
+- code: PY28
+  scope: entity:incoming_inspection
+  guard: sampling_qty == null or delivery_qty == null or sampling_qty <= delivery_qty
+  message: IQC 抽样数、Ac、Re 按 AQL 标准自动带出且不可手改，抽检数不得超过送货数量，不合格必须选择处置并上传检验报告。

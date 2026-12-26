@@ -1,0 +1,1609 @@
+# 角色依据 docs/industry-packs/03-3C行业包.md §4（R1-R17）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作（approval.approve、production.report 等）以 <group>.<action> 授予 permissions.actions。
+# - 数据范围：R2 按 pmc_owner_id owner_or_org；R4/R6/R10/R14 为 self + 业务负责人字段；其余为 all。
+#   shortcut: owner_or_org 依赖实体含 owner_field 字段，R2 在无 pmc_owner_id 的关联实体上按空结果处理，待底座补组织字段后升级。
+# - shortcut: 动态授权（R14 外协负责、R4 本人客户、特判特采审批人）当前以静态角色 + 动作权限近似，未启用 dynamic_rules；
+#   精确到记录动态规则待服务层按业务字段补充。
+# - R16 销售总监、R17 质量总监为只读观察者（is_readonly: true，actions 为空，仅查看视图与看板）。
+roles:
+- code: R1
+  name: 老板/总经理
+  archetype: executive
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - export
+      - approve
+      - transition
+      npi_trial:
+      - read
+      - export
+      bom_version:
+      - read
+      - export
+      bom_item:
+      - read
+      - export
+      purchase_order:
+      - read
+      - export
+      incoming_inspection:
+      - read
+      - export
+      production_task:
+      - read
+      - export
+      ipqc_fqc_record:
+      - read
+      - export
+      reliability_test:
+      - read
+      - export
+      ecn_change:
+      - read
+      - export
+      - approve
+      - transition
+      outsourcing_record:
+      - read
+      - export
+      shipment_record:
+      - read
+      - export
+      sn_master:
+      - read
+      - export
+      sn_station_log:
+      - read
+      - export
+      rma_repair:
+      - read
+      - export
+      unplanned_change:
+      - read
+      - export
+      - approve
+      - transition
+      material_master:
+      - read
+      - export
+      product_master:
+      - read
+      - export
+      cons_process_dict:
+      - read
+      - export
+      production_line:
+      - read
+      - export
+      defect_code_dict:
+      - read
+      - export
+      aql_standard:
+      - read
+      - export
+      cons_notification_rule:
+      - read
+      - export
+      cons_delivery_change:
+      - read
+      - export
+      - approve
+      - transition
+      cons_responsibility_record:
+      - read
+      - export
+      - approve
+    forms:
+    - F2
+    - F18
+    - F21
+    - F25
+    - F26
+    - F27
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB2
+    - DB3
+    - DB4
+    - DB5
+    - DB6
+    - DB7
+    - DB8
+    - DB9
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - archive.cleanup
+    - archive.export
+    - archive.manage
+    - data_request.destroy
+    - data_request.handle
+    - data_request.process
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - responsibility.confirm
+    - responsibility.reject
+    - work_order.correct
+    - work_order.pause
+    - work_order.reopen
+    - work_order.resume
+    - work_order.terminate
+    - work_order.unfreeze
+- code: R2
+  name: 计划经理（PMC 经理）
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: owner_or_org
+    owner_field: pmc_owner_id
+  permissions:
+    entities:
+      work_order:
+      - read
+      - create
+      - update
+      - transition
+      - approve
+      - assign
+      - export
+      npi_trial:
+      - read
+      - export
+      bom_version:
+      - read
+      bom_item:
+      - read
+      purchase_order:
+      - read
+      incoming_inspection:
+      - read
+      production_task:
+      - read
+      - create
+      - update
+      - assign
+      - transition
+      - export
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      ecn_change:
+      - read
+      outsourcing_record:
+      - read
+      shipment_record:
+      - read
+      - create
+      - update
+      - transition
+      rma_repair:
+      - read
+      unplanned_change:
+      - read
+      - create
+      - update
+      - transition
+      - approve
+      material_master:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_notification_rule:
+      - read
+      cons_delivery_change:
+      - read
+      - create
+      - update
+      - approve
+      - export
+      cons_responsibility_record:
+      - read
+      - approve
+    forms:
+    - F2
+    - F9
+    - F16
+    - F17
+    - F18
+    - F19
+    - F21
+    - F24
+    - F25
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB2
+    - DB3
+    - DB5
+    - DB8
+    - DB9
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - delivery.close
+    - import.execute
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - production.assign
+    - production.schedule
+    - responsibility.confirm
+    - responsibility.reject
+    - work_order.correct
+    - work_order.pause
+    - work_order.resume
+    - work_order.terminate
+- code: R3
+  name: 项目经理/NPI 经理
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - update
+      - transition
+      - export
+      npi_trial:
+      - read
+      - create
+      - update
+      - transition
+      - export
+      bom_version:
+      - read
+      bom_item:
+      - read
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      ecn_change:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+    forms:
+    - F3
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB2
+    - DB8
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - npi.gate_review
+- code: R4
+  name: 客户经理（销售）
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: self
+    owner_field: customer_manager_id
+  permissions:
+    entities:
+      work_order:
+      - read
+      - create
+      - update
+      npi_trial:
+      - read
+      bom_version:
+      - read
+      purchase_order:
+      - read
+      incoming_inspection:
+      - read
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      ecn_change:
+      - read
+      - create
+      - update
+      shipment_record:
+      - read
+      - create
+      - update
+      rma_repair:
+      - read
+      - create
+      - update
+      - transition
+      product_master:
+      - read
+      cons_delivery_change:
+      - read
+      - create
+      - update
+      cons_responsibility_record:
+      - read
+    forms:
+    - F1
+    - F14
+    - F19
+    - F20
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB8
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.withdraw
+    - delivery.sign_confirm
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - rma.accept
+- code: R5
+  name: 采购经理
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - transition
+      - export
+      bom_version:
+      - read
+      bom_item:
+      - read
+      purchase_order:
+      - read
+      - create
+      - update
+      - assign
+      - approve
+      - export
+      incoming_inspection:
+      - read
+      - approve
+      - export
+      production_task:
+      - read
+      - create
+      - update
+      - assign
+      ecn_change:
+      - read
+      - approve
+      outsourcing_record:
+      - read
+      - create
+      - update
+      - approve
+      - export
+      unplanned_change:
+      - read
+      - approve
+      material_master:
+      - read
+      product_master:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_notification_rule:
+      - read
+      cons_delivery_change:
+      - read
+      - create
+      - update
+      - approve
+      - export
+      cons_responsibility_record:
+      - read
+      - approve
+    forms:
+    - F5
+    - F6
+    - F15
+    - F16
+    - F21
+    - F24
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB3
+    - DB4
+    - DB9
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - import.execute
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - outsourcing.confirm
+    - purchase.assign
+    - purchase.confirm
+    - responsibility.confirm
+    - responsibility.reject
+- code: R6
+  name: 采购员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: self
+    owner_field: buyer_id
+  permissions:
+    entities:
+      purchase_order:
+      - read
+      - create
+      - update
+      incoming_inspection:
+      - read
+      material_master:
+      - read
+      cons_delivery_change:
+      - read
+      - create
+      - update
+    forms:
+    - F6
+    - F16
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB3
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - purchase.confirm
+- code: R7
+  name: 仓库收货员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      purchase_order:
+      - read
+      - update
+      incoming_inspection:
+      - read
+      - create
+      - update
+      material_master:
+      - read
+      work_order:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+    forms:
+    - F7
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB3
+    actions:
+    - account.logout_all
+    - account.profile
+    - inventory.receive
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+- code: R8
+  name: IQC 来料检验员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      incoming_inspection:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      purchase_order:
+      - read
+      material_master:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_responsibility_record:
+      - read
+      - create
+      - update
+      - approve
+    forms:
+    - F8
+    - F21
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB4
+    - DB9
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - quality.disposition
+    - quality.iqc_judge
+    - responsibility.confirm
+    - responsibility.reject
+- code: R9
+  name: SMT/产线主管
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - transition
+      - assign
+      - export
+      production_task:
+      - read
+      - create
+      - update
+      - assign
+      - transition
+      - export
+      ipqc_fqc_record:
+      - read
+      - create
+      - update
+      reliability_test:
+      - read
+      sn_master:
+      - read
+      sn_station_log:
+      - read
+      - create
+      - update
+      - export
+      unplanned_change:
+      - read
+      - create
+      material_master:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_responsibility_record:
+      - read
+    forms:
+    - F9
+    - F10
+    - F11
+    - F17
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB3
+    - DB5
+    - DB6
+    - DB7
+    - DB8
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - production.assign
+    - production.report
+    - production.report_abnormal
+    - production.schedule
+    - quality.first_article_confirm
+    - work_order.pause
+    - work_order.terminate
+- code: R10
+  name: 产线操作员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: self
+    owner_field: operator_id
+  permissions:
+    entities:
+      production_task:
+      - read
+      - update
+      - transition
+      sn_master:
+      - read
+      - update
+      sn_station_log:
+      - read
+      - create
+      - update
+      work_order:
+      - read
+      ipqc_fqc_record:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+      defect_code_dict:
+      - read
+    forms:
+    - F10
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB5
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - production.report
+    - production.report_abnormal
+- code: R11
+  name: 工艺工程师（PE/IE）
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      bom_version:
+      - read
+      - create
+      - update
+      - transition
+      - export
+      bom_item:
+      - read
+      - create
+      - update
+      - export
+      ecn_change:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      work_order:
+      - read
+      npi_trial:
+      - read
+      - create
+      - update
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      - create
+      - update
+      product_master:
+      - read
+      material_master:
+      - read
+      cons_process_dict:
+      - read
+      - update
+      - export
+      production_line:
+      - read
+      aql_standard:
+      - read
+      defect_code_dict:
+      - read
+    forms:
+    - F3
+    - F4
+    - F11
+    - F14
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB2
+    - DB5
+    - DB6
+    - DB8
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - bom.publish
+    - ecn.confirm_execution
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - npi.gate_review
+    - quality.first_article_confirm
+- code: R12
+  name: 质量工程师（QE）
+  archetype: domain_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - transition
+      - export
+      npi_trial:
+      - read
+      - create
+      - update
+      - export
+      bom_version:
+      - read
+      - create
+      - update
+      - transition
+      - export
+      bom_item:
+      - read
+      - create
+      - update
+      - export
+      purchase_order:
+      - read
+      - approve
+      incoming_inspection:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      production_task:
+      - read
+      - update
+      - export
+      ipqc_fqc_record:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      reliability_test:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      ecn_change:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      outsourcing_record:
+      - read
+      - approve
+      shipment_record:
+      - read
+      - approve
+      - export
+      sn_master:
+      - read
+      - update
+      - export
+      sn_station_log:
+      - read
+      - export
+      rma_repair:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      - export
+      unplanned_change:
+      - read
+      - create
+      - update
+      - approve
+      - transition
+      material_master:
+      - read
+      - create
+      - update
+      - import
+      product_master:
+      - read
+      - create
+      - update
+      - import
+      cons_process_dict:
+      - read
+      - create
+      - update
+      - import
+      production_line:
+      - read
+      - create
+      - update
+      - import
+      defect_code_dict:
+      - read
+      - create
+      - update
+      - import
+      aql_standard:
+      - read
+      - create
+      - update
+      - import
+      cons_notification_rule:
+      - read
+      cons_delivery_change:
+      - read
+      - approve
+      cons_responsibility_record:
+      - read
+      - create
+      - update
+      - approve
+      - export
+    forms:
+    - F3
+    - F4
+    - F8
+    - F11
+    - F12
+    - F13
+    - F14
+    - F17
+    - F20
+    - F21
+    - F24
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB2
+    - DB4
+    - DB5
+    - DB6
+    - DB7
+    - DB8
+    - DB9
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - bom.publish
+    - ecn.confirm_execution
+    - import.execute
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - npi.gate_review
+    - quality.disposition
+    - quality.first_article_confirm
+    - quality.fqc_judge
+    - quality.ipqc_judge
+    - quality.iqc_judge
+    - quality.reliability_judge
+    - responsibility.confirm
+    - responsibility.reject
+    - rma.accept
+    - rma.close
+    - rma.judge
+    - rma.retest
+- code: R13
+  name: 成品仓管/出货专员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - update
+      - transition
+      - export
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      shipment_record:
+      - read
+      - create
+      - update
+      - transition
+      - export
+      sn_master:
+      - read
+      - update
+      - export
+      sn_station_log:
+      - read
+      - export
+      rma_repair:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+    forms:
+    - F19
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - delivery.close
+    - delivery.ship_confirm
+    - delivery.sign_confirm
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+- code: R14
+  name: 外协管理员
+  archetype: operator
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: self
+    owner_field: owner_id
+  permissions:
+    entities:
+      outsourcing_record:
+      - read
+      - create
+      - update
+      - transition
+      - export
+      incoming_inspection:
+      - read
+      purchase_order:
+      - read
+      cons_delivery_change:
+      - read
+      - create
+      - update
+      material_master:
+      - read
+      cons_process_dict:
+      - read
+      work_order:
+      - read
+      cons_responsibility_record:
+      - read
+    forms:
+    - F15
+    - F16
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB9
+    actions:
+    - account.logout_all
+    - account.profile
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - outsourcing.confirm
+- code: R15
+  name: 系统管理员
+  archetype: system_admin
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  permissions:
+    entities:
+      work_order:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      npi_trial:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      bom_version:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      bom_item:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      purchase_order:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      incoming_inspection:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      production_task:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      ipqc_fqc_record:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      reliability_test:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      ecn_change:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      outsourcing_record:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      shipment_record:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      sn_master:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      sn_station_log:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      rma_repair:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      unplanned_change:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      material_master:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      product_master:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      cons_process_dict:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      production_line:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      defect_code_dict:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      aql_standard:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      cons_notification_rule:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      cons_delivery_change:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+      cons_responsibility_record:
+      - read
+      - create
+      - update
+      - delete
+      - export
+      - import
+      - assign
+      - approve
+      - transition
+    forms:
+    - F1
+    - F2
+    - F3
+    - F4
+    - F5
+    - F6
+    - F7
+    - F8
+    - F9
+    - F10
+    - F11
+    - F12
+    - F13
+    - F14
+    - F15
+    - F16
+    - F17
+    - F18
+    - F19
+    - F20
+    - F21
+    - F22
+    - F23
+    - F24
+    - F25
+    - F26
+    - F27
+    - F28
+    - F29
+    - F30
+    dashboards:
+    - DB1
+    - DB2
+    - DB3
+    - DB4
+    - DB5
+    - DB6
+    - DB7
+    - DB8
+    - DB9
+    - DB10
+    actions:
+    - account.logout_all
+    - account.profile
+    - account.reset_password
+    - approval.approve
+    - approval.reject
+    - approval.transfer
+    - approval.withdraw
+    - archive.cleanup
+    - archive.export
+    - archive.manage
+    - bom.publish
+    - config.update
+    - data_request.destroy
+    - data_request.handle
+    - data_request.process
+    - delivery.close
+    - delivery.ship_confirm
+    - delivery.sign_confirm
+    - ecn.confirm_execution
+    - import.execute
+    - master_data.maintain
+    - notification.mark_all_read
+    - notification.mark_read
+    - notification.preference
+    - npi.gate_review
+    - outsourcing.confirm
+    - production.assign
+    - production.report
+    - production.report_abnormal
+    - production.schedule
+    - purchase.assign
+    - purchase.confirm
+    - quality.disposition
+    - quality.first_article_confirm
+    - quality.fqc_judge
+    - quality.ipqc_judge
+    - quality.iqc_judge
+    - quality.reliability_judge
+    - responsibility.confirm
+    - responsibility.reject
+    - rma.accept
+    - rma.close
+    - rma.judge
+    - rma.retest
+    - work_order.correct
+    - work_order.pause
+    - work_order.reopen
+    - work_order.resume
+    - work_order.terminate
+    - work_order.unfreeze
+- code: R16
+  name: 销售总监（只读）
+  archetype: observer
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  is_readonly: true
+  permissions:
+    entities:
+      work_order:
+      - read
+      npi_trial:
+      - read
+      bom_version:
+      - read
+      bom_item:
+      - read
+      purchase_order:
+      - read
+      incoming_inspection:
+      - read
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      ecn_change:
+      - read
+      outsourcing_record:
+      - read
+      shipment_record:
+      - read
+      sn_master:
+      - read
+      sn_station_log:
+      - read
+      rma_repair:
+      - read
+      unplanned_change:
+      - read
+      material_master:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_notification_rule:
+      - read
+      cons_delivery_change:
+      - read
+      cons_responsibility_record:
+      - read
+    forms:
+    - F19
+    dashboards:
+    - DB1
+    - DB2
+    - DB10
+    actions: []
+- code: R17
+  name: 质量总监（只读）
+  archetype: observer
+  entries:
+  - pc
+  - h5
+  data_scope:
+    type: all
+  is_readonly: true
+  permissions:
+    entities:
+      work_order:
+      - read
+      npi_trial:
+      - read
+      bom_version:
+      - read
+      bom_item:
+      - read
+      purchase_order:
+      - read
+      incoming_inspection:
+      - read
+      production_task:
+      - read
+      ipqc_fqc_record:
+      - read
+      reliability_test:
+      - read
+      ecn_change:
+      - read
+      outsourcing_record:
+      - read
+      shipment_record:
+      - read
+      sn_master:
+      - read
+      sn_station_log:
+      - read
+      rma_repair:
+      - read
+      unplanned_change:
+      - read
+      material_master:
+      - read
+      product_master:
+      - read
+      cons_process_dict:
+      - read
+      production_line:
+      - read
+      defect_code_dict:
+      - read
+      aql_standard:
+      - read
+      cons_notification_rule:
+      - read
+      cons_delivery_change:
+      - read
+      cons_responsibility_record:
+      - read
+    forms:
+    - F11
+    - F12
+    - F13
+    - F20
+    - F21
+    dashboards:
+    - DB3
+    - DB4
+    - DB6
+    - DB7
+    - DB9
+    actions: []
