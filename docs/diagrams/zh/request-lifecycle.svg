@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 840" width="980" height="840" role="img" aria-labelledby="dtitle ddesc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 920" width="980" height="920" role="img" aria-labelledby="dtitle ddesc">
   <title id="dtitle">请求周期</title>
-  <desc id="ddesc">从客户端到统一响应 envelope 的请求周期：中间件顺序、错误路径与单一事务边界。</desc>
+  <desc id="ddesc">从客户端到统一响应 envelope 的请求周期：中间件顺序、错误路径、单一事务边界与 LLM 管理/对话分支。</desc>
   <defs>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
   </defs>
-  <rect width="980" height="840" fill="#FFF9EC"/>
-  <rect width="980" height="840" fill="url(#dots)"/>
+  <rect width="980" height="920" fill="#FFF9EC"/>
+  <rect width="980" height="920" fill="url(#dots)"/>
   <rect x="0" y="0" width="980" height="74" rx="0" fill="#FFF3D6"/>
   <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
   <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
   <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">请求周期</text>
-  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">从 Client 到统一响应 envelope：中间件顺序、错误路径与单一事务边界</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">从 Client 到统一响应 envelope：中间件顺序、错误路径、单一事务边界与 LLM 分支</text>
   <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">虚线箭头：错误路径</text>
   <rect x="36" y="96" width="560" height="40" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
   <rect x="36" y="96" width="6" height="40" rx="3" fill="#2E8FA8"/>
@@ -145,5 +145,27 @@
   <polygon points="628.0,578.0 629.1,587.1 620.8,583.7" fill="#F0A81E"/>
   <line x1="596.0" y1="764.0" x2="625.0" y2="693.4" stroke="#F0A81E" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="6 4"/>
   <polygon points="628.0,686.0 629.1,695.1 620.8,691.7" fill="#F0A81E"/>
-  <text x="952" y="828" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
+  <path d="M36 656 L26 656 L26 846 L30 846" fill="none" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="36.0" y1="710.0" x2="26.0" y2="710.0" stroke="#1F6F86" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="36.0,846.0 30.0,841.5 30.0,850.5" fill="#1F6F86"/>
+  <rect x="36" y="800" width="916" height="92" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.2"/>
+  <text x="54" y="822" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="start">LLM 分支（v1.3.0）· 管理配置与模型对话</text>
+  <text x="936" y="822" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">外部模型调用在数据库事务外发起 · Key 脱敏 [REDACTED]</text>
+  <rect x="52" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="52" y="832" width="6" height="46" rx="3" fill="#2E8FA8"/>
+  <text x="66" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">/api/v1/admin/llm/*</text>
+  <text x="66" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">admin:config:read · admin:config:llm</text>
+  <rect x="276" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="276" y="832" width="6" height="46" rx="3" fill="#FFC12B"/>
+  <text x="290" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">/api/v1/llm/chat</text>
+  <text x="290" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">ai.ask · LlmManager::chat · 502 归一</text>
+  <rect x="500" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="500" y="832" width="6" height="46" rx="3" fill="#2E8FA8"/>
+  <text x="514" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">LlmConfigService · B14</text>
+  <text x="514" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">enc:v1: 加密 · 合并更新 · B12 审计</text>
+  <rect x="724" y="832" width="212" height="46" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="724" y="832" width="6" height="46" rx="3" fill="#FFC12B"/>
+  <text x="738" y="851" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">外部 LLM API（HTTPS）</text>
+  <text x="738" y="867" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9" font-weight="500" fill="#6B5A45" text-anchor="start">OpenAI / Anthropic / Gemini 等</text>
+  <text x="952" y="910" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
 </svg>

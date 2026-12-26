@@ -131,7 +131,7 @@
 <tr><td>Database</td><td>PostgreSQL 16</td><td>core holds B1-B20 + pack metadata; tenant_&lt;id&gt; holds pack tables; archive schema is read-only</td></tr>
 <tr><td>Object storage</td><td>oss or MinIO (S3-compatible)</td><td>Design and large files; form attachments ≤20MB use a local volume</td></tr>
 <tr><td>Schedule &amp; queue</td><td>Laravel Schedule + database queue + Supervisor</td><td>10-minute scans; daily 08:30 digest; no Redis</td></tr>
-<tr><td>AI</td><td>Laravel HTTP client + JSON Schema</td><td>Anthropic / OpenAI-compatible via env; allowlisted structured write-back</td></tr>
+<tr><td>AI</td><td>Multi-provider LLM gateway + JSON Schema</td><td>ProviderCatalog with 21 providers over OpenAI-compatible / Anthropic / Gemini protocols, tenant config and encrypted API keys (delivered in v1.3.0); allowlisted structured write-back (P3)</td></tr>
 <tr><td>Deployment</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss / MinIO</td></tr>
   </tbody></table>
   <p>Object storage supports the self-developed oss or MinIO (S3-compatible): <a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a> · <a href="https://github.com/minio/minio" target="_blank" rel="noopener">github.com/minio/minio ↗</a></p>
@@ -183,16 +183,16 @@
   <h2 id="docs">9. Document and planning map</h2>
   <p>All documents, code and the static site are maintained on the <code>main</code> branch: README, industry pack docs, the common core plan, detailed functional design 00~04, development task plan and the site source under <code>site/</code>.</p>
   <table><thead><tr><th>Document</th><th>Contents</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features, phase plan and document entry points</td></tr>
+<tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features, multi-provider LLM gateway and admin configuration, phase plan and document entry points</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>Common core plan: metamodel, B1-B20, IP1-IP12, INIT1-INIT9, SW1-SW10, S1-S10, T1-T19, SEC1-SEC20 and GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/01~07</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
-<tr><td><code>docs/design/00~04</code></td><td>Development-ready design: architecture and data model, pack engine and switching, permissions/approvals/automation, forms/API/dashboards/Agents, security/testing and pack configuration</td></tr>
+<tr><td><code>docs/design/00~04</code></td><td>Development-ready design: architecture and data model, pack engine and switching, permissions/approvals/automation, forms/API/dashboards/Agents (including §5.7 multi-provider LLM gateway and admin configuration), security/testing and pack configuration</td></tr>
 <tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, 10-sprint schedule, role staffing and acceptance gates</td></tr>
   </tbody></table>
   <p><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">Multi-platform repo ↗</a></p>
 
   <h2 id="stage">10. Current stage</h2>
-  <p>This repository has released v1.2.0 (2026-12-26): P1 foundation closed out and P2 core engines landed (backend service layer). Delivered: Laravel 13 app and Docker Compose, B1-B20 core schema, audit and tenant isolation, auth and RBAC, pack DDL and installer (preview/install/activate), B14/B19 config, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, security middleware, sensitive-field encryption and <code>/apidoc</code> API documentation. Automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.</p>
+  <p>This repository has released v1.3.0 (2026-12-26): P1 foundation closed out and P2 core engines landed (backend service layer), plus the multi-provider LLM gateway and admin configuration (21 providers, OpenAI-compatible / Anthropic / Gemini protocols, admin API and CLI, encrypted API key storage and redacted audit). Delivered: Laravel 13 app and Docker Compose, B1-B20 core schema, audit and tenant isolation, auth and RBAC, pack DDL and installer (preview/install/activate), B14/B19 config, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway and admin configuration, security middleware, sensitive-field encryption and <code>/apidoc</code> API documentation. Automation/notification engines, HTTP API controllers, Filament admin and Vue 3 H5, remaining packs and upgrade/switch/override layers continue per the task plan.</p>
   <div class="btn-row"><a class="btn btn--ghost" href="../releases.html">View changelog</a><a class="btn btn--ghost" href="../install.html">Read install guide</a></div>
 </article></div>
 </main>

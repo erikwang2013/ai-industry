@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Install · AI Industry — Local run, Docker Compose and docs</title>
-<meta name="description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
+<meta name="description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
 <meta name="keywords" content="AI Industry install, documentation, Docker Compose, PostgreSQL 16, oss/MinIO, PHP 8.5, Laravel">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Install · AI Industry — Docs and planned production">
-<meta property="og:description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
+<meta property="og:description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/install.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Install · AI Industry — Docs and planned production">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Install · AI Industry — Docs and planned production">
-<meta name="twitter:description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
+<meta name="twitter:description" content="AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.",
+  "description": "AI Industry install guide: the backend service layer runs today in v1.3.0; covers local run, Docker Compose deployment, encryption/security configuration, LLM gateway configuration and call examples, API docs entry points and reading the planning/design documents.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Install</p>
       <h1>From local run to Docker Compose</h1>
-      <p class="lead">Current release v1.2.0: the backend service layer runs today — auth and RBAC, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments and API docs are in place. This page covers local run, Docker Compose deployment, key environment variables and where the planning/design documents live.</p>
+      <p class="lead">Current release v1.3.0: the backend service layer runs today — auth and RBAC, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway and admin configuration are in place. This page covers local run, Docker Compose deployment, key environment variables, LLM configuration and call examples, and where the planning/design documents live.</p>
       <div class="doc-actions">
         <a class="btn" href="../index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../usage.html">Usage guide</a>
@@ -98,7 +98,7 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p><strong>Status note</strong>: the backend service layer runs today (auth, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments and API docs). Filament admin, Vue 3 H5 UIs, automation/notification engines and business HTTP API controllers are still in progress. The local and Docker Compose steps below apply to the current v1.2.0.</p></blockquote>
+  <blockquote><p><strong>Status note</strong>: the backend service layer runs today (auth, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments, LLM gateway and admin configuration, API docs). Filament admin, Vue 3 H5 UIs, automation/notification engines and business HTTP API controllers are still in progress. The local and Docker Compose steps below apply to the current v1.3.0.</p></blockquote>
 
   <h2 id="requirements">0. Requirements</h2>
   <table><thead><tr><th>Component</th><th>Requirement</th><th>Notes</th></tr></thead><tbody>
@@ -125,14 +125,49 @@ php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz</code></pre>
   <p>Run <code>php artisan queue:work</code> and <code>php artisan schedule:work</code> in separate terminals when needed; <code>php artisan test</code> runs the test suite (requires <code>pdo_pgsql</code>).</p>
-  <p><code>.env.example</code> provides templates for <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code> and <code>APIDOC_*</code>; <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
+  <p><code>.env.example</code> provides templates for <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code>, <code>APIDOC_*</code> and <code>LLM_*</code>; <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
   <ul>
 <li>Auth endpoints: <code>POST /api/v1/auth/login</code>, <code>POST /api/v1/auth/logout</code>, <code>POST /api/v1/auth/logout-all</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>; API code is organized by version directory (<code>routes/api/v1.php</code>, <code>App\Http\Controllers\Api\V1</code>).</li>
 <li>API docs (apidoc): served under <code>/apidoc</code> by default (e.g. <code>GET /apidoc/config</code>, <code>GET /apidoc/apiMenus?appKey=v1</code>). Production must set <code>APIDOC_AUTH_ENABLE=true</code> with a strong <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>, or block <code>/apidoc</code> at the gateway.</li>
 <li>Security middleware: security-php enables attack detection and security headers by default; configure <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_TRUSTED_PROXIES</code> and <code>SECURITY_WHITELIST_IPS</code> for production.</li>
   </ul>
 
-  <h2 id="docs">3. Read the plan and design</h2>
+  <h2 id="llm">3. Configure an LLM provider (optional, v1.3.0)</h2>
+  <p>The LLM gateway supports 21 built-in providers (6 international / 13 domestic / 2 local and custom) over OpenAI-compatible / Anthropic / Gemini protocols. Tenant configuration is stored in B14 <code>sys_config</code> (<code>llm.default_provider</code> / <code>llm.providers</code>) and takes precedence; the <code>LLM_*</code> variables in <code>.env</code> are a local/demo fallback only (effective when the tenant has no default provider and the explicit provider matches the fallback ID).</p>
+  <table><thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead><tbody>
+<tr><td><code>LLM_TIMEOUT_SECONDS</code></td><td><code>30</code></td><td>Default LLM request timeout (seconds), clamped 1-120</td></tr>
+<tr><td><code>LLM_MAX_TOKENS</code></td><td><code>1024</code></td><td>Default max output tokens, clamped 1-32768</td></tr>
+<tr><td><code>LLM_PROVIDER</code></td><td>empty</td><td>Env fallback provider ID; leave empty to disable fallback</td></tr>
+<tr><td><code>LLM_PROTOCOL</code></td><td><code>openai</code></td><td>Fallback protocol: <code>openai</code> / <code>anthropic</code> / <code>gemini</code></td></tr>
+<tr><td><code>LLM_BASE_URL</code> / <code>LLM_MODEL</code> / <code>LLM_API_KEY</code></td><td>empty</td><td>Fallback base URL, model and key (first two required; plaintext key in <code>.env</code>, never commit it)</td></tr>
+  </tbody></table>
+  <p>Saving tenant configuration and keys through the admin API or CLI is recommended:</p>
+  <pre><code># 1) Log in for a token (system_admin or an account with admin:config:*)
+TOKEN=$(curl -fsS -X POST http://127.0.0.1:8000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"tenant_code":"demo","username":"admin","password":"&lt;password&gt;"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])')
+# 2) Save tenant LLM config (omit api_key to keep the existing key; unknown fields return 422)
+curl -fsS -X PUT http://127.0.0.1:8000/api/v1/admin/llm/config \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"default_provider":"deepseek","providers":{"deepseek":{"protocol":"openai","base_url":"https://api.deepseek.com","model":"deepseek-chat","enabled":true,"api_key":"sk-..."}}}'
+# 3) Test connectivity (minimal probe with max_tokens=16)
+curl -fsS -X POST http://127.0.0.1:8000/api/v1/admin/llm/test \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}'
+# 4) Business chat (requires the ai.ask permission)
+curl -fsS -X POST http://127.0.0.1:8000/api/v1/llm/chat \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"messages":[{"role":"user","content":"Hello"}]}'
+# Or use the CLI (tenant accepts id or code)
+php artisan llm:configure --tenant=demo --provider=deepseek --base-url=https://api.deepseek.com --model=deepseek-chat --api-key=sk-... --default
+php artisan llm:test --tenant=demo
+php artisan llm:providers --json</code></pre>
+  <ul>
+<li><strong>Encrypted key storage</strong>: <code>api_key</code> is encrypted by <code>LlmSecretCipher</code> with AES-256-GCM into <code>enc:v1:</code> ciphertext stored in B14, and the admin API returns only <code>api_key_masked</code> (<code>****</code> + last 4 chars); changing <code>APP_KEY</code> makes stored keys undecryptable (500 <code>LLM_CONFIG_INVALID</code>), so re-enter keys before rotating; B12 audit and <code>llm.chat</code> / <code>llm.test</code> logs never contain plaintext keys, ciphertext or message bodies.</li>
+<li><strong>Permissions and audit</strong>: <code>GET /api/v1/admin/llm/providers|config</code> requires <code>admin:config:read</code>; <code>PUT /api/v1/admin/llm/config</code> and <code>POST /api/v1/admin/llm/test</code> require <code>admin:config:llm</code> (<code>system_admin</code> roles hold <code>admin:config:*</code> by default); <code>POST /api/v1/llm/chat</code> requires <code>ai.ask</code> (held by <code>executive</code> roles by default); denials return 403 <code>FORBIDDEN</code> and are written to the denial audit.</li>
+<li><strong>Endpoints</strong>: admin <code>GET /api/v1/admin/llm/providers</code> (provider catalogue and protocols), <code>GET/PUT /api/v1/admin/llm/config</code> (merge-update; omitting <code>api_key</code> keeps the existing key), <code>POST /api/v1/admin/llm/test</code> (connectivity test); business chat <code>POST /api/v1/llm/chat</code> (unified <code>{provider, protocol, model, content, usage}</code>); all carry <code>auth:sanctum</code> + <code>tenant</code>; see “LLM Providers and Administration” in the README for error codes.</li>
+  </ul>
+
+  <h2 id="docs">4. Read the plan and design</h2>
   <p>All documents, code and the static site are maintained on <code>main</code>; the site source lives in <code>site/</code>.</p>
   <table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
 <tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features, progress and installation/usage</td></tr>
@@ -141,19 +176,19 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 <tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
 <tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>Manifest spec, release validation, preview, install, upgrade, controlled switch and overrides</td></tr>
 <tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
-<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway</td></tr>
+<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway; §5.7 multi-provider LLM gateway and admin configuration addendum</td></tr>
 <tr><td><code>docs/design/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
 <tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort, acceptance gates and current progress</td></tr>
 <tr><td><code>docker/README.md</code></td><td>Docker Compose services, oss initialisation, MinIO switch and backup notes</td></tr>
 <tr><td><code>site/README.md</code></td><td>Bilingual static site structure, maintenance conventions and search index</td></tr>
   </tbody></table>
 
-  <h2 id="production">4. Docker Compose deployment (recommended)</h2>
+  <h2 id="production">5. Docker Compose deployment (recommended)</h2>
   <p>Single-host Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + PostgreSQL 16 + oss / MinIO. PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis; HTTPS is mandatory.</p>
   <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="System architecture diagram" width="980" height="880" loading="lazy"></div>
   <ol class="steps">
 <li><div>Prepare a Linux host and HTTPS certificate (the mobile camera scanner needs a secure context); open 80/443.</div></li>
-<li><div>Configure database, <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code>, <code>OSS_*</code> (or <code>OBJECT_STORAGE_DISK=minio</code> + <code>MINIO_*</code>) in <code>.env</code>; LLM provider and notification channels are wired with their engine phases.</div></li>
+<li><div>Configure database, <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code>, <code>OSS_*</code> (or <code>OBJECT_STORAGE_DISK=minio</code> + <code>MINIO_*</code>) in <code>.env</code>; LLM providers landed in v1.3.0 — configure tenant providers via the admin API or CLI after deployment (see section 3), while notification channels are wired with their engine phase.</div></li>
 <li><div>Run <code>docker compose up -d --build</code> (the first build compiles oss, about 10 minutes); follow <a href="https://github.com/erikwang2013/ai-industry/blob/main/docker/README.md" target="_blank" rel="noopener">docker/README.md</a> to initialise the oss admin password, S3 keys and bucket.</div></li>
 <li><div>Run <code>curl -fsS http://127.0.0.1:8000/healthz</code> to check database / queue / storage; run commands inside containers via <code>docker compose exec app php artisan ...</code>.</div></li>
 <li><div>Configure daily <code>pg_dump</code> (core + all tenant schemas), off-host attachment/object backups and periodic restore drills; the onboarding wizard (INIT) and controlled switch land in the later P4 / Filament stage.</div></li>
@@ -166,11 +201,11 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 <tr><td>Database</td><td>PostgreSQL 16: core (B1-B20 + pack metadata) + tenant_&lt;id&gt; (pack tables) + archive schema</td></tr>
 <tr><td>Object storage</td><td>oss or MinIO (S3-compatible); form attachments ≤20MB on a local volume or object storage</td></tr>
 <tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule (jobs arrive with the automation/notification engines)</td></tr>
-<tr><td>AI</td><td>Laravel HTTP client for LLM calls; JSON Schema validation for structured output; write allowlist and human gates (P3)</td></tr>
+<tr><td>AI</td><td>Multi-provider LLM gateway (<code>App\Domain\Llm</code>, 21 providers / 3 protocols) landed in v1.3.0, configurable via admin API/CLI and callable through <code>POST /api/v1/llm/chat</code>; JSON Schema validation for structured output, write allowlist and human gates (P3) arrive with the Agent phase</td></tr>
 <tr><td>Notification</td><td>WeCom webhook / WeChat service account / SMTP / SMS fallback; in-app to-dos (P2 notification engine in progress)</td></tr>
   </tbody></table>
 
-  <h2 id="performance">5. Performance and response</h2>
+  <h2 id="performance">6. Performance and response</h2>
   <p>The site is built for a sub-10ms response target: all pages are pre-generated; CSS and JS are local and small; three.js loads on demand only on the home page; the search index loads only when search opens; images are local SVG/PNG with lazy loading. Local loopback measurements are shown below.</p>
   <table>
 <tr><td>Item</td><td>Approach</td></tr>
@@ -181,12 +216,13 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 <tr><td>Measured</td><td>local loopback TTFB around 0.3-0.7ms (pages, CSS, SVG and 404 all below 1ms)</td></tr>
   </table>
 
-  <h2 id="faq">6. FAQ</h2>
+  <h2 id="faq">7. FAQ</h2>
 <details><summary>Where are the install commands?</summary><p>See “Run locally” and “Docker Compose deployment” above, plus <code>README.md</code> and <code>docker/README.md</code>; the backend service layer runs today, while Filament admin, Vue 3 H5 UIs and automation/notification engines continue per the roadmap.</p></details>
-<details><summary>What works today?</summary><p>Auth and account security (Sanctum tokens, lockout, password policy/history, <code>/api/v1</code> versioned routing), RBAC/data scope/field masking, pack preview/install/activate, B14/B19 config, dynamic form validation, state machine and Guard DSL, RecordService writes (idempotency keys and optimistic locking), approval framework, work calendar and attachment service, security middleware, sensitive-field encryption and <code>/apidoc</code> API docs.</p></details>
+<details><summary>What works today?</summary><p>Auth and account security (Sanctum tokens, lockout, password policy/history, <code>/api/v1</code> versioned routing), RBAC/data scope/field masking, pack preview/install/activate, B14/B19 config, dynamic form validation, state machine and Guard DSL, RecordService writes (idempotency keys and optimistic locking), approval framework, work calendar and attachment service, multi-provider LLM gateway (21 providers / 3 protocols) and admin configuration (API/CLI, encrypted key storage and redacted audit), security middleware, sensitive-field encryption and <code>/apidoc</code> API docs.</p></details>
 <details><summary>Where should I start reading?</summary><p>Start with <code>README.md</code>, then <code>docs/industry-packs/01~07</code>, <code>docs/design/00~04</code> and <code>docs/开发任务规划.md</code>; all documents live on <code>main</code>.</p></details>
 <details><summary>How do I generate ENCRYPTION_KEY?</summary><p>Run <code>php -r "echo 'base64:'.base64_encode(random_bytes(32));"</code> and put it in <code>ENCRYPTION_KEY</code> in <code>.env</code> (or use the <code>openssl rand -base64 32</code> command above). It encrypts sensitive fields at rest; production must set its own key and never change it casually. Random-IV ciphertext cannot be searched by plaintext equality in SQL.</p></details>
-<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler; Filament/Filament Shield, Vue 3 H5, notification channels and the LLM provider arrive in their phases; no Redis.</p></details>
+<details><summary>Where is the LLM API key stored?</summary><p>Tenant keys are encrypted with AES-256-GCM into <code>enc:v1:</code> ciphertext in B14 <code>llm.providers</code>, with the encryption key derived from <code>APP_KEY</code>; the admin API returns only a masked key (<code>****</code> + last 4 chars). Changing <code>APP_KEY</code> makes stored keys undecryptable (500 <code>LLM_CONFIG_INVALID</code>), so re-enter keys via the admin API or CLI before rotating. In production, save keys through the admin API/CLI; the <code>LLM_*</code> <code>.env</code> fallback is for local or demo use.</p></details>
+<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler; Filament/Filament Shield, Vue 3 H5 and notification channels arrive in their phases; the LLM provider gateway and admin configuration landed in v1.3.0; no Redis.</p></details>
 <details><summary>Where can I give feedback or contribute?</summary><p>Open an issue or pull request on the GitHub repository.</p></details>
 
 </article></div>

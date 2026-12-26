@@ -15,22 +15,23 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.2.0，2026-12-26）**：P1 基础平台已收口，P2 核心引擎已落地（后端服务层）。已完成：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 生成与声明式迁移、PackInstaller 预览/安装/激活（advisory lock、B18 幂等、事务与补偿回滚）、B14 配置与 B19 字典、动态表单、状态机 Guard DSL、RecordService 统一写入口、通用审批框架、工作日历、附件服务、API 安全加固（限流、HMAC 签名防重放、报文加解密、租户冻结/终止闸门）、SafeCache 缓存防护；接入 erikwang2013/security-php、encryptable（敏感字段加密）、encryption、apidoc-php（`/apidoc` 接口文档）；代码层 AES-256-GCM 加密版权水印（`App\Support\Copyright`）与发布混淆构建脚本（`scripts/obfuscate-release.php`）。自动化引擎、通知引擎、HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、其余行业包、升级/切换/覆盖层按开发任务规划推进。
+- **状态（v1.3.0，2026-12-26）**：P1 基础平台已收口，P2 核心引擎已落地（后端服务层）；v1.3.0 新增多厂商大模型网关（LLM Gateway）与管理端配置（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 三协议、管理 API 与 CLI、API Key 加密存储与脱敏审计）。已完成：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 生成与声明式迁移、PackInstaller 预览/安装/激活（advisory lock、B18 幂等、事务与补偿回滚）、B14 配置与 B19 字典、动态表单、状态机 Guard DSL、RecordService 统一写入口、通用审批框架、工作日历、附件服务、多厂商 LLM 网关与管理端配置、API 安全加固（限流、HMAC 签名防重放、报文加解密、租户冻结/终止闸门）、SafeCache 缓存防护；接入 erikwang2013/security-php、encryptable（敏感字段加密）、encryption、apidoc-php（`/apidoc` 接口文档）；代码层 AES-256-GCM 加密版权水印（`App\Support\Copyright`）与发布混淆构建脚本（`scripts/obfuscate-release.php`）。自动化引擎、通知引擎、HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、其余行业包、升级/切换/覆盖层按开发任务规划推进。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
 
-<img src="docs/diagrams/zh/architecture.svg" alt="AI Industry 总体架构图：客户端、HTTPS/Nginx、Laravel 13 中间件链、领域服务层、PostgreSQL 16 与安全平台组件" width="980">
+<img src="docs/diagrams/zh/architecture.svg" alt="AI Industry 总体架构图：客户端、HTTPS/Nginx、Laravel 13 中间件链、领域服务层、LLM 网关与外部模型 API、PostgreSQL 16 与安全平台组件" width="980">
 
 - **客户端与入口**：PC 管理端 Filament（Livewire/Blade + Widgets + ECharts）与移动端 H5/PWA（Vue 3 + TypeScript + Vite）为规划态（图中虚线），统一经 HTTPS / Nginx（TLS 终止、反向代理）进入 Laravel 13（php-fpm）；API 客户端（H5、第三方服务、系统集成）走 `/api/v1`。
 - **API v1 中间件链**：RequestId → security-php → AuditContext / DenialAudit → `throttle:api` → `api-signature`（可选）→ `api-encrypt`（可选）→ `auth:sanctum` → `tenant` → RBAC / FieldMasker → Controller V1 → Service 层，详见[请求周期](#请求周期)。
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务。
-- **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活）、Config B14/字典 B19、Form、Flow/Guard DSL、RecordService（B18 幂等/乐观锁/事件）、Approval、Calendar、Attachment、Audit B12、SafeCache。
+- **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活）、Config B14/字典 B19、Form、Flow/Guard DSL、RecordService（B18 幂等/乐观锁/事件）、Approval、Calendar、Attachment、Audit B12、SafeCache、LLM 网关（`App\Domain\Llm`：ProviderCatalog / LlmManager / LlmConfigService）。
+- **LLM 网关**：`ProviderCatalog` 内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），三套协议适配器（OpenAI 兼容 / Anthropic / Gemini），统一 `LlmManager::chat()` / `test()`；租户配置 `llm.default_provider` / `llm.providers` 写入 B14，`api_key` 以 `enc:v1:` AES-256-GCM 密文落库；管理端 `/api/v1/admin/llm/*` 与业务对话 `/api/v1/llm/chat`，外部模型 API 均在数据库事务外经 Laravel HTTP 客户端调用。详见[大模型支持与管理配置](#大模型支持与管理配置llm-gateway)。
 - **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema。
 - **存储与异步**：PostgreSQL 16（业务 + B12 + B18 + 领域事件同一事务提交）；附件表单文件（≤20MB）存本地挂载卷，设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容，预签名下载、版本可追溯）；Queue Worker / Laravel Schedule 为规划态（虚线），落地后承担定时扫描、通知、Agent 与行业包安装迁移。
 - **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）。
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚。
-- **安全与平台组件**：erikwang2013/security-php（WAF 与安全响应头）、encryptable（敏感字段加密）、encryption（`App\Support\Copyright` 使用）、apidoc-php（`/apidoc`）；`App\Support\Copyright` 以 AES-256-GCM 保存加密版权水印（非注释代码），`scripts/obfuscate-release.php` 负责发布构建混淆。
+- **安全与平台组件**：erikwang2013/security-php（WAF 与安全响应头）、encryptable（敏感字段加密）、encryption（`App\Support\Copyright` 与 LLM API Key 加密使用）、apidoc-php（`/apidoc`）；`App\Support\Copyright` 以 AES-256-GCM 保存加密版权水印（非注释代码），LLM `api_key` 以 `enc:v1:` 密文存储并只回显掩码，`scripts/obfuscate-release.php` 负责发布构建混淆。
 
 ### 技术选型
 
@@ -46,20 +47,20 @@
 | 缓存防护 | 自研 `SafeCache`（Cache Aside + 互斥锁 + 负缓存 + TTL 抖动 + 过期回退，`config/cache_safe.php`） |
 | 定时与队列 | Laravel Schedule + database queue + Supervisor 常驻 worker |
 | 通知 | 通道适配器：企业微信 webhook / 微信服务号模板消息 / SMTP 邮件 / 短信（降级） |
-| AI | Laravel HTTP 客户端调用 LLM（Anthropic / OpenAI 兼容，环境变量切换），JSON Schema 校验结构化输出；行业包定义 Agent/提示词/schema |
+| AI | 多厂商 LLM 网关 `App\Domain\Llm`：ProviderCatalog 内置 21 个 Provider，OpenAI 兼容 / Anthropic / Gemini 三协议适配，Laravel HTTP 客户端调用；租户级 B14 配置（`base_url` / `api_key` / `model`）加密存储，支持管理端 API 与 CLI 配置、测试、对话；行业包定义 Agent/提示词/schema 与 JSON Schema 结构化输出 |
 | 部署运维 | Docker Compose + Nginx + Let's Encrypt + 结构化日志 + `/healthz` + 每日备份；发布构建见[代码混淆与发布构建](#代码混淆与发布构建) |
 
 ## 功能设计
 
-<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：按域分组的已落地后端能力与推进中/规划能力" width="980">
+<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：按域分组的已落地后端能力（含 LLM 网关与管理端配置）与推进中/规划能力" width="980">
 
-**已落地（后端服务层，13 项）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎；B14 配置 / B19 字典；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；工作日历；附件服务；API 安全加固；SafeCache 缓存防护；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
+**已落地（后端服务层，15 项）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎；B14 配置 / B19 字典；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；工作日历；附件服务；LLM 网关与多厂商接入；管理端配置（URL / Key / 模型 / 测试 / 对话）；API 安全加固；SafeCache 缓存防护；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
 
-**推进中 / 规划（7 项）**：自动化引擎；通知引擎 / 消息中心；业务 HTTP API 控制器层（认证之外的 `/api/v1` 资源接口）；Filament + Vue 3 H5；升级 / 切换 / 覆盖层（P4）；其余 6 个行业包（P5）；Agent / 看板 / 问答（P3）。
+**推进中 / 规划（7 项）**：自动化引擎；通知引擎 / 消息中心；业务 HTTP API 控制器层（认证之外的 `/api/v1` 资源接口）；Filament + Vue 3 H5；升级 / 切换 / 覆盖层（P4）；其余 6 个行业包（P5）；Agent / 看板 / 问答（P3，LLM Provider 网关已先行落地）。
 
 ## 请求周期
 
-<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、错误路径与单一事务边界" width="980">
+<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、LLM 业务/管理分支、错误路径与单一事务边界" width="980">
 
 ### 中间件顺序
 
@@ -67,7 +68,7 @@
 2. **全局后置**：`AuditContextMiddleware`（审计上下文：IP / 终端 / 来源）→ `DenialAuditMiddleware`（401/403/423 拒绝写入 B12 审计）。
 3. **`/api/v1` 路由组**（`routes/api.php`）：`throttle:api` → `api-signature` → `api-encrypt`，再按优先级插入 `auth:sanctum` → `AuditIdentityMiddleware` → 绑定与授权（`SubstituteBindings` → `Authorize`）。优先级在 `bootstrap/app.php` 定义：限流早于签名，签名早于报文加解密，认证排在加解密之后，`AuditIdentityMiddleware` 紧随认证。
 4. **登录路由**：`POST /api/v1/auth/login` 额外叠加 `throttle:login` 与 `throttle:login-ip`，不挂 `auth:sanctum` 与 `tenant`（登录请求内按 `tenant_code` 解析租户）。
-5. **认证路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
+5. **认证路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；LLM 路由同挂 `auth:sanctum` + `tenant`：`GET /api/v1/admin/llm/providers`、`GET/PUT /api/v1/admin/llm/config`、`POST /api/v1/admin/llm/test`（`admin:config:read` / `admin:config:llm`）与 `POST /api/v1/llm/chat`（`ai.ask`），外部 LLM API 调用在事务外发起；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
 6. **业务处理**：RBAC / FieldMasker 判定权限与数据范围 → Controller V1 校验（422）→ Service 层在单一 PostgreSQL 事务内落库（业务表 + B12 审计 + B18 幂等 + 领域事件）。
 7. **响应**：`ApiResponse` 输出统一 envelope；`X-Request-Id` 始终回写；异常响应经由 `exceptions->respond` 钩子补 `request_id`，加密请求的异常响应同样加密返回。
 
@@ -101,9 +102,77 @@
 - 成功：`{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
 - 失败：`{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}`（`errors` 仅校验类错误出现）
 
+## 大模型支持与管理配置（LLM Gateway）
+
+v1.3.0 新增多厂商 LLM 网关与管理端配置：`ProviderCatalog` 内置 21 个 Provider，统一封装 OpenAI 兼容 / Anthropic / Gemini 三种协议；管理端通过 API 或 CLI 配置 `base_url`、`api_key`、`model` 并测试连通性，业务端统一经 `POST /api/v1/llm/chat` 调用。
+
+### Provider 目录与协议
+
+Provider 目录由 `App\Domain\Llm\ProviderCatalog` 驱动（21 个：国际 6、国内 13、本地与自定义 2），实时列表见 `php artisan llm:providers` 或 `GET /api/v1/admin/llm/providers`。
+
+| 分类 | Provider ID | 协议 | 默认地址 / 代表模型 |
+|------|-------------|------|---------------------|
+| 国际（6） | `openai`、`anthropic`、`gemini`、`openrouter`、`xai`、`mistral` | `openai`、`anthropic`、`gemini` | OpenAI `https://api.openai.com/v1`（`gpt-4o`）；Anthropic `https://api.anthropic.com`（`claude-sonnet-5`）；Gemini `https://generativelanguage.googleapis.com`（`gemini-2.5-flash`）；OpenRouter `https://openrouter.ai/api/v1`（`openai/gpt-4o`）；xAI `https://api.x.ai/v1`（`grok-4`）；Mistral `https://api.mistral.ai/v1`（`mistral-large-latest`） |
+| 国内（13） | `deepseek`、`qwen`、`zhipu`、`moonshot`、`doubao`、`hunyuan`、`baidu_qianfan`、`minimax`、`siliconflow`、`spark`、`baichuan`、`stepfun`、`lingyiwanwu` | 全部 `openai` | DeepSeek `https://api.deepseek.com/v1`（`deepseek-chat`）；通义千问 `https://dashscope.aliyuncs.com/compatible-mode/v1`（`qwen-plus`）；智谱 `https://open.bigmodel.cn/api/paas/v4`（`glm-4-plus`）；另含 Kimi、豆包、混元、文心千帆、MiniMax、硅基流动、讯飞星火、百川、阶跃星辰、零一万物 |
+| 本地 / 自定义（2） | `ollama`、`custom` | `ollama` 用 `openai`（无需 Key）；`custom` 可选 `openai` / `anthropic` / `gemini` | Ollama `http://localhost:11434/v1`（`llama3.1`）；`custom` 需填写 `base_url` 与 `model`（也可使用合法自定义 ID，匹配 `^[a-z][a-z0-9_]{0,31}$`） |
+
+- **OpenAI 兼容**：`POST {base_url}/chat/completions`，`Authorization: Bearer <key>`，`messages` 原样传递，支持 `temperature` / `max_tokens`。
+- **Anthropic**：`POST {base_url}/v1/messages`，请求头 `x-api-key` 与 `anthropic-version: 2023-06-01`；`system` 提升为顶层字段，`max_tokens` 必填，用量映射为 `input_tokens` / `output_tokens`。
+- **Gemini**：`POST {base_url}/v1beta/models/{model}:generateContent`，请求头 `x-goog-api-key`（不放查询串）；`system` 映射 `systemInstruction`，`assistant` 映射为 `model` 角色，用量取 `usageMetadata`。
+- 统一返回 `{provider, protocol, model, content, usage}`；连接失败 / 非 2xx / 响应结构非法归一化为 502 `LLM_PROVIDER_UNREACHABLE` / `LLM_PROVIDER_ERROR` / `LLM_INVALID_RESPONSE`，错误信息中的 Key 脱敏为 `[REDACTED]`。
+
+### 管理端配置 API
+
+先经 `POST /api/v1/auth/login`（`tenant_code`、`username`、`password`）获取 `data.token`；管理接口与对话接口均挂 `auth:sanctum` + `tenant` + RBAC。
+
+| 方法与路径 | 权限 | 说明 |
+|------------|------|------|
+| `GET /api/v1/admin/llm/providers` | `admin:config:read` | Provider 目录与 `protocols` |
+| `GET /api/v1/admin/llm/config` | `admin:config:read` | 默认 Provider、已配置 Provider（`api_key_masked` / `has_api_key`）与 `defaults` |
+| `PUT /api/v1/admin/llm/config` | `admin:config:llm` | 局部合并保存：未提交的 Provider 保留，省略或空 `api_key` 保留旧 Key |
+| `POST /api/v1/admin/llm/test` | `admin:config:llm` | 最小对话探测，返回 `ok`、`provider`、`model`、`content`、`usage`、`latency_ms` |
+| `POST /api/v1/llm/chat` | `ai.ask` | 业务对话：`messages`（`system`/`user`/`assistant`），可选 `provider`、`model`、`temperature`（0-2）、`max_tokens`（1-32768） |
+
+```bash
+TOKEN=$(curl -sS -X POST http://127.0.0.1:8000/api/v1/auth/login -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"tenant_code":"acme","username":"admin","password":"<password>"}' | jq -r '.data.token')
+# 目录与当前配置
+curl -sS http://127.0.0.1:8000/api/v1/admin/llm/providers -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
+curl -sS http://127.0.0.1:8000/api/v1/admin/llm/config -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json'
+# 保存配置（deepseek/qwen/openai/anthropic/gemini 示例；base_url 可按需覆盖）
+curl -sS -X PUT http://127.0.0.1:8000/api/v1/admin/llm/config -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"default_provider":"deepseek","providers":{"deepseek":{"api_key":"sk-...","model":"deepseek-chat","base_url":"https://api.deepseek.com/v1"},"qwen":{"api_key":"sk-...","model":"qwen-plus","base_url":"https://dashscope.aliyuncs.com/compatible-mode/v1"},"openai":{"api_key":"sk-...","model":"gpt-4o","base_url":"https://api.openai.com/v1"},"anthropic":{"api_key":"sk-ant-...","model":"claude-sonnet-5","base_url":"https://api.anthropic.com"},"gemini":{"api_key":"AIza...","model":"gemini-2.5-flash"}}}'
+# 测试连接与对话
+curl -sS -X POST http://127.0.0.1:8000/api/v1/admin/llm/test -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' -d '{"provider":"deepseek"}'
+curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  -d '{"messages":[{"role":"user","content":"用一句话介绍你自己"}],"provider":"deepseek"}'
+```
+
+- **权限**：`system_admin` 拥有 `admin:config:*`（`admin:config:read` / `admin:config:llm`），`executive` 拥有 `ai.ask`；其他角色返回 403 `FORBIDDEN` 并由 `DenialAuditMiddleware` 写入 B12 拒绝审计。
+- **存储与加密**：配置写入 B14 `sys_config` 的 `llm.default_provider` / `llm.providers`（tenant 作用域）；`api_key` 经 `LlmSecretCipher`（erikwang2013/encryption AES-256-GCM，密钥由 `APP_KEY` 按固定上下文派生）加密后以 `enc:v1:` + base64 落库。管理 API 仅返回 `api_key_masked`（`****` + 末 4 位）与 `has_api_key`，不返回明文或密文；仅接受 `protocol` / `base_url` / `model` / `enabled` / `api_key`，未知字段 422；启用需 Key 的 Provider 但未配置 Key 返回 422 `LLM_API_KEY_REQUIRED`；`default_provider` 必须已配置且启用，否则 422 `LLM_CONFIG_INVALID`。
+- **审计与校验**：保存经 `ConfigService` 写 B12 `config.set`（前后值 JSON 不含明文 Key 与 `enc:v1:` 密文）；`llm.chat` / `llm.test` 记录 Provider、协议、模型、耗时与用量（用量以 `prompt` / `completion` / `total` 中性键记录，避免脱敏规则误伤 `token`）；`ConfigValidator` 将 `llm.*` 路由至 `LlmConfigValidator`（Provider ID、URL 仅 http(s) 且 ≤255、model ≤128、api_key ≤4096）。
+- **CLI**：`php artisan llm:providers [--json]`；`php artisan llm:configure --tenant=<id|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]`；`php artisan llm:test --tenant=<id|code> [--provider=<id>]`。
+
+### 环境变量回退
+
+`config/llm.php`：`LLM_TIMEOUT_SECONDS`（默认 `30`，限制 1-120）、`LLM_MAX_TOKENS`（默认 `1024`，限制 1-32768），以及 `LLM_PROVIDER`、`LLM_PROTOCOL`（默认 `openai`）、`LLM_BASE_URL`、`LLM_API_KEY`、`LLM_MODEL`。解析优先级：请求/CLI 显式 `provider` > 租户 B14 `llm.default_provider` > 环境变量回退（仅在租户未设置默认 Provider 且显式 Provider 与回退 ID 一致时生效，需 `LLM_PROVIDER` + `LLM_BASE_URL` + `LLM_MODEL`）。指定 Provider 未配置 / 已禁用 / 缺 Key 返回 422 `LLM_PROVIDER_NOT_CONFIGURED` / `LLM_PROVIDER_DISABLED` / `LLM_API_KEY_MISSING`；无可用配置返回 422 `LLM_NOT_CONFIGURED`。
+
+### LLM 错误码
+
+| HTTP | code | 触发场景 |
+|------|------|----------|
+| 422 | `LLM_NOT_CONFIGURED` | 无默认 Provider、无显式 Provider 且环境变量回退不完整 |
+| 422 | `LLM_PROVIDER_NOT_CONFIGURED` | 指定的 Provider 未配置 |
+| 422 | `LLM_PROVIDER_DISABLED` | 指定的 Provider 已禁用 |
+| 422 | `LLM_API_KEY_MISSING` | 需要 Key 的 Provider 缺少可用 Key |
+| 422 | `LLM_API_KEY_REQUIRED` | 保存配置时启用需要 Key 的 Provider 但未提供 Key |
+| 422 | `LLM_INVALID_REQUEST` | `messages` 为空 / 角色非法 / 参数越界 |
+| 422 / 500 | `LLM_CONFIG_INVALID` | 保存校验失败（422）；已存配置协议不支持、缺 base_url/model 或解密失败（500） |
+| 502 | `LLM_PROVIDER_UNREACHABLE` / `LLM_PROVIDER_ERROR` / `LLM_INVALID_RESPONSE` | 上游连接失败 / 非 2xx / 响应结构或 JSON 非法 |
+
 ## 生命周期
 
-<img src="docs/diagrams/zh/lifecycle.svg" alt="AI Industry 生命周期图：行业包/租户绑定生命周期、业务记录生命周期与 P0-P6 交付阶段带" width="980">
+<img src="docs/diagrams/zh/lifecycle.svg" alt="AI Industry 生命周期图：行业包/租户绑定生命周期、业务记录生命周期、LLM 配置生命周期与 P0-P6 交付阶段带" width="980">
 
 ### 行业包 / 租户绑定生命周期
 
@@ -115,6 +184,10 @@
 
 **贯穿约束**：B12 审计仅追加（写操作 + 拒绝）；B18 幂等键重放首次结果；领域事件随事务提交；乐观锁防并发覆盖。
 
+### LLM 配置生命周期
+
+`configure`（管理端 PUT 或 CLI 写入 `base_url` / `api_key` / `model` / `protocol`）→ `encrypt & store`（`api_key` 经 AES-256-GCM 加密为 `enc:v1:` 密文写入 B14 `llm.providers`，B12 记录不含密钥的配置审计）→ `test`（`POST /api/v1/admin/llm/test` 或 `llm:test` 发送最小探测）→ `chat`（`POST /api/v1/llm/chat` 按显式 Provider > 租户默认 > 环境回退解析配置并调用外部 LLM API）→ `audit`（`llm.chat` / `llm.test` 记录 Provider、协议、模型、耗时与用量，不落密钥与对话正文）。
+
 ### 交付阶段 P0 → P6
 
 | 阶段 | 状态 |
@@ -122,7 +195,7 @@
 | P0 口径 / 安全基线 | 已收口 |
 | P1 基础平台 | 已收口 |
 | P2 核心引擎 | 已落地（后端服务层） |
-| P3 Agent / 看板 / 问答 | 推进中 / 规划 |
+| P3 Agent / 看板 / 问答 | 推进中 / 规划（LLM Provider 网关与管理端配置已落地） |
 | P4 选行业初始化 / 切换 / 覆盖层 | 推进中 / 规划（preview/install/activate 与归档只读已实现） |
 | P5 其余 6 个行业包 | 规划（P1-PACK-01 MOLD 草案已校验） |
 | P6 联调 / 试运行 / 验收 | 规划 |
@@ -150,7 +223,7 @@
 | 受控切换与升级 | 申请→影响报告→审批→冻结→快照/导出→归档旧 schema 只读→安装目标包→数据映射→校验→激活→审计→留存期满清理 |
 | 通用底座 | 租户/用户/组织、RBAC + 行级范围 + 动态授权、B1-B20 通用表、审计日志（仅追加）、通知中心、审批中心、工作日历、字典/编码、数据请求与销毁 |
 | 自动化与工作流 | 状态机、事件钩子 + Laravel Schedule 定时扫描、提醒/升级/汇总/静默、写请求幂等键与首次结果重放、单事务边界与中断回滚、队列/发件箱租约恢复、乐观锁 |
-| AI Agent 与问答 | 进程内受控 service 工具层、JSON Schema 校验、写回白名单、人工确认闸门、运行记录与人工反馈、管理层 AI 问答（附记录依据） |
+| AI Agent 与问答 | 进程内受控 service 工具层、JSON Schema 校验、写回白名单、人工确认闸门、运行记录与人工反馈、管理层 AI 问答（附记录依据）；多厂商 LLM 网关（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 协议）、管理端配置（URL/Key/模型/测试/对话）与 CLI |
 | 看板 | Filament Widgets + ECharts 动态看板查询 |
 | 数据治理与安全 | 附件与设计文件保护（鉴权下载/水印/审计）、数据分级与脱敏、留存与销毁、备份恢复、主机与数据库加固、LLM 数据最小化、提示词注入防护 |
 | 接口安全与缓存防护 | 命名限流（`api` / `login` / `login-ip`，429 + `Retry-After`）、HMAC-SHA256 签名与 nonce 防重放、请求/响应报文加解密、租户冻结/终止闸门；SafeCache 防击穿（互斥锁 + 双重检查 + 过期回退）、防穿透（负缓存）、防雪崩（TTL 抖动 + 过期副本） |
@@ -164,10 +237,11 @@
 - **租户闸门与拒绝审计**：终止/缺失租户 403，冻结租户写操作 423（`/api/v1/auth/*` 豁免）；401/403/423 拒绝由 `DenialAuditMiddleware` 写入 B12。
 - **缓存防护 SafeCache**：`SafeCache::remember($key, $loader, $options)` 封装 Cache Aside；每键互斥锁（`lock_prefix + key`）+ 双重检查；锁等待超时先复查主缓存，再回退过期副本，否则 `fail_open=true` 直算或抛出 `CacheLockTimeoutException`；空值负缓存（默认 30 秒）；TTL 抖动（默认 60 秒）与过期副本（默认 300 秒）；锁 10 秒、等待 3 秒；支持 `ttl/jitter/negative_ttl/stale_ttl/lock_seconds/lock_wait_seconds/store/fail_open` 选项，配置见 `config/cache_safe.php`。
 - **敏感数据与接口文档**：encryptable 加密 `SysUser.mobile/email`、`SysTenant.contact_phone/contact_email`（列加宽迁移 + `ENCRYPTION_KEY`）；security-php 安全响应头；apidoc-php 挂在 `/apidoc`，生产必须开启鉴权或网关拦截。
+- **LLM 密钥保护**：`llm.providers` 中的 `api_key` 以 AES-256-GCM（`enc:v1:`，密钥由 `APP_KEY` 派生）加密落库；API 仅回显 `api_key_masked`（`****` + 末 4 位）；错误信息中的 Key 脱敏为 `[REDACTED]`；B12 配置审计与 `llm.chat` / `llm.test` 运行日志均不含明文 Key、密文或对话正文；权限收口为 `admin:config:*`（配置/测试）与 `ai.ask`（对话）。
 - **版权保护**：`App\Support\Copyright` 代码层 AES-256-GCM 加密水印（非注释）与 `scripts/obfuscate-release.php` 发布构建混淆，详见[版权与许可](#版权与许可)与[代码混淆与发布构建](#代码混淆与发布构建)。
 - **供应链**：`composer audit --no-dev` 纳入 CI 与本地检查。
 
-### 当前实现进度（v1.2.0）
+### 当前实现进度（v1.3.0）
 
 **已落地的后端服务**
 - 认证与账号安全：登录/改密/登出/登出全部、Sanctum 8 小时令牌、密码策略（≥10 位且 3/4 类字符）与最近 3 次历史、连续失败 5 次锁定 30 分钟、B12 审计、统一错误 envelope。
@@ -175,20 +249,21 @@
 - 行业包引擎：`pack:validate` / `pack:publish`、字段类型映射、确定性 DDL 生成、声明式迁移执行、`PackInstaller::preview/install/activate`（advisory lock、B18 幂等键、事务与补偿回滚、资产/定义/角色/字典/编码规则写入）。
 - 通用底座：B14 `ConfigService`（tenant/pack 作用域、版本与生效时间、审计）与 B19 `DictionaryService`（引用与来源保护）。
 - 流程引擎：动态表单 schema/校验/条件可见/动作注册、状态机与 Guard DSL（乐观锁、审批闸门、领域事件）、`RecordService` 统一写入口（单事务边界、B18 幂等重放、审计）、通用审批框架（路由、审批/驳回/转交/撤回、超时提醒）、工作日历与阈值服务、附件服务（白名单/大小/张数、预签名、短时下载、逻辑删除）。
+- 大模型网关：`ProviderCatalog`（21 个 Provider：国际 6 / 国内 13 / 本地与自定义 2）、`OpenAiCompatibleClient` / `AnthropicClient` / `GeminiClient` 三协议适配、`LlmManager::chat()` / `test()` 统一调用与错误归一化；`LlmConfigService`（B14 `llm.default_provider` / `llm.providers`、AES-256-GCM `enc:v1:` Key 加密与掩码、`LlmConfigValidator`）；管理端 API（providers / config / test）与 `POST /api/v1/llm/chat`（`admin:config:*` / `ai.ask`，越权 403 审计）；CLI `llm:providers` / `llm:configure` / `llm:test`；环境变量回退（`config/llm.php`）。
 - API 安全加固：命名限流（`api` / `login` / `login-ip`）、HMAC-SHA256 接口签名与 nonce 防重放（默认关闭）、报文加解密（默认关闭，支持 AES-256-GCM / AES-256-CBC-HMAC / SM4-CBC / ZUC-128 / sodium-xchacha20）、租户终止/冻结/缺失闸门（403/423）与拒绝审计、异常响应统一补 `request_id` 并按加密请求加密。
 - 缓存防护：`SafeCache`（互斥锁 + 双重检查 + 过期回退、负缓存、TTL 抖动、过期副本、可配置选项）。
 - 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）；`App\Support\Copyright` 加密版权水印与 `scripts/obfuscate-release.php` 发布混淆构建；根目录 `NOTICE` 与 `composer.json` homepage/authors 元数据。
 
 **推进中**：自动化引擎、通知引擎与消息中心、业务 HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、升级/受控切换/覆盖层（P4）、其余 6 个行业包（P5）。
 
-**质量门禁**：454 项自动化测试（9439 断言）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：493 项自动化测试（10451 断言）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
 ```
 ai-industry/
 ├── app/
-│   ├── Console/Commands/        # pack:validate / pack:publish
+│   ├── Console/Commands/        # pack:validate / pack:publish / llm:providers / llm:configure / llm:test
 │   ├── Domain/                  # 领域服务层（模块化单体核心）
 │   │   ├── Api/                 # ApiPayloadCipher 报文加解密
 │   │   ├── Approval/            # 通用审批框架（路由/审批/转交/撤回/超时）
@@ -197,24 +272,25 @@ ai-industry/
 │   │   ├── Auth/                # V1 认证（登录/改密/登出）与 RBAC/DataScope/FieldMasker/Gate
 │   │   ├── Cache/               # SafeCache 缓存防护（防击穿/穿透/雪崩）
 │   │   ├── Calendar/            # 工作日历与超时阈值服务
-│   │   ├── Config/              # B14 ConfigService 与 B19 DictionaryService
+│   │   ├── Config/              # B14 ConfigService、B19 DictionaryService 与 LlmConfigValidator
 │   │   ├── Flow/                # 状态机、Guard DSL、领域事件
 │   │   ├── Form/                # 动态表单 schema/校验/条件可见/动作
+│   │   ├── Llm/                 # 多厂商 LLM 网关（ProviderCatalog / LlmManager / LlmConfigService / 协议客户端）
 │   │   ├── Meta/                # 元模型（字段类型映射、表单 schema）
 │   │   ├── Pack/                # 行业包校验/DDL 生成/迁移/PackInstaller
 │   │   ├── Record/              # RecordService 统一写入口（B18 幂等/乐观锁）
 │   │   ├── Storage/             # 对象存储适配（oss / MinIO）
 │   │   └── Tenancy/             # 租户上下文、TenantContextMiddleware、SchemaManager、EntityRegistry
 │   ├── Http/
-│   │   ├── Controllers/Api/V1/  # /api/v1 认证控制器（AuthController）
+│   │   ├── Controllers/Api/V1/  # /api/v1 认证（AuthController）与 LLM 管理/对话控制器（Llm/）
 │   │   ├── Middleware/          # RequestId、签名、报文加解密、审计、租户等中间件
-│   │   ├── Requests/Api/V1/     # 表单请求校验
+│   │   ├── Requests/Api/V1/     # 表单请求校验（含 Llm/*）
 │   │   └── Responses/           # ApiResponse 统一响应 envelope
 │   ├── Models/                  # B1-B20 通用表与平台 Eloquent 模型
 │   ├── Providers/               # App / Authorization / RateLimit 服务提供者
 │   └── Support/Copyright.php    # AES-256-GCM 加密版权水印（非注释代码）
 ├── bootstrap/                   # 应用引导：中间件优先级/别名、异常渲染、服务提供者
-├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable 等
+├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable、llm 等
 ├── database/migrations/         # core schema B1-B20、Sanctum、密码历史、加密列加宽
 ├── docs/
 │   ├── design/                  # 00-04 详细功能设计
@@ -228,7 +304,7 @@ ai-industry/
 ├── resources/                   # 视图与前端资源占位
 ├── routes/
 │   ├── api.php                  # /api 分组：throttle:api + api-signature + api-encrypt + v1 前缀
-│   ├── api/v1.php               # /api/v1 登录与 auth:sanctum + tenant 路由
+│   ├── api/v1.php               # /api/v1 登录、认证与 LLM 管理/对话路由（auth:sanctum + tenant）
 │   ├── console.php              # 定时任务 / 控制台路由
 │   └── web.php                  # Web 路由
 ├── scripts/obfuscate-release.php # 发布构建：复制运行时文件、去注释/空白、php -l、build-manifest.json
@@ -314,9 +390,9 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 本地可另开终端运行 `php artisan queue:work` 与 `php artisan schedule:work`。接口文档默认挂在 `/apidoc`；认证接口位于 `/api/v1/auth/*` 与 `/api/v1/me`。
 
-### 环境变量与安全配置（API 加固 / 缓存防护）
+### 环境变量与安全配置（API 加固 / 缓存防护 / LLM）
 
-以下变量在 `.env.example` 中均有模板，限流与缓存防护默认启用，接口签名与报文加密默认关闭。
+以下变量在 `.env.example` 中均有模板，限流与缓存防护默认启用，接口签名与报文加密默认关闭；LLM 配置优先读写租户 B14，环境变量仅作回退。
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
@@ -338,6 +414,11 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `CACHE_SAFE_NEGATIVE_TTL` / `CACHE_SAFE_STALE_TTL` | `30` / `300` | 空值负缓存 TTL 与过期副本 TTL（秒） |
 | `CACHE_SAFE_LOCK_SECONDS` / `CACHE_SAFE_LOCK_WAIT_SECONDS` | `10` / `3` | 互斥锁持有时间与等待时间（秒） |
 | `CACHE_SAFE_LOCK_PREFIX` | `safe_cache:lock:` | 互斥锁键前缀 |
+| `LLM_TIMEOUT_SECONDS` | `30` | LLM 请求默认超时（秒），限制 1-120 |
+| `LLM_MAX_TOKENS` | `1024` | LLM 默认最大输出 token，限制 1-32768 |
+| `LLM_PROVIDER` | 空 | 环境回退 Provider ID；留空关闭回退（租户未配置默认 Provider 时生效） |
+| `LLM_PROTOCOL` | `openai` | 回退协议：`openai` / `anthropic` / `gemini` |
+| `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | 空 | 回退 Provider 的地址、模型与 Key（`LLM_BASE_URL` 与 `LLM_MODEL` 必填；Key 明文放 `.env`，勿提交） |
 
 **生产开启签名 / 加解密注意事项**
 
@@ -346,7 +427,8 @@ curl -fsS http://127.0.0.1:8000/healthz
 - nonce 防重放依赖缓存 `Cache::add`：多节点/多实例必须共享同一缓存存储（当前默认 `CACHE_STORE=database`，或统一改用共享存储）并保持节点时钟同步；建议 nonce TTL 不小于时间戳容忍窗口（默认 600 ≥ 300）。
 - SafeCache 的互斥锁依赖实现了 `LockProvider` 的缓存存储（array / file / database / redis）；多节点部署需共享 store 与锁前缀，并统一配置 `CACHE_SAFE_*`。锁等待超时默认回退过期副本，无副本且 `fail_open=true` 时直算，接受短时击穿风险。
 - `/apidoc` 生产保护：设置 `APIDOC_AUTH_ENABLE=true` 并使用强 `APIDOC_PASSWORD` 与 `APIDOC_SECRET_KEY`（或在网关拦截 `/apidoc`），禁止匿名暴露在生产公网。
-- 敏感字段加密依赖 `ENCRYPTION_KEY`（32 字节，`base64:` 前缀）；限流、签名、加解密与缓存防护的 `.env` 变量请参考 `.env.example`，不要提交真实密钥。
+- 敏感字段加密依赖 `ENCRYPTION_KEY`（32 字节，`base64:` 前缀）；限流、签名、加解密、LLM 与缓存防护的 `.env` 变量请参考 `.env.example`，不要提交真实密钥。
+- LLM 租户级 `api_key` 依赖 `APP_KEY` 派生密钥加密（`enc:v1:`）：更换 `APP_KEY` 会使已存 Key 无法解密并报 500 `LLM_CONFIG_INVALID`，需在轮换前通过管理端/CLI 重新录入 Key；生产建议使用管理端或 CLI 保存 Key 而非 `.env` 回退，环境变量回退仅用于本地/演示。
 
 ### 常用命令
 
@@ -354,6 +436,9 @@ curl -fsS http://127.0.0.1:8000/healthz
 |------|------|
 | `php artisan pack:validate MOLD` | 校验行业包清单与引用文件 |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.pack_registry` |
+| `php artisan llm:providers [--json]` | 列出内置 LLM Provider 目录、协议与示例模型 |
+| `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | 配置租户 LLM Provider（Key 加密存储、不打印；省略 `--api-key` 保留旧 Key） |
+| `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | 对已配置 Provider 发送最小探测并输出结果 |
 | `php artisan test` | 运行测试套件（与 `composer test` 等价） |
 | `php artisan route:list` | 查看已注册路由（含 `/api/v1` 认证与 `/apidoc`） |
 | `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
@@ -361,7 +446,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php scripts/obfuscate-release.php [output-dir]` | 生成发布构建目录（默认 `build/obfuscated`）与 `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
 
-> 当前版本 v1.2.0：P1 基础平台收口、P2 核心引擎落地（后端服务层）；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按开发任务规划继续推进。
+> 当前版本 v1.3.0：P1 基础平台收口、P2 核心引擎落地（后端服务层），新增多厂商 LLM 网关与管理端配置；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按开发任务规划继续推进。
 
 ## 代码注释与质量约定
 

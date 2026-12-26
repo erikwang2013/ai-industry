@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用说明 · AI Industry — 选行业初始化、日常使用与受控切换</title>
-<meta name="description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
+<meta name="description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计、多厂商 LLM 网关配置与对话；说明 v1.3.0 已落地的后端服务能力与后续界面规划。">
 <meta name="keywords" content="AI Industry 使用说明, 选行业初始化, 行业包切换, 审批, 通知, AI Agent, H5, Filament, 防呆">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta property="og:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
+<meta property="og:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计、多厂商 LLM 网关配置与对话；说明 v1.3.0 已落地的后端服务能力与后续界面规划。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta name="twitter:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
+<meta name="twitter:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计、多厂商 LLM 网关配置与对话；说明 v1.3.0 已落地的后端服务能力与后续界面规划。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。",
+  "description": "AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计、多厂商 LLM 网关配置与对话；说明 v1.3.0 已落地的后端服务能力与后续界面规划。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">使用说明</p>
       <h1>从后台选行业，到日常协同</h1>
-      <p class="lead">本页描述系统上线后的使用路径与当前可用能力。当前版本 v1.2.0：后端服务层已实现认证与 RBAC、动态表单、状态机、RecordService、审批、工作日历与附件服务；HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5 前端、自动化与通知引擎仍在推进，界面、字段与动作以行业包配置和详细功能设计为准。</p>
+      <p class="lead">本页描述系统上线后的使用路径与当前可用能力。当前版本 v1.3.0：后端服务层已实现认证与 RBAC、动态表单、状态机、RecordService、审批、工作日历、附件服务以及多厂商 LLM 网关与管理端配置；HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5 前端、自动化与通知引擎仍在推进，界面、字段与动作以行业包配置和详细功能设计为准。</p>
       <div class="doc-actions">
         <a class="btn" href="install.html">看安装文档 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="features.html">看功能迭代</a>
@@ -98,8 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p>状态说明：页面中的页面名、步骤与默认值来自通用底座规划与详细功能设计。后端服务层（认证、RBAC、行业包安装、表单校验、状态机、RecordService、审批、工作日历、附件）已按行业包定义落地，界面与交互在后续 Filament / Vue 3 H5 阶段落地。</p></blockquote>
-  <p><strong>当前已可用的后端能力（v1.2.0）：</strong>账号登录/改密/登出与令牌（<code>POST /api/v1/auth/login</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>）、RBAC/数据范围/字段裁剪、行业包预览/安装/激活、动态表单校验、状态机与 Guard DSL、RecordService 统一写入口（幂等键与乐观锁）、通用审批框架、工作日历与附件服务；接口文档默认挂在 <code>/apidoc</code>（生产需开启鉴权或网关拦截）。</p>
+  <blockquote><p>状态说明：页面中的页面名、步骤与默认值来自通用底座规划与详细功能设计。后端服务层（认证、RBAC、行业包安装、表单校验、状态机、RecordService、审批、工作日历、附件、多厂商 LLM 网关与管理端配置）已按行业包定义落地，界面与交互在后续 Filament / Vue 3 H5 阶段落地。</p></blockquote>
+  <p><strong>当前已可用的后端能力（v1.3.0）：</strong>账号登录/改密/登出与令牌（<code>POST /api/v1/auth/login</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>）、RBAC/数据范围/字段裁剪、行业包预览/安装/激活、动态表单校验、状态机与 Guard DSL、RecordService 统一写入口（幂等键与乐观锁）、通用审批框架、工作日历与附件服务、多厂商 LLM 网关与管理端配置（<code>/api/v1/admin/llm/*</code>、<code>POST /api/v1/llm/chat</code>、<code>llm:*</code> 命令，见第 6 节）；接口文档默认挂在 <code>/apidoc</code>（生产需开启鉴权或网关拦截）。</p>
 
   <h2 id="roles">1. 角色与入口</h2>
   <table><thead><tr><th>角色原型</th><th>入口与职责</th></tr></thead><tbody>
@@ -155,12 +155,29 @@
   <p>operation_log（B12）仅追加，记录操作人、来源（人工/自动化/AI Agent）、时间、对象、动作、变更前后值、请求 ID、租户、包版本与结果（含拒绝）；Agent 写回标记来源并关联 agent_run.id。每日对账检查状态聚合、B5↔schema/已安装资源、孤立附件与发件箱滞留，差异只告警，修复经人工确认或幂等重跑。</p>
   <div class="diagram-frame"><img src="assets/img/zh/diagrams/consistency.svg" alt="事务边界、幂等与中断恢复图" width="980" height="756" loading="lazy"></div>
 
-  <h2 id="tips">6. 小贴士</h2>
+  <h2 id="llm">6. 配置与使用大模型（v1.3.0）</h2>
+  <p>v1.3.0 起可通过管理端配置多厂商 LLM Provider，并调用统一对话接口。内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），支持 OpenAI 兼容 / Anthropic / Gemini 三种协议；外部模型 API 均在数据库事务外调用，连接失败、非 2xx 与响应结构非法统一归一化为 502。</p>
+  <ol class="steps">
+<li><div><b>生成或复用管理员令牌</b><br>调用 <code>POST /api/v1/auth/login</code>（<code>tenant_code</code> / <code>username</code> / <code>password</code>）取得 <code>data.token</code>；配置与测试需 <code>admin:config:*</code> 权限（<code>system_admin</code> 默认持有），对话需 <code>ai.ask</code> 权限（<code>executive</code> 默认持有）。越权返回 403 并写入拒绝审计。</div></li>
+<li><div><b>查看 Provider 目录</b><br><code>GET /api/v1/admin/llm/providers</code> 或 <code>php artisan llm:providers --json</code> 查看内置 Provider、协议与示例模型。</div></li>
+<li><div><b>保存租户配置</b><br><code>PUT /api/v1/admin/llm/config</code> 提交 <code>default_provider</code> 与 <code>providers.{id}</code>（<code>protocol</code> / <code>base_url</code> / <code>model</code> / <code>enabled</code> / <code>api_key</code>）；合并更新：未提交的 Provider 保留，省略 <code>api_key</code> 保留旧 Key，未知字段 422。<code>default_provider</code> 必须已配置且启用，否则 422 <code>LLM_CONFIG_INVALID</code>。</div></li>
+<li><div><b>测试连通性</b><br><code>POST /api/v1/admin/llm/test</code>（可传 <code>provider</code> 指定，否则用默认 Provider）发送 <code>max_tokens=16</code> 最小探测，返回 <code>ok</code>、协议、模型、耗时与用量；CLI 用 <code>llm:test --tenant=&lt;id|code&gt; [--provider=]</code>。</div></li>
+<li><div><b>发起对话</b><br><code>POST /api/v1/llm/chat</code> 提交 <code>messages</code>（<code>system</code> / <code>user</code> / <code>assistant</code>，非空）与可选 <code>provider</code> / <code>model</code> / <code>temperature</code>（0-2）/ <code>max_tokens</code>（1-32768）；解析顺序为显式 Provider &gt; 租户默认 &gt; 环境变量回退（<code>LLM_*</code> 仅本地/演示）。</div></li>
+  </ol>
+  <p>配置与调用时请留意：</p>
+  <ul>
+<li><strong>Key 安全</strong>：<code>api_key</code> 以 AES-256-GCM（<code>enc:v1:</code>）加密落库，接口仅回显 <code>api_key_masked</code>（<code>****</code> + 末 4 位）；错误信息中的 Key 脱敏为 <code>[REDACTED]</code>；B12 审计与 <code>llm.chat</code> / <code>llm.test</code> 日志不记录密钥与对话正文。</li>
+<li><strong>常见错误</strong>：422 <code>LLM_NOT_CONFIGURED</code>（未配置默认 Provider 且无可用回退）、<code>LLM_API_KEY_REQUIRED</code>（启用需 Key 的 Provider 但未提供 Key）、<code>LLM_INVALID_REQUEST</code>（消息或参数非法）；502 <code>LLM_PROVIDER_UNREACHABLE</code> / <code>LLM_PROVIDER_ERROR</code> / <code>LLM_INVALID_RESPONSE</code>（上游连接失败、非 2xx 或响应结构非法）。</li>
+<li><strong>更换 APP_KEY 需重录 Key</strong>：加密密钥由 <code>APP_KEY</code> 派生，轮换 <code>APP_KEY</code> 后已存 Key 无法解密并报 500 <code>LLM_CONFIG_INVALID</code>，轮换前请通过管理端或 CLI 重新录入。</li>
+  </ul>
+
+  <h2 id="tips">7. 小贴士</h2>
   <ul>
 <li>先看 docs/design/00 的 2.4 节，理解单事务边界、幂等键与外部副作用语义。</li>
 <li>行业包文档中的编号是局部命名空间；跨包引用写作 &lt;PACK&gt;.D1（如 MOLD.D1、TEXT.D1）。</li>
 <li>切换行业不会删除旧数据：旧 schema 归档只读，留存期满才清理；切换前务必确认影响报告与快照。</li>
 <li>Agent 不持有数据库凭据、不执行 SQL；任何写回都走白名单工具并留审计。</li>
+<li>LLM 配置优先用管理端 API 或 CLI 保存到租户 B14；生产不要依赖 <code>.env</code> 的 <code>LLM_*</code> 回退，也不要提交真实 API Key。</li>
   </ul>
 </article></div>
 </main>

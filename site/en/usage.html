@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usage · AI Industry — choose-industry onboarding, daily use and controlled switch</title>
-<meta name="description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta name="description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
 <meta name="keywords" content="AI Industry usage, choose-industry onboarding, pack switch, approvals, notifications, AI Agent, H5, Filament, poka-yoke">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta property="og:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta property="og:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta name="twitter:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
+<meta name="twitter:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.",
+  "description": "AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Usage</p>
       <h1>From choosing an industry to daily collaboration</h1>
-      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.2.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar and attachments; HTTP API controllers beyond auth, Filament admin and Vue 3 H5 UIs, and automation/notification engines are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
+      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.3.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, plus the multi-provider LLM gateway and admin configuration; HTTP API controllers beyond auth, Filament admin and Vue 3 H5 UIs, and automation/notification engines are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
       <div class="doc-actions">
         <a class="btn" href="../install.html">Read install guide <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../features.html">View features</a>
@@ -98,8 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments) is implemented against pack definitions; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
-  <p><strong>Backend capabilities available now (v1.2.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate, dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service; API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
+  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments, multi-provider LLM gateway and admin configuration) is implemented against pack definitions; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
+  <p><strong>Backend capabilities available now (v1.3.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate, dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service, multi-provider LLM gateway and admin configuration (<code>/api/v1/admin/llm/*</code>, <code>POST /api/v1/llm/chat</code>, <code>llm:*</code> commands; see section 6); API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
 
   <h2 id="roles">1. Roles and entry points</h2>
   <table><thead><tr><th>Archetype</th><th>Entry point and responsibilities</th></tr></thead><tbody>
@@ -155,12 +155,29 @@
   <p>operation_log (B12) is append-only and records operator, source (human/automation/AI Agent), time, object, action, before/after values, request ID, tenant, pack version and result (including denials); AI writes carry a source marker and link to agent_run.id. Daily reconciliation checks state aggregates, B5 ↔ schema/installed assets, orphan attachments and stuck outbox rows; differences alert only and fixes need human confirmation or an idempotent rerun.</p>
   <div class="diagram-frame"><img src="../assets/img/en/diagrams/consistency.svg" alt="Transaction boundary, idempotency and recovery diagram" width="980" height="756" loading="lazy"></div>
 
-  <h2 id="tips">6. Tips</h2>
+  <h2 id="llm">6. Configure and use LLMs (v1.3.0)</h2>
+  <p>Since v1.3.0 you can configure multi-provider LLM providers through the admin API and call a unified chat endpoint. It ships 21 built-in providers (6 international / 13 domestic / 2 local and custom) over OpenAI-compatible / Anthropic / Gemini protocols; external model calls run outside database transactions, and connection failures, non-2xx responses and malformed bodies normalize to 502.</p>
+  <ol class="steps">
+<li><div><b>Get an admin token</b><br>Call <code>POST /api/v1/auth/login</code> (<code>tenant_code</code> / <code>username</code> / <code>password</code>) for <code>data.token</code>; configuration and tests require <code>admin:config:*</code> (<code>system_admin</code> holds it by default), and chat requires <code>ai.ask</code> (<code>executive</code> holds it by default). Denials return 403 and are written to the denial audit.</div></li>
+<li><div><b>Browse providers</b><br><code>GET /api/v1/admin/llm/providers</code> or <code>php artisan llm:providers --json</code> lists built-in providers, protocols and sample models.</div></li>
+<li><div><b>Save tenant config</b><br><code>PUT /api/v1/admin/llm/config</code> accepts <code>default_provider</code> and <code>providers.{id}</code> (<code>protocol</code> / <code>base_url</code> / <code>model</code> / <code>enabled</code> / <code>api_key</code>); updates merge (unsubmitted providers are kept, omitting <code>api_key</code> keeps the existing key, unknown fields return 422). <code>default_provider</code> must be configured and enabled, otherwise 422 <code>LLM_CONFIG_INVALID</code>.</div></li>
+<li><div><b>Test connectivity</b><br><code>POST /api/v1/admin/llm/test</code> (optional <code>provider</code>, otherwise the default) sends a minimal <code>max_tokens=16</code> probe and returns <code>ok</code>, protocol, model, latency and usage; CLI: <code>llm:test --tenant=&lt;id|code&gt; [--provider=]</code>.</div></li>
+<li><div><b>Chat</b><br><code>POST /api/v1/llm/chat</code> accepts <code>messages</code> (<code>system</code> / <code>user</code> / <code>assistant</code>, non-empty) plus optional <code>provider</code> / <code>model</code> / <code>temperature</code> (0-2) / <code>max_tokens</code> (1-32768); resolution order is explicit provider &gt; tenant default &gt; env fallback (<code>LLM_*</code> is for local/demo use only).</div></li>
+  </ol>
+  <p>Things to keep in mind:</p>
+  <ul>
+<li><strong>Key safety</strong>: <code>api_key</code> is encrypted with AES-256-GCM (<code>enc:v1:</code>) at rest, and the API returns only <code>api_key_masked</code> (<code>****</code> + last 4 chars); keys in error messages are redacted to <code>[REDACTED]</code>; B12 audit and <code>llm.chat</code> / <code>llm.test</code> logs never record keys or message bodies.</li>
+<li><strong>Common errors</strong>: 422 <code>LLM_NOT_CONFIGURED</code> (no default provider and no usable fallback), <code>LLM_API_KEY_REQUIRED</code> (enabling a key-requiring provider without a key), <code>LLM_INVALID_REQUEST</code> (invalid messages or options); 502 <code>LLM_PROVIDER_UNREACHABLE</code> / <code>LLM_PROVIDER_ERROR</code> / <code>LLM_INVALID_RESPONSE</code> (upstream connection failure, non-2xx or malformed response).</li>
+<li><strong>Rotating APP_KEY requires re-entering keys</strong>: the encryption key is derived from <code>APP_KEY</code>; after rotating <code>APP_KEY</code>, stored keys cannot be decrypted (500 <code>LLM_CONFIG_INVALID</code>), so re-enter them via the admin API or CLI beforehand.</li>
+  </ul>
+
+  <h2 id="tips">7. Tips</h2>
   <ul>
 <li>Read section 2.4 of docs/design/00 first to understand the single transaction boundary, idempotency keys and external side-effect semantics.</li>
 <li>Identifiers inside pack documents are local namespaces; cross-pack references use &lt;PACK&gt;.D1 (for example MOLD.D1, TEXT.D1).</li>
 <li>Switching industries does not delete old data: the old schema is archived read-only and cleaned only after retention; always review the impact report and snapshot before a switch.</li>
 <li>Agents hold no database credentials and run no SQL; every write goes through allowlisted tools and is audited.</li>
+<li>Save LLM config to tenant B14 through the admin API or CLI; in production do not rely on the <code>.env</code> <code>LLM_*</code> fallback, and never commit real API keys.</li>
   </ul>
 </article></div>
 </main>
