@@ -1,0 +1,313 @@
+# 主状态机依据 docs/industry-packs/04-充电器行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 CHGR.batch_status 字典一一对应；A1 客户订单登记生成批次草稿进入 pending_review。
+# 说明：
+# - 文档状态流转由表单/自动化（F2/F8/F13/F17/F20/F25 与 A2/A3/A4/A10/A11/A13/A14/A16/A17/A18/A21）驱动；
+#   trigger 指向实际驱动的 form:F# 或 automation:A#，doc_form/doc_automation 保留文档来源。
+# - 申请暂停/终止/恢复/重开与归档解冻均走 F17/F25 审批并记录审计；敏感状态 paused/terminated 迁移 requires_approval。
+# - shortcut: 恢复/重开（paused/terminated）静态状态机不保存历史状态，统一回 pending_review；
+#   返工复测合格（reworking）统一进入 pending_qc 再由复测结果决定回原节点，原流程节点恢复由服务层实现。
+# - shortcut: 跨实体齐套/工序完成/老化时长/校准有效/抽检合格等前置条件不在 GuardExpressionValidator 能力内，
+#   由服务层/自动化守卫实现；此处 guard 仅表达批次自身字段前提。
+main_entity: charger_batch
+status_field: status
+initial: pending_review
+states:
+  - code: pending_review
+    label: 待评审
+    allows_edit: true
+    initial: true
+  - code: in_review
+    label: 评审中
+    allows_edit: true
+  - code: purchasing
+    label: 采购中
+    allows_edit: true
+  - code: pending_production
+    label: 待生产
+    allows_edit: true
+  - code: in_production
+    label: 生产中
+    allows_edit: true
+  - code: pending_aging
+    label: 待老化
+    allows_edit: true
+  - code: aging
+    label: 老化中
+    allows_edit: true
+  - code: pending_safety
+    label: 待安规
+    allows_edit: true
+  - code: safety_testing
+    label: 安规测试中
+    allows_edit: true
+  - code: pending_qc
+    label: 待QC
+    allows_edit: true
+  - code: pending_shipment
+    label: 待出货
+    allows_edit: true
+  - code: shipped
+    label: 已出货
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: reworking
+    label: 返工中
+    is_exception: true
+    allows_edit: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # A2：规格评审发起（会签 R3→R4→R14 由 F2/服务层承接）
+  - code: submit_review
+    from: [pending_review]
+    to: in_review
+    guard: not_frozen
+    actions:
+      - notify:R3
+      - notify:R4
+    trigger: automation:A2
+    doc_form: F2
+    doc_automation: A2
+  # A3：评审通过（有条件通过按整改条件闭环后进入采购中）
+  - code: approve_review
+    from: [in_review]
+    to: purchasing
+    guard: not_frozen
+    actions:
+      - notify:R2
+      - notify:R5
+    trigger: automation:A3
+    doc_form: F2
+    doc_automation: A3
+  # A4：评审驳回回待评审
+  - code: reject_review
+    from: [in_review]
+    to: pending_review
+    guard: not_frozen
+    actions:
+      - notify:R2
+      - notify:R3
+    trigger: automation:A4
+    doc_form: F2
+    doc_automation: A4
+  # F8：排产与批次下达，齐套后由计划排产进入待生产
+  - code: schedule_batch
+    from: [purchasing]
+    to: pending_production
+    guard: not_frozen
+    actions:
+      - notify:R9
+    trigger: form:F8
+    doc_form: F8
+    doc_automation: A10
+  # A10：批次下达生成工序任务并进入生产中
+  - code: release_production
+    from: [pending_production]
+    to: in_production
+    guard: not_frozen
+    actions:
+      - notify:R10
+      - notify:R9
+    trigger: automation:A10
+    doc_form: F8
+    doc_automation: A10
+  # A11：全部工序完成且报工结束后进入待老化
+  - code: start_aging
+    from: [in_production]
+    to: pending_aging
+    guard: not_frozen
+    actions:
+      - notify:R11
+    trigger: automation:A11
+    doc_form: F9
+    doc_automation: A11
+  # A13：老化入炉容量校验通过后进入老化中
+  - code: enter_aging
+    from: [pending_aging]
+    to: aging
+    guard: not_frozen
+    actions:
+      - notify:R11
+      - notify:R9
+    trigger: automation:A13
+    doc_form: F11
+    doc_automation: A13
+  # A14：老化测试合格进入待安规
+  - code: aging_pass
+    from: [aging]
+    to: pending_safety
+    guard: not_frozen
+    actions:
+      - notify:R12
+      - notify:R11
+    trigger: automation:A14
+    doc_form: F12
+    doc_automation: A14
+  # A14：老化测试不合格转返工
+  - code: aging_fail
+    from: [aging]
+    to: reworking
+    guard: not_frozen
+    actions:
+      - notify:R11
+      - notify:R9
+      - notify:R14
+    trigger: automation:A14
+    doc_form: F12
+    doc_automation: A14
+  # F13：安规测试开始（校准有效期校验由 A15/服务层承接）
+  - code: start_safety_test
+    from: [pending_safety]
+    to: safety_testing
+    guard: not_frozen
+    actions:
+      - notify:R12
+    trigger: form:F13
+    doc_form: F13
+    doc_automation: A16
+  # A16：安规测试合格进入待 QC
+  - code: safety_pass
+    from: [safety_testing]
+    to: pending_qc
+    guard: not_frozen
+    actions:
+      - notify:R13
+      - notify:R14
+    trigger: automation:A16
+    doc_form: F13
+    doc_automation: A16
+  # A16：安规致命不合格隔离并转返工
+  - code: safety_fail
+    from: [safety_testing]
+    to: reworking
+    guard: not_frozen
+    actions:
+      - notify:R14
+      - notify:R17
+      - notify:R1
+      - notify:R9
+    trigger: automation:A16
+    doc_form: F13
+    doc_automation: A16
+  # A17：QC 抽检合格进入待出货
+  - code: qc_pass
+    from: [pending_qc]
+    to: pending_shipment
+    guard: not_frozen
+    actions:
+      - notify:R8
+      - notify:R9
+    trigger: automation:A17
+    doc_form: F15
+    doc_automation: A17
+  # A17：QC 抽检不合格转返工（让步/报废走审批）
+  - code: qc_fail
+    from: [pending_qc]
+    to: reworking
+    guard: not_frozen
+    actions:
+      - notify:R9
+      - notify:R14
+    trigger: automation:A17
+    doc_form: F15
+    doc_automation: A17
+  # A21：包装出货放行进入已出货
+  - code: release_shipment
+    from: [pending_shipment]
+    to: shipped
+    guard: not_frozen
+    actions:
+      - notify:R2
+      - notify:R8
+    trigger: automation:A21
+    doc_form: F19
+    doc_automation: A21
+  # A21：客户签收后完成并冻结（只读，仅 F25 管理员解冻/重开/更正）
+  - code: confirm_receipt
+    from: [shipped]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:charger_batch
+      - notify:R2
+    trigger: automation:A21
+    doc_form: F19
+    doc_automation: A21
+  # F20/A18：生产/测试阶段发起返工
+  - code: start_rework
+    from: [in_production, pending_aging, aging, pending_safety, safety_testing, pending_qc, pending_shipment]
+    to: reworking
+    guard: not_frozen
+    actions:
+      - notify:R9
+      - notify:R13
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A18
+  # A18：返工复测合格后进入待 QC（原测试节点恢复由服务层按返工来源决定）
+  - code: rework_retest_pass
+    from: [reworking]
+    to: pending_qc
+    guard: not_frozen
+    actions:
+      - notify:R9
+      - notify:R13
+      - notify:R14
+    trigger: automation:A18
+    doc_form: F20
+    doc_automation: A18
+  # F17/A22：批次暂停（需审批）
+  - code: pause_batch
+    from: [pending_review, in_review, purchasing, pending_production, in_production, pending_aging, aging, pending_safety, safety_testing, pending_qc, pending_shipment, shipped, reworking]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F17
+    doc_form: F17
+    doc_automation: A22
+  # F17/A22：批次终止（需审批，终态且敏感）
+  - code: terminate_batch
+    from: [pending_review, in_review, purchasing, pending_production, in_production, pending_aging, aging, pending_safety, safety_testing, pending_qc, pending_shipment, shipped, reworking]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F17
+    doc_form: F17
+    doc_automation: A22
+  # F25：恢复/重开（需审批；静态状态机统一回 pending_review）
+  - code: resume_batch
+    from: [paused, terminated]
+    to: pending_review
+    requires_approval: true
+    actions:
+      - notify:initiator
+    trigger: form:F25
+    doc_form: F25
+    doc_automation: A22
+  # F25：归档解冻并重开已完成批次（仅解冻后允许；原状态恢复由服务层实现）
+  - code: reopen_batch
+    from: [completed]
+    to: pending_review
+    requires_approval: true
+    guard: "is_frozen == true"
+    actions:
+      - unfreeze:charger_batch
+      - record:unfreeze_record
+      - notify:initiator
+    trigger: form:F25
+    doc_form: F25
+    doc_automation: A22

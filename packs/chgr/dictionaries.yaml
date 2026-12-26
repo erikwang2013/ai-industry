@@ -1,0 +1,350 @@
+# 字典依据 docs/industry-packs/04-充电器行业包.md §9.2（枚举与主数据字典）。
+# 字典编码统一 CHGR.<name>；文档未逐项列出的操作枚举（评审结论/到货状态/任务状态/返工状态等）
+# 按 §3 字段语义与 §6 自动化动作补充为包内字典，取值可由 B14/B19 维护启停，已引用值不可删除/改码。
+dictionaries:
+  - code: CHGR.batch_status
+    name: 批次主状态
+    items:
+      - {code: pending_review, label: 待评审}
+      - {code: in_review, label: 评审中}
+      - {code: purchasing, label: 采购中}
+      - {code: pending_production, label: 待生产}
+      - {code: in_production, label: 生产中}
+      - {code: pending_aging, label: 待老化}
+      - {code: aging, label: 老化中}
+      - {code: pending_safety, label: 待安规}
+      - {code: safety_testing, label: 安规测试中}
+      - {code: pending_qc, label: 待QC}
+      - {code: pending_shipment, label: 待出货}
+      - {code: shipped, label: 已出货}
+      - {code: completed, label: 已完成}
+      - {code: reworking, label: 返工中}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: CHGR.order_status
+    name: 订单状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: pending_review, label: 待评审}
+      - {code: confirmed, label: 已确认}
+      - {code: in_production, label: 生产中}
+      - {code: pending_shipment, label: 待出货}
+      - {code: shipped, label: 已出货}
+      - {code: completed, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: CHGR.product_type
+    name: 产品类型
+    items:
+      - {code: power_adapter, label: 电源适配器}
+      - {code: charger, label: 充电器}
+      - {code: fast_charger, label: 快充头}
+      - {code: wireless_charger, label: 无线充}
+  - code: CHGR.interface_type
+    name: 接口类型
+    items:
+      - {code: usb_a, label: USB-A}
+      - {code: usb_c, label: USB-C}
+      - {code: type_c_pd, label: Type-C PD}
+      - {code: micro_usb, label: Micro-USB}
+      - {code: dc_round, label: DC 圆口}
+      - {code: wireless_qi, label: 无线 Qi}
+  - code: CHGR.fast_charge_protocol
+    name: 快充协议
+    items:
+      - {code: qc2, label: QC2.0}
+      - {code: qc3, label: QC3.0}
+      - {code: pd2, label: PD2.0}
+      - {code: pd3, label: PD3.0}
+      - {code: pps, label: PPS}
+      - {code: bc12, label: BC1.2}
+      - {code: apple_24a, label: Apple 2.4A}
+      - {code: qi, label: Qi}
+  - code: CHGR.cert_standard
+    name: 认证标准
+    items:
+      - {code: ccc, label: CCC}
+      - {code: ce, label: CE}
+      - {code: ul, label: UL}
+      - {code: fcc, label: FCC}
+      - {code: pse, label: PSE}
+      - {code: ukca, label: UKCA}
+      - {code: cb, label: CB}
+  - code: CHGR.energy_efficiency_grade
+    name: 能效等级
+    items:
+      - {code: doe_vi, label: DoE VI}
+      - {code: coc_tier2, label: CoC Tier2}
+      - {code: gb_20943, label: GB 20943}
+  - code: CHGR.material_category
+    name: 物料类别
+    items:
+      - {code: ic, label: IC}
+      - {code: transformer, label: 变压器}
+      - {code: capacitor, label: 电容}
+      - {code: resistor, label: 电阻}
+      - {code: diode, label: 二极管}
+      - {code: pcb, label: PCB}
+      - {code: enclosure, label: 外壳}
+      - {code: cable, label: 线材}
+      - {code: plug, label: 插头}
+      - {code: packaging, label: 包材}
+      - {code: screw, label: 螺丝}
+      - {code: auxiliary, label: 辅料}
+  - code: CHGR.safety_key_part
+    name: 安规关键件
+    items:
+      - {code: "yes", label: 是}
+      - {code: "no", label: 否}
+  - code: CHGR.inspection_result
+    name: IQC/QC 检验结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: concession, label: 让步接收}
+      - {code: pending, label: 待检}
+  - code: CHGR.safety_test_type
+    name: 安规测试类型
+    items:
+      - {code: hipot, label: 耐压 Hi-Pot}
+      - {code: insulation_resistance, label: 绝缘电阻}
+      - {code: ground_resistance, label: 接地电阻}
+      - {code: leakage_current, label: 漏电流}
+      - {code: temperature_rise, label: 温升}
+      - {code: load, label: 负载}
+      - {code: efficiency, label: 效率}
+      - {code: short_circuit, label: 短路保护}
+      - {code: overcurrent, label: 过流保护}
+      - {code: drop, label: 跌落}
+      - {code: mechanical_strength, label: 机械强度}
+  - code: CHGR.test_result
+    name: 测试判定结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: not_applicable, label: 不适用}
+  - code: CHGR.rework_source
+    name: 返工来源
+    items:
+      - {code: aging_failed, label: 老化不合格}
+      - {code: safety_failed, label: 安规不合格}
+      - {code: qc_failed, label: QC 不合格}
+      - {code: complaint_repair, label: 客诉返修}
+      - {code: incoming_sort, label: 来料挑选}
+  - code: CHGR.change_type
+    name: 计划外变更类型
+    items:
+      - {code: order_qty_change, label: 订单数量变更}
+      - {code: spec_change, label: 规格变更}
+      - {code: material_substitute, label: 物料替代}
+      - {code: process_change, label: 工艺变更}
+      - {code: delivery_change, label: 交期变更}
+      - {code: batch_pause, label: 批次暂停}
+      - {code: batch_terminate, label: 批次终止}
+      - {code: rework_instruction, label: 返工指令}
+      - {code: correction, label: 更正}
+  - code: CHGR.outsourcing_type
+    name: 外协类型
+    items:
+      - {code: injection, label: 注塑}
+      - {code: cable, label: 线材}
+      - {code: coating, label: 喷涂}
+      - {code: transformer_winding, label: 变压器绕制}
+      - {code: pcba_smt, label: PCBA 贴片}
+      - {code: other, label: 其他}
+  - code: CHGR.complaint_type
+    name: 客诉类型
+    items:
+      - {code: cannot_charge, label: 充不进}
+      - {code: overheating, label: 发热}
+      - {code: fire, label: 起火}
+      - {code: leakage, label: 漏电}
+      - {code: false_rating, label: 虚标}
+      - {code: abnormal_noise, label: 异响}
+      - {code: loose_port, label: 接口松动}
+      - {code: packaging, label: 包装}
+      - {code: cert_mismatch, label: 认证不符}
+  - code: CHGR.severity
+    name: 客诉严重等级
+    items:
+      - {code: minor, label: 一般}
+      - {code: serious, label: 严重}
+      - {code: critical, label: 致命}
+      - {code: safety_incident, label: 安全事件}
+  - code: CHGR.recall_status
+    name: 召回状态
+    items:
+      - {code: pending_assessment, label: 待评估}
+      - {code: assessing, label: 评估中}
+      - {code: recall_required, label: 需召回}
+      - {code: recalled, label: 已召回}
+      - {code: no_recall, label: 无需召回}
+  - code: CHGR.cert_status
+    name: 证书状态
+    items:
+      - {code: valid, label: 有效}
+      - {code: expiring, label: 临期}
+      - {code: expired, label: 过期}
+      - {code: suspended, label: 暂停}
+      - {code: revoked, label: 撤销}
+      - {code: renewing, label: 续证中}
+  - code: CHGR.responsibility_type
+    name: 责任类型
+    items:
+      - {code: design, label: 设计}
+      - {code: incoming, label: 来料}
+      - {code: process, label: 制程}
+      - {code: outsourcing, label: 外协}
+      - {code: testing, label: 测试}
+      - {code: warehousing, label: 仓储}
+      - {code: other, label: 其他}
+  - code: CHGR.responsible_party
+    name: 责任方类型
+    items:
+      - {code: department, label: 部门}
+      - {code: person, label: 个人}
+      - {code: supplier, label: 供应商}
+  - code: CHGR.record_status
+    name: 记录状态（逻辑删除）
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 取消}
+      - {code: voided, label: 作废}
+  # 以下为 §3 字段语义补充的操作枚举
+  - code: CHGR.review_conclusion
+    name: 评审结论
+    items:
+      - {code: approved, label: 通过}
+      - {code: conditional, label: 有条件通过}
+      - {code: rejected, label: 驳回}
+  - code: CHGR.bom_version_status
+    name: BOM 版本状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: effective, label: 生效}
+      - {code: voided, label: 作废}
+  - code: CHGR.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到}
+      - {code: partially_arrived, label: 部分到货}
+      - {code: fully_arrived, label: 已到齐}
+  - code: CHGR.iqc_disposal
+    name: IQC 处置方式
+    items:
+      - {code: return, label: 退货}
+      - {code: replace, label: 换货}
+      - {code: sort, label: 挑选}
+      - {code: concession, label: 让步}
+      - {code: scrap, label: 报废}
+  - code: CHGR.lot_status
+    name: 物料批次检验状态
+    items:
+      - {code: pending, label: 待检}
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: quarantined, label: 隔离}
+      - {code: concession, label: 让步接收}
+      - {code: returned, label: 退货}
+  - code: CHGR.task_status
+    name: 工序任务状态
+    items:
+      - {code: pending, label: 待开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: abnormal_paused, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: CHGR.scan_check_result
+    name: 扫码校验结果
+    items:
+      - {code: passed, label: 通过}
+      - {code: blocked, label: 拦截}
+  - code: CHGR.load_condition
+    name: 老化负载条件
+    items:
+      - {code: full, label: 满载}
+      - {code: half, label: 半载}
+      - {code: empty, label: 空载}
+  - code: CHGR.aging_result
+    name: 老化测试结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: reworking, label: 返工中}
+  - code: CHGR.qc_stage
+    name: QC 检验阶段
+    items:
+      - {code: in_process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outgoing, label: 出货}
+  - code: CHGR.qc_disposal
+    name: QC 处置方式
+    items:
+      - {code: rework, label: 返工}
+      - {code: full_inspection, label: 全检筛选}
+      - {code: concession, label: 让步}
+      - {code: scrap, label: 报废}
+  - code: CHGR.approval_status
+    name: 审批状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: pending, label: 待审批}
+      - {code: approved, label: 已通过}
+      - {code: rejected, label: 已驳回}
+      - {code: withdrawn, label: 已撤回}
+  - code: CHGR.cert_type
+    name: 认证类型
+    items:
+      - {code: safety, label: 安规}
+      - {code: emc, label: EMC}
+      - {code: energy, label: 能效}
+      - {code: wireless_srrc, label: 无线 SRRC}
+      - {code: fcc_id, label: FCC ID}
+      - {code: qi, label: Qi}
+  - code: CHGR.retest_result
+    name: 返工复测结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+  - code: CHGR.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待返工}
+      - {code: in_progress, label: 返工中}
+      - {code: pending_retest, label: 待复测}
+      - {code: retest_passed, label: 已复测合格}
+      - {code: partial_scrap, label: 部分报废}
+      - {code: closed, label: 已关闭}
+  - code: CHGR.complaint_disposal
+    name: 客诉处置方式
+    items:
+      - {code: replace, label: 退换}
+      - {code: repair, label: 维修}
+      - {code: recall, label: 召回}
+      - {code: market_notice, label: 市场通告}
+      - {code: rectification, label: 整改}
+  - code: CHGR.resource_type
+    name: 生产资源类型
+    items:
+      - {code: smt_line, label: SMT线}
+      - {code: dip_line, label: 插件线}
+      - {code: assy_line, label: 组装线}
+      - {code: wave_solder, label: 波峰焊}
+      - {code: aging_room, label: 老化房}
+      - {code: hipot_tester, label: 耐压仪}
+      - {code: ground_tester, label: 接地电阻测试仪}
+      - {code: power_meter, label: 功率计}
+      - {code: temp_riser, label: 温升测试仪}
+      - {code: load_tester, label: 负载仪}
+      - {code: efficiency_tester, label: 效率测试仪}
+  - code: CHGR.resource_status
+    name: 生产资源状态
+    items:
+      - {code: normal, label: 正常}
+      - {code: maintenance, label: 维护}
+      - {code: disabled, label: 停用}
+  - code: CHGR.confirm_status
+    name: 责任确认状态
+    items:
+      - {code: pending, label: 待确认}
+      - {code: confirmed, label: 已确认}
+      - {code: disputed, label: 有异议}

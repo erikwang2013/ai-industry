@@ -1,0 +1,2032 @@
+# 实体依据 docs/industry-packs/04-充电器行业包.md §3（D1-D32）与字段类型映射
+# docs/design/00-总体架构与数据模型.md §3.3。
+# - 包内表共 22 张：D1-D19 核心业务表 + D24/D25/D31 包内支撑表（code 保留文档 D 编号）。
+# - D20/D21/D22/D23/D26/D27/D28/D29/D30/D32 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+#   此处不重复声明；记录状态（有效/取消/作废）枚举值见 CHGR.record_status。
+entities:
+  # D1 批次主表：批次号主线键，状态枚举对应 states.yaml 的 16 个状态
+  - key: charger_batch
+    table_name: charger_batch
+    label: 批次主表
+    code: D1
+    fields:
+      - key: batch_no
+        label: 批次号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: batch_no
+      - key: order_id
+        label: 销售订单
+        type: reference
+        ref: sales_order
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+      - key: product_model
+        label: 产品型号
+        type: string
+        length: 64
+        required: true
+      - key: product_type
+        label: 产品类型
+        type: enum
+        dictionary: CHGR.product_type
+      - key: input_voltage
+        label: 输入电压
+        type: string
+        length: 32
+      - key: input_frequency
+        label: 输入频率
+        type: string
+        length: 32
+      - key: output_voltage
+        label: 输出电压
+        type: string
+        length: 32
+      - key: output_frequency
+        label: 输出频率
+        type: string
+        length: 32
+      - key: output_current
+        label: 输出电流
+        type: string
+        length: 32
+      - key: rated_power_w
+        label: 额定功率(W)
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: interface_type
+        label: 接口类型
+        type: enum
+        dictionary: CHGR.interface_type
+      - key: cert_standards
+        label: 认证标准（可多选）
+        type: string
+        length: 128
+      - key: planned_qty
+        label: 计划数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: completed_qty
+        label: 完工数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: shipped_qty
+        label: 已出货数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: status
+        label: 批次状态
+        type: enum
+        dictionary: CHGR.batch_status
+        required: true
+      - key: current_process_id
+        label: 当前工序
+        type: reference
+        ref: charger_process_dict
+      - key: production_line_id
+        label: 生产线
+        type: reference
+        ref: production_resource
+      - key: batch_owner_id
+        label: 批次负责人
+        type: reference
+        ref: sys_user
+      - key: trace_code
+        label: 追溯码
+        type: string
+        length: 64
+      - key: ai_batch_summary
+        label: AI 批次摘要
+        type: text
+        ai: true
+      - key: is_frozen
+        label: 冻结状态
+        type: boolean
+      - key: unfreeze_record
+        label: 解冻记录
+        type: text
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: planned_qty_positive
+        expr: "planned_qty > 0"
+      - rule: shipped_lte_completed
+        expr: "shipped_qty is null or completed_qty is null or shipped_qty <= completed_qty"
+    indexes:
+      - name: idx_charger_batch_status
+        columns: [status]
+      - name: idx_charger_batch_order
+        columns: [order_id]
+      - name: idx_charger_batch_customer
+        columns: [customer_id]
+      - name: idx_charger_batch_product_model
+        columns: [product_model]
+      - name: idx_charger_batch_line
+        columns: [production_line_id]
+    business_keys: [batch_no]
+
+  # D2 销售订单表
+  - key: sales_order
+    table_name: sales_order
+    label: 销售订单表
+    code: D2
+    fields:
+      - key: order_no
+        label: 订单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: order_no
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: customer_po_no
+        label: 客户 PO 号
+        type: string
+        length: 64
+      - key: order_date
+        label: 下单日期
+        type: date
+        required: true
+      - key: delivery_date
+        label: 交货日期
+        type: date
+        required: true
+      - key: product_model
+        label: 产品型号
+        type: string
+        length: 64
+        required: true
+      - key: product_type
+        label: 产品类型
+        type: enum
+        dictionary: CHGR.product_type
+      - key: quantity
+        label: 订单数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: unit_price
+        label: 单价
+        type: decimal
+        precision: 12
+        scale: 2
+        sensitive: true
+      - key: cost_price
+        label: 成本价
+        type: decimal
+        precision: 12
+        scale: 2
+        sensitive: true
+      - key: amount
+        label: 订单金额
+        type: decimal
+        precision: 14
+        scale: 2
+        sensitive: true
+      - key: status
+        label: 订单状态
+        type: enum
+        dictionary: CHGR.order_status
+        required: true
+      - key: sales_owner_id
+        label: 销售/跟单负责人
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: 订单附件
+        type: attachment
+      - key: ai_order_summary
+        label: AI 订单摘要
+        type: text
+        ai: true
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+      - rule: delivery_after_order
+        expr: "delivery_date >= order_date"
+    indexes:
+      - name: idx_sales_order_status
+        columns: [status]
+      - name: idx_sales_order_customer
+        columns: [customer_id]
+      - name: idx_sales_order_delivery
+        columns: [delivery_date]
+      - name: idx_sales_order_sales_owner
+        columns: [sales_owner_id]
+    business_keys: [order_no]
+
+  # D3 规格评审表（含会签）
+  - key: spec_review
+    table_name: spec_review
+    label: 规格评审表
+    code: D3
+    fields:
+      - key: review_no
+        label: 评审单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: review_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: order_id
+        label: 销售订单
+        type: reference
+        ref: sales_order
+      - key: input_voltage_range
+        label: 输入电压范围
+        type: string
+        length: 64
+      - key: input_frequency
+        label: 输入频率
+        type: string
+        length: 32
+      - key: output_voltage
+        label: 输出电压
+        type: string
+        length: 32
+      - key: output_current
+        label: 输出电流
+        type: string
+        length: 32
+      - key: rated_power
+        label: 额定功率
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: output_interface
+        label: 输出接口
+        type: string
+        length: 64
+      - key: fast_charge_protocol
+        label: 快充协议
+        type: string
+        length: 128
+      - key: energy_efficiency_grade
+        label: 能效等级
+        type: string
+        length: 64
+      - key: safety_standards
+        label: 安全标准
+        type: string
+        length: 128
+      - key: certificate_id
+        label: 关联证书
+        type: reference
+        ref: certification_record
+      - key: enclosure_flame_rating
+        label: 外壳阻燃等级
+        type: string
+        length: 64
+      - key: key_component_scheme
+        label: 关键器件方案
+        type: text
+      - key: signers
+        label: 会签人（研发/认证/品质/采购）
+        type: text
+      - key: review_conclusion
+        label: 评审结论
+        type: enum
+        dictionary: CHGR.review_conclusion
+      - key: rectification_conditions
+        label: 整改条件
+        type: text
+      - key: review_date
+        label: 评审日期
+        type: date
+      - key: attachments
+        label: 评审附件
+        type: attachment
+      - key: ai_risk_summary
+        label: AI 评审风险摘要
+        type: text
+        ai: true
+    indexes:
+      - name: idx_spec_review_batch
+        columns: [batch_id]
+      - name: idx_spec_review_order
+        columns: [order_id]
+      - name: idx_spec_review_conclusion
+        columns: [review_conclusion]
+      - name: idx_spec_review_cert
+        columns: [certificate_id]
+    business_keys: [review_no]
+
+  # D4 充电器 BOM 表（版本管理：产品型号+物料编码+版本号唯一）
+  - key: charger_bom
+    table_name: charger_bom
+    label: 充电器 BOM 表
+    code: D4
+    fields:
+      - key: bom_version
+        label: 版本号
+        type: string
+        length: 32
+        required: true
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+      - key: product_model
+        label: 产品型号
+        type: string
+        length: 64
+        required: true
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+        required: true
+      - key: material_name
+        label: 物料名称
+        type: string
+        length: 128
+        required: true
+      - key: material_category
+        label: 物料类别
+        type: enum
+        dictionary: CHGR.material_category
+      - key: safety_key_part
+        label: 安规关键件
+        type: enum
+        dictionary: CHGR.safety_key_part
+      - key: spec_model
+        label: 规格型号
+        type: string
+        length: 128
+      - key: unit_usage
+        label: 单台用量
+        type: decimal
+        precision: 12
+        scale: 4
+        required: true
+      - key: loss_rate
+        label: 损耗率(%)
+        type: decimal
+        precision: 5
+        scale: 2
+      - key: supplier_id
+        label: 指定供应商
+        type: reference
+        ref: core_partner_master
+      - key: substitute_material
+        label: 替代料
+        type: string
+        length: 128
+      - key: version_status
+        label: 版本状态
+        type: enum
+        dictionary: CHGR.bom_version_status
+        required: true
+      - key: effective_time
+        label: 生效时间
+        type: datetime
+      - key: prepared_by_id
+        label: 编制人
+        type: reference
+        ref: sys_user
+      - key: reviewed_by_id
+        label: 审核人
+        type: reference
+        ref: sys_user
+      - key: approved_by_id
+        label: 批准人
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: BOM 附件
+        type: attachment
+    validations:
+      - rule: unit_usage_positive
+        expr: "unit_usage > 0"
+      - rule: loss_rate_range
+        expr: "loss_rate is null or loss_rate >= 0 and loss_rate <= 10"
+    indexes:
+      - name: idx_charger_bom_product_model
+        columns: [product_model]
+      - name: idx_charger_bom_material
+        columns: [material_code]
+      - name: idx_charger_bom_batch
+        columns: [batch_id]
+      - name: idx_charger_bom_status
+        columns: [version_status]
+    unique_keys:
+      - columns: [product_model, material_code, bom_version]
+    business_keys: [product_model, material_code, bom_version]
+
+  # D5 采购单表
+  - key: purchase_order
+    table_name: purchase_order
+    label: 采购单表
+    code: D5
+    fields:
+      - key: po_no
+        label: 采购单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: po_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: order_id
+        label: 销售订单
+        type: reference
+        ref: sales_order
+      - key: material_category
+        label: 物料类别
+        type: enum
+        dictionary: CHGR.material_category
+      - key: bom_id
+        label: BOM 物料
+        type: reference
+        ref: charger_bom
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+      - key: buyer_id
+        label: 采购员
+        type: reference
+        ref: sys_user
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: quantity
+        label: 采购数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: unit
+        label: 单位
+        type: string
+        length: 16
+      - key: order_date
+        label: 下单日期
+        type: date
+      - key: plan_delivery_date
+        label: 计划交期
+        type: date
+      - key: arrival_status
+        label: 到货状态
+        type: enum
+        dictionary: CHGR.arrival_status
+      - key: received_qty
+        label: 已收数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: supplier_delivery_confirm
+        label: 供应商交期确认
+        type: string
+        length: 128
+      - key: attachments
+        label: 采购附件
+        type: attachment
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+      - rule: delivery_after_order
+        expr: "plan_delivery_date is null or order_date is null or plan_delivery_date >= order_date"
+      - rule: received_lte_quantity
+        expr: "received_qty is null or received_qty <= quantity"
+    indexes:
+      - name: idx_purchase_order_batch
+        columns: [batch_id]
+      - name: idx_purchase_order_supplier
+        columns: [supplier_id]
+      - name: idx_purchase_order_delivery
+        columns: [plan_delivery_date]
+      - name: idx_purchase_order_arrival
+        columns: [arrival_status]
+      - name: idx_purchase_order_category
+        columns: [material_category]
+    business_keys: [po_no]
+
+  # D6 IQC 来料检验表
+  - key: iqc_inspection
+    table_name: iqc_inspection
+    label: IQC 来料检验表
+    code: D6
+    fields:
+      - key: iqc_no
+        label: IQC 单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: iqc_no
+      - key: purchase_order_id
+        label: 采购单
+        type: reference
+        ref: purchase_order
+        required: true
+      - key: material_lot_id
+        label: 物料批次
+        type: reference
+        ref: material_lot
+      - key: material_lot_no
+        label: 物料批次号
+        type: string
+        length: 40
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+      - key: arrival_qty
+        label: 到货数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: sample_qty
+        label: 抽样数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: inspection_standard
+        label: 检验标准
+        type: string
+        length: 64
+      - key: inspection_items
+        label: 检验项目
+        type: text
+      - key: inspection_result
+        label: 检验结果
+        type: enum
+        dictionary: CHGR.inspection_result
+        required: true
+      - key: defect_qty
+        label: 不良数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: defect_rate
+        label: 不良率(%)
+        type: decimal
+        precision: 5
+        scale: 2
+      - key: defect_desc
+        label: 不良描述
+        type: text
+      - key: disposal
+        label: 处置方式
+        type: enum
+        dictionary: CHGR.iqc_disposal
+      - key: inspector_id
+        label: 检验员
+        type: reference
+        ref: sys_user
+      - key: inspection_date
+        label: 检验日期
+        type: date
+      - key: attachments
+        label: 检验报告与照片
+        type: attachment
+      - key: recheck_record
+        label: 复检记录
+        type: text
+    validations:
+      - rule: sample_lte_arrival
+        expr: "sample_qty is null or arrival_qty is null or sample_qty <= arrival_qty"
+      - rule: defect_lte_sample
+        expr: "defect_qty is null or sample_qty is null or defect_qty <= sample_qty"
+    indexes:
+      - name: idx_iqc_inspection_po
+        columns: [purchase_order_id]
+      - name: idx_iqc_inspection_lot
+        columns: [material_lot_id]
+      - name: idx_iqc_inspection_result
+        columns: [inspection_result]
+      - name: idx_iqc_inspection_date
+        columns: [inspection_date]
+    business_keys: [iqc_no]
+
+  # D7 物料批次表（正向/反向追溯主线）
+  - key: material_lot
+    table_name: material_lot
+    label: 物料批次表
+    code: D7
+    fields:
+      - key: material_lot_no
+        label: 物料批次号
+        type: string
+        length: 40
+        required: true
+        unique: true
+        coding_rule: material_lot_no
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+        required: true
+      - key: material_name
+        label: 物料名称
+        type: string
+        length: 128
+      - key: safety_key_part
+        label: 安规关键件
+        type: enum
+        dictionary: CHGR.safety_key_part
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: purchase_order_id
+        label: 采购单
+        type: reference
+        ref: purchase_order
+      - key: iqc_record_id
+        label: IQC 记录
+        type: reference
+        ref: iqc_inspection
+      - key: arrival_date
+        label: 到货日期
+        type: date
+      - key: arrival_qty
+        label: 到货数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: used_qty
+        label: 已领用量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: balance_qty
+        label: 结余数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: supplier_produce_date
+        label: 供应商生产日期
+        type: date
+      - key: expiry_date
+        label: 有效期
+        type: date
+      - key: inspection_status
+        label: 检验状态
+        type: enum
+        dictionary: CHGR.lot_status
+        required: true
+      - key: quarantine_reason
+        label: 隔离原因
+        type: text
+      - key: quarantine_time
+        label: 隔离时间
+        type: datetime
+      - key: used_batch_list
+        label: 已使用批次清单（反向追溯）
+        type: text
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: arrival_qty_positive
+        expr: "arrival_qty > 0"
+      - rule: used_lte_arrival
+        expr: "used_qty is null or used_qty <= arrival_qty"
+      - rule: expiry_after_produce
+        expr: "expiry_date is null or supplier_produce_date is null or expiry_date >= supplier_produce_date"
+    indexes:
+      - name: idx_material_lot_material
+        columns: [material_code]
+      - name: idx_material_lot_supplier
+        columns: [supplier_id]
+      - name: idx_material_lot_status
+        columns: [inspection_status]
+      - name: idx_material_lot_expiry
+        columns: [expiry_date]
+      - name: idx_material_lot_po
+        columns: [purchase_order_id]
+    business_keys: [material_lot_no]
+
+  # D8 生产任务表（按工序拆分工单；supporting D24/D25）
+  - key: production_task
+    table_name: production_task
+    label: 生产任务表
+    code: D8
+    fields:
+      - key: task_no
+        label: 工单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: task_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: charger_process_dict
+        required: true
+      - key: production_line_id
+        label: 产线/设备
+        type: reference
+        ref: production_resource
+      - key: plan_qty
+        label: 计划数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: completed_qty
+        label: 完成数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: defect_qty
+        label: 不良数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+      - key: plan_start
+        label: 计划开始
+        type: datetime
+      - key: plan_finish
+        label: 计划完成
+        type: datetime
+      - key: actual_start
+        label: 实际开始
+        type: datetime
+      - key: actual_finish
+        label: 实际完成
+        type: datetime
+      - key: status
+        label: 任务状态
+        type: enum
+        dictionary: CHGR.task_status
+        required: true
+      - key: timeout_status
+        label: 超时状态
+        type: string
+        length: 32
+      - key: timeout_reason
+        label: 超时原因
+        type: text
+      - key: is_outsourced
+        label: 是否外协
+        type: boolean
+      - key: outsourcing_order_id
+        label: 外协单
+        type: reference
+        ref: outsourcing_record
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: plan_qty_positive
+        expr: "plan_qty > 0"
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish is null or plan_start is null or plan_finish >= plan_start"
+      - rule: actual_finish_gte_actual_start
+        expr: "actual_finish is null or actual_start is null or actual_finish >= actual_start"
+    indexes:
+      - name: idx_production_task_batch
+        columns: [batch_id]
+      - name: idx_production_task_process
+        columns: [process_id]
+      - name: idx_production_task_owner
+        columns: [owner_id]
+      - name: idx_production_task_status
+        columns: [status]
+      - name: idx_production_task_plan_finish
+        columns: [plan_finish]
+    business_keys: [task_no]
+
+  # D9 批次用料记录表（扫码校验与用量追溯）
+  - key: batch_material_usage
+    table_name: batch_material_usage
+    label: 批次用料记录表
+    code: D9
+    fields:
+      - key: usage_no
+        label: 领料单号
+        type: string
+        length: 32
+        required: true
+        coding_rule: usage_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: material_lot_id
+        label: 物料批次
+        type: reference
+        ref: material_lot
+        required: true
+      - key: material_lot_no
+        label: 物料批次号
+        type: string
+        length: 40
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+      - key: used_qty
+        label: 领用数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: returned_qty
+        label: 退回数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: used_at
+        label: 领用时间
+        type: datetime
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: charger_process_dict
+      - key: production_task_id
+        label: 生产任务
+        type: reference
+        ref: production_task
+      - key: picker_id
+        label: 领料人
+        type: reference
+        ref: sys_user
+      - key: feeder_id
+        label: 投料人
+        type: reference
+        ref: sys_user
+      - key: scan_check_result
+        label: 扫码校验结果
+        type: enum
+        dictionary: CHGR.scan_check_result
+      - key: safety_key_part
+        label: 安规关键件
+        type: enum
+        dictionary: CHGR.safety_key_part
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: used_qty_positive
+        expr: "used_qty > 0"
+      - rule: returned_lte_used
+        expr: "returned_qty is null or returned_qty <= used_qty"
+    indexes:
+      - name: idx_batch_material_usage_batch
+        columns: [batch_id]
+      - name: idx_batch_material_usage_lot
+        columns: [material_lot_id]
+      - name: idx_batch_material_usage_task
+        columns: [production_task_id]
+      - name: idx_batch_material_usage_material
+        columns: [material_code]
+    unique_keys:
+      - columns: [batch_id, material_lot_id, usage_no]
+    business_keys: [usage_no]
+
+  # D10 老化测试记录表
+  - key: aging_test_record
+    table_name: aging_test_record
+    label: 老化测试记录表
+    code: D10
+    fields:
+      - key: aging_no
+        label: 老化单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: aging_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: aging_room_id
+        label: 老化房
+        type: reference
+        ref: production_resource
+        required: true
+      - key: rack_channel_no
+        label: 测试架/通道号
+        type: string
+        length: 32
+      - key: equipment_id
+        label: 设备
+        type: reference
+        ref: production_resource
+      - key: test_qty
+        label: 测试数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: sample_qty
+        label: 抽样数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: start_time
+        label: 开始时间
+        type: datetime
+        required: true
+      - key: end_time
+        label: 结束时间
+        type: datetime
+      - key: plan_duration
+        label: 计划时长(小时)
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: set_temperature
+        label: 设定温度(℃)
+        type: decimal
+        precision: 5
+        scale: 2
+      - key: actual_temperature_range
+        label: 实测温度范围
+        type: string
+        length: 64
+      - key: load_condition
+        label: 负载条件
+        type: enum
+        dictionary: CHGR.load_condition
+      - key: humidity
+        label: 湿度(%)
+        type: decimal
+        precision: 5
+        scale: 2
+      - key: defect_qty
+        label: 不良数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: test_result
+        label: 测试结果
+        type: enum
+        dictionary: CHGR.aging_result
+        required: true
+      - key: tester_id
+        label: 测试员
+        type: reference
+        ref: sys_user
+      - key: oven_confirm_by_id
+        label: 老化房确认人
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: 数据记录与照片
+        type: attachment
+      - key: rework_id
+        label: 返工单
+        type: reference
+        ref: rework_record
+      - key: exception_note
+        label: 异常说明
+        type: text
+    validations:
+      - rule: test_qty_positive
+        expr: "test_qty > 0"
+      - rule: end_after_start
+        expr: "end_time is null or start_time is null or end_time > start_time"
+      - rule: defect_lte_test
+        expr: "defect_qty is null or defect_qty <= test_qty"
+    indexes:
+      - name: idx_aging_test_record_batch
+        columns: [batch_id]
+      - name: idx_aging_test_record_room
+        columns: [aging_room_id]
+      - name: idx_aging_test_record_start
+        columns: [start_time]
+      - name: idx_aging_test_record_result
+        columns: [test_result]
+    business_keys: [aging_no]
+
+  # D11 安规测试记录表（含设备校准有效期快照）
+  - key: safety_test_record
+    table_name: safety_test_record
+    label: 安规测试记录表
+    code: D11
+    fields:
+      - key: safety_test_no
+        label: 安规测试单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: safety_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: test_type
+        label: 测试类型
+        type: enum
+        dictionary: CHGR.safety_test_type
+        required: true
+      - key: equipment_id
+        label: 测试设备
+        type: reference
+        ref: production_resource
+        required: true
+      - key: calibration_valid_until
+        label: 校准有效期（快照）
+        type: date
+      - key: test_condition
+        label: 测试条件
+        type: text
+      - key: standard_limit
+        label: 标准限值
+        type: text
+      - key: measured_min
+        label: 实测最小值
+        type: decimal
+        precision: 12
+        scale: 4
+      - key: measured_max
+        label: 实测最大值
+        type: decimal
+        precision: 12
+        scale: 4
+      - key: measured_avg
+        label: 实测平均值
+        type: decimal
+        precision: 12
+        scale: 4
+      - key: test_qty
+        label: 测试数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: defect_qty
+        label: 不良数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: result
+        label: 判定结果
+        type: enum
+        dictionary: CHGR.test_result
+        required: true
+      - key: tester_id
+        label: 测试员
+        type: reference
+        ref: sys_user
+      - key: test_time
+        label: 测试时间
+        type: datetime
+      - key: attachments
+        label: 报告与原始数据
+        type: attachment
+      - key: retest_ref_id
+        label: 复测关联
+        type: reference
+        ref: safety_test_record
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: defect_lte_test
+        expr: "defect_qty is null or test_qty is null or defect_qty <= test_qty"
+      - rule: measured_range
+        expr: "measured_min is null or measured_max is null or measured_min <= measured_max"
+    indexes:
+      - name: idx_safety_test_record_batch
+        columns: [batch_id]
+      - name: idx_safety_test_record_type
+        columns: [test_type]
+      - name: idx_safety_test_record_result
+        columns: [result]
+      - name: idx_safety_test_record_device
+        columns: [equipment_id]
+      - name: idx_safety_test_record_time
+        columns: [test_time]
+    business_keys: [safety_test_no]
+
+  # D12 QC 抽检表
+  - key: qc_inspection
+    table_name: qc_inspection
+    label: QC 抽检表
+    code: D12
+    fields:
+      - key: qc_no
+        label: QC 单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: qc_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: stage
+        label: 检验阶段
+        type: enum
+        dictionary: CHGR.qc_stage
+        required: true
+      - key: inspection_standard
+        label: 检验标准
+        type: string
+        length: 64
+      - key: batch_qty
+        label: 批次数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: sample_qty
+        label: 抽样数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: major_defects
+        label: 致命/严重缺陷数
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: minor_defects
+        label: 轻微缺陷数
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: ac_re_basis
+        label: AQL 抽样依据
+        type: string
+        length: 128
+      - key: result
+        label: 检验结果
+        type: enum
+        dictionary: CHGR.inspection_result
+        required: true
+      - key: defect_desc
+        label: 缺陷描述
+        type: text
+      - key: disposal
+        label: 处置方式
+        type: enum
+        dictionary: CHGR.qc_disposal
+      - key: disposal_approver_id
+        label: 处置审批人
+        type: reference
+        ref: sys_user
+      - key: approval_record_id
+        label: 审批记录
+        type: reference
+        ref: core_approval_record
+      - key: inspector_id
+        label: 检验员
+        type: reference
+        ref: sys_user
+      - key: inspection_date
+        label: 检验日期
+        type: date
+      - key: attachments
+        label: 检验附件
+        type: attachment
+      - key: rework_id
+        label: 返工单
+        type: reference
+        ref: rework_record
+    validations:
+      - rule: sample_lte_batch
+        expr: "sample_qty is null or batch_qty is null or sample_qty <= batch_qty"
+      - rule: major_lte_sample
+        expr: "major_defects is null or sample_qty is null or major_defects <= sample_qty"
+      - rule: minor_lte_sample
+        expr: "minor_defects is null or sample_qty is null or minor_defects <= sample_qty"
+    indexes:
+      - name: idx_qc_inspection_batch
+        columns: [batch_id]
+      - name: idx_qc_inspection_result
+        columns: [result]
+      - name: idx_qc_inspection_stage
+        columns: [stage]
+      - name: idx_qc_inspection_date
+        columns: [inspection_date]
+    business_keys: [qc_no]
+
+  # D13 外协加工记录表
+  - key: outsourcing_record
+    table_name: outsourcing_record
+    label: 外协加工记录表
+    code: D13
+    fields:
+      - key: outsourcing_no
+        label: 外协单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: outsourcing_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: outsourcing_type
+        label: 外协类型
+        type: enum
+        dictionary: CHGR.outsourcing_type
+        required: true
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: content
+        label: 外协内容
+        type: text
+      - key: out_qty
+        label: 发出数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: sent_date
+        label: 发出日期
+        type: date
+      - key: plan_finish
+        label: 计划完成日期
+        type: date
+      - key: actual_return_date
+        label: 实际接回日期
+        type: date
+      - key: return_qty
+        label: 接回数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: return_qc_result
+        label: 接回质检结果
+        type: enum
+        dictionary: CHGR.inspection_result
+      - key: exception_desc
+        label: 异常说明
+        type: text
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: 外协附件
+        type: attachment
+    validations:
+      - rule: out_qty_positive
+        expr: "out_qty > 0"
+      - rule: return_lte_out
+        expr: "return_qty is null or return_qty <= out_qty"
+      - rule: plan_after_sent
+        expr: "plan_finish is null or sent_date is null or plan_finish >= sent_date"
+    indexes:
+      - name: idx_outsourcing_record_batch
+        columns: [batch_id]
+      - name: idx_outsourcing_record_supplier
+        columns: [supplier_id]
+      - name: idx_outsourcing_record_owner
+        columns: [owner_id]
+      - name: idx_outsourcing_record_plan
+        columns: [plan_finish]
+    business_keys: [outsourcing_no]
+
+  # D14 包装出货表
+  - key: packing_shipment
+    table_name: packing_shipment
+    label: 包装出货表
+    code: D14
+    fields:
+      - key: shipment_no
+        label: 出货单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: shipment_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: ship_qty
+        label: 出货数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: packing_method
+        label: 包装方式
+        type: string
+        length: 64
+      - key: accessory_check
+        label: 配件核对（彩盒/说明书/线材/本体）
+        type: text
+      - key: box_qty
+        label: 装箱数
+        type: integer
+      - key: pack_qty
+        label: 每箱数量
+        type: integer
+      - key: carton_mark
+        label: 箱唛
+        type: string
+        length: 64
+      - key: trace_label_no
+        label: 追溯标贴号
+        type: string
+        length: 64
+      - key: ship_date
+        label: 出货日期
+        type: date
+      - key: logistics_no
+        label: 物流单号
+        type: string
+        length: 64
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+      - key: sign_status
+        label: 签收状态
+        type: string
+        length: 32
+      - key: sign_time
+        label: 签收时间
+        type: datetime
+      - key: shipment_qc_id
+        label: 出货检验
+        type: reference
+        ref: qc_inspection
+      - key: cert_docs_snapshot
+        label: 认证文件快照
+        type: text
+      - key: release_approver_id
+        label: 放行审批人
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: 出货附件
+        type: attachment
+    validations:
+      - rule: ship_qty_positive
+        expr: "ship_qty > 0"
+    indexes:
+      - name: idx_packing_shipment_batch
+        columns: [batch_id]
+      - name: idx_packing_shipment_customer
+        columns: [customer_id]
+      - name: idx_packing_shipment_date
+        columns: [ship_date]
+      - name: idx_packing_shipment_sign
+        columns: [sign_status]
+    business_keys: [shipment_no]
+
+  # D15 计划外变更表
+  - key: unplanned_change
+    table_name: unplanned_change
+    label: 计划外变更表
+    code: D15
+    fields:
+      - key: change_no
+        label: 变更单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: change_no
+      - key: change_type
+        label: 变更类型
+        type: enum
+        dictionary: CHGR.change_type
+        required: true
+      - key: related_object
+        label: 关联对象
+        type: string
+        length: 128
+      - key: reason
+        label: 变更原因
+        type: text
+        required: true
+      - key: before_value
+        label: 变更前
+        type: text
+      - key: after_value
+        label: 变更后
+        type: text
+      - key: impact_assessment
+        label: 影响评估
+        type: text
+      - key: initiator_id
+        label: 发起人
+        type: reference
+        ref: sys_user
+      - key: approver_id
+        label: 审批人
+        type: reference
+        ref: sys_user
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        dictionary: CHGR.approval_status
+        required: true
+      - key: approval_record_id
+        label: 审批记录
+        type: reference
+        ref: core_approval_record
+      - key: ai_change_impact_summary
+        label: AI 变更影响摘要
+        type: text
+        ai: true
+      - key: attachments
+        label: 变更附件
+        type: attachment
+      - key: effective_time
+        label: 生效时间
+        type: datetime
+    indexes:
+      - name: idx_unplanned_change_type
+        columns: [change_type]
+      - name: idx_unplanned_change_approval
+        columns: [approval_status]
+      - name: idx_unplanned_change_initiator
+        columns: [initiator_id]
+    business_keys: [change_no]
+
+  # D16 认证证书表（有效期与到期巡检）
+  - key: certification_record
+    table_name: certification_record
+    label: 认证证书表
+    code: D16
+    fields:
+      - key: cert_no
+        label: 证书编号
+        type: string
+        length: 64
+        required: true
+        unique: true
+      - key: cert_standard
+        label: 认证标准
+        type: enum
+        dictionary: CHGR.cert_standard
+        required: true
+      - key: cert_type
+        label: 认证类型
+        type: enum
+        dictionary: CHGR.cert_type
+        required: true
+      - key: product_model
+        label: 产品型号
+        type: string
+        length: 64
+        required: true
+      - key: batch_id
+        label: 关联批次
+        type: reference
+        ref: charger_batch
+      - key: issuer
+        label: 发证机构
+        type: string
+        length: 128
+      - key: issue_date
+        label: 发证日期
+        type: date
+      - key: valid_until
+        label: 有效期至
+        type: date
+      - key: status
+        label: 证书状态
+        type: enum
+        dictionary: CHGR.cert_status
+        required: true
+      - key: test_report_ref
+        label: 测试报告关联
+        type: text
+      - key: supervision_date
+        label: 监督审核日期
+        type: date
+      - key: cert_engineer_id
+        label: 认证工程师
+        type: reference
+        ref: sys_user
+      - key: attachments
+        label: 证书附件
+        type: attachment
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: valid_until_after_issue
+        expr: "issue_date is null or valid_until is null or valid_until > issue_date"
+    indexes:
+      - name: idx_certification_record_valid_until
+        columns: [valid_until]
+      - name: idx_certification_record_status
+        columns: [status]
+      - name: idx_certification_record_model
+        columns: [product_model]
+      - name: idx_certification_record_batch
+        columns: [batch_id]
+    business_keys: [cert_no]
+
+  # D17 返工记录表
+  - key: rework_record
+    table_name: rework_record
+    label: 返工记录表
+    code: D17
+    fields:
+      - key: rework_no
+        label: 返工单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: rework_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: rework_source
+        label: 返工来源
+        type: enum
+        dictionary: CHGR.rework_source
+        required: true
+      - key: reason
+        label: 返工原因
+        type: text
+      - key: rework_qty
+        label: 返工数量
+        type: decimal
+        precision: 12
+        scale: 2
+        required: true
+      - key: content
+        label: 返工内容
+        type: text
+      - key: start_time
+        label: 开始时间
+        type: datetime
+      - key: end_time
+        label: 结束时间
+        type: datetime
+      - key: operator_id
+        label: 返工操作员
+        type: reference
+        ref: sys_user
+      - key: retest_items
+        label: 复测项目（老化/安规/QC）
+        type: string
+        length: 64
+      - key: retest_result
+        label: 复测结果
+        type: enum
+        dictionary: CHGR.retest_result
+      - key: scrap_qty
+        label: 报废数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: responsibility_initial
+        label: 初步责任判定
+        type: string
+        length: 128
+      - key: approver_id
+        label: 返工审批人
+        type: reference
+        ref: sys_user
+      - key: status
+        label: 返工状态
+        type: enum
+        dictionary: CHGR.rework_status
+        required: true
+      - key: rework_hours
+        label: 返工工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: attachments
+        label: 返工附件
+        type: attachment
+    validations:
+      - rule: rework_qty_positive
+        expr: "rework_qty > 0"
+      - rule: scrap_lte_rework
+        expr: "scrap_qty is null or scrap_qty <= rework_qty"
+      - rule: end_gte_start
+        expr: "end_time is null or start_time is null or end_time >= start_time"
+    indexes:
+      - name: idx_rework_record_batch
+        columns: [batch_id]
+      - name: idx_rework_record_status
+        columns: [status]
+      - name: idx_rework_record_source
+        columns: [rework_source]
+      - name: idx_rework_record_operator
+        columns: [operator_id]
+    business_keys: [rework_no]
+
+  # D18 客诉与召回表
+  - key: complaint_recall
+    table_name: complaint_recall
+    label: 客诉与召回表
+    code: D18
+    fields:
+      - key: complaint_no
+        label: 客诉单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: complaint_no
+      - key: batch_id
+        label: 批次
+        type: reference
+        ref: charger_batch
+        required: true
+      - key: shipment_id
+        label: 出货单
+        type: reference
+        ref: packing_shipment
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+      - key: complaint_type
+        label: 客诉类型
+        type: enum
+        dictionary: CHGR.complaint_type
+        required: true
+      - key: severity
+        label: 严重等级
+        type: enum
+        dictionary: CHGR.severity
+        required: true
+      - key: description
+        label: 客诉描述
+        type: text
+      - key: affected_qty
+        label: 影响数量
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: scope
+        label: 影响范围
+        type: text
+      - key: trace_list
+        label: 追溯清单
+        type: attachment
+      - key: recall_status
+        label: 召回状态
+        type: enum
+        dictionary: CHGR.recall_status
+        required: true
+      - key: disposal
+        label: 处置方式
+        type: enum
+        dictionary: CHGR.complaint_disposal
+      - key: responsibility_ref_id
+        label: 责任判定
+        type: reference
+        ref: responsibility_record
+      - key: ai_complaint_trace_summary
+        label: AI 客诉追溯摘要
+        type: text
+        ai: true
+      - key: close_confirm_by_id
+        label: 关闭确认人
+        type: reference
+        ref: sys_user
+      - key: close_time
+        label: 关闭时间
+        type: datetime
+      - key: attachments
+        label: 客诉附件
+        type: attachment
+    indexes:
+      - name: idx_complaint_recall_batch
+        columns: [batch_id]
+      - name: idx_complaint_recall_severity
+        columns: [severity]
+      - name: idx_complaint_recall_status
+        columns: [recall_status]
+      - name: idx_complaint_recall_customer
+        columns: [customer_id]
+    business_keys: [complaint_no]
+
+  # D19 通知规则配置表（B9/B10 的包内扩展配置）
+  - key: charger_notification_rule
+    table_name: charger_notification_rule
+    label: 通知规则配置表
+    code: D19
+    fields:
+      - key: rule_node
+        label: 触发节点
+        type: string
+        length: 100
+        required: true
+        unique: true
+      - key: rule_name
+        label: 规则名称
+        type: string
+        length: 128
+        required: true
+      - key: recipient_roles
+        label: 接收角色
+        type: string
+        length: 128
+      - key: recipient_ids
+        label: 指定接收人
+        type: string
+        length: 255
+      - key: channels
+        label: 通知通道
+        type: string
+        length: 128
+      - key: template_code
+        label: 模板编码
+        type: string
+        length: 64
+      - key: is_enabled
+        label: 启用
+        type: boolean
+      - key: quiet_hours
+        label: 免打扰时段
+        type: string
+        length: 64
+      - key: summary_strategy
+        label: 汇总策略
+        type: string
+        length: 64
+      - key: advance_days
+        label: 提前天数
+        type: integer
+      - key: threshold_value
+        label: 阈值
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: escalation_rule
+        label: 升级规则
+        type: text
+      - key: requires_receipt
+        label: 需要回执
+        type: boolean
+      - key: fallback_channels
+        label: 降级通道
+        type: string
+        length: 128
+      - key: channel_failure_alert
+        label: 通道失败告警
+        type: boolean
+      - key: preference_link
+        label: 通知偏好关联
+        type: string
+        length: 128
+    indexes:
+      - name: idx_charger_notification_rule_enabled
+        columns: [is_enabled]
+    business_keys: [rule_node]
+
+  # D24 充电器工序字典表（OP-01..OP-15）
+  - key: charger_process_dict
+    table_name: charger_process_dict
+    label: 充电器工序字典表
+    code: D24
+    fields:
+      - key: process_code
+        label: 工序编码
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: process_name
+        label: 工序名称
+        type: string
+        length: 128
+        required: true
+      - key: applicable_line
+        label: 适用产线
+        type: string
+        length: 128
+      - key: standard_hours
+        label: 标准工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: standard_uph
+        label: 标准 UPH
+        type: integer
+      - key: default_seq
+        label: 默认顺序
+        type: integer
+      - key: predecessor_process
+        label: 前置工序
+        type: string
+        length: 64
+      - key: is_test_process
+        label: 是否测试工序
+        type: boolean
+      - key: is_outsourceable
+        label: 是否可外协
+        type: boolean
+      - key: is_enabled
+        label: 启用
+        type: boolean
+    indexes:
+      - name: idx_charger_process_dict_seq
+        columns: [default_seq]
+      - name: idx_charger_process_dict_enabled
+        columns: [is_enabled]
+    business_keys: [process_code]
+
+  # D25 生产资源表（产线/老化房/测试设备）
+  - key: production_resource
+    table_name: production_resource
+    label: 生产资源表
+    code: D25
+    fields:
+      - key: resource_code
+        label: 资源编码
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: resource_type
+        label: 资源类型
+        type: enum
+        dictionary: CHGR.resource_type
+        required: true
+      - key: workshop
+        label: 车间
+        type: string
+        length: 64
+      - key: capacity
+        label: 容量/产能
+        type: integer
+      - key: current_occupied
+        label: 当前占用
+        type: integer
+      - key: status
+        label: 资源状态
+        type: enum
+        dictionary: CHGR.resource_status
+        required: true
+      - key: calibration_valid_until
+        label: 校准有效期至
+        type: date
+      - key: next_calibration_date
+        label: 下次校准日期
+        type: date
+      - key: daily_available_hours
+        label: 每日可用工时
+        type: decimal
+        precision: 5
+        scale: 2
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+    indexes:
+      - name: idx_production_resource_type
+        columns: [resource_type]
+      - name: idx_production_resource_status
+        columns: [status]
+      - name: idx_production_resource_calibration
+        columns: [calibration_valid_until]
+    business_keys: [resource_code]
+
+  # D31 责任判定记录表
+  - key: responsibility_record
+    table_name: responsibility_record
+    label: 责任判定记录表
+    code: D31
+    fields:
+      - key: related_object
+        label: 关联对象
+        type: string
+        length: 128
+        required: true
+      - key: responsibility_type
+        label: 责任类型
+        type: enum
+        dictionary: CHGR.responsibility_type
+        required: true
+      - key: responsible_party
+        label: 责任方类型
+        type: enum
+        dictionary: CHGR.responsible_party
+        required: true
+      - key: responsible_party_detail
+        label: 责任方
+        type: string
+        length: 128
+      - key: judgment_basis
+        label: 判定依据
+        type: text
+      - key: attachments
+        label: 判定附件
+        type: attachment
+      - key: judge_id
+        label: 判定人
+        type: reference
+        ref: sys_user
+      - key: confirm_status
+        label: 确认状态
+        type: enum
+        dictionary: CHGR.confirm_status
+        required: true
+      - key: confirm_time
+        label: 确认时间
+        type: datetime
+      - key: reviewer_id
+        label: 复核人（老板）
+        type: reference
+        ref: sys_user
+    indexes:
+      - name: idx_responsibility_record_object
+        columns: [related_object]
+      - name: idx_responsibility_record_status
+        columns: [confirm_status]
+      - name: idx_responsibility_record_party
+        columns: [responsible_party]
+    business_keys: [related_object]
+
+# ---------------------------------------------------------------------------
+# D20/D21/D22/D23/D26/D27/D28/D29/D30/D32 映射到底座 B 表（§3.2 与 §11.1），
+# 属于通用底座能力，包内不重复建表（校验器不支持映射声明，仅作为声明的包元数据随 checksum 固化）。
+# ---------------------------------------------------------------------------
+base_table_mappings:
+  - code: D20
+    name: 操作日志表
+    base_table: core.operation_log
+    note: 承载于底座 B12；仅追加，记录操作来源（人工/自动化/AI Agent）、变更前后值、请求 ID 与结果。
+  - code: D21
+    name: 通知发件箱与发送记录
+    base_table: core.notification_outbox
+    note: 承载于底座 B9；规则 ID、去重键、接收人、通道/降级通道、模板、内容摘要、状态、重试、回执与已读由 B9 承载。
+  - code: D22
+    name: Agent 运行与报告
+    base_table: core.agent_run
+    note: 承载于底座 B13；Agent 编码、触发方式、模型、输入/输出、报告类型、状态、错误、token 用量与人工反馈由 B13 承载。
+  - code: D23
+    name: 供应商/客户主数据
+    base_table: core.partner_master
+    note: 承载于底座 B17（pack 分类：客户/供应商/物料/外协厂）；包内引用 ref 写作 core_partner_master。
+  - code: D26
+    name: 工作日历/班次表
+    base_table: core.work_calendar
+    note: 承载于底座 B15；工作日/节假日、班次、起止时间、每日可用工时与例外由 B15 承载。
+  - code: D27
+    name: 审批记录
+    base_table: core.approval_record
+    note: 承载于底座 B11；业务类型/ID、审批人、动作、意见、转交、时间与请求 ID 由 B11 承载；关联 D12/D15。
+  - code: D28
+    name: 系统参数与编码规则
+    base_table: core.sys_config
+    note: 承载于底座 B14（pack 作用域）；参数键/值、编码规则、审批路由规则、阈值默认、留存期限、通知默认由 B14 承载。
+  - code: D29
+    name: 数据请求与销毁记录
+    base_table: core.data_request
+    note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明与结果由 B16 承载。
+  - code: D30
+    name: 用户通知偏好
+    base_table: core.notification_preference
+    note: 承载于底座 B10；用户、规则/节点、是否订阅、免打扰时段、首选/降级通道与必达类开关由 B10 承载。
+  - code: D32
+    name: 枚举字典
+    base_table: core.dictionary_item
+    note: 承载于底座 B19；字典编码/名称、项编码/标签、启停由 B19 承载，包内声明见 dictionaries.yaml。
