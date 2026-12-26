@@ -410,7 +410,7 @@ class PackInstallerTest extends TestCase
         $this->assertContains(SqlNaming::physicalTable('mold_project'), $tables);
         $this->assertSame(16, PackInstalledAsset::query()->where('asset_type', 'table')->count());
         $this->assertSame(1, PackInstalledDefinition::query()->where('def_type', 'state')->where('code', 'mold_project')->count());
-        $this->assertSame(0, SysRole::query()->where('tenant_id', $tenant->id)->count());
+        $this->assertSame(14, SysRole::query()->where('tenant_id', $tenant->id)->count());
         $this->assertSame(13, PackInstalledAsset::query()->where('asset_type', 'dictionary')->count());
         $this->assertSame(13, DictionaryItem::query()->distinct()->count('dict_code'));
         $this->assertSame(5, SysConfig::query()->where('tenant_id', $tenant->id)->where('scope', 'pack')->where('pack_id', 'MOLD')->count());

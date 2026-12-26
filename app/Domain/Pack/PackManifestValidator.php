@@ -2,6 +2,7 @@
 
 namespace App\Domain\Pack;
 
+use App\Domain\Query\QueryValue;
 use App\Domain\Tenancy\EntityDefinition;
 use App\Domain\Tenancy\SchemaManager;
 use Composer\Semver\Semver;
@@ -2543,6 +2544,12 @@ class PackManifestValidator
                 continue;
             }
 
+            if (in_array($key, ['aggregates', 'filters', 'time_field', 'date_from', 'date_to'], true)) {
+                $this->validateDashboardQueryDslKey($key, $value, $query, "{$path}.{$key}", $entities, $errors);
+
+                continue;
+            }
+
             if ($key === 'entity') {
                 if (! is_string($value) || ! isset($entities[$value])) {
                     $label = is_string($value) ? $value : gettype($value);
@@ -2609,9 +2616,250 @@ class PackManifestValidator
                     }
                 } elseif (! $this->isMap($value) && ! (is_array($value) && array_is_list($value))) {
                     $this->err($errors, 'PK-016', "{$path}.{$key}", "{$key} must be a string or mapping.");
+                } elseif ($key === 'order_by' && is_array($value) && array_is_list($value)) {
+                    $this->validateDashboardOrderBy($value, $query, "{$path}.order_by", $entities, $errors);
                 }
             }
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $query
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  list<ValidationIssue>  $errors
+     */
+    private function validateDashboardQueryDslKey(
+        string $key,
+        mixed $value,
+        array $query,
+        string $path,
+        array $entities,
+        array &$errors,
+    ): void {
+        $entityKey = $query['entity'] ?? null;
+        $allowed = is_string($entityKey) && isset($entities[$entityKey])
+            ? array_merge(array_keys($entities[$entityKey]['fields']), EntityDefinition::SYSTEM_COLUMNS)
+            : null;
+
+        if ($key === 'aggregates') {
+            if (! is_array($value) || ! array_is_list($value) || $value === [] || count($value) > 20) {
+                $this->err($errors, 'PK-016', $path, 'aggregates must be a non-empty list of at most 20 entries.');
+
+                return;
+            }
+
+            foreach ($value as $i => $agg) {
+                $apath = "{$path}[{$i}]";
+
+                if (! $this->isMap($agg)) {
+                    $this->err($errors, 'PK-016', $apath, 'Aggregate must be a mapping.');
+
+                    continue;
+                }
+
+                foreach (array_keys($agg) as $aggKey) {
+                    if (! in_array($aggKey, ['fn', 'field', 'as'], true)) {
+                        $this->err($errors, 'PK-016', "{$apath}.{$aggKey}", 'Aggregate key is not allowed.');
+                    }
+                }
+
+                $fn = $agg['fn'] ?? null;
+                $validFn = is_string($fn) && in_array($fn, ['count', 'sum', 'avg', 'min', 'max'], true);
+
+                if (! $validFn) {
+                    $this->err($errors, 'PK-016', "{$apath}.fn", 'Aggregate function must be count, sum, avg, min or max.');
+                }
+
+                $field = $agg['field'] ?? null;
+                if (! ($fn === 'count' && ($field === null || $field === '*'))) {
+                    if (! is_string($field) || ($allowed !== null && ! in_array($field, $allowed, true))) {
+                        $label = is_string($field) ? $field : gettype($field);
+                        $this->err($errors, 'PK-016', "{$apath}.field", "Query references unknown field [{$label}].");
+                    }
+                }
+
+                if (array_key_exists('as', $agg)) {
+                    $alias = $agg['as'];
+                    if (! is_string($alias) || preg_match('/^[a-z][a-z0-9_]{0,62}$/', $alias) !== 1) {
+                        $this->err($errors, 'PK-016', "{$apath}.as", 'Aggregate alias identifier is invalid.');
+                    }
+                }
+            }
+
+            return;
+        }
+
+        if ($key === 'filters') {
+            if (! is_array($value) || ! array_is_list($value) || count($value) > 30) {
+                $this->err($errors, 'PK-016', $path, 'filters must be a list of at most 30 entries.');
+
+                return;
+            }
+
+            foreach ($value as $i => $filter) {
+                $fpath = "{$path}[{$i}]";
+
+                if (! $this->isMap($filter)) {
+                    $this->err($errors, 'PK-016', $fpath, 'Filter must be a mapping.');
+
+                    continue;
+                }
+
+                foreach (array_keys($filter) as $filterKey) {
+                    if (! in_array($filterKey, ['field', 'op', 'value'], true)) {
+                        $this->err($errors, 'PK-016', "{$fpath}.{$filterKey}", 'Filter key is not allowed.');
+                    }
+                }
+
+                $field = $filter['field'] ?? null;
+                if (! is_string($field) || ($allowed !== null && ! in_array($field, $allowed, true))) {
+                    $label = is_string($field) ? $field : gettype($field);
+                    $this->err($errors, 'PK-016', "{$fpath}.field", "Query references unknown field [{$label}].");
+                }
+
+                $op = $filter['op'] ?? null;
+                if (! is_string($op) || ! in_array(strtolower($op), ['eq', 'ne', 'in', 'not_in', 'gt', 'gte', 'lt', 'lte', 'between', 'like', 'is_null'], true)) {
+                    $this->err($errors, 'PK-016', "{$fpath}.op", 'Filter operator is not allowed.');
+
+                    continue;
+                }
+
+                try {
+                    QueryValue::assertFilterValue(strtolower($op), $filter['value'] ?? null, array_key_exists('value', $filter), "{$fpath}.value");
+                } catch (Throwable $exception) {
+                    $this->err($errors, 'PK-016', "{$fpath}.value", $exception->getMessage());
+                }
+            }
+
+            return;
+        }
+
+        if ($key === 'time_field') {
+            if (! is_string($value)) {
+                $this->err($errors, 'PK-016', $path, 'time_field must be a field identifier.');
+
+                return;
+            }
+
+            if ($allowed !== null && ! in_array($value, $allowed, true)) {
+                $this->err($errors, 'PK-016', $path, "Query references unknown field [{$value}].");
+
+                return;
+            }
+
+            $type = $this->dashboardFieldType($value, $entities, $query);
+            if ($allowed !== null && $type !== null && ! in_array($type, ['date', 'datetime'], true)) {
+                $this->err($errors, 'PK-016', $path, "Field [{$value}] is not a date or datetime field.");
+            }
+
+            return;
+        }
+
+        if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) !== 1) {
+            $this->err($errors, 'PK-016', $path, "{$key} must use the YYYY-MM-DD format.");
+
+            return;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+        if (! checkdate($month, $day, $year)) {
+            $this->err($errors, 'PK-016', $path, "{$key} is not a valid date.");
+
+            return;
+        }
+
+        if ($key === 'date_to' && is_string($query['date_from'] ?? null)
+            && preg_match('/^\d{4}-\d{2}-\d{2}$/', $query['date_from']) === 1
+            && $value < $query['date_from']) {
+            $this->err($errors, 'PK-016', $path, 'date_to must be on or after date_from.');
+        }
+    }
+
+    /**
+     * @param  list<mixed>  $value
+     * @param  array<string, mixed>  $query
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  list<ValidationIssue>  $errors
+     */
+    private function validateDashboardOrderBy(array $value, array $query, string $path, array $entities, array &$errors): void
+    {
+        if (count($value) > 10) {
+            $this->err($errors, 'PK-016', $path, 'order_by must contain at most 10 entries.');
+
+            return;
+        }
+
+        $entityKey = $query['entity'] ?? null;
+        $allowed = is_string($entityKey) && isset($entities[$entityKey])
+            ? array_merge(array_keys($entities[$entityKey]['fields']), EntityDefinition::SYSTEM_COLUMNS)
+            : null;
+        $orderable = $allowed;
+        $aggregates = $query['aggregates'] ?? null;
+
+        if (is_array($aggregates) && array_is_list($aggregates)) {
+            $aliases = [];
+            foreach ($aggregates as $agg) {
+                if (! $this->isMap($agg) || ! is_string($agg['fn'] ?? null)) {
+                    continue;
+                }
+                $alias = $agg['as'] ?? null;
+                if (! is_string($alias)) {
+                    $field = $agg['field'] ?? null;
+                    $alias = $agg['fn'] === 'count' && ($field === null || $field === '*')
+                        ? 'count'
+                        : ($agg['fn'] === 'count' ? 'count_'.$field : $agg['fn'].'_'.$field);
+                }
+                $aliases[] = $alias;
+            }
+            $groupBy = is_array($query['group_by'] ?? null) && array_is_list($query['group_by']) ? $query['group_by'] : [];
+            $orderable = array_values(array_filter(array_merge($groupBy, $aliases), 'is_string'));
+        }
+
+        foreach ($value as $i => $item) {
+            $ipath = "{$path}[{$i}]";
+            $field = null;
+            $direction = null;
+
+            if (is_array($item) && array_is_list($item) && count($item) === 2) {
+                [$field, $direction] = $item;
+            } elseif ($this->isMap($item)) {
+                $field = $item['field'] ?? null;
+                $direction = $item['direction'] ?? $item['dir'] ?? null;
+            }
+
+            if (! is_string($field) || ($orderable !== null && ! in_array($field, $orderable, true))) {
+                $label = is_string($field) ? $field : gettype($field);
+                $this->err($errors, 'PK-016', $ipath, "Query order references unknown field [{$label}].");
+            }
+
+            if (! is_string($direction) || ! in_array(strtolower($direction), ['asc', 'desc'], true)) {
+                $this->err($errors, 'PK-016', $ipath, 'Order direction must be asc or desc.');
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
+     * @param  array<string, mixed>  $query
+     */
+    private function dashboardFieldType(string $field, array $entities, array $query): ?string
+    {
+        $entityKey = $query['entity'] ?? null;
+        if (! is_string($entityKey) || ! isset($entities[$entityKey])) {
+            return null;
+        }
+
+        $type = $entities[$entityKey]['fields'][$field]['type'] ?? null;
+        if (is_string($type)) {
+            return $type;
+        }
+
+        return match ($field) {
+            'created_at', 'updated_at' => 'datetime',
+            'id', 'tenant_id', 'version', 'created_by', 'updated_by' => 'integer',
+            'record_status' => 'string',
+            default => null,
+        };
     }
 
     /**

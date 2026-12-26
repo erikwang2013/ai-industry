@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mold/G5.schema.json",
+  "title": "G5 Production Capacity Agent Output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_code",
+    "generated_at",
+    "report_type",
+    "mode_suggestion",
+    "rationale",
+    "capacity_gaps",
+    "machine_loads",
+    "schedule_conflicts",
+    "requires_human_confirmation",
+    "citations",
+    "notifications"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G5" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["capacity_event", "schedule_check"] },
+    "mode_suggestion": { "enum": ["internal", "outsourced", null] },
+    "rationale": { "type": "string", "maxLength": 4000 },
+    "capacity_gaps": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/capacityGap" }
+    },
+    "machine_loads": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/machineLoad" }
+    },
+    "schedule_conflicts": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/scheduleConflict" }
+    },
+    "requires_human_confirmation": { "const": true },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "mold_no": { "type": "string", "maxLength": 32 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "capacityGap": {
+      "type": "object",
+      "required": ["gap_hours", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "equipment_type": { "type": ["string", "null"], "maxLength": 64 },
+        "process_id": { "type": ["integer", "null"], "minimum": 1 },
+        "period": { "type": "string", "maxLength": 64 },
+        "gap_hours": { "type": "number" },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "machineLoad": {
+      "type": "object",
+      "required": ["equipment_id", "planned_hours", "actual_hours", "load_rate", "overloaded"],
+      "additionalProperties": false,
+      "properties": {
+        "equipment_id": { "type": "integer", "minimum": 1 },
+        "machine_no": { "type": ["string", "null"], "maxLength": 32 },
+        "planned_hours": { "type": "number", "minimum": 0 },
+        "actual_hours": { "type": "number", "minimum": 0 },
+        "load_rate": { "type": "number", "minimum": 0 },
+        "overloaded": { "type": "boolean" }
+      }
+    },
+    "scheduleConflict": {
+      "type": "object",
+      "required": ["equipment_id", "conflicting_task_ids", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": { "type": "integer", "minimum": 1 },
+        "equipment_id": { "type": "integer", "minimum": 1 },
+        "conflicting_task_ids": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "explanation": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

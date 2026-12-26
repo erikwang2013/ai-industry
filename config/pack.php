@@ -68,6 +68,7 @@ return [
 
     'dashboard_query_keys' => [
         'entity', 'group_by', 'aggregate', 'filter', 'order', 'order_by', 'limit', 'count', 'field',
+        'aggregates', 'filters', 'time_field', 'date_from', 'date_to',
     ],
 
     'migration_steps' => [
@@ -76,6 +77,7 @@ return [
 
     'agent_write_tools' => [
         'update_ai_field',
+        'update_ai_impact_summary',
         'create_outbox_notification',
         'update_project_ai_summary',
         'create_ai_summary',
