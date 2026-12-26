@@ -1,0 +1,639 @@
+# 角色依据 docs/industry-packs/06-家具行业包.md §4（R1-R18，R18 为只读观察角色）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作（measure.start、split.approve、production.backfill 等）以 <group>.<action> 授予 permissions.actions。
+# - 数据范围：R1/R6/R7/R9/R10/R13/R14/R16/R17/R18 为 all；R2 按 current_owner_id owner_or_org；
+#   操作类角色 self + 业务负责人字段。
+#   shortcut: owner_or_org 依赖实体含 current_owner_id/org_id，R2 在无该字段的关联实体上按空结果处理，待底座补组织字段后升级。
+# - shortcut: R3/R4/R8/R11/R12/R15 文档“动态授权/仅看本人任务”以 self 范围 + 动作权限近似，
+#   精确到记录动态规则待服务层按业务字段补充。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read, export, update, transition, approve, assign]
+        measure_record: [read, export]
+        design_split: [read, export, approve, transition]
+        panel_detail: [read, export]
+        hardware_detail: [read, export]
+        outsourcing_task: [read, export]
+        purchase_order: [read, export]
+        iqc_record: [read, export]
+        production_task: [read, export]
+        process_report: [read, export]
+        qc_record: [read, export]
+        packing_delivery: [read, export]
+        install_acceptance: [read, export, approve, update]
+        unplanned_change: [read, export, approve, transition]
+        rework_replacement: [read, export]
+        furn_notification_rule: [read]
+        material_master: [read, export]
+        furn_process_dict: [read, export]
+        product_template: [read, export]
+        furn_responsibility_record: [read, export, approve, update]
+        furn_delivery_change: [read, export, approve, update]
+        equipment: [read, export]
+      forms: [F8, F19, F20, F21, F22, F26, F28, F29, F30, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - change.approve
+        - change.cancel
+        - change.reject
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery_change.approve
+        - delivery_change.reject
+        - install.accept
+        - install.reject
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - order.correct
+        - order.pause
+        - order.reopen
+        - order.resume
+        - order.terminate
+        - order.unfreeze
+        - responsibility.confirm
+        - responsibility.dispute
+        - split.approve
+        - split.reject
+  - code: R2
+    name: 门店导购/销售顾问
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: current_owner_id}
+    permissions:
+      entities:
+        furniture_order: [read, create, update, transition, export]
+        measure_record: [read]
+        design_split: [read, create, update, transition]
+        packing_delivery: [read]
+        install_acceptance: [read, update]
+        rework_replacement: [read]
+        unplanned_change: [read, create]
+        furn_delivery_change: [read]
+        furn_notification_rule: [read]
+      forms: [F1, F5, F19, F20, F28, F31, F32]
+      dashboards: [DB1, DB2, DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.transfer
+        - approval.withdraw
+        - design_confirm.confirm
+        - design_confirm.reject
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - order.pause
+        - order.terminate
+  - code: R3
+    name: 量尺员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: measurer_id}
+    permissions:
+      entities:
+        measure_record: [read, update, create, export]
+        design_split: [read]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F2, F3, F28, F31, F32]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - measure.complete
+        - measure.report_overdue
+        - measure.start
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R4
+    name: 设计师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: designer_id}
+    permissions:
+      entities:
+        design_split: [read, create, update, transition, export]
+        measure_record: [read]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F4, F5, F28, F31, F32]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - design_task.complete
+        - design_task.report_overdue
+        - design_task.start
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R5
+    name: 拆单员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: splitter_id}
+    permissions:
+      entities:
+        design_split: [read, create, update, transition, export]
+        panel_detail: [read, create, update, delete, import, export]
+        hardware_detail: [read, create, update, delete, import, export]
+        rework_replacement: [read, create]
+        unplanned_change: [read, create]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F6, F7, F15, F20, F28, F31, F32]
+      dashboards: [DB3]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - split.import
+        - split.print_barcode
+  - code: R6
+    name: 设计/拆单主管
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read, assign, export]
+        measure_record: [read, update, assign, export]
+        design_split: [read, create, update, assign, approve, transition, export]
+        panel_detail: [read, create, update, import, export]
+        hardware_detail: [read, create, update, import, export]
+        furn_notification_rule: [read]
+      forms: [F2, F4, F5, F6, F7, F8, F28, F31, F32]
+      dashboards: [DB1, DB2, DB3]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - design_task.assign
+        - measure.assign
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - split.approve
+        - split.import
+        - split.print_barcode
+        - split.reject
+  - code: R7
+    name: 采购经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read, export]
+        design_split: [read, export]
+        purchase_order: [read, create, update, assign, approve, export]
+        iqc_record: [read, export]
+        outsourcing_task: [read, create, update, approve, export]
+        unplanned_change: [read, export, approve]
+        furn_delivery_change: [read, export, approve]
+        material_master: [read, create, update, export]
+        furn_notification_rule: [read]
+      forms: [F9, F10, F11, F20, F21, F28, F31, F32]
+      dashboards: [DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.transfer
+        - approval.withdraw
+        - delivery_change.approve
+        - delivery_change.reject
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - purchase.assign
+  - code: R8
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: buyer_id}
+    permissions:
+      entities:
+        furniture_order: [read]
+        purchase_order: [read, create, update, export]
+        iqc_record: [read]
+        outsourcing_task: [read]
+        unplanned_change: [read, create]
+        furn_delivery_change: [read, create]
+        material_master: [read]
+        furn_notification_rule: [read]
+      forms: [F10, F20, F21, F28, F31, F32]
+      dashboards: [DB4, DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.transfer
+        - approval.withdraw
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R9
+    name: 仓库/IQC 员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read]
+        purchase_order: [read, update]
+        iqc_record: [read, create, update, export]
+        outsourcing_task: [read]
+        packing_delivery: [read, create, update, export]
+        material_master: [read]
+        furn_notification_rule: [read]
+      forms: [F11, F17, F28, F31, F32]
+      dashboards: [DB4, DB5, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - delivery.ship
+        - delivery.sign
+        - inventory.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R10
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read, update, transition, assign, approve, export]
+        design_split: [read, export]
+        panel_detail: [read, export]
+        purchase_order: [read, export]
+        iqc_record: [read, export]
+        production_task: [read, create, update, delete, assign, transition, export]
+        process_report: [read, create, update, export]
+        equipment: [read, create, update, export]
+        outsourcing_task: [read, create, update, approve, export]
+        qc_record: [read, create, update, approve, export]
+        rework_replacement: [read, create, update, approve, export]
+        install_acceptance: [read, export]
+        unplanned_change: [read, create, update, approve, export]
+        furn_responsibility_record: [read, create, update, approve, export]
+        furn_delivery_change: [read, create, update, approve, export]
+        material_master: [read]
+        furn_process_dict: [read, export]
+        furn_notification_rule: [read]
+      forms: [F8, F12, F13, F14, F15, F16, F20, F21, F22, F28, F31, F32]
+      dashboards: [DB1, DB4, DB6, DB7, DB8, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.transfer
+        - approval.withdraw
+        - change.approve
+        - change.cancel
+        - change.reject
+        - delivery_change.approve
+        - delivery_change.reject
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - order.pause
+        - order.terminate
+        - outsourcing.cancel
+        - outsourcing.update
+        - production.assign
+        - production.backfill
+        - production.complete
+        - production.pause
+        - production.release
+        - production.start
+        - quality.concession
+        - quality.rework
+        - responsibility.confirm
+        - responsibility.dispute
+        - rework.close
+        - rework.reinspect
+        - split.approve
+        - split.reject
+  - code: R11
+    name: 车间班组长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        panel_detail: [read]
+        production_task: [read, create, update, assign, export]
+        process_report: [read, create, update, export]
+        equipment: [read]
+        outsourcing_task: [read]
+        qc_record: [read]
+        rework_replacement: [read, update]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F7, F12, F13, F15, F28, F31, F32]
+      dashboards: [DB6, DB7, DB8]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - production.assign
+        - production.backfill
+        - production.complete
+        - production.pause
+        - production.start
+        - split.print_barcode
+  - code: R12
+    name: 工序操作工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        panel_detail: [read]
+        production_task: [read, update]
+        process_report: [read, create, update]
+        equipment: [read]
+        packing_delivery: [read, create, update]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F7, F13, F17, F28, F31, F32]
+      dashboards: [DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - delivery.ship
+        - delivery.sign
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - production.backfill
+        - production.complete
+        - production.pause
+        - production.start
+  - code: R13
+    name: 质检员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        qc_record: [read, create, update, export]
+        rework_replacement: [read, create, update, export]
+        iqc_record: [read, export]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F14, F15, F28, F31, F32]
+      dashboards: [DB5, DB8]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - quality.rework
+        - rework.close
+        - rework.reinspect
+  - code: R14
+    name: 安装主管
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        install_acceptance: [read, create, update, assign, approve, export]
+        packing_delivery: [read, export]
+        rework_replacement: [read, create, update, export]
+        furn_delivery_change: [read, create, update, approve, export]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F15, F18, F19, F21, F28, F31, F32]
+      dashboards: [DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.transfer
+        - approval.withdraw
+        - delivery_change.approve
+        - delivery_change.reject
+        - install.accept
+        - install.assign
+        - install.recheck
+        - install.rectify
+        - install.reject
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R15
+    name: 安装工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: installer_id}
+    permissions:
+      entities:
+        install_acceptance: [read, update]
+        rework_replacement: [read]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F18, F19, F28, F31, F32]
+      dashboards: [DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - install.complete
+        - install.report_exception
+        - install.start
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R16
+    name: 售后专员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        rework_replacement: [read, create, update, export]
+        install_acceptance: [read, update]
+        furn_responsibility_record: [read, create, update, export]
+        qc_record: [read]
+        unplanned_change: [read, create]
+        furn_delivery_change: [read]
+        furniture_order: [read]
+        furn_notification_rule: [read]
+      forms: [F15, F19, F22, F28, F31, F32]
+      dashboards: [DB8, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - install.rectify
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - responsibility.confirm
+        - responsibility.dispute
+        - rework.close
+        - rework.reinspect
+  - code: R17
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        furniture_order: [read, create, update, delete, export, approve, assign, transition, import]
+        measure_record: [read, create, update, delete, export, approve, assign, transition, import]
+        design_split: [read, create, update, delete, export, approve, assign, transition, import]
+        panel_detail: [read, create, update, delete, export, approve, assign, transition, import]
+        hardware_detail: [read, create, update, delete, export, approve, assign, transition, import]
+        outsourcing_task: [read, create, update, delete, export, approve, assign, transition, import]
+        purchase_order: [read, create, update, delete, export, approve, assign, transition, import]
+        iqc_record: [read, create, update, delete, export, approve, assign, transition, import]
+        production_task: [read, create, update, delete, export, approve, assign, transition, import]
+        process_report: [read, create, update, delete, export, approve, assign, transition, import]
+        qc_record: [read, create, update, delete, export, approve, assign, transition, import]
+        packing_delivery: [read, create, update, delete, export, approve, assign, transition, import]
+        install_acceptance: [read, create, update, delete, export, approve, assign, transition, import]
+        unplanned_change: [read, create, update, delete, export, approve, assign, transition, import]
+        rework_replacement: [read, create, update, delete, export, approve, assign, transition, import]
+        furn_notification_rule: [read, create, update, delete, export, approve, assign, transition, import]
+        material_master: [read, create, update, delete, export, approve, assign, transition, import]
+        furn_process_dict: [read, create, update, delete, export, approve, assign, transition, import]
+        product_template: [read, create, update, delete, export, approve, assign, transition, import]
+        furn_responsibility_record: [read, create, update, delete, export, approve, assign, transition, import]
+        furn_delivery_change: [read, create, update, delete, export, approve, assign, transition, import]
+        equipment: [read, create, update, delete, export, approve, assign, transition, import]
+      forms: [F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - change.approve
+        - change.cancel
+        - change.reject
+        - config.update
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery.ship
+        - delivery.sign
+        - delivery_change.approve
+        - delivery_change.reject
+        - design_confirm.confirm
+        - design_confirm.reject
+        - design_task.assign
+        - design_task.complete
+        - design_task.report_overdue
+        - design_task.start
+        - import.execute
+        - install.accept
+        - install.assign
+        - install.complete
+        - install.recheck
+        - install.rectify
+        - install.reject
+        - install.report_exception
+        - install.start
+        - inventory.confirm
+        - master_data.maintain
+        - measure.assign
+        - measure.complete
+        - measure.report_overdue
+        - measure.start
+        - notification.configure
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - order.correct
+        - order.pause
+        - order.reopen
+        - order.resume
+        - order.terminate
+        - order.unfreeze
+        - outsourcing.cancel
+        - outsourcing.update
+        - production.assign
+        - production.backfill
+        - production.complete
+        - production.pause
+        - production.release
+        - production.start
+        - purchase.assign
+        - quality.concession
+        - quality.rework
+        - responsibility.confirm
+        - responsibility.dispute
+        - rework.close
+        - rework.reinspect
+        - split.approve
+        - split.import
+        - split.print_barcode
+        - split.reject
+  - code: R18
+    name: 厂长/生产总监（只读）
+    archetype: observer
+    entries: [pc, h5]
+    data_scope: {type: all}
+    is_readonly: true
+    permissions:
+      entities:
+        furniture_order: [read, export]
+        design_split: [read, export]
+        panel_detail: [read, export]
+        purchase_order: [read, export]
+        iqc_record: [read, export]
+        production_task: [read, export]
+        process_report: [read, export]
+        outsourcing_task: [read, export]
+        qc_record: [read, export]
+        rework_replacement: [read, export]
+        packing_delivery: [read, export]
+        install_acceptance: [read, export]
+        equipment: [read, export]
+      forms: [F7, F9, F12, F18, F19]
+      dashboards: [DB1, DB4, DB6, DB8, DB9, DB10]
+      actions: []

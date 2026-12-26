@@ -1,0 +1,740 @@
+# 表单依据 docs/industry-packs/06-家具行业包.md §5（F1-F32）。
+# - 字段仅引用 entities.yaml 声明的实体字段；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；submit 默认权限为 form:<code>:submit，由角色 forms 列表授权。
+# - on_success 声明表单成功后关联的文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+# - 标记“平台占位/近似”的表单在文档中由底座 B 能力承载或跨实体聚合（如 F6/F9 拆单工作台、F23-F32 配置/消息/账号），
+#   包内按最接近的实体声明占位，仅开放给文档指定角色，真实 UI/服务语义待底座能力接入后替换。
+forms:
+  - code: F1
+    name: 订单创建
+    entity: furniture_order
+    mode: create
+    title_field: order_no
+    roles: [R2, R17]
+    sections:
+      - title: 基础信息
+        fields: [order_no, customer_id, store_channel, order_type, product_category, order_date, promise_date, needs_measure]
+      - title: 交付与联系
+        fields: [delivery_address, customer_contact, customer_phone, current_owner_id, status, remark]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A1
+    submit_api: POST /api/v1/furn/forms/F1
+  - code: F2
+    name: 量尺任务分配与任务卡片
+    entity: measure_record
+    mode: create
+    title_field: order_id
+    roles: [R3, R6, R17]
+    sections:
+      - title: 任务信息
+        fields: [order_id, measure_type, measurer_id, appointment_at]
+      - title: 执行信息
+        fields: [measure_date, completed_at, site_notes]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A2
+      - code: assign
+        type: update
+        permission: measure.assign
+      - code: start
+        type: update
+        permission: measure.start
+      - code: complete
+        type: update
+        permission: measure.complete
+        on_success: automation:A3
+      - code: report_overdue
+        type: update
+        permission: measure.report_overdue
+    submit_api: POST /api/v1/furn/forms/F2
+  - code: F3
+    name: 量尺记录
+    entity: measure_record
+    mode: update
+    title_field: order_id
+    roles: [R3, R17]
+    sections:
+      - title: 量尺信息
+        fields: [order_id, measure_type, measurer_id, appointment_at, measure_date, completed_at]
+      - title: 尺寸与异常
+        fields: [dimension_list_attachment, site_photos, site_notes, anomaly_tags, anomaly_note]
+    validations:
+      - field: dimension_list_attachment
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A3
+    submit_api: POST /api/v1/furn/forms/F3
+  - code: F4
+    name: 设计任务分配与任务卡片
+    entity: design_split
+    mode: create
+    title_field: design_version
+    roles: [R4, R6, R17]
+    sections:
+      - title: 设计任务
+        fields: [order_id, design_version, designer_id, plan_submitted_at]
+      - title: 任务状态
+        fields: [customer_confirm_status, split_review_status]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A4
+      - code: assign
+        type: update
+        permission: design_task.assign
+      - code: start
+        type: update
+        permission: design_task.start
+      - code: complete
+        type: update
+        permission: design_task.complete
+        on_success: automation:A4
+      - code: report_overdue
+        type: update
+        permission: design_task.report_overdue
+    submit_api: POST /api/v1/furn/forms/F4
+  - code: F5
+    name: 设计方案上传与客户确认
+    entity: design_split
+    mode: update
+    title_field: design_version
+    roles: [R2, R4, R6, R17]
+    sections:
+      - title: 方案信息
+        fields: [order_id, design_version, designer_id, design_files, color_code, material, quote_amount, plan_submitted_at]
+      - title: 客户确认
+        fields: [customer_confirm_status, customer_confirmed_at, customer_confirm_attachment, review_comment]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A5
+      - code: confirm
+        type: action
+        permission: design_confirm.confirm
+        on_success: automation:A5
+      - code: reject
+        type: action
+        permission: design_confirm.reject
+        on_success: automation:A5
+    submit_api: POST /api/v1/furn/forms/F5
+  - code: F6
+    name: 拆单工作台
+    entity: design_split
+    mode: update
+    title_field: design_version
+    roles: [R5, R6, R17]
+    sections:
+      - title: 拆单版本
+        fields: [order_id, design_version, splitter_id, split_at, split_version, split_review_status, reviewer_id, reviewed_at, review_comment]
+      - title: 汇总与工艺
+        fields: [panel_count, total_panel_area, hardware_count, process_note]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A6
+      - code: import
+        type: action
+        permission: split.import
+    submit_api: POST /api/v1/furn/forms/F6
+  - code: F7
+    name: 板件明细表视图与条码打印
+    entity: panel_detail
+    mode: update
+    title_field: panel_code
+    roles: [R5, R6, R11, R12, R17, R18]
+    sections:
+      - title: 板件基础
+        fields: [order_id, design_split_id, panel_code, panel_barcode, cabinet_room, panel_name]
+      - title: 尺寸与材质
+        fields: [material_type, color_code, thickness_mm, length_mm, width_mm, area_m2, quantity]
+      - title: 工艺与批次
+        fields: [edge_type, edge_band_code, edge_band_color, process_type, processing_files, is_irregular, irregular_note, batch_no]
+    actions:
+      - code: submit
+        type: update
+      - code: print_barcode
+        type: action
+        permission: split.print_barcode
+    submit_api: POST /api/v1/furn/forms/F7
+  - code: F8
+    name: 拆单审核
+    entity: design_split
+    mode: update
+    title_field: design_version
+    roles: [R1, R6, R10, R17]
+    sections:
+      - title: 拆单信息
+        fields: [order_id, design_version, splitter_id, split_at, split_version, split_review_status]
+      - title: 审核信息
+        fields: [reviewer_id, reviewed_at, review_comment, panel_count, total_panel_area, hardware_count, design_split_ai_summary, design_split_ai_risk_mark]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A7
+      - code: approve
+        type: action
+        permission: split.approve
+        on_success: automation:A7
+      - code: reject
+        type: action
+        permission: split.reject
+    submit_api: POST /api/v1/furn/forms/F8
+  - code: F9
+    name: 采购拆单视图
+    entity: design_split
+    mode: update
+    title_field: design_version
+    roles: [R7, R17, R18]
+    sections:
+      - title: 拆单信息
+        fields: [order_id, design_version, splitter_id, split_at, split_version, split_review_status, reviewer_id, reviewed_at, panel_count, total_panel_area, hardware_count, process_note]
+    actions:
+      - code: submit
+        type: update
+      - code: assign
+        type: action
+        permission: purchase.assign
+    submit_api: POST /api/v1/furn/forms/F9
+  - code: F10
+    name: 我的采购视图与采购下单
+    entity: purchase_order
+    mode: create
+    title_field: purchase_no
+    roles: [R7, R8, R17]
+    sections:
+      - title: 采购基础
+        fields: [purchase_no, order_id, purchase_category, buyer_id, supplier_id, material_code, material_name, spec, color_code]
+      - title: 数量与交期
+        fields: [quantity, unit, order_date, plan_delivery_date, current_plan_delivery_date, actual_arrival_date, arrival_status, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A8
+    submit_api: POST /api/v1/furn/forms/F10
+  - code: F11
+    name: 收货与来料检验
+    entity: iqc_record
+    mode: create
+    title_field: batch_no
+    roles: [R7, R9, R17]
+    sections:
+      - title: 来料与色号
+        fields: [order_id, purchase_order_id, supplier_id, material_code, material_name, batch_no, color_code, arrival_quantity]
+      - title: 检验数据
+        fields: [sampling_quantity, qualified_quantity, unqualified_quantity, color_match_result, color_delta_e, measured_thickness_mm, measured_moisture_pct, inspection_items]
+      - title: 结果与处置
+        fields: [inspection_result, nonconformance_action, inspector_id, inspection_date, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A10
+      - code: confirm
+        type: action
+        permission: inventory.confirm
+        on_success: automation:A10
+    submit_api: POST /api/v1/furn/forms/F11
+  - code: F12
+    name: 生产任务分配与排程视图
+    entity: production_task
+    mode: create
+    title_field: task_no
+    roles: [R10, R11, R17, R18]
+    sections:
+      - title: 任务信息
+        fields: [task_no, order_id, process_id, process_segment, product_cabinet_batch, team_name, equipment_id, owner_id]
+      - title: 计划与进度
+        fields: [plan_start, plan_finish, actual_start, actual_finish, planned_quantity, completed_quantity, qualified_quantity, rework_quantity, status, is_overdue, overdue_reason, is_last_process, upstream_task_id]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A12
+      - code: assign
+        type: update
+        permission: production.assign
+        on_success: automation:A12
+      - code: release
+        type: action
+        permission: production.release
+        on_success: automation:A12
+    submit_api: POST /api/v1/furn/forms/F12
+  - code: F13
+    name: 工序报工表单与任务卡片
+    entity: process_report
+    mode: create
+    title_field: panel_batch_barcode
+    roles: [R10, R11, R12, R17]
+    sections:
+      - title: 报工信息
+        fields: [order_id, task_id, panel_batch_barcode, process_id, reporter_id, start_time, end_time]
+      - title: 产出与工时
+        fields: [output_quantity, qualified_quantity, unqualified_quantity, rework_quantity, actual_hours, equipment_id, is_backfilled, backfill_reason]
+      - title: 异常与用料
+        fields: [exception_note, exception_photos, material_sheets_used, material_area_used, leftovers, utilization_rate]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A13
+      - code: start
+        type: update
+        permission: production.start
+        on_success: automation:A13
+      - code: pause
+        type: action
+        permission: production.pause
+      - code: complete
+        type: update
+        permission: production.complete
+        on_success: automation:A13
+      - code: backfill
+        type: update
+        permission: production.backfill
+        on_success: automation:A13
+    submit_api: POST /api/v1/furn/forms/F13
+  - code: F14
+    name: 质检记录表单
+    entity: qc_record
+    mode: create
+    title_field: qc_no
+    roles: [R10, R13, R17]
+    sections:
+      - title: 质检信息
+        fields: [qc_no, order_id, qc_type, task_id, process_id, batch_no]
+      - title: 检验结果
+        fields: [sampling_quantity, qualified_quantity, unqualified_quantity, inspection_items, inspection_result, defect_description, defect_type, disposition]
+      - title: 责任与附件
+        fields: [responsibility_type, responsible_party, inspector_id, inspected_at, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A14
+      - code: concession
+        type: action
+        permission: quality.concession
+      - code: rework
+        type: action
+        permission: quality.rework
+        on_success: automation:A16
+    submit_api: POST /api/v1/furn/forms/F14
+  - code: F15
+    name: 返工补件表单
+    entity: rework_replacement
+    mode: create
+    title_field: rework_no
+    roles: [R5, R10, R11, R13, R14, R16, R17]
+    sections:
+      - title: 返工信息
+        fields: [rework_no, order_id, rework_type, source, reason, defect_type, responsibility_type, responsible_party, quantity]
+      - title: 关联单据
+        fields: [qc_record_id, acceptance_id, panel_detail_id, hardware_detail_id, outsourcing_task_id, responsibility_record_id, change_id]
+      - title: 执行与费用
+        fields: [plan_finish_date, actual_finish_date, status, cost_bearer, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A16
+      - code: close
+        type: update
+        permission: rework.close
+        on_success: automation:A16
+      - code: reinspect
+        type: update
+        permission: rework.reinspect
+        on_success: automation:A16
+    submit_api: POST /api/v1/furn/forms/F15
+  - code: F16
+    name: 外协记录表单与外协更新
+    entity: outsourcing_task
+    mode: create
+    title_field: outsourcing_no
+    roles: [R10, R17]
+    sections:
+      - title: 外协基础
+        fields: [outsourcing_no, order_id, outsourcing_type, content, supplier_id, sent_date, owner_id, quantity, status]
+      - title: 回厂与质量
+        fields: [plan_return_date, current_plan_return_date, actual_return_date, quality_result, exception_note, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A15
+      - code: update
+        type: update
+        permission: outsourcing.update
+        on_success: automation:A15
+      - code: cancel
+        type: action
+        permission: outsourcing.cancel
+    submit_api: POST /api/v1/furn/forms/F16
+  - code: F17
+    name: 包装发货表单
+    entity: packing_delivery
+    mode: create
+    title_field: shipment_no
+    roles: [R9, R12, R17]
+    sections:
+      - title: 包装信息
+        fields: [shipment_no, order_id, packing_list_attachment, package_count, package_codes, volume_m3, weight_kg, packaging_material, packer_id, packing_date, is_full_package]
+      - title: 配送与签收
+        fields: [ship_date, logistics_method, carrier, tracking_no, delivery_address, delivery_status, signer, signed_at, exception_note, attachments]
+    validations:
+      - field: packing_list_attachment
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A17
+      - code: ship
+        type: action
+        permission: delivery.ship
+        on_success: automation:A17
+      - code: sign
+        type: update
+        permission: delivery.sign
+        on_success: automation:A17
+    submit_api: POST /api/v1/furn/forms/F17
+  - code: F18
+    name: 安装派工视图与安装任务卡片
+    entity: install_acceptance
+    mode: create
+    title_field: install_no
+    roles: [R14, R15, R17, R18]
+    sections:
+      - title: 安装任务
+        fields: [install_no, order_id, install_type, install_supervisor_id, installer_id, appointment_at]
+      - title: 执行记录
+        fields: [actual_arrival_at, install_completed_at, acceptance_status, issues_found, site_photos]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A18
+      - code: assign
+        type: update
+        permission: install.assign
+      - code: start
+        type: update
+        permission: install.start
+      - code: complete
+        type: update
+        permission: install.complete
+        on_success: automation:A18
+      - code: report_exception
+        type: action
+        permission: install.report_exception
+    submit_api: POST /api/v1/furn/forms/F18
+  - code: F19
+    name: 安装验收表单
+    entity: install_acceptance
+    mode: update
+    title_field: install_no
+    roles: [R1, R2, R14, R15, R16, R17, R18]
+    sections:
+      - title: 验收信息
+        fields: [install_no, order_id, install_type, installer_id, install_completed_at, acceptance_status, customer_acceptor, customer_confirmed_at]
+      - title: 验收与整改
+        fields: [acceptance_form_attachment, site_photos, issues_found, rectification_deadline, rectification_completed_at, reinspection_at, rework_replacement_id, change_id]
+    validations:
+      - field: acceptance_form_attachment
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A19
+      - code: accept
+        type: action
+        permission: install.accept
+        on_success: automation:A19
+      - code: reject
+        type: action
+        permission: install.reject
+      - code: rectify
+        type: action
+        permission: install.rectify
+      - code: recheck
+        type: action
+        permission: install.recheck
+        on_success: automation:A19
+    submit_api: POST /api/v1/furn/forms/F19
+  - code: F20
+    name: 计划外变更申请与审批卡片
+    entity: unplanned_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R5, R7, R8, R10, R17]
+    sections:
+      - title: 变更申请
+        fields: [change_no, change_type, target_type, target_id, order_id, reason, before_value, after_value, impact_assessment, initiator_id]
+      - title: 审批信息
+        fields: [approver_id, approval_status, approval_record_id, change_ai_summary, attachments, effective_at]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A20
+      - code: pause
+        type: action
+        permission: order.pause
+        on_success: automation:A20
+      - code: terminate
+        type: action
+        permission: order.terminate
+        on_success: automation:A20
+      - code: approve
+        type: action
+        permission: change.approve
+        on_success: automation:A20
+      - code: reject
+        type: action
+        permission: change.reject
+      - code: cancel
+        type: action
+        permission: change.cancel
+      - code: transfer
+        type: action
+        permission: approval.transfer
+      - code: withdraw
+        type: action
+        permission: approval.withdraw
+    submit_api: POST /api/v1/furn/forms/F20
+  - code: F21
+    name: 交期变更申请与审批表单
+    entity: furn_delivery_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R7, R8, R10, R14, R17]
+    sections:
+      - title: 变更信息
+        fields: [change_no, business_type, business_id, order_id, applicant_id, attachments]
+      - title: 交期与原因
+        fields: [original_plan_date, new_plan_date, delay_reason, impact_assessment]
+      - title: 审批信息
+        fields: [approval_status, approval_record_id, effective_at]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A21
+      - code: approve
+        type: action
+        permission: delivery_change.approve
+        on_success: automation:A21
+      - code: reject
+        type: action
+        permission: delivery_change.reject
+      - code: transfer
+        type: action
+        permission: approval.transfer
+      - code: withdraw
+        type: action
+        permission: approval.withdraw
+    submit_api: POST /api/v1/furn/forms/F21
+  - code: F22
+    name: 责任判定确认表单
+    entity: furn_responsibility_record
+    mode: update
+    title_field: target_id
+    roles: [R1, R10, R16, R17]
+    sections:
+      - title: 判定信息
+        fields: [order_id, target_type, target_id, responsibility_type, responsible_party_type, responsible_party_id, basis, attachments, judge_id]
+      - title: 确认信息
+        fields: [confirmation_status, confirmed_at, dispute_note]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A23
+      - code: confirm
+        type: action
+        permission: responsibility.confirm
+        on_success: automation:A23
+      - code: dispute
+        type: action
+        permission: responsibility.dispute
+    submit_api: POST /api/v1/furn/forms/F22
+  - code: F23
+    name: 主数据维护页（物料/产品模板/设备）
+    entity: material_master
+    mode: update
+    title_field: material_code
+    roles: [R17]
+    sections:
+      - title: 物料信息
+        fields: [material_code, material_type, name, brand, spec_model, color_code, thickness_gsm, unit, safety_stock, default_supplier_id, substitute_material, is_enabled]
+    actions:
+      - code: submit
+        type: update
+        permission: master_data.maintain
+      - code: maintain
+        type: update
+        permission: master_data.maintain
+    submit_api: POST /api/v1/furn/forms/F23
+  - code: F24
+    name: 通知规则与模板配置页
+    entity: furn_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R17]
+    sections:
+      - title: 规则信息
+        fields: [rule_node, recipient_roles, recipient_ids, channels, is_enabled, template_code]
+      - title: 触达与升级
+        fields: [quiet_hours, summary_strategy, advance_days, threshold_value, escalation_rule, requires_receipt, fallback_channels, channel_failure_alert, preference_linked]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.configure
+      - code: configure
+        type: update
+        permission: notification.configure
+    submit_api: POST /api/v1/furn/forms/F24
+  - code: F25
+    name: 系统参数/编码规则/审批路由/枚举字典配置页
+    entity: furn_process_dict
+    mode: update
+    title_field: process_code
+    roles: [R17]
+    sections:
+      - title: 工序参数
+        fields: [process_code, process_name, process_segment, applicable_product_category, standard_hours, default_sequence, required_equipment_type, predecessor_process_code, is_last_process, is_enabled]
+    actions:
+      - code: submit
+        type: update
+        permission: config.update
+      - code: save_config
+        type: update
+        permission: config.update
+    submit_api: POST /api/v1/furn/forms/F25
+  - code: F26
+    name: 归档解冻、重开与更正
+    entity: furniture_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R17]
+    sections:
+      - title: 订单信息
+        fields: [order_no, customer_id, store_channel, order_type, product_category, order_date, promise_date, current_plan_date, status]
+      - title: 冻结与更正
+        fields: [is_frozen, unfreeze_record, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: order.correct
+      - code: resume
+        type: action
+        permission: order.resume
+      - code: reopen
+        type: action
+        permission: order.reopen
+      - code: unfreeze
+        type: action
+        permission: order.unfreeze
+      - code: correct
+        type: action
+        permission: order.correct
+    submit_api: POST /api/v1/furn/forms/F26
+  - code: F27
+    name: 初始化导入工具
+    entity: furniture_order
+    mode: create
+    title_field: order_no
+    roles: [R17]
+    sections:
+      - title: 导入信息
+        fields: [order_no, customer_id, store_channel, order_type, product_category, order_date, promise_date, needs_measure, status, remark]
+    actions:
+      - code: submit
+        type: import
+        permission: import.execute
+    submit_api: POST /api/v1/furn/forms/F27
+  - code: F28
+    name: 个人通知偏好设置
+    entity: furn_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - title: 通知偏好
+        fields: [rule_node, channels, is_enabled, quiet_hours, advance_days, threshold_value, summary_strategy, fallback_channels]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.preference
+    submit_api: POST /api/v1/furn/forms/F28
+  - code: F29
+    name: 数据请求与销毁处理页
+    entity: furniture_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R17]
+    sections:
+      - title: 数据请求
+        fields: [order_no, customer_id, store_channel, delivery_address, customer_contact, customer_phone, status, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: data_request.process
+      - code: handle
+        type: action
+        permission: data_request.handle
+      - code: destroy
+        type: action
+        permission: data_request.destroy
+    submit_api: POST /api/v1/furn/forms/F29
+  - code: F30
+    name: 归档导出与到期清理
+    entity: furniture_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R17]
+    sections:
+      - title: 归档信息
+        fields: [order_no, customer_id, store_channel, order_date, promise_date, actual_delivery_date, status, is_frozen, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: archive.manage
+      - code: export
+        type: action
+        permission: archive.export
+      - code: cleanup
+        type: action
+        permission: archive.cleanup
+    submit_api: POST /api/v1/furn/forms/F30
+  - code: F31
+    name: 站内消息中心
+    entity: furn_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - title: 消息与规则
+        fields: [rule_node, channels, is_enabled, template_code, quiet_hours, summary_strategy, advance_days, threshold_value, requires_receipt, fallback_channels, channel_failure_alert]
+    actions:
+      - code: mark_read
+        type: action
+        permission: notification.mark_read
+      - code: mark_all_read
+        type: action
+        permission: notification.mark_all_read
+    submit_api: GET /api/v1/furn/forms/F31
+  - code: F32
+    name: 个人中心与账号安全
+    entity: furniture_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - title: 账号信息
+        fields: [order_no, store_channel, current_owner_id, status, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: account.profile
+      - code: logout_all
+        type: action
+        permission: account.logout_all
+      - code: reset_password
+        type: action
+        permission: account.reset_password
+    submit_api: POST /api/v1/furn/forms/F32

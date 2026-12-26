@@ -1,0 +1,242 @@
+# 主状态机依据 docs/industry-packs/06-家具行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 FURN.order_status 字典一一对应（12 个流程状态 + paused/terminated 异常状态）。
+# 说明：
+# - 状态流转由表单/自动化（F1/F5/F8/F20/F26 与 A3/A5/A6/A7/A11/A12/A14/A17/A18/A19）驱动；
+#   trigger 指向实际驱动的 form:F# 或 automation:A#，doc_automation 保留文档来源。
+# - 子单据（量尺/拆单/采购/外协/返工等）取消/作废为 record_status 逻辑删除，不是订单主状态迁移。
+# - 跳过量尺由 F1 创建订单时按 needs_measure 触发 skip_measure（A1 承接订单创建任务）。
+# - 客户确认/拆单审核/质检/验收等事件携带子表状态，静态状态机的 guard 只能读取订单主表字段，
+#   因此这些迁移使用 not_frozen 守卫，子表状态前提由驱动自动化/服务层校验。
+# - 暂停/终止由 F20 发起（A20 承接审批结果与联动）；恢复/重开由 F26 发起，文档语义为
+#   “回原状态或待设计”，静态状态机不保存历史状态，统一回到 pending_design；原地解冻/更正留服务层。
+# - 分批出货：首次发货即进入 pending_install（A17），后续补发由服务层处理，不重复迁移。
+main_entity: furniture_order
+status_field: status
+initial: pending_measure
+states:
+  - code: pending_measure
+    label: 待量尺
+    allows_edit: true
+  - code: pending_design
+    label: 待设计
+    allows_edit: true
+  - code: pending_customer_confirm
+    label: 待客户确认
+    allows_edit: true
+  - code: pending_split
+    label: 待拆单
+    allows_edit: true
+  - code: pending_review
+    label: 待审核
+    allows_edit: true
+  - code: purchasing
+    label: 采购中
+    allows_edit: true
+  - code: pending_production
+    label: 待生产
+    allows_edit: true
+  - code: in_production
+    label: 生产中
+    allows_edit: true
+  - code: pending_packing
+    label: 待包装
+    allows_edit: true
+  - code: pending_install
+    label: 待安装
+    allows_edit: true
+  - code: pending_acceptance
+    label: 待验收
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # A1：免量尺订单创建后跳过量尺，待量尺→待设计（F1 创建时触发）
+  - code: skip_measure
+    from: [pending_measure]
+    to: pending_design
+    guard: "need_measure == false"
+    actions:
+      - notify:R6
+    trigger: form:F1
+    doc_form: F1
+    doc_automation: A1
+  # A3：量尺完成，回写 measure_completed_at 后进入待设计
+  - code: measure_complete
+    from: [pending_measure]
+    to: pending_design
+    guard: "measure_completed_at != null"
+    actions:
+      - notify:R6
+    trigger: automation:A3
+    doc_automation: A3
+  # F5：设计方案提交客户确认（F4/F5 驱动）
+  - code: submit_plan
+    from: [pending_design]
+    to: pending_customer_confirm
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: form:F5
+    doc_form: F5
+    doc_automation: A5
+  # F5：客户驳回方案，回待设计修改
+  - code: reject_plan
+    from: [pending_customer_confirm]
+    to: pending_design
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: form:F5
+    doc_form: F5
+    doc_automation: A5
+  # A5：客户确认方案通过，进入待拆单（F5 确认驱动，A5 承接）
+  - code: confirm_plan
+    from: [pending_customer_confirm]
+    to: pending_split
+    guard: not_frozen
+    actions:
+      - notify:R6
+      - notify:R5
+    trigger: automation:A5
+    doc_automation: A5
+  # A6：拆单提交审核（F6/F7 拆单完成后由 A6 驱动）
+  - code: submit_review
+    from: [pending_split]
+    to: pending_review
+    guard: not_frozen
+    actions:
+      - notify:R6
+    trigger: automation:A6
+    doc_automation: A6
+  # F8：拆单审核驳回，回待拆单
+  - code: reject_split
+    from: [pending_review]
+    to: pending_split
+    guard: not_frozen
+    actions:
+      - notify:R5
+    trigger: form:F8
+    doc_form: F8
+    doc_automation: A7
+  # A7：拆单审核通过，进入采购中并冻结拆单版本
+  - code: approve_split
+    from: [pending_review]
+    to: purchasing
+    guard: not_frozen
+    actions:
+      - freeze:design_split
+      - notify:R7
+    trigger: automation:A7
+    doc_automation: A7
+  # A11：采购到货齐套（A9/A10 后由 A11 服务层判断齐套）
+  - code: kitting_complete
+    from: [purchasing]
+    to: pending_production
+    guard: not_frozen
+    actions:
+      - notify:R10
+    trigger: automation:A11
+    doc_automation: A11
+  # A12：生产排程下发，进入生产中
+  - code: release_schedule
+    from: [pending_production]
+    to: in_production
+    guard: not_frozen
+    actions:
+      - notify:R11
+    trigger: automation:A12
+    doc_automation: A12
+  # A14：末道工序/出厂检验合格，进入待包装
+  - code: quality_pass
+    from: [in_production]
+    to: pending_packing
+    guard: not_frozen
+    actions:
+      - notify:R9
+    trigger: automation:A14
+    doc_automation: A14
+  # A17：包装发货（首次发货）进入待安装
+  - code: ship_delivery
+    from: [pending_packing]
+    to: pending_install
+    guard: not_frozen
+    actions:
+      - notify:R14
+    trigger: automation:A17
+    doc_automation: A17
+  # A18：安装完成进入待验收
+  - code: install_complete
+    from: [pending_install]
+    to: pending_acceptance
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A18
+    doc_automation: A18
+  # A19：安装验收通过，订单完成并冻结（只读，仅 F26 管理员解冻/重开）
+  - code: accept_complete
+    from: [pending_acceptance]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:furniture_order
+      - notify:R1
+      - notify:R2
+    trigger: automation:A19
+    doc_automation: A19
+  # F20/A20：订单暂停（R1 发起/审批），进入敏感异常状态
+  - code: pause_order
+    from: [pending_measure, pending_design, pending_customer_confirm, pending_split, pending_review, purchasing, pending_production, in_production, pending_packing, pending_install, pending_acceptance]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A20
+  # F20/A20：订单终止（R1 发起/审批），终态且敏感
+  - code: terminate_order
+    from: [pending_measure, pending_design, pending_customer_confirm, pending_split, pending_review, purchasing, pending_production, in_production, pending_packing, pending_install, pending_acceptance]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A20
+  # F26：暂停/终止后恢复（R1 管理员审批）；文档语义为回原状态或待设计，草稿统一回待设计
+  - code: resume_order
+    from: [paused, terminated]
+    to: pending_design
+    requires_approval: true
+    actions:
+      - notify:initiator
+    trigger: form:F26
+    doc_form: F26
+    doc_automation: A20
+  # F26：归档解冻并重开已完成订单（R1 管理员审批）
+  - code: reopen_order
+    from: [completed]
+    to: pending_design
+    requires_approval: true
+    guard: "is_frozen == true"
+    actions:
+      - unfreeze:furniture_order
+      - record:unfreeze_record
+      - notify:initiator
+    trigger: form:F26
+    doc_form: F26
+    doc_automation: A20

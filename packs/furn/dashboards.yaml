@@ -1,0 +1,603 @@
+# 看板依据 docs/industry-packs/06-家具行业包.md §8（DB1-DB11）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；操作类角色按职责仅配置所属看板，
+#   只读观察者 R18 可见 DB1/DB4/DB6/DB8/DB9/DB10。
+# - 板材利用率与余料分析在 DB3 以 panel_detail 面积汇总展示；精确利用率/余料台账由服务层计算后回写。
+dashboards:
+  - code: DB1
+    name: 全流程总进度
+    roles: [R1, R2, R6, R10, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: order_total
+        type: stat
+        title: 订单总数
+        query:
+          entity: furniture_order
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+      - key: order_status
+        type: bar
+        title: 订单状态分布
+        query:
+          entity: furniture_order
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /furn/orders
+          params:
+            status: "$status"
+      - key: active_orders
+        type: stat
+        title: 在制订单数
+        query:
+          entity: furniture_order
+          filters:
+            - {field: status, op: in, value: [pending_measure, pending_design, pending_customer_confirm, pending_split, pending_review, purchasing, pending_production, in_production, pending_packing, pending_install, pending_acceptance]}
+          aggregates:
+            - {fn: count, field: null, as: active_count}
+      - key: delivery_risk
+        type: bar
+        title: 交付风险状态分布
+        query:
+          entity: furniture_order
+          filters:
+            - {field: status, op: in, value: [purchasing, pending_production, in_production, pending_packing, pending_install, pending_acceptance]}
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+
+  - code: DB2
+    name: 量尺与设计进度
+    roles: [R1, R2, R3, R4, R6, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: measure_total
+        type: stat
+        title: 量尺记录数
+        query:
+          entity: measure_record
+          aggregates:
+            - {fn: count, field: null, as: measure_count}
+      - key: measure_by_type
+        type: bar
+        title: 量尺类型分布
+        query:
+          entity: measure_record
+          group_by: [measure_type]
+          aggregates:
+            - {fn: count, field: null, as: measure_count}
+          order_by: [[measure_count, desc]]
+          limit: 20
+      - key: pending_measure
+        type: stat
+        title: 未完成量尺数
+        query:
+          entity: measure_record
+          filters:
+            - {field: completed_at, op: is_null, value: true}
+          aggregates:
+            - {fn: count, field: null, as: pending_count}
+      - key: design_by_confirm
+        type: bar
+        title: 设计客户确认状态
+        query:
+          entity: design_split
+          group_by: [customer_confirm_status]
+          aggregates:
+            - {fn: count, field: null, as: design_count}
+          order_by: [[design_count, desc]]
+          limit: 20
+      - key: design_by_review
+        type: bar
+        title: 拆单审核状态
+        query:
+          entity: design_split
+          group_by: [split_review_status]
+          aggregates:
+            - {fn: count, field: null, as: design_count}
+          order_by: [[design_count, desc]]
+          limit: 20
+
+  - code: DB3
+    name: 拆单与板材利用率
+    roles: [R1, R5, R6, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: panel_total_area
+        type: stat
+        title: 板件总面积
+        query:
+          entity: panel_detail
+          aggregates:
+            - {fn: sum, field: area_m2, as: total_area}
+            - {fn: count, field: null, as: panel_rows}
+      - key: panel_by_material
+        type: bar
+        title: 板材类型面积汇总
+        query:
+          entity: panel_detail
+          group_by: [material_type]
+          aggregates:
+            - {fn: sum, field: area_m2, as: total_area}
+            - {fn: count, field: null, as: panel_rows}
+          order_by: [[total_area, desc]]
+          limit: 20
+      - key: panel_by_room
+        type: bar
+        title: 房间空间板件面积
+        query:
+          entity: panel_detail
+          group_by: [cabinet_room]
+          aggregates:
+            - {fn: sum, field: area_m2, as: total_area}
+            - {fn: count, field: null, as: panel_rows}
+          order_by: [[total_area, desc]]
+          limit: 10
+      - key: hardware_by_source
+        type: pie
+        title: 五金来源分布
+        query:
+          entity: hardware_detail
+          group_by: [source]
+          aggregates:
+            - {fn: count, field: null, as: hardware_rows}
+          order_by: [[hardware_rows, desc]]
+          limit: 20
+      - key: design_review
+        type: bar
+        title: 拆单审核状态
+        query:
+          entity: design_split
+          group_by: [split_review_status]
+          aggregates:
+            - {fn: count, field: null, as: design_count}
+          order_by: [[design_count, desc]]
+          limit: 20
+
+  - code: DB4
+    name: 采购与齐套
+    roles: [R1, R7, R8, R9, R10, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: purchase_by_status
+        type: bar
+        title: 采购到货状态
+        query:
+          entity: purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: purchase_by_category
+        type: pie
+        title: 采购分类分布
+        query:
+          entity: purchase_order
+          group_by: [purchase_category]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: purchase_qty
+        type: stat
+        title: 采购总量
+        query:
+          entity: purchase_order
+          aggregates:
+            - {fn: sum, field: quantity, as: total_quantity}
+      - key: iqc_by_result
+        type: bar
+        title: 来料检验结果分布
+        query:
+          entity: iqc_record
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+      - key: outsourcing_by_status
+        type: bar
+        title: 外协任务状态
+        query:
+          entity: outsourcing_task
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: order_pending_production
+        type: stat
+        title: 待生产订单数
+        query:
+          entity: furniture_order
+          filters:
+            - {field: status, op: in, value: [purchasing, pending_production]}
+          aggregates:
+            - {fn: count, field: null, as: waiting_count}
+
+  - code: DB5
+    name: 来料检验与色号批次
+    roles: [R1, R7, R8, R9, R13, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: iqc_total
+        type: stat
+        title: 来料检验总数
+        query:
+          entity: iqc_record
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+      - key: iqc_result
+        type: pie
+        title: 检验结果占比
+        query:
+          entity: iqc_record
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+      - key: color_match
+        type: bar
+        title: 色号匹配结果
+        query:
+          entity: iqc_record
+          group_by: [color_match_result]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+      - key: iqc_by_material
+        type: bar
+        title: 按物料检验批次
+        query:
+          entity: iqc_record
+          group_by: [material_code]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+      - key: iqc_by_batch
+        type: bar
+        title: 按批次检验次数
+        query:
+          entity: iqc_record
+          group_by: [batch_no]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+
+  - code: DB6
+    name: 车间生产进度与设备负荷
+    roles: [R1, R10, R11, R12, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: task_by_status
+        type: bar
+        title: 生产任务状态分布
+        query:
+          entity: production_task
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: task_by_process
+        type: bar
+        title: 按工序段任务数
+        query:
+          entity: production_task
+          group_by: [process_segment]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: task_by_equipment
+        type: bar
+        title: 按设备任务数
+        query:
+          entity: production_task
+          group_by: [equipment_id]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: output_by_process
+        type: bar
+        title: 工序产出与不良
+        query:
+          entity: process_report
+          group_by: [process_id]
+          aggregates:
+            - {fn: sum, field: output_quantity, as: total_output}
+            - {fn: sum, field: unqualified_quantity, as: total_defective}
+          order_by: [[total_output, desc]]
+          limit: 20
+      - key: equipment_by_type
+        type: bar
+        title: 设备类型分布
+        query:
+          entity: equipment
+          group_by: [equipment_type]
+          aggregates:
+            - {fn: count, field: null, as: equipment_count}
+          order_by: [[equipment_count, desc]]
+          limit: 20
+      - key: utilization_avg
+        type: stat
+        title: 平均板材利用率
+        query:
+          entity: process_report
+          aggregates:
+            - {fn: avg, field: utilization_rate, as: avg_utilization}
+
+  - code: DB7
+    name: 外协风险
+    roles: [R1, R7, R10, R11, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: outsource_by_status
+        type: bar
+        title: 外协任务状态
+        query:
+          entity: outsourcing_task
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: outsource_by_type
+        type: pie
+        title: 外协类型分布
+        query:
+          entity: outsourcing_task
+          group_by: [outsourcing_type]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: outsource_quality
+        type: bar
+        title: 外协质量结果
+        query:
+          entity: outsourcing_task
+          group_by: [quality_result]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: outsource_total
+        type: stat
+        title: 外协任务总量
+        query:
+          entity: outsourcing_task
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+            - {fn: sum, field: quantity, as: total_quantity}
+
+  - code: DB8
+    name: 质量与返工补件
+    roles: [R1, R10, R11, R13, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: qc_by_result
+        type: bar
+        title: 质检结果分布
+        query:
+          entity: qc_record
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: qc_count}
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: qc_by_defect
+        type: bar
+        title: 缺陷类型分布
+        query:
+          entity: qc_record
+          group_by: [defect_type]
+          aggregates:
+            - {fn: count, field: null, as: qc_count}
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: qc_by_disposition
+        type: bar
+        title: 不合格处置方式
+        query:
+          entity: qc_record
+          group_by: [disposition]
+          aggregates:
+            - {fn: count, field: null, as: qc_count}
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: rework_by_status
+        type: bar
+        title: 返工补件状态
+        query:
+          entity: rework_replacement
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: rework_count}
+          order_by: [[rework_count, desc]]
+          limit: 20
+      - key: rework_by_source
+        type: pie
+        title: 返工来源分布
+        query:
+          entity: rework_replacement
+          group_by: [source]
+          aggregates:
+            - {fn: count, field: null, as: rework_count}
+          order_by: [[rework_count, desc]]
+          limit: 20
+      - key: rework_cost
+        type: bar
+        title: 返工成本承担方
+        query:
+          entity: rework_replacement
+          group_by: [cost_bearer]
+          aggregates:
+            - {fn: count, field: null, as: rework_count}
+          order_by: [[rework_count, desc]]
+          limit: 20
+
+  - code: DB9
+    name: 包装发货与配送
+    roles: [R1, R2, R9, R14, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: delivery_by_status
+        type: bar
+        title: 发货状态分布
+        query:
+          entity: packing_delivery
+          group_by: [delivery_status]
+          aggregates:
+            - {fn: count, field: null, as: delivery_count}
+          order_by: [[delivery_count, desc]]
+          limit: 20
+      - key: delivery_packages
+        type: stat
+        title: 包装件数汇总
+        query:
+          entity: packing_delivery
+          aggregates:
+            - {fn: sum, field: package_count, as: total_packages}
+            - {fn: count, field: null, as: delivery_rows}
+      - key: delivery_by_method
+        type: pie
+        title: 物流方式分布
+        query:
+          entity: packing_delivery
+          group_by: [logistics_method]
+          aggregates:
+            - {fn: count, field: null, as: delivery_count}
+          order_by: [[delivery_count, desc]]
+          limit: 20
+      - key: delivery_volume
+        type: stat
+        title: 总体积与总重量
+        query:
+          entity: packing_delivery
+          aggregates:
+            - {fn: sum, field: volume_m3, as: total_volume}
+            - {fn: sum, field: weight_kg, as: total_weight}
+
+  - code: DB10
+    name: 安装验收与售后
+    roles: [R1, R2, R10, R14, R15, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: install_by_status
+        type: bar
+        title: 安装验收状态分布
+        query:
+          entity: install_acceptance
+          group_by: [acceptance_status]
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+          order_by: [[install_count, desc]]
+          limit: 20
+      - key: install_by_type
+        type: pie
+        title: 安装类型分布
+        query:
+          entity: install_acceptance
+          group_by: [install_type]
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+          order_by: [[install_count, desc]]
+          limit: 20
+      - key: install_by_installer
+        type: bar
+        title: 安装工任务量
+        query:
+          entity: install_acceptance
+          group_by: [installer_id]
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+          order_by: [[install_count, desc]]
+          limit: 20
+      - key: install_total
+        type: stat
+        title: 安装验收总数
+        query:
+          entity: install_acceptance
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+
+  - code: DB11
+    name: 变更异常与责任判定台账
+    roles: [R1, R10, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: change_by_type
+        type: bar
+        title: 变更类型分布
+        query:
+          entity: unplanned_change
+          group_by: [change_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: change_by_status
+        type: bar
+        title: 变更审批状态
+        query:
+          entity: unplanned_change
+          group_by: [approval_status]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: responsibility_by_type
+        type: bar
+        title: 责任类型分布
+        query:
+          entity: furn_responsibility_record
+          group_by: [responsibility_type]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: responsibility_by_status
+        type: bar
+        title: 责任确认状态
+        query:
+          entity: furn_responsibility_record
+          group_by: [confirmation_status]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: delivery_change_by_status
+        type: bar
+        title: 交期变更审批状态
+        query:
+          entity: furn_delivery_change
+          group_by: [approval_status]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20

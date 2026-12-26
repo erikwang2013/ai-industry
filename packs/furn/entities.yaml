@@ -1,0 +1,2089 @@
+# 实体依据 docs/industry-packs/06-家具行业包.md §3（D1-D31）与字段类型映射
+# docs/design/00-总体架构与数据模型.md §3.3。
+# - 包内表共 22 张：D1-D22 核心业务表与包内支撑表（code 保留文档 D 编号）。
+# - D23-D31 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+#   此处不重复声明；文档各表“记录状态（有效/取消/作废/已被新版本替代）”由系统列承载，
+#   枚举值见 FURN.record_status。
+# - 板件面积 area_m2 文档要求自动计算；平台 computed 字段不落物理列、无法被看板查询，
+#   故声明为 decimal 并由拆单/板件服务层在写入时按长宽与数量回填（PY9 仍由服务层校验）。
+entities:
+  # D1 订单主表：订单号主线键，状态枚举对应 states.yaml 的 14 个状态
+  - key: furniture_order
+    table_name: furniture_order
+    label: 订单主表
+    code: D1
+    fields:
+      - key: order_no
+        label: 订单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: order_no
+      - key: customer_id
+        label: 客户
+        type: reference
+        ref: core_partner_master
+        required: true
+      - key: store_channel
+        label: 门店/渠道
+        type: string
+        length: 64
+        required: true
+      - key: order_type
+        label: 订单类型
+        type: enum
+        dictionary: FURN.order_type
+        required: true
+      - key: product_category
+        label: 产品类别
+        type: enum
+        dictionary: FURN.product_category
+        required: true
+      - key: order_date
+        label: 下单日期
+        type: date
+        required: true
+      - key: promise_date
+        label: 承诺交期
+        type: date
+        required: true
+      - key: current_plan_date
+        label: 当前计划交期
+        type: date
+        # 交期变更审批通过后由服务层/A21 回写
+      - key: actual_delivery_date
+        label: 实际交付日期
+        type: date
+      - key: status
+        label: 当前状态
+        type: enum
+        dictionary: FURN.order_status
+        required: true
+      - key: needs_measure
+        label: 是否需要量尺
+        type: boolean
+        required: true
+      - key: measure_completed_at
+        label: 量尺完成时间
+        type: datetime
+        # A3：量尺完成时间同步回订单主表
+      - key: designer_id
+        label: 设计师
+        type: reference
+        ref: sys_user
+      - key: splitter_id
+        label: 拆单员
+        type: reference
+        ref: sys_user
+      - key: current_owner_id
+        label: 当前责任人
+        type: reference
+        ref: sys_user
+      - key: delivery_address
+        label: 送货地址
+        type: string
+        length: 255
+        required: true
+        sensitive: true
+      - key: customer_contact
+        label: 客户联系人
+        type: string
+        length: 64
+        required: true
+        sensitive: true
+      - key: customer_phone
+        label: 客户电话
+        type: string
+        length: 32
+        required: true
+        sensitive: true
+      - key: ai_summary
+        label: AI 订单摘要
+        type: text
+        ai: true
+      - key: is_frozen
+        label: 冻结状态
+        type: boolean
+      - key: unfreeze_record
+        label: 解冻记录
+        type: text
+        # 冻结/解冻/更正走 F26 管理员流程并留审计
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: promise_date_gte_order_date
+        expr: "promise_date >= order_date"
+    indexes:
+      - name: idx_furniture_order_status
+        columns: [status]
+      - name: idx_furniture_order_store_channel
+        columns: [store_channel]
+      - name: idx_furniture_order_promise_date
+        columns: [promise_date]
+      - name: idx_furniture_order_current_plan_date
+        columns: [current_plan_date]
+      - name: idx_furniture_order_customer_id
+        columns: [customer_id]
+    unique_keys:
+      - columns: [order_no]
+    business_keys: [order_no]
+
+  # D2 量尺记录表：初尺/复尺；尺寸清单附件必填由 F3 的 has_attachment 守卫校验
+  - key: measure_record
+    table_name: measure_record
+    label: 量尺记录表
+    code: D2
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: measure_type
+        label: 量尺类型
+        type: enum
+        dictionary: FURN.measure_type
+        required: true
+      - key: measurer_id
+        label: 量尺员
+        type: reference
+        ref: sys_user
+      - key: appointment_at
+        label: 预约上门时间
+        type: datetime
+      - key: measure_date
+        label: 量尺日期
+        type: date
+      - key: completed_at
+        label: 完成时间
+        type: datetime
+      - key: dimension_list_attachment
+        label: 尺寸清单附件
+        type: attachment
+      - key: site_photos
+        label: 现场照片
+        type: attachment
+      - key: site_notes
+        label: 现场备注
+        type: text
+      - key: anomaly_tags
+        label: 现场异常标记
+        type: json
+      - key: anomaly_note
+        label: 异常说明
+        type: text
+    indexes:
+      - name: idx_measure_record_order_id
+        columns: [order_id]
+      - name: idx_measure_record_measurer_id
+        columns: [measurer_id]
+      - name: idx_measure_record_measure_date
+        columns: [measure_date]
+    business_keys: [order_id]
+
+  # D3 设计方案与拆单表：设计版本与拆单版本；客户确认与拆单审核状态主线
+  - key: design_split
+    table_name: design_split
+    label: 设计方案与拆单表
+    code: D3
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: design_version
+        label: 设计版本
+        type: string
+        length: 16
+        required: true
+      - key: designer_id
+        label: 设计师
+        type: reference
+        ref: sys_user
+      - key: splitter_id
+        label: 拆单员
+        type: reference
+        ref: sys_user
+      - key: plan_submitted_at
+        label: 方案提交时间
+        type: datetime
+      - key: customer_confirm_status
+        label: 客户确认状态
+        type: enum
+        dictionary: FURN.design_confirm_status
+        required: true
+      - key: customer_confirmed_at
+        label: 客户确认时间
+        type: datetime
+      - key: customer_confirm_attachment
+        label: 客户确认附件
+        type: attachment
+      - key: design_files
+        label: 设计文件
+        type: attachment
+      - key: color_code
+        label: 色号
+        type: string
+        length: 64
+        # 色号批次一致性（PY10/PY22）由拆单/采购/来料服务层校验
+      - key: material
+        label: 材质
+        type: enum
+        dictionary: FURN.material_type
+      - key: quote_amount
+        label: 报价金额
+        type: decimal
+        precision: 14
+        scale: 2
+        sensitive: true
+      - key: split_at
+        label: 拆单提交时间
+        type: datetime
+      - key: split_version
+        label: 拆单版本
+        type: string
+        length: 16
+      - key: panel_count
+        label: 板件数量
+        type: integer
+      - key: total_panel_area
+        label: 板件总面积（㎡）
+        type: decimal
+        precision: 14
+        scale: 4
+      - key: hardware_count
+        label: 五金件数
+        type: integer
+      - key: process_note
+        label: 工艺说明
+        type: text
+      - key: split_review_status
+        label: 拆单审核状态
+        type: enum
+        dictionary: FURN.split_review_status
+        required: true
+      - key: reviewer_id
+        label: 审核人
+        type: reference
+        ref: sys_user
+      - key: reviewed_at
+        label: 审核时间
+        type: datetime
+      - key: review_comment
+        label: 审核意见
+        type: text
+      - key: design_split_ai_summary
+        label: AI 拆单建议摘要
+        type: text
+        ai: true
+      - key: design_split_ai_risk_mark
+        label: AI 风险标记
+        type: text
+        ai: true
+    indexes:
+      - name: idx_design_split_order_id
+        columns: [order_id]
+      - name: idx_design_split_designer_id
+        columns: [designer_id]
+      - name: idx_design_split_splitter_id
+        columns: [splitter_id]
+      - name: idx_design_split_customer_confirm
+        columns: [customer_confirm_status]
+      - name: idx_design_split_review_status
+        columns: [split_review_status]
+    unique_keys:
+      - columns: [order_id, design_version]
+    business_keys: [order_id, design_version]
+
+  # D4 板件明细表：拆单核心明细；面积 service 回填，条码/板件码唯一
+  - key: panel_detail
+    table_name: panel_detail
+    label: 板件明细表
+    code: D4
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: design_split_id
+        label: 设计方案
+        type: reference
+        ref: design_split
+        required: true
+      - key: panel_code
+        label: 板件码
+        type: string
+        length: 64
+        required: true
+        unique: true
+        coding_rule: panel_code
+      - key: panel_barcode
+        label: 板件条码
+        type: string
+        length: 64
+      - key: cabinet_room
+        label: 柜体/房间
+        type: string
+        length: 64
+      - key: panel_name
+        label: 板件名称
+        type: enum
+        dictionary: FURN.panel_name
+        required: true
+      - key: material_type
+        label: 材质
+        type: enum
+        dictionary: FURN.material_type
+        required: true
+      - key: color_code
+        label: 色号
+        type: string
+        length: 64
+        required: true
+      - key: thickness_mm
+        label: 厚度(mm)
+        type: decimal
+        precision: 8
+        scale: 2
+        required: true
+      - key: length_mm
+        label: 长度(mm)
+        type: decimal
+        precision: 10
+        scale: 2
+        required: true
+      - key: width_mm
+        label: 宽度(mm)
+        type: decimal
+        precision: 10
+        scale: 2
+        required: true
+      - key: area_m2
+        label: 面积(㎡)
+        type: decimal
+        precision: 12
+        scale: 4
+        # 文档要求自动计算（长*宽*数量/1e6）；service 层写入时回填
+      - key: quantity
+        label: 数量
+        type: integer
+        required: true
+      - key: edge_type
+        label: 封边类型
+        type: enum
+        dictionary: FURN.edge_type
+        required: true
+      - key: edge_band_code
+        label: 封边条编码
+        type: string
+        length: 64
+      - key: edge_band_color
+        label: 封边条色号
+        type: string
+        length: 64
+      - key: process_type
+        label: 工艺类型
+        type: enum
+        dictionary: FURN.process_type
+        required: true
+      - key: processing_files
+        label: 加工文件
+        type: attachment
+      - key: is_irregular
+        label: 是否异形板
+        type: boolean
+      - key: irregular_note
+        label: 异形说明
+        type: text
+      - key: batch_no
+        label: 批次号
+        type: string
+        length: 64
+        # 同批次同色号一致性（PY10/PY11）由服务层校验
+    validations:
+      - rule: length_positive
+        expr: "length_mm > 0"
+      - rule: width_positive
+        expr: "width_mm > 0"
+      - rule: thickness_positive
+        expr: "thickness_mm > 0"
+      - rule: quantity_positive
+        expr: "quantity > 0"
+      - rule: length_gte_width
+        expr: "length_mm >= width_mm"
+    indexes:
+      - name: idx_panel_detail_order_id
+        columns: [order_id]
+      - name: idx_panel_detail_design_split_id
+        columns: [design_split_id]
+      - name: idx_panel_detail_cabinet_room
+        columns: [cabinet_room]
+      - name: idx_panel_detail_batch_no
+        columns: [batch_no]
+      - name: idx_panel_detail_material_type
+        columns: [material_type]
+      - name: idx_panel_detail_panel_code
+        columns: [panel_code]
+    unique_keys:
+      - columns: [order_id, panel_code]
+    business_keys: [order_id, panel_code]
+
+  # D5 五金明细表：按设计方案汇总五金件；文档未强制唯一键，仅业务查询索引
+  - key: hardware_detail
+    table_name: hardware_detail
+    label: 五金明细表
+    code: D5
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: design_split_id
+        label: 设计方案
+        type: reference
+        ref: design_split
+        required: true
+      - key: hardware_code
+        label: 五金编码
+        type: string
+        length: 64
+        required: true
+      - key: hardware_name
+        label: 五金名称
+        type: string
+        length: 128
+        required: true
+      - key: brand
+        label: 品牌
+        type: string
+        length: 64
+      - key: spec
+        label: 规格型号
+        type: string
+        length: 128
+      - key: quantity
+        label: 数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unit
+        label: 单位
+        type: string
+        length: 16
+        required: true
+      - key: source
+        label: 五金来源
+        type: enum
+        dictionary: FURN.hardware_source
+        required: true
+      - key: related_cabinet_panel
+        label: 关联柜体/板件
+        type: string
+        length: 128
+      - key: remark
+        label: 备注
+        type: text
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+    indexes:
+      - name: idx_hardware_detail_order_id
+        columns: [order_id]
+      - name: idx_hardware_detail_design_split_id
+        columns: [design_split_id]
+      - name: idx_hardware_detail_hardware_code
+        columns: [hardware_code]
+    unique_keys:
+      - columns: [order_id, design_split_id, hardware_code, spec]
+    business_keys: [order_id]
+
+  # D6 外协任务表：烤漆/玻璃/石材/软包等外协跟踪
+  - key: outsourcing_task
+    table_name: outsourcing_task
+    label: 外协任务表
+    code: D6
+    fields:
+      - key: outsourcing_no
+        label: 外协单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: outsourcing_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: outsourcing_type
+        label: 外协类型
+        type: enum
+        dictionary: FURN.outsourcing_type
+        required: true
+      - key: content
+        label: 外协内容
+        type: text
+        required: true
+      - key: supplier_id
+        label: 外协供应商
+        type: reference
+        ref: core_partner_master
+      - key: sent_date
+        label: 发出日期
+        type: date
+        required: true
+      - key: plan_return_date
+        label: 计划回厂日期
+        type: date
+        required: true
+      - key: current_plan_return_date
+        label: 当前计划回厂日期
+        type: date
+      - key: actual_return_date
+        label: 实际回厂日期
+        type: date
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: quantity
+        label: 外协数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: status
+        label: 外协状态
+        type: enum
+        dictionary: FURN.outsourcing_status
+        required: true
+      - key: quality_result
+        label: 质量结果
+        type: enum
+        dictionary: FURN.iqc_result
+      - key: exception_note
+        label: 异常说明
+        type: text
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+      - rule: plan_return_gte_sent
+        expr: "plan_return_date >= sent_date"
+      - rule: current_plan_return_gte_sent
+        expr: "current_plan_return_date is null or current_plan_return_date >= sent_date"
+      - rule: actual_return_gte_sent
+        expr: "actual_return_date is null or actual_return_date >= sent_date"
+    indexes:
+      - name: idx_outsourcing_task_order_id
+        columns: [order_id]
+      - name: idx_outsourcing_task_owner_id
+        columns: [owner_id]
+      - name: idx_outsourcing_task_supplier_id
+        columns: [supplier_id]
+      - name: idx_outsourcing_task_plan_return
+        columns: [plan_return_date]
+      - name: idx_outsourcing_task_current_plan_return
+        columns: [current_plan_return_date]
+      - name: idx_outsourcing_task_status
+        columns: [status]
+    unique_keys:
+      - columns: [outsourcing_no]
+    business_keys: [outsourcing_no]
+
+  # D7 采购单表：按分类拆单；order_id 可空表示独立备库采购
+  - key: purchase_order
+    table_name: purchase_order
+    label: 采购单表
+    code: D7
+    fields:
+      - key: purchase_no
+        label: 采购单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: purchase_order_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+      - key: purchase_category
+        label: 采购分类
+        type: enum
+        dictionary: FURN.purchase_category
+        required: true
+      - key: buyer_id
+        label: 采购员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+        required: true
+      - key: material_name
+        label: 物料名称
+        type: string
+        length: 128
+        required: true
+      - key: spec
+        label: 规格型号
+        type: string
+        length: 128
+      - key: color_code
+        label: 色号
+        type: string
+        length: 64
+      - key: quantity
+        label: 采购数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unit
+        label: 单位
+        type: string
+        length: 16
+        required: true
+      - key: order_date
+        label: 采购下单日期
+        type: date
+      - key: plan_delivery_date
+        label: 计划到货日期
+        type: date
+        required: true
+      - key: current_plan_delivery_date
+        label: 当前计划到货日期
+        type: date
+      - key: actual_arrival_date
+        label: 实际到货日期
+        type: date
+      - key: arrival_status
+        label: 到货状态
+        type: enum
+        dictionary: FURN.arrival_status
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+      - rule: plan_delivery_gte_order
+        expr: "order_date is null or plan_delivery_date >= order_date"
+      - rule: current_plan_delivery_gte_order
+        expr: "current_plan_delivery_date is null or order_date is null or current_plan_delivery_date >= order_date"
+    indexes:
+      - name: idx_purchase_order_order_id
+        columns: [order_id]
+      - name: idx_purchase_order_buyer_id
+        columns: [buyer_id]
+      - name: idx_purchase_order_supplier_id
+        columns: [supplier_id]
+      - name: idx_purchase_order_material_code
+        columns: [material_code]
+      - name: idx_purchase_order_plan_delivery
+        columns: [plan_delivery_date]
+      - name: idx_purchase_order_current_plan_delivery
+        columns: [current_plan_delivery_date]
+      - name: idx_purchase_order_arrival_status
+        columns: [arrival_status]
+    unique_keys:
+      - columns: [purchase_no]
+    business_keys: [purchase_no]
+
+  # D8 来料检验（IQC）记录表：含色号批次比对、厚度/含水率等检验项；批次唯一
+  - key: iqc_record
+    table_name: iqc_record
+    label: 来料检验记录表
+    code: D8
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+      - key: purchase_order_id
+        label: 采购单
+        type: reference
+        ref: purchase_order
+        required: true
+      - key: supplier_id
+        label: 供应商
+        type: reference
+        ref: core_partner_master
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+        required: true
+      - key: material_name
+        label: 物料名称
+        type: string
+        length: 128
+        required: true
+      - key: batch_no
+        label: 批次号
+        type: string
+        length: 64
+        required: true
+      - key: color_code
+        label: 色号
+        type: string
+        length: 64
+      - key: arrival_quantity
+        label: 到货数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: sampling_quantity
+        label: 抽检数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: qualified_quantity
+        label: 合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unqualified_quantity
+        label: 不合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: color_match_result
+        label: 色号比对结果
+        type: enum
+        dictionary: FURN.color_match_result
+        required: true
+      - key: color_delta_e
+        label: 色差ΔE
+        type: decimal
+        precision: 6
+        scale: 2
+      - key: measured_thickness_mm
+        label: 实测厚度(mm)
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: measured_moisture_pct
+        label: 实测含水率(%)
+        type: decimal
+        precision: 6
+        scale: 2
+      - key: inspection_items
+        label: 检验项目明细
+        type: text
+      - key: inspection_result
+        label: 检验结果
+        type: enum
+        dictionary: FURN.iqc_result
+        required: true
+      - key: nonconformance_action
+        label: 不良处理
+        type: enum
+        dictionary: FURN.nonconformance_action
+      - key: inspector_id
+        label: 检验员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: inspection_date
+        label: 检验日期
+        type: date
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: arrival_quantity_positive
+        expr: "arrival_quantity > 0"
+      - rule: sampling_lte_arrival
+        expr: "sampling_quantity <= arrival_quantity"
+      - rule: qualified_lte_sampling
+        expr: "qualified_quantity <= sampling_quantity"
+      - rule: unqualified_lte_sampling
+        expr: "unqualified_quantity <= sampling_quantity"
+      - rule: color_delta_non_negative
+        expr: "color_delta_e is null or color_delta_e >= 0"
+    indexes:
+      - name: idx_iqc_record_purchase_order_id
+        columns: [purchase_order_id]
+      - name: idx_iqc_record_order_id
+        columns: [order_id]
+      - name: idx_iqc_record_batch_no
+        columns: [batch_no]
+      - name: idx_iqc_record_color_code
+        columns: [color_code]
+      - name: idx_iqc_record_result
+        columns: [inspection_result]
+    unique_keys:
+      - columns: [purchase_order_id, batch_no]
+    business_keys: [purchase_order_id, batch_no]
+
+  # D9 生产任务表：按工序生成任务，齐套后排程下发；末工序包装
+  - key: production_task
+    table_name: production_task
+    label: 生产任务表
+    code: D9
+    fields:
+      - key: task_no
+        label: 任务单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: production_task_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: furn_process_dict
+        required: true
+      - key: process_segment
+        label: 工序段
+        type: enum
+        dictionary: FURN.process_segment
+        required: true
+      - key: product_cabinet_batch
+        label: 产品/柜体批次
+        type: string
+        length: 128
+      - key: team_name
+        label: 班组
+        type: string
+        length: 64
+      - key: equipment_id
+        label: 设备
+        type: reference
+        ref: equipment
+      - key: owner_id
+        label: 负责人
+        type: reference
+        ref: sys_user
+      - key: plan_start
+        label: 计划开始
+        type: datetime
+        required: true
+      - key: plan_finish
+        label: 计划完成
+        type: datetime
+        required: true
+      - key: actual_start
+        label: 实际开始
+        type: datetime
+      - key: actual_finish
+        label: 实际完成
+        type: datetime
+      - key: planned_quantity
+        label: 计划数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: completed_quantity
+        label: 完成数量
+        type: decimal
+        precision: 12
+        scale: 3
+      - key: qualified_quantity
+        label: 合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+      - key: rework_quantity
+        label: 返工数量
+        type: decimal
+        precision: 12
+        scale: 3
+      - key: status
+        label: 任务状态
+        type: enum
+        dictionary: FURN.production_task_status
+        required: true
+      - key: is_overdue
+        label: 超时状态
+        type: boolean
+      - key: overdue_reason
+        label: 超时原因
+        type: text
+      - key: is_last_process
+        label: 是否末道工序
+        type: boolean
+      - key: upstream_task_id
+        label: 上游任务
+        type: reference
+        ref: production_task
+    validations:
+      - rule: plan_finish_gte_plan_start
+        expr: "plan_finish >= plan_start"
+      - rule: actual_finish_gte_actual_start
+        expr: "actual_finish is null or actual_start is null or actual_finish >= actual_start"
+      - rule: planned_quantity_positive
+        expr: "planned_quantity > 0"
+    indexes:
+      - name: idx_production_task_order_id
+        columns: [order_id]
+      - name: idx_production_task_process_id
+        columns: [process_id]
+      - name: idx_production_task_equipment_id
+        columns: [equipment_id]
+      - name: idx_production_task_owner_id
+        columns: [owner_id]
+      - name: idx_production_task_plan_start
+        columns: [plan_start]
+      - name: idx_production_task_status
+        columns: [status]
+    unique_keys:
+      - columns: [task_no]
+    business_keys: [task_no]
+
+  # D10 工序报工表：含实际工时、用料面积、余料 JSON 与利用率（A27 核算）
+  - key: process_report
+    table_name: process_report
+    label: 工序报工表
+    code: D10
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: task_id
+        label: 生产任务
+        type: reference
+        ref: production_task
+        required: true
+      - key: panel_batch_barcode
+        label: 板件批次条码
+        type: string
+        length: 128
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: furn_process_dict
+      - key: reporter_id
+        label: 报工人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: start_time
+        label: 开始时间
+        type: datetime
+        required: true
+      - key: end_time
+        label: 结束时间
+        type: datetime
+        required: true
+      - key: output_quantity
+        label: 产出数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: qualified_quantity
+        label: 合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unqualified_quantity
+        label: 不合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: rework_quantity
+        label: 返工数量
+        type: decimal
+        precision: 12
+        scale: 3
+      - key: actual_hours
+        label: 实际工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: equipment_id
+        label: 设备
+        type: reference
+        ref: equipment
+      - key: is_backfilled
+        label: 是否补报
+        type: boolean
+      - key: backfill_reason
+        label: 补报原因
+        type: text
+      - key: exception_note
+        label: 异常说明
+        type: text
+      - key: exception_photos
+        label: 异常照片
+        type: attachment
+      - key: material_sheets_used
+        label: 领用板材张数
+        type: decimal
+        precision: 10
+        scale: 2
+      - key: material_area_used
+        label: 领用板材面积(㎡)
+        type: decimal
+        precision: 12
+        scale: 4
+      - key: leftovers
+        label: 余料登记
+        type: json
+      - key: utilization_rate
+        label: 板材利用率(%)
+        type: decimal
+        precision: 6
+        scale: 2
+    validations:
+      - rule: end_after_start
+        expr: "end_time > start_time"
+      - rule: output_positive
+        expr: "output_quantity > 0"
+      - rule: qualified_lte_output
+        expr: "qualified_quantity <= output_quantity"
+      - rule: unqualified_lte_output
+        expr: "unqualified_quantity <= output_quantity"
+      - rule: utilization_non_negative
+        expr: "utilization_rate is null or utilization_rate >= 0"
+    indexes:
+      - name: idx_process_report_order_id
+        columns: [order_id]
+      - name: idx_process_report_task_id
+        columns: [task_id]
+      - name: idx_process_report_reporter_id
+        columns: [reporter_id]
+      - name: idx_process_report_start_time
+        columns: [start_time]
+      - name: idx_process_report_process_id
+        columns: [process_id]
+    unique_keys:
+      - columns: [task_id, start_time, end_time]
+    business_keys: [task_id]
+
+  # D11 质检记录表：过程/成品/出厂检验，含处置与责任初判
+  - key: qc_record
+    table_name: qc_record
+    label: 质检记录表
+    code: D11
+    fields:
+      - key: qc_no
+        label: 质检单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: qc_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: qc_type
+        label: 质检类型
+        type: enum
+        dictionary: FURN.qc_type
+        required: true
+      - key: task_id
+        label: 生产任务
+        type: reference
+        ref: production_task
+      - key: process_id
+        label: 工序
+        type: reference
+        ref: furn_process_dict
+      - key: batch_no
+        label: 批次号
+        type: string
+        length: 64
+      - key: sampling_quantity
+        label: 抽检数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: qualified_quantity
+        label: 合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: unqualified_quantity
+        label: 不合格数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: inspection_items
+        label: 检验项目
+        type: json
+      - key: inspection_result
+        label: 质检结果
+        type: enum
+        dictionary: FURN.qc_result
+        required: true
+      - key: defect_description
+        label: 缺陷描述
+        type: text
+      - key: defect_type
+        label: 缺陷类型
+        type: enum
+        dictionary: FURN.defect_type
+      - key: responsibility_type
+        label: 责任类型
+        type: enum
+        dictionary: FURN.responsibility_type
+      - key: responsible_party
+        label: 责任方
+        type: string
+        length: 128
+      - key: disposition
+        label: 处置方式
+        type: enum
+        dictionary: FURN.qc_disposition
+        required: true
+      - key: inspector_id
+        label: 质检员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: inspected_at
+        label: 质检时间
+        type: datetime
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: sampling_positive
+        expr: "sampling_quantity > 0"
+      - rule: qualified_lte_sampling
+        expr: "qualified_quantity <= sampling_quantity"
+      - rule: unqualified_lte_sampling
+        expr: "unqualified_quantity <= sampling_quantity"
+    indexes:
+      - name: idx_qc_record_order_id
+        columns: [order_id]
+      - name: idx_qc_record_task_id
+        columns: [task_id]
+      - name: idx_qc_record_qc_type
+        columns: [qc_type]
+      - name: idx_qc_record_result
+        columns: [inspection_result]
+      - name: idx_qc_record_batch_no
+        columns: [batch_no]
+      - name: idx_qc_record_inspected_at
+        columns: [inspected_at]
+    unique_keys:
+      - columns: [qc_no]
+    business_keys: [qc_no]
+
+  # D12 包装发货表：支持分批发货；包装清单附件必填由 F17 守卫校验
+  - key: packing_delivery
+    table_name: packing_delivery
+    label: 包装发货表
+    code: D12
+    fields:
+      - key: shipment_no
+        label: 发货单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: packing_delivery_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: packing_list_attachment
+        label: 包装清单附件
+        type: attachment
+      - key: package_count
+        label: 包装件数
+        type: integer
+        required: true
+      - key: package_codes
+        label: 包装/箱码列表
+        type: json
+      - key: volume_m3
+        label: 体积(m³)
+        type: decimal
+        precision: 10
+        scale: 3
+      - key: weight_kg
+        label: 重量(kg)
+        type: decimal
+        precision: 10
+        scale: 2
+      - key: packaging_material
+        label: 包装材料
+        type: string
+        length: 64
+      - key: packer_id
+        label: 包装员
+        type: reference
+        ref: sys_user
+        required: true
+      - key: packing_date
+        label: 包装日期
+        type: date
+        required: true
+      - key: is_full_package
+        label: 是否整单齐包
+        type: boolean
+      - key: ship_date
+        label: 发货日期
+        type: date
+      - key: logistics_method
+        label: 物流方式
+        type: enum
+        dictionary: FURN.logistics_method
+      - key: carrier
+        label: 承运商
+        type: string
+        length: 128
+      - key: tracking_no
+        label: 物流单号
+        type: string
+        length: 64
+      - key: delivery_address
+        label: 送货地址
+        type: string
+        length: 255
+        sensitive: true
+      - key: delivery_status
+        label: 配送状态
+        type: enum
+        dictionary: FURN.delivery_status
+        required: true
+      - key: signer
+        label: 签收人
+        type: string
+        length: 64
+      - key: signed_at
+        label: 签收时间
+        type: datetime
+      - key: exception_note
+        label: 异常说明
+        type: text
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: package_count_positive
+        expr: "package_count > 0"
+      - rule: ship_date_gte_packing_date
+        expr: "ship_date is null or ship_date >= packing_date"
+    indexes:
+      - name: idx_packing_delivery_order_id
+        columns: [order_id]
+      - name: idx_packing_delivery_status
+        columns: [delivery_status]
+      - name: idx_packing_delivery_ship_date
+        columns: [ship_date]
+      - name: idx_packing_delivery_tracking_no
+        columns: [tracking_no]
+    unique_keys:
+      - columns: [shipment_no]
+    business_keys: [shipment_no]
+
+  # D13 安装验收表：安装派工、上门签到、验收与整改复验；验收单附件必填由 F19 守卫校验
+  - key: install_acceptance
+    table_name: install_acceptance
+    label: 安装验收表
+    code: D13
+    fields:
+      - key: install_no
+        label: 安装单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: install_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: install_type
+        label: 安装类型
+        type: enum
+        dictionary: FURN.install_type
+        required: true
+      - key: install_supervisor_id
+        label: 安装主管
+        type: reference
+        ref: sys_user
+      - key: installer_id
+        label: 安装工
+        type: reference
+        ref: sys_user
+        required: true
+      - key: appointment_at
+        label: 预约时间
+        type: datetime
+      - key: actual_arrival_at
+        label: 实际到达时间
+        type: datetime
+      - key: install_completed_at
+        label: 安装完成时间
+        type: datetime
+      - key: acceptance_status
+        label: 验收状态
+        type: enum
+        dictionary: FURN.acceptance_status
+        required: true
+      - key: customer_acceptor
+        label: 客户验收人
+        type: string
+        length: 64
+      - key: customer_confirmed_at
+        label: 客户确认时间
+        type: datetime
+      - key: acceptance_form_attachment
+        label: 验收单附件
+        type: attachment
+      - key: site_photos
+        label: 现场照片
+        type: attachment
+      - key: issues_found
+        label: 发现问题
+        type: text
+      - key: rectification_deadline
+        label: 整改期限
+        type: date
+      - key: rectification_completed_at
+        label: 整改完成时间
+        type: datetime
+      - key: reinspection_at
+        label: 复验时间
+        type: datetime
+      - key: rework_replacement_id
+        label: 关联返工补件
+        type: reference
+        ref: rework_replacement
+      - key: change_id
+        label: 关联变更单
+        type: reference
+        ref: unplanned_change
+    validations:
+      - rule: reinspection_gte_install_completed
+        expr: "reinspection_at is null or install_completed_at is null or reinspection_at >= install_completed_at"
+    indexes:
+      - name: idx_install_acceptance_order_id
+        columns: [order_id]
+      - name: idx_install_acceptance_installer_id
+        columns: [installer_id]
+      - name: idx_install_acceptance_status
+        columns: [acceptance_status]
+      - name: idx_install_acceptance_appointment
+        columns: [appointment_at]
+      - name: idx_install_acceptance_supervisor
+        columns: [install_supervisor_id]
+    unique_keys:
+      - columns: [install_no]
+    business_keys: [install_no]
+
+  # D14 计划外变更表：统一变更台账与审批；change_ai_summary 为 G7 写回边界
+  - key: unplanned_change
+    table_name: unplanned_change
+    label: 计划外变更表
+    code: D14
+    fields:
+      - key: change_no
+        label: 变更单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: unplanned_change_no
+      - key: change_type
+        label: 变更类型
+        type: enum
+        dictionary: FURN.change_type
+        required: true
+      - key: target_type
+        label: 变更对象类型
+        type: string
+        length: 32
+        required: true
+      - key: target_id
+        label: 变更对象ID
+        type: integer
+        required: true
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: reason
+        label: 变更原因
+        type: text
+        required: true
+      - key: before_value
+        label: 变更前值
+        type: json
+      - key: after_value
+        label: 变更后值
+        type: json
+      - key: impact_assessment
+        label: 影响评估
+        type: text
+      - key: initiator_id
+        label: 发起人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: approver_id
+        label: 审批人
+        type: reference
+        ref: sys_user
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        dictionary: FURN.approval_status
+        required: true
+      - key: approval_record_id
+        label: 审批记录ID
+        type: integer
+      - key: change_ai_summary
+        label: AI 影响摘要
+        type: text
+        ai: true
+      - key: attachments
+        label: 附件
+        type: attachment
+      - key: effective_at
+        label: 生效时间
+        type: datetime
+    indexes:
+      - name: idx_unplanned_change_order_id
+        columns: [order_id]
+      - name: idx_unplanned_change_type
+        columns: [change_type]
+      - name: idx_unplanned_change_approval
+        columns: [approval_status]
+      - name: idx_unplanned_change_target
+        columns: [target_type, target_id]
+      - name: idx_unplanned_change_initiator
+        columns: [initiator_id]
+    unique_keys:
+      - columns: [change_no]
+    business_keys: [change_no]
+
+  # D15 返工补件表：来料/过程/成品/安装/售后/外协全来源闭环
+  - key: rework_replacement
+    table_name: rework_replacement
+    label: 返工补件表
+    code: D15
+    fields:
+      - key: rework_no
+        label: 返工补件单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: rework_no
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: rework_type
+        label: 返工补件类型
+        type: enum
+        dictionary: FURN.rework_type
+        required: true
+      - key: source
+        label: 来源
+        type: enum
+        dictionary: FURN.rework_source
+        required: true
+      - key: qc_record_id
+        label: 质检记录
+        type: reference
+        ref: qc_record
+      - key: acceptance_id
+        label: 验收记录
+        type: reference
+        ref: install_acceptance
+      - key: panel_detail_id
+        label: 板件明细
+        type: reference
+        ref: panel_detail
+      - key: hardware_detail_id
+        label: 五金明细
+        type: reference
+        ref: hardware_detail
+      - key: outsourcing_task_id
+        label: 外协任务
+        type: reference
+        ref: outsourcing_task
+      - key: reason
+        label: 返工/补件原因
+        type: text
+        required: true
+      - key: defect_type
+        label: 缺陷类型
+        type: enum
+        dictionary: FURN.defect_type
+      - key: responsibility_type
+        label: 责任类型
+        type: enum
+        dictionary: FURN.responsibility_type
+      - key: responsible_party
+        label: 责任方
+        type: string
+        length: 128
+      - key: quantity
+        label: 数量
+        type: decimal
+        precision: 12
+        scale: 3
+        required: true
+      - key: plan_finish_date
+        label: 计划完成日期
+        type: date
+        required: true
+      - key: actual_finish_date
+        label: 实际完成日期
+        type: date
+      - key: status
+        label: 返工补件状态
+        type: enum
+        dictionary: FURN.rework_status
+        required: true
+      - key: cost_bearer
+        label: 费用承担方
+        type: enum
+        dictionary: FURN.cost_bearer
+      - key: responsibility_record_id
+        label: 责任判定记录
+        type: reference
+        ref: furn_responsibility_record
+      - key: change_id
+        label: 关联变更单
+        type: reference
+        ref: unplanned_change
+      - key: attachments
+        label: 附件
+        type: attachment
+    validations:
+      - rule: quantity_positive
+        expr: "quantity > 0"
+    indexes:
+      - name: idx_rework_replacement_order_id
+        columns: [order_id]
+      - name: idx_rework_replacement_type
+        columns: [rework_type]
+      - name: idx_rework_replacement_status
+        columns: [status]
+      - name: idx_rework_replacement_source
+        columns: [source]
+      - name: idx_rework_replacement_plan_finish
+        columns: [plan_finish_date]
+    unique_keys:
+      - columns: [rework_no]
+    business_keys: [rework_no]
+
+  # D16 通知规则与模板配置表：A22 承接催办升级，通道失败降级与汇总由底座 B9/B10 承载
+  - key: furn_notification_rule
+    table_name: furn_notification_rule
+    label: 通知规则与模板配置表
+    code: D16
+    fields:
+      - key: rule_node
+        label: 规则节点
+        type: string
+        length: 64
+        required: true
+        unique: true
+      - key: recipient_roles
+        label: 接收角色
+        type: json
+      - key: recipient_ids
+        label: 接收人
+        type: json
+      - key: channels
+        label: 通知通道
+        type: json
+        required: true
+      - key: is_enabled
+        label: 是否启用
+        type: boolean
+      - key: template_code
+        label: 模板编码
+        type: string
+        length: 64
+      - key: quiet_hours
+        label: 免打扰时段
+        type: json
+      - key: summary_strategy
+        label: 汇总策略
+        type: enum
+        dictionary: FURN.summary_strategy
+      - key: advance_days
+        label: 提前提醒天数
+        type: integer
+      - key: threshold_value
+        label: 阈值
+        type: integer
+      - key: escalation_rule
+        label: 升级规则
+        type: json
+      - key: requires_receipt
+        label: 是否要求回执
+        type: boolean
+      - key: fallback_channels
+        label: 降级通道
+        type: json
+      - key: channel_failure_alert
+        label: 通道失败告警
+        type: boolean
+      - key: preference_linked
+        label: 关联个人偏好
+        type: boolean
+    indexes:
+      - name: idx_furn_notification_rule_enabled
+        columns: [is_enabled]
+    unique_keys:
+      - columns: [rule_node]
+    business_keys: [rule_node]
+
+  # D17 物料主数据表：排版/封边/五金/油漆/面料等，编码为类型前缀+流水
+  - key: material_master
+    table_name: material_master
+    label: 物料主数据表
+    code: D17
+    fields:
+      - key: material_code
+        label: 物料编码
+        type: string
+        length: 64
+        required: true
+        unique: true
+        coding_rule: material_code
+      - key: material_type
+        label: 物料分类
+        type: enum
+        dictionary: FURN.purchase_category
+        required: true
+      - key: name
+        label: 物料名称
+        type: string
+        length: 128
+        required: true
+      - key: brand
+        label: 品牌
+        type: string
+        length: 64
+      - key: spec_model
+        label: 规格型号
+        type: string
+        length: 128
+      - key: color_code
+        label: 色号
+        type: string
+        length: 64
+      - key: thickness_gsm
+        label: 厚度/克重
+        type: string
+        length: 32
+      - key: unit
+        label: 单位
+        type: string
+        length: 16
+        required: true
+      - key: safety_stock
+        label: 安全库存
+        type: decimal
+        precision: 12
+        scale: 3
+      - key: default_supplier_id
+        label: 默认供应商
+        type: reference
+        ref: core_partner_master
+      - key: substitute_material
+        label: 替代物料
+        type: string
+        length: 128
+      - key: is_enabled
+        label: 是否启用
+        type: boolean
+    indexes:
+      - name: idx_material_master_type
+        columns: [material_type]
+      - name: idx_material_master_color_code
+        columns: [color_code]
+      - name: idx_material_master_enabled
+        columns: [is_enabled]
+    unique_keys:
+      - columns: [material_code]
+    business_keys: [material_code]
+
+  # D18 工序字典表：车间工序主数据与标准工时/默认设备/前置工序
+  - key: furn_process_dict
+    table_name: furn_process_dict
+    label: 工序字典表
+    code: D18
+    fields:
+      - key: process_code
+        label: 工序编码
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: process_name
+        label: 工序名称
+        type: string
+        length: 64
+        required: true
+      - key: process_segment
+        label: 工序段
+        type: enum
+        dictionary: FURN.process_segment
+        required: true
+      - key: applicable_product_category
+        label: 适用产品类别
+        type: enum
+        dictionary: FURN.product_category
+      - key: standard_hours
+        label: 标准工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: default_sequence
+        label: 默认顺序
+        type: integer
+      - key: required_equipment_type
+        label: 所需设备类型
+        type: enum
+        dictionary: FURN.equipment_type
+      - key: predecessor_process_code
+        label: 前置工序编码
+        type: string
+        length: 32
+      - key: is_last_process
+        label: 是否末道工序
+        type: boolean
+      - key: is_enabled
+        label: 是否启用
+        type: boolean
+    indexes:
+      - name: idx_furn_process_dict_segment
+        columns: [process_segment]
+      - name: idx_furn_process_dict_sequence
+        columns: [default_sequence]
+      - name: idx_furn_process_dict_enabled
+        columns: [is_enabled]
+    unique_keys:
+      - columns: [process_code]
+    business_keys: [process_code]
+
+  # D19 产品模板表：标准板件清单/五金清单/工艺路线模板
+  - key: product_template
+    table_name: product_template
+    label: 产品模板表
+    code: D19
+    fields:
+      - key: template_code
+        label: 模板编码
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: name
+        label: 模板名称
+        type: string
+        length: 128
+        required: true
+      - key: product_category
+        label: 产品类别
+        type: enum
+        dictionary: FURN.product_category
+        required: true
+      - key: series_style
+        label: 系列/风格
+        type: string
+        length: 64
+      - key: standard_panel_list
+        label: 标准板件清单
+        type: json
+      - key: standard_hardware_list
+        label: 标准五金清单
+        type: json
+      - key: default_process_route
+        label: 默认工艺路线
+        type: json
+      - key: reference_price
+        label: 参考报价
+        type: decimal
+        precision: 12
+        scale: 2
+        sensitive: true
+      - key: is_enabled
+        label: 是否启用
+        type: boolean
+    indexes:
+      - name: idx_product_template_category
+        columns: [product_category]
+      - name: idx_product_template_enabled
+        columns: [is_enabled]
+    unique_keys:
+      - columns: [template_code]
+    business_keys: [template_code]
+
+  # D20 责任判定记录表：质检/返工/安装/外协/变更责任归属与确认
+  - key: furn_responsibility_record
+    table_name: furn_responsibility_record
+    label: 责任判定记录表
+    code: D20
+    fields:
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+        required: true
+      - key: target_type
+        label: 判定对象类型
+        type: string
+        length: 32
+        required: true
+      - key: target_id
+        label: 判定对象ID
+        type: integer
+        required: true
+      - key: responsibility_type
+        label: 责任类型
+        type: enum
+        dictionary: FURN.responsibility_type
+        required: true
+      - key: responsible_party_type
+        label: 责任主体类型
+        type: enum
+        dictionary: FURN.responsible_party_type
+        required: true
+      - key: responsible_party_id
+        label: 责任主体ID
+        type: integer
+      - key: basis
+        label: 判定依据
+        type: text
+        required: true
+      - key: attachments
+        label: 证据附件
+        type: attachment
+      - key: judge_id
+        label: 判定人
+        type: reference
+        ref: sys_user
+      - key: confirmation_status
+        label: 确认状态
+        type: enum
+        dictionary: FURN.confirm_status
+        required: true
+      - key: confirmed_at
+        label: 确认时间
+        type: datetime
+      - key: dispute_note
+        label: 异议说明
+        type: text
+    indexes:
+      - name: idx_furn_responsibility_order
+        columns: [order_id]
+      - name: idx_furn_responsibility_target
+        columns: [target_type, target_id]
+      - name: idx_furn_responsibility_status
+        columns: [confirmation_status]
+      - name: idx_furn_responsibility_judge
+        columns: [judge_id]
+    unique_keys:
+      - columns: [target_type, target_id, responsibility_type]
+    business_keys: [order_id]
+
+  # D21 交期变更记录表：采购/外协/安装/订单交期变更审批与生效记录
+  - key: furn_delivery_change
+    table_name: furn_delivery_change
+    label: 交期变更记录表
+    code: D21
+    fields:
+      - key: change_no
+        label: 交期变更单号
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: delivery_change_no
+      - key: business_type
+        label: 业务类型
+        type: enum
+        dictionary: FURN.delivery_change_business_type
+        required: true
+      - key: business_id
+        label: 业务单据ID
+        type: integer
+        required: true
+      - key: order_id
+        label: 订单
+        type: reference
+        ref: furniture_order
+      - key: original_plan_date
+        label: 原计划日期
+        type: date
+        required: true
+      - key: new_plan_date
+        label: 新计划日期
+        type: date
+        required: true
+      - key: delay_reason
+        label: 延期原因
+        type: text
+        required: true
+      - key: applicant_id
+        label: 申请人
+        type: reference
+        ref: sys_user
+        required: true
+      - key: attachments
+        label: 附件
+        type: attachment
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        dictionary: FURN.approval_status
+        required: true
+      - key: approval_record_id
+        label: 审批记录ID
+        type: integer
+      - key: impact_assessment
+        label: 影响评估
+        type: text
+      - key: effective_at
+        label: 生效时间
+        type: datetime
+    validations:
+      - rule: new_plan_date_differs
+        expr: "new_plan_date != original_plan_date"
+    indexes:
+      - name: idx_furn_delivery_change_business
+        columns: [business_type, business_id]
+      - name: idx_furn_delivery_change_approval
+        columns: [approval_status]
+      - name: idx_furn_delivery_change_order
+        columns: [order_id]
+    unique_keys:
+      - columns: [change_no]
+    business_keys: [change_no]
+
+  # D22 设备表：车间设备主数据与负荷/维护状态（B15 工作日历承载班次例外）
+  - key: equipment
+    table_name: equipment
+    label: 设备表
+    code: D22
+    fields:
+      - key: equipment_no
+        label: 设备编号
+        type: string
+        length: 32
+        required: true
+        unique: true
+      - key: equipment_type
+        label: 设备类型
+        type: enum
+        dictionary: FURN.equipment_type
+        required: true
+      - key: workshop
+        label: 车间
+        type: string
+        length: 64
+      - key: daily_available_hours
+        label: 每日可用工时
+        type: decimal
+        precision: 8
+        scale: 2
+      - key: current_status
+        label: 当前状态
+        type: string
+        length: 16
+        # 取值：idle/running/maintenance/offline，F23/F25 维护
+      - key: maintenance_status
+        label: 维护状态
+        type: string
+        length: 16
+        # 取值：normal/scheduled/repairing，F23/F25 维护
+    indexes:
+      - name: idx_equipment_type
+        columns: [equipment_type]
+      - name: idx_equipment_current_status
+        columns: [current_status]
+    unique_keys:
+      - columns: [equipment_no]
+    business_keys: [equipment_no]
+
+# ---------------------------------------------------------------------------
+# D23-D31 映射到底座 B 表（文档 §3.2 与 §11.1），属于通用底座能力，包内不重复建表
+# （校验器不支持映射声明，仅作为包元数据随 checksum 固化）。
+# ---------------------------------------------------------------------------
+base_table_mappings:
+  - code: D23
+    name: 通知发件箱与发送记录
+    base_table: core.notification_outbox
+    note: 承载于底座 B9；规则 ID、去重键、接收人、通道/降级通道、模板、内容摘要、状态、重试/错误、计划/发送/送达时间、回执、已读状态/时间由 B9 承载。
+  - code: D24
+    name: Agent 运行与报告
+    base_table: core.agent_run
+    note: 承载于底座 B13；Agent 编码、触发方式/来源、模型、输入摘要、输出 JSON、报告类型、状态、错误、token 用量、人工反馈、起止时间由 B13 承载。
+  - code: D25
+    name: 供应商/客户主数据
+    base_table: core.partner_master
+    note: 承载于底座 B17（pack 分类：板材/封边条/五金/油漆/面料/海绵/包材/石材/玻璃/外协）；包内引用 ref 写作 core_partner_master。
+  - code: D26
+    name: 工作日历/班次表
+    base_table: core.work_calendar
+    note: 承载于底座 B15；日期、是否工作日/节假日、班次、起止时间、每日可用工时、部门/设备例外由 B15 承载。
+  - code: D27
+    name: 审批记录
+    base_table: core.approval_record
+    note: 承载于底座 B11；业务类型/ID、审批人、动作（同意/驳回/转交/撤回）、意见、原审批人、时间、请求 ID 由 B11 承载；关联 D14/D20/D21。
+  - code: D28
+    name: 系统参数与编码规则
+    base_table: core.sys_config
+    note: 承载于底座 B14（pack 作用域）；参数键/值/说明/版本/更新时间、编码规则、审批路由规则、阈值默认、留存期限、通知默认、枚举字典由底座承载。
+  - code: D29
+    name: 数据请求与销毁记录
+    base_table: core.data_request
+    note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明附件、结果由 B16 承载。
+  - code: D30
+    name: 用户通知偏好
+    base_table: core.notification_preference
+    note: 承载于底座 B10；用户、规则/节点、是否订阅、免打扰时段、首选/降级通道、必达类开关限制由 B10 承载。
+  - code: D31
+    name: 操作日志表
+    base_table: core.operation_log
+    note: 承载于底座 B12；仅追加，敏感查询/下载/导出/打印同样记录；包内不建表。
