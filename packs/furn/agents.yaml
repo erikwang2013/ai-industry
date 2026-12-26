@@ -1,0 +1,267 @@
+# Agent 依据 docs/industry-packs/06-家具行业包.md §7（G1-G9）。
+# - 读写仅经统一工具网关：read 声明可读实体；write_tools 仅使用底座运行时白名单工具
+#   （update_ai_summary / update_ai_impact_summary / create_outbox_notification），
+#   write_fields 仅指向 entities.yaml 中 ai: true 的字段（D1 ai_summary、D3 design_split_ai_summary/risk_mark、
+#   D14 change_ai_summary）。
+# - 文档写白名单名称 update_order_ai_summary / update_design_split_ai_summary / update_change_ai_summary 与运行时工具名映射：
+#   G1 使用 update_ai_summary（默认写 furniture_order.ai_summary）；
+#   G3 使用 update_ai_summary + field=design_split_ai_summary/design_split_ai_risk_mark；
+#   G7 使用 update_ai_summary + field=change_ai_summary（写 unplanned_change.change_ai_summary）。
+# - 业务状态、审批、暂停/终止、拆单审核通过、让步接收、责任判定、数量与日期一律无写工具，仅输出建议，由 human_gate 人工确认。
+# - 输出 schema 见 schemas/G#.json，提示词见 prompts/G#.md；schema 校验失败至多重试 2 次，仍失败跳过写回并告警。
+agents:
+  - code: G1
+    name: 订单总控 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: qa
+    read:
+      - furniture_order
+      - measure_record
+      - design_split
+      - panel_detail
+      - purchase_order
+      - iqc_record
+      - production_task
+      - qc_record
+      - packing_delivery
+      - install_acceptance
+      - material_master
+      - unplanned_change
+    output_schema: schemas/G1.json
+    prompt: prompts/G1.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R6, R7, R10, R17, R18]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - furniture_order.ai_summary
+    human_gate:
+      - human_confirm_approval
+      - human_review_summary
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G2
+    name: 量尺与设计进度 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "30 8 * * *"
+    read:
+      - measure_record
+      - design_split
+      - furniture_order
+    output_schema: schemas/G2.json
+    prompt: prompts/G2.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R4, R6]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_reassign
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G3
+    name: 拆单审核与板材优化 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: design_split.updated
+    read:
+      - design_split
+      - panel_detail
+      - hardware_detail
+      - material_master
+      - product_template
+      - furn_process_dict
+    output_schema: schemas/G3.json
+    prompt: prompts/G3.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R5, R6]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - design_split.design_split_ai_summary
+      - design_split.design_split_ai_risk_mark
+    human_gate:
+      - human_confirm_split_review
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G4
+    name: 采购齐套 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - purchase_order
+      - iqc_record
+      - furniture_order
+      - material_master
+      - furn_delivery_change
+      - outsourcing_task
+    output_schema: schemas/G4.json
+    prompt: prompts/G4.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R7, R8, R10]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_purchase_change
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G5
+    name: 来料与色号批次 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - iqc_record
+      - purchase_order
+      - material_master
+      - rework_replacement
+    output_schema: schemas/G5.json
+    prompt: prompts/G5.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R7, R8, R9, R13]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_concession
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G6
+    name: 生产产能 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: production_task.updated
+    read:
+      - production_task
+      - process_report
+      - equipment
+      - furn_process_dict
+      - outsourcing_task
+    output_schema: schemas/G6.json
+    prompt: prompts/G6.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R10, R11, R18]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_schedule_decision
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G7
+    name: 质量与返工 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: qc_record.created
+    read:
+      - qc_record
+      - unplanned_change
+      - rework_replacement
+      - furn_responsibility_record
+      - panel_detail
+    output_schema: schemas/G7.json
+    prompt: prompts/G7.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R10, R13, R16]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - unplanned_change.change_ai_summary
+    human_gate:
+      - human_confirm_responsibility
+      - human_confirm_concession
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G8
+    name: 安装交付 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: install_acceptance.updated
+    read:
+      - packing_delivery
+      - install_acceptance
+      - rework_replacement
+      - furn_delivery_change
+      - furniture_order
+    output_schema: schemas/G8.json
+    prompt: prompts/G8.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R14, R16]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_install_schedule
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G9
+    name: 交付复盘 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: install_acceptance.updated
+      - type: schedule
+        cron: "0 9 1 * *"
+    read:
+      - furniture_order
+      - unplanned_change
+      - rework_replacement
+      - qc_record
+      - install_acceptance
+      - furn_responsibility_record
+      - panel_detail
+    output_schema: schemas/G9.json
+    prompt: prompts/G9.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R10, R17, R18]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_close_order
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
