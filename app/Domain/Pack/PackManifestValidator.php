@@ -5,6 +5,7 @@ namespace App\Domain\Pack;
 use App\Domain\Query\QueryValue;
 use App\Domain\Tenancy\EntityDefinition;
 use App\Domain\Tenancy\SchemaManager;
+use Composer\Semver\Comparator;
 use Composer\Semver\Semver;
 use Composer\Semver\VersionParser;
 use JsonException;
@@ -190,7 +191,7 @@ class PackManifestValidator
             $errors,
         );
 
-        $this->validateMigrations($source->migrations, $entities, $packId, $settings, $errors);
+        $this->validateMigrations($source->migrations, $entities, $packId, $settings, $errors, $meta['version']);
 
         $counts = [
             'tables' => count($entityList),
@@ -3029,6 +3030,7 @@ class PackManifestValidator
         ?string $packId,
         array $settings,
         array &$errors,
+        ?string $manifestVersion = null,
     ): void {
         $knownFields = [];
 
@@ -3037,6 +3039,7 @@ class PackManifestValidator
         }
 
         $versions = [];
+        $migratedFields = [];
 
         foreach ($migrations as $filename => $doc) {
             $base = "migrations/{$filename}";
@@ -3123,6 +3126,9 @@ class PackManifestValidator
                         $packId,
                         $settings,
                         $errors,
+                        $version,
+                        $manifestVersion,
+                        $migratedFields,
                     );
                 }
             }
@@ -3135,6 +3141,7 @@ class PackManifestValidator
      * @param  array<string, list<string>>  $knownFields
      * @param  array<string, mixed>  $settings
      * @param  list<ValidationIssue>  $errors
+     * @param  array<string, array<string, bool>>  $migratedFields
      */
     private function validateMigrationStep(
         string $type,
@@ -3145,6 +3152,9 @@ class PackManifestValidator
         ?string $packId,
         array $settings,
         array &$errors,
+        ?string $blockVersion,
+        ?string $manifestVersion,
+        array &$migratedFields,
     ): void {
         if ($type === 'add_column') {
             $entityKey = $step['entity'] ?? null;
@@ -3179,10 +3189,26 @@ class PackManifestValidator
                 return;
             }
 
-            if (in_array($fieldKey, $knownFields[$entityKey], true)) {
-                $this->err($errors, 'PK-019', "{$path}.field.key", "Field [{$fieldKey}] already exists on entity [{$entityKey}].");
+            $alreadyKnown = in_array($fieldKey, $knownFields[$entityKey], true);
 
-                return;
+            if ($alreadyKnown) {
+                // A pack's own version blocks may add fields already declared in the
+                // target manifest schema; future blocks must not redefine them.
+                $allowedExisting = $blockVersion !== null
+                    && $manifestVersion !== null
+                    && preg_match(self::SEMVER_PATTERN, $blockVersion) === 1
+                    && preg_match(self::SEMVER_PATTERN, $manifestVersion) === 1
+                    && Comparator::lessThanOrEqualTo($blockVersion, $manifestVersion)
+                    && isset($entities[$entityKey]['fields'][$fieldKey])
+                    && ! isset($migratedFields[$entityKey][$fieldKey]);
+
+                if (! $allowedExisting) {
+                    $this->err($errors, 'PK-019', "{$path}.field.key", "Field [{$fieldKey}] already exists on entity [{$entityKey}].");
+
+                    return;
+                }
+
+                $migratedFields[$entityKey][$fieldKey] = true;
             }
 
             if (! is_string($fieldType) || ! in_array($fieldType, $settings['field_types'], true)) {
@@ -3228,7 +3254,9 @@ class PackManifestValidator
                 return;
             }
 
-            $knownFields[$entityKey][] = $fieldKey;
+            if (! $alreadyKnown) {
+                $knownFields[$entityKey][] = $fieldKey;
+            }
 
             return;
         }

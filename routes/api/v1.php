@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
 use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackAdminController;
+use App\Http\Controllers\Api\V1\Admin\PackOverrideAdminController;
+use App\Http\Controllers\Api\V1\Admin\PackUpgradeAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
@@ -112,4 +114,19 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/agent-runs', [AgentRunController::class, 'index'])->middleware('tenant')->name('api.agent-runs.index');
     Route::get('/agent-runs/{id}', [AgentRunController::class, 'show'])->middleware('tenant')->whereNumber('id')->name('api.agent-runs.show');
     Route::post('/agent-runs/{id}/feedback', [AgentRunController::class, 'feedback'])->middleware('tenant')->whereNumber('id')->name('api.agent-runs.feedback');
+
+    Route::get('/admin/tenants/{id}/pack-upgrade/preview', [PackUpgradeAdminController::class, 'preview'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.pack-upgrade.preview');
+    Route::post('/admin/tenants/{id}/pack-upgrade', [PackUpgradeAdminController::class, 'upgrade'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.pack-upgrade');
+    Route::post('/admin/pack-operations/{opId}/rollback', [PackUpgradeAdminController::class, 'rollback'])->middleware('tenant')->whereNumber('opId')->name('api.admin.pack-operations.rollback');
+
+    Route::get('/admin/tenants/{id}/overrides', [PackOverrideAdminController::class, 'index'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.overrides.index');
+    Route::post('/admin/tenants/{id}/overrides', [PackOverrideAdminController::class, 'store'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.overrides.store');
+    Route::get('/admin/tenants/{id}/overrides/{overrideId}', [PackOverrideAdminController::class, 'show'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.show');
+    Route::match(['patch', 'put'], '/admin/tenants/{id}/overrides/{overrideId}', [PackOverrideAdminController::class, 'update'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.update');
+    Route::delete('/admin/tenants/{id}/overrides/{overrideId}', [PackOverrideAdminController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.destroy');
+    Route::post('/admin/tenants/{id}/overrides/{overrideId}/submit', [PackOverrideAdminController::class, 'submit'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.submit');
+    Route::post('/admin/tenants/{id}/overrides/{overrideId}/approve', [PackOverrideAdminController::class, 'approve'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.approve');
+    Route::post('/admin/tenants/{id}/overrides/{overrideId}/activate', [PackOverrideAdminController::class, 'activate'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.activate');
+    Route::post('/admin/tenants/{id}/overrides/{overrideId}/reject', [PackOverrideAdminController::class, 'reject'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.reject');
+    Route::post('/admin/tenants/{id}/overrides/{overrideId}/rollback', [PackOverrideAdminController::class, 'rollback'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.rollback');
 });

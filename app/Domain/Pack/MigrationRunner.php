@@ -62,53 +62,12 @@ final class MigrationRunner
             throw new InvalidArgumentException("fromVersion [{$fromVersion}] must be valid SemVer.");
         }
 
-        $resolved = $this->entities($manifest);
-        $tables = $resolved['tables'];
-        $columns = $resolved['columns'];
-        $tablesByName = $resolved['tablesByName'];
-
-        $stepsWhitelist = $this->stepsWhitelist();
-        $blocks = $this->parseBlocks($manifest);
-        $validationColumns = $columns;
-        $executable = [];
-
-        foreach ($blocks as $block) {
-            $skip = $fromVersion !== null && ! Comparator::greaterThan($block['version'], $fromVersion);
-
-            if ($skip) {
-                foreach ($block['steps'] as $index => $step) {
-                    $this->assertStepBasics($step, $block['version'], $index, $stepsWhitelist);
-
-                    if (($step['type'] ?? null) === 'add_column') {
-                        $this->validator->recordSkippedAddColumn($step, $tables, $validationColumns);
-                    }
-                }
-
-                continue;
-            }
-
-            foreach ($block['steps'] as $index => $step) {
-                $type = $this->assertStepBasics($step, $block['version'], $index, $stepsWhitelist);
-                $this->validator->validate(
-                    $type,
-                    $step,
-                    $block['version'],
-                    $index,
-                    $tables,
-                    $validationColumns,
-                    $tablesByName,
-                    $manifest->packId,
-                );
-            }
-
-            $executable[] = $block;
-        }
+        $prepared = $this->prepareExecutable($manifest, $fromVersion, $connection);
+        $tables = $prepared['tables'];
+        $columns = $prepared['columns'];
+        $executable = $prepared['executable'];
 
         $db = DB::connection($connection);
-
-        foreach ($tables as $table) {
-            SqlNaming::assertTableFits($table, $connection);
-        }
 
         $packId = $manifest->packId;
         /** @var list<LogEntry> $log */
@@ -206,6 +165,151 @@ final class MigrationRunner
     }
 
     /**
+     * Validates executable migration blocks without touching the database and
+     * returns the steps that would run.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function preview(
+        PackManifest $manifest,
+        ?string $fromVersion = null,
+        ?string $connection = null,
+    ): array {
+        if ($fromVersion !== null && preg_match(PackManifestValidator::SEMVER_PATTERN, $fromVersion) !== 1) {
+            throw new InvalidArgumentException("fromVersion [{$fromVersion}] must be valid SemVer.");
+        }
+
+        $prepared = $this->prepareExecutable($manifest, $fromVersion, $connection);
+        $steps = [];
+
+        foreach ($prepared['executable'] as $block) {
+            foreach ($block['steps'] as $index => $step) {
+                $type = is_string($step['type'] ?? null) ? $step['type'] : '';
+                $entry = [
+                    'version' => $block['version'],
+                    'index' => $index,
+                    'type' => $type,
+                    'status' => $type === 'data_map' ? 'manual_review' : 'ready',
+                    'detail' => MigrationStepDescriber::describe($type, $step),
+                ];
+
+                foreach (['entity', 'dict_code', 'item_code', 'name'] as $key) {
+                    if (is_string($step[$key] ?? null)) {
+                        $entry[$key] = $step[$key];
+                    }
+                }
+
+                if (is_array($step['field'] ?? null) && is_string($step['field']['key'] ?? null)) {
+                    $entry['field'] = $step['field']['key'];
+                } elseif (is_string($step['field'] ?? null)) {
+                    $entry['field'] = $step['field'];
+                }
+
+                if (is_array($step['columns'] ?? null)) {
+                    $entry['columns'] = array_values(array_filter($step['columns'], 'is_string'));
+                }
+
+                $steps[] = $entry;
+            }
+        }
+
+        return $steps;
+    }
+
+    /**
+     * @return array{
+     *     tables: array<string, string>,
+     *     columns: array<string, array<string, true>>,
+     *     executable: list<array{version: string, steps: list<array<string, mixed>>}>
+     * }
+     */
+    private function prepareExecutable(PackManifest $manifest, ?string $fromVersion, ?string $connection): array
+    {
+        $resolved = $this->entities($manifest);
+        $tables = $resolved['tables'];
+        $columns = $resolved['columns'];
+        $tablesByName = $resolved['tablesByName'];
+
+        $stepsWhitelist = $this->stepsWhitelist();
+        $blocks = (new MigrationBlockParser)->parse($manifest);
+        $validationColumns = $columns;
+        $manifestColumns = $columns;
+        $migrated = [];
+        $executable = [];
+
+        foreach ($blocks as $block) {
+            $skip = $fromVersion !== null && ! Comparator::greaterThan($block['version'], $fromVersion);
+            $blockVersion = $block['version'];
+            $withinManifest = $this->versionLte($blockVersion, $manifest->version);
+
+            if ($skip) {
+                foreach ($block['steps'] as $index => $step) {
+                    $this->assertStepBasics($step, $blockVersion, $index, $stepsWhitelist);
+
+                    if (($step['type'] ?? null) === 'add_column') {
+                        $entity = $step['entity'] ?? null;
+                        $field = $step['field'] ?? null;
+                        $fieldKey = is_array($field) && is_string($field['key'] ?? null) ? $field['key'] : null;
+
+                        // Target manifests carry the final schema; add_column steps at or below
+                        // the manifest version describe fields already part of that schema.
+                        if ($withinManifest && is_string($entity) && $fieldKey !== null
+                            && isset($manifestColumns[$entity][$fieldKey])) {
+                            $migrated[$entity][$fieldKey] = true;
+
+                            continue;
+                        }
+
+                        $this->validator->recordSkippedAddColumn($step, $tables, $validationColumns);
+                    }
+                }
+
+                continue;
+            }
+
+            foreach ($block['steps'] as $index => $step) {
+                $type = $this->assertStepBasics($step, $blockVersion, $index, $stepsWhitelist);
+
+                if ($type === 'add_column' && $withinManifest) {
+                    $entity = $step['entity'] ?? null;
+                    $field = $step['field'] ?? null;
+                    $fieldKey = is_array($field) && is_string($field['key'] ?? null) ? $field['key'] : null;
+
+                    if (is_string($entity) && $fieldKey !== null
+                        && isset($manifestColumns[$entity][$fieldKey])
+                        && ! isset($migrated[$entity][$fieldKey])) {
+                        unset($validationColumns[$entity][$fieldKey]);
+                        $migrated[$entity][$fieldKey] = true;
+                    }
+                }
+
+                $this->validator->validate(
+                    $type,
+                    $step,
+                    $blockVersion,
+                    $index,
+                    $tables,
+                    $validationColumns,
+                    $tablesByName,
+                    $manifest->packId,
+                );
+            }
+
+            $executable[] = $block;
+        }
+
+        foreach ($tables as $table) {
+            SqlNaming::assertTableFits($table, $connection);
+        }
+
+        return [
+            'tables' => $tables,
+            'columns' => $columns,
+            'executable' => $executable,
+        ];
+    }
+
+    /**
      * @return array{
      *     tables: array<string, string>,
      *     columns: array<string, array<string, true>>,
@@ -296,82 +400,6 @@ final class MigrationRunner
     }
 
     /**
-     * @return list<array{version: string, steps: list<array<string, mixed>>}>
-     */
-    private function parseBlocks(PackManifest $manifest): array
-    {
-        $blocks = [];
-        $versions = [];
-
-        foreach ($manifest->migrations as $filename => $doc) {
-            if ($doc === null) {
-                throw new InvalidArgumentException("Migration file [{$filename}] is empty.");
-            }
-
-            if ($this->isMap($doc) && array_key_exists('migrations', $doc)) {
-                $list = $doc['migrations'];
-
-                if (! is_array($list) || ! array_is_list($list)) {
-                    throw new InvalidArgumentException("migrations/{$filename}: migrations must be a list.");
-                }
-            } elseif (is_array($doc) && array_is_list($doc)) {
-                $list = $doc;
-            } else {
-                throw new InvalidArgumentException(
-                    "migrations/{$filename}: must contain a list of versioned migration blocks."
-                );
-            }
-
-            foreach ($list as $b => $block) {
-                $path = "migrations/{$filename}[{$b}]";
-
-                if (! $this->isMap($block)) {
-                    throw new InvalidArgumentException("{$path}: Migration block must be a mapping.");
-                }
-
-                $version = $block['version'] ?? null;
-
-                if (! is_string($version) || preg_match(PackManifestValidator::SEMVER_PATTERN, $version) !== 1) {
-                    throw new InvalidArgumentException("{$path}.version: Migration version must be valid SemVer.");
-                }
-
-                if (isset($versions[$version])) {
-                    throw new InvalidArgumentException("Duplicate migration version [{$version}].");
-                }
-
-                $versions[$version] = true;
-                $steps = $block['steps'] ?? null;
-
-                if (! is_array($steps) || ! array_is_list($steps) || $steps === []) {
-                    throw new InvalidArgumentException("{$path}.steps: Migration block must declare a non-empty steps list.");
-                }
-
-                $normalized = [];
-
-                foreach ($steps as $s => $step) {
-                    if (! $this->isMap($step)) {
-                        throw new InvalidArgumentException("{$path}.steps[{$s}]: Migration step must be a mapping.");
-                    }
-
-                    $normalized[] = $step;
-                }
-
-                $blocks[] = ['version' => $version, 'steps' => $normalized];
-            }
-        }
-
-        usort($blocks, static function (array $a, array $b): int {
-            if (Comparator::equalTo($a['version'], $b['version'])) {
-                return 0;
-            }
-
-            return Comparator::greaterThan($a['version'], $b['version']) ? 1 : -1;
-        });
-
-        return $blocks;
-    }
-
-    /**
      * @param  array<string, mixed>  $step
      * @param  list<string>  $whitelist
      */
@@ -409,13 +437,18 @@ final class MigrationRunner
         return array_values(array_filter($configured, 'is_string'));
     }
 
+    private function versionLte(string $left, string $right): bool
+    {
+        if (preg_match(PackManifestValidator::SEMVER_PATTERN, $left) !== 1
+            || preg_match(PackManifestValidator::SEMVER_PATTERN, $right) !== 1) {
+            return false;
+        }
+
+        return Comparator::lessThanOrEqualTo($left, $right);
+    }
+
     private function elapsedMs(int $started): int
     {
         return (int) intdiv(hrtime(true) - $started, 1_000_000);
-    }
-
-    private function isMap(mixed $value): bool
-    {
-        return is_array($value) && ! array_is_list($value);
     }
 }

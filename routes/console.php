@@ -15,3 +15,4 @@ Schedule::command('notifications:dispatch')->everyMinute()->withoutOverlapping()
 Schedule::command('notifications:recover-leases')->everyMinute()->withoutOverlapping();
 Schedule::command('notifications:digest')->dailyAt('08:30')->withoutOverlapping();
 Schedule::command('notifications:scan-escalations')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('pack:reconcile')->daily()->withoutOverlapping();

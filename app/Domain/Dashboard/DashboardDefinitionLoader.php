@@ -2,13 +2,13 @@
 
 namespace App\Domain\Dashboard;
 
+use App\Domain\Pack\TenantOverrideMergeService;
 use App\Models\PackInstalledDefinition;
-use App\Models\TenantPackOverride;
 
 /**
  * Loads dashboard definitions from core.pack_installed_definition
- * (def_type=dashboard) for a tenant and merges the latest effective B20
- * tenant override (override_type=dashboard, target_ref=code).
+ * (def_type=dashboard) for a tenant and merges effective B20 tenant
+ * overrides (override_type=dashboard, target_ref=code).
  *
  * Validation is intentionally structural: code/name/roles/layout/widgets
  * (key, type, title, query, drilldown). The widget query DSL itself is
@@ -22,6 +22,10 @@ final class DashboardDefinitionLoader
     private const ROLE_CODE_PATTERN = '/^[A-Za-z0-9_]{1,32}$/';
 
     private const WIDGET_KEY_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/';
+
+    public function __construct(
+        private readonly TenantOverrideMergeService $overrides,
+    ) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -83,38 +87,15 @@ final class DashboardDefinitionLoader
             throw DashboardException::invalid("Dashboard [{$code}] body_json must be an object.");
         }
 
-        $override = $this->effectiveOverride((int) $row->tenant_id, (string) $row->pack_id, $code);
-
-        if ($override !== null) {
-            // B20 override extension point: top-level keys of override_json
-            // replace the base definition keys (widgets/roles lists replace whole).
-            $payload = $override->getAttribute('override_json');
-
-            if (! is_array($payload) || array_is_list($payload)) {
-                throw DashboardException::invalid("Dashboard override for [{$code}] must be an object.");
-            }
-
-            $body = array_replace($body, $payload);
-        }
+        $body = $this->overrides->effectiveDefinition(
+            (int) $row->tenant_id,
+            'dashboard',
+            $code,
+            $body,
+            (string) $row->pack_id,
+        );
 
         return $this->validate($code, $body, (string) $row->pack_id, (string) $row->pack_version);
-    }
-
-    private function effectiveOverride(int $tenantId, string $packId, string $code): ?TenantPackOverride
-    {
-        $override = TenantPackOverride::query()
-            ->where('tenant_id', $tenantId)
-            ->where('pack_id', $packId)
-            ->where('override_type', 'dashboard')
-            ->where('target_ref', $code)
-            ->where('status', 'effective')
-            ->where(function ($query): void {
-                $query->whereNull('effective_at')->orWhere('effective_at', '<=', now());
-            })
-            ->orderByDesc('id')
-            ->first();
-
-        return $override instanceof TenantPackOverride ? $override : null;
     }
 
     /**
