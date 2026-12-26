@@ -99,7 +99,7 @@
 </section>
 <div class="container"><article class="doc">
   <h2 id="what">1. What is this</h2>
-  <p>The project started as an end-to-end collaboration plan for mold manufacturing. As scope expanded to textile, 3C, chargers, lighting, furniture and design, the mold-specific logic was split into two layers: a common core for platform capabilities shared by every industry, and declarative industry packs describing each industry&#x27;s differences.</p>
+  <p>AI Industry is a general-purpose platform for end-to-end collaboration across industries, organized in two layers: a common core for platform capabilities shared by every industry, and declarative industry packs describing each industry&#x27;s business differences.</p>
   <p>A tenant picks an industry once when created in admin. The system generates an install preview, then after confirmation creates tables in an isolated tenant_&lt;id&gt; schema and assembles roles, forms, automations, Agents, dashboards, dictionaries and coding rules; activation follows a self-check. Later cross-industry switches or pack upgrades use a controlled flow and never overwrite in place.</p>
   <blockquote><p>How it relates to the multi-platform edition: the multi-platform edition uses DingTalk / WeCom / Feishu AI tables as the data plane and a service layer for control plane and adapters. The self-hosted edition stores business tables in PostgreSQL schemas and uses a Filament admin plus Vue 3 H5/PWA as entry points, owning permissions, approvals, notifications, audit and the Agent runtime end to end.</p></blockquote>
 
@@ -109,7 +109,7 @@
 
   <h2 id="metamodel">3. The nine-class metamodel</h2>
   <table><thead><tr><th>Metamodel element</th><th>Core definition</th><th>Pack declaration</th></tr></thead><tbody>
-<tr><td><strong>Main object</strong></td><td>Unique business key, display name, coding rule, lifecycle states</td><td>Mold=mold_no, textile=fabric_no/order_no, 3C=work_order_no, charger=batch_no, lighting/furniture=order_no, design=project_no</td></tr>
+<tr><td><strong>Main object</strong></td><td>Unique business key, display name, coding rule, lifecycle states</td><td>Textile=fabric_no/order_no, 3C=work_order_no, charger=batch_no, lighting/furniture=order_no, design=project_no, mold=mold_no</td></tr>
 <tr><td><strong>Tables &amp; fields</strong></td><td>Unified field types, relation/attachment/audit conventions, dynamic DDL generator</td><td>Pack business tables (D series) and support tables; shared support maps to B1-B20</td></tr>
 <tr><td><strong>State machines</strong></td><td>Transition validator, event-driven and scan frameworks, idempotency</td><td>Main states, exception states, guards, stage flows</td></tr>
 <tr><td><strong>Roles &amp; permissions</strong></td><td>RBAC + data scope + dynamic grants + Policy</td><td>Role list R series, entry points, writable actions, scope, archetype mapping</td></tr>
