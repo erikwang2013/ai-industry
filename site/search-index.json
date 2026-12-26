@@ -4,35 +4,35 @@
     "page": "首页",
     "title": "AI Industry — 多行业协同管理平台",
     "url": "index.html",
-    "text": "自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包；后台选定行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板。首批 7 个行业包：纺织、3C、充电器、照明灯具、家具、设计、模具。当前版本 v1.3.0：P1 基础平台收口、P2 核心引擎落地，新增多厂商 LLM 网关与管理端配置（21 个 Provider / 三协议，API Key 加密存储与脱敏审计，后端服务层）。"
+    "text": "自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包；后台选定行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板。首批 7 个行业包（TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 始终最后）：纺织、3C、充电器、照明灯具、家具、设计、模具。当前版本 v1.4.0：自动化、五通道通知、管理端配置/主数据 API、CSV 导入/数据请求/归档、工具网关 9 工具与看板 API、初始化 API（INIT1-6/8/9）、备份/PITR、日志分区与 erik_ 表前缀（后端服务层与运维脚本，723 项测试 / 15426 断言）。"
   },
   {
     "lang": "zh",
     "page": "首页",
     "title": "首批行业包：七个行业，同一套元模型",
     "url": "index.html#packs",
-    "text": "TEXT 纺织 布号/订单号；CONS 3C 工单号；CHGR 充电器 批次号；LIGHT 照明灯具 订单号；FURN 家具 订单号；DSGN 设计 项目号；MOLD 模具 模号 mold_no。合计 209 张业务/支撑表、114 个角色、211 个表单、177 条自动化、61 个 Agent、70 个看板、184 条防呆规则。"
+    "text": "TEXT 纺织 布号/订单号；CONS 3C 工单号；CHGR 充电器 批次号；LIGHT 照明灯具 订单号；FURN 家具 订单号；DSGN 设计 项目号；MOLD 模具 模号 mold_no。合计 209 张业务/支撑表、114 个角色、211 个表单、177 条自动化、61 个 Agent、70 个看板、184 条防呆规则；pack:list 顺序固定为 TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 最后。"
   },
   {
     "lang": "zh",
     "page": "首页",
     "title": "核心功能：从建表、流程到 Agent",
     "url": "index.html#features",
-    "text": "行业包引擎 IP1-IP12、后台选行业初始化 INIT1-INIT9、受控切换 SW1-SW10、通用底座 B1-B20、自动化与一致性、AI Agent 与问答 S1-S10（含多厂商 LLM 网关 21 个 Provider / 三协议与管理端配置，API Key 加密存储与脱敏审计）、动态看板、数据治理与安全、移动端 H5/PWA。"
+    "text": "行业包引擎 IP1-IP12、后台选行业初始化 INIT1-INIT9（INIT1-6/8/9 API 已交付）、受控切换 SW1-SW10（升级/切换待 P4）、通用底座 B1-B20、自动化引擎（automation:scan 与白名单动作）、五通道通知引擎与消息中心、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存/归档、AI Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API、多厂商 LLM 网关 21 个 Provider / 三协议、数据治理与安全、备份/PITR 与日志分区、移动端 H5/PWA。"
   },
   {
     "lang": "zh",
     "page": "首页",
     "title": "架构设计：项目架构、行业包引擎、租户隔离、事务一致性",
     "url": "index.html#architecture",
-    "text": "PC 管理端 Filament 与移动 H5/PWA 经 HTTPS/Nginx 进入 Laravel + Filament 通用底座服务层；PostgreSQL 16 core + tenant_<id> + archive schema；附件本地卷与 oss/MinIO；Queue Worker + Laravel Schedule；LLM Provider 与通知通道适配器。"
+    "text": "PC 管理端 Filament 与移动 H5/PWA 经 HTTPS/Nginx 进入 Laravel 13 + Filament 通用底座服务层；PostgreSQL 16 core + tenant_<id> + archive schema，物理表统一 erik_ 前缀、core.erik_operation_log 按月分区；附件本地卷与 oss/MinIO；Queue Worker + Laravel Schedule（automation:scan、notifications:*、retention:scan、分区与存储巡检）；docker/backup 备份/PITR 服务；LLM Provider、通知通道与 Agent 工具网关。"
   },
   {
     "lang": "zh",
     "page": "首页",
     "title": "功能迭代：P0-P6 阶段路线",
     "url": "index.html#timeline",
-    "text": "67 项任务、10 个 Sprint、20 周；P0 口径元模型原型与安全基线；P1 基础平台与行业包引擎；P2 流程框架与模具参考包；P3 工具网关与 Agent（v1.3.0 已落地多厂商 LLM 网关与管理端配置）；P4 选行业与受控切换；P5 其余 6 个行业包；P6 联调试运行与安全验收。"
+    "text": "67 项任务、10 个 Sprint、20 周；P0 口径元模型原型与安全基线；P1 基础平台与行业包引擎；P2 流程框架与自动化/通知引擎（v1.4.0 已交付后端）；P3 工具网关与 Agent（v1.3.0 LLM 网关、v1.4.0 工具网关 9 工具/安全查询/看板 API 已交付，Agent runtime 与问答 UI 待推进）；P4 选行业与受控切换（v1.4.0 已交付 INIT1-6/8/9 API 与 pack:list/pack:health，剩余界面、INIT7 向导与 pack:upgrade/switch/rollback、覆盖层写入）；P5 其余 6 个行业包（元模型就绪，端到端验收进行中）；P6 联调试运行与安全验收（v1.4.0 已交付备份/PITR 演练 5/209、日志分区与 erik_ 前缀升级）。"
   },
   {
     "lang": "zh",
@@ -46,91 +46,91 @@
     "page": "首页",
     "title": "快速开始与打赏支持",
     "url": "index.html#support",
-    "text": "克隆仓库、运行后端服务、阅读规划与详细设计；微信支付与支付宝打赏二维码，点一下可弹框放大。"
+    "text": "克隆仓库、按 v1.4.0 安装文档运行后端服务（含 erik_ 表前缀旧库升级、备份/PITR 与分区运维）、阅读规划与详细设计及 docs/ops 手册；微信支付与支付宝打赏二维码，点一下可弹框放大。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "项目介绍：一套底座，服务多个行业",
     "url": "intro.html",
-    "text": "AI Industry 是方案 B（自建版）的仓库：包含可运行的后端服务实现、规划与设计文档及中英双语静态站点，对应多平台版 ai-industry-saas。自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；不做微服务拆分、消息中间件、原生 App、一期小程序与 SSO。"
+    "text": "AI Industry 是方案 B（自建版）的仓库：包含可运行的后端服务实现、运维脚本、规划与设计文档及中英双语静态站点，对应多平台版 ai-industry-saas。自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；v1.4.0 已交付自动化、通知、数据治理、工具网关/看板、初始化 API、备份/PITR 与 erik_ 表前缀；不做微服务拆分、消息中间件、原生 App、一期小程序与 SSO。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "通用元模型（9 类）",
     "url": "intro.html#metamodel",
-    "text": "主对象、数据表与字段、状态机与流程、角色与权限、表单与动作、自动化、AI Agent、看板与问答、字典/编码/防呆。主对象主线键示例：纺织=布号/订单号、3C=工单号、充电器=批次号、照明灯具/家具=订单号、设计=项目号、模具=模号。"
+    "text": "主对象、数据表与字段、状态机与流程、角色与权限、表单与动作、自动化、AI Agent、看板与问答、字典/编码/防呆。主对象主线键示例（行业包固定顺序 TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，模具最后）：纺织=布号/订单号、3C=工单号、充电器=批次号、照明灯具/家具=订单号、设计=项目号、模具=模号。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "架构概览与技术选型",
     "url": "intro.html#architecture",
-    "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum；Vue 3 + TypeScript + Vite PWA；PostgreSQL 16；oss/MinIO；Laravel Schedule + database queue + Supervisor；不引入 Redis；Docker Compose + Nginx + Let's Encrypt。"
+    "text": "PHP 8.5 + Laravel 13 + Filament + Filament Shield + Sanctum；Vue 3 + TypeScript + Vite PWA；PostgreSQL 16（erik_ 表前缀、操作日志月分区）；oss/MinIO；Laravel Schedule + database queue + Supervisor；不引入 Redis；docker/backup 备份与 PITR；Docker Compose + Nginx + Let's Encrypt。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "多租户与行业隔离",
     "url": "intro.html#isolation",
-    "text": "core schema 保存 B1-B20 通用表与行业包元数据；tenant_<id> schema 保存当前行业包业务表；archive_<tenant_id>_<timestamp> 归档只读；TenantRepository 白名单访问；动态 DDL 由行业包引擎受控账户执行。"
+    "text": "core schema 保存 B1-B20 通用表与行业包元数据；tenant_<id> schema 保存当前行业包业务表；archive_<tenant_id>_<timestamp> 归档只读；物理表统一 erik_ 前缀（core.erik_* / tenant_<id>.erik_* / Laravel 系统表 erik_*，manifest 保持逻辑表名）；旧库执行 php artisan migrate --force 自动重命名；TenantRepository 白名单访问；动态 DDL 由行业包引擎受控账户执行。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "角色、权限与审批",
     "url": "intro.html#roles",
-    "text": "角色原型：管理层 executive、业务管理员 domain_admin、操作员 operator、只读观察者 observer、系统管理员 system_admin。Filament Shield + Laravel Policy + 行级范围 + 动态授权；审批路由 B14、审批记录 B11，禁止自批，必达通知。"
+    "text": "角色原型：管理层 executive、业务管理员 domain_admin、操作员 operator、只读观察者 observer、系统管理员 system_admin。Filament Shield + Laravel Policy + 行级范围 + 动态授权；管理端配置/主数据/导入/数据请求/初始化权限分别以 admin:config:*、admin:partner:*、admin:calendar:*、admin:import:*、admin:data:*、admin:pack:* 等收口；审批路由 B14、审批记录 B11，禁止自批，必达通知。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "AI Agent、工具网关与看板",
     "url": "intro.html#agent",
-    "text": "Agent 不持有数据库凭据、不执行 SQL，只能调用白名单 service 工具 S1-S10；JSON Schema 校验失败最多重试 2 次；只写 AI 专属字段与 B13；人工确认事项只出建议；管理层问答附记录依据；看板 DB 系列由 Filament Widgets + ECharts 渲染。"
+    "text": "Agent 不持有数据库凭据、不执行 SQL，只能调用白名单 service 工具；v1.4.0 交付工具网关与 9 个受控工具（read_entity、query_aggregate、search_records、get_record_detail、update_ai_summary、update_ai_impact_summary、create_outbox_notification、list_dictionaries、get_work_calendar），带白名单/脱敏/DataScope/B12 审计；安全查询 DSL 支持字段与操作符白名单、limit ≤ 1000 与参数化；看板 API 读取行业包 dashboard 定义并合并 B20 覆盖（SafeCache 60 秒、Widgets 与下钻）；Agent runtime、问答 UI 与 Filament 渲染待后续阶段。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "文档与规划位置",
     "url": "intro.html#docs",
-    "text": "README.md、docs/industry-packs/01~07、docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md（均在 main 分支）；静态站点源码在 site/。"
+    "text": "README.md、docs/industry-packs/01~07、docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md、docs/ops/backup-restore.md 与 docs/ops/partitioning.md（均在 main 分支）；静态站点源码在 site/。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "当前阶段",
     "url": "intro.html#stage",
-    "text": "当前版本 v1.3.0（2026-12-26）：P1 基础平台收口，P2 核心引擎落地（后端服务层），并新增多厂商 LLM 网关与管理端配置。已完成认证与 RBAC、行业包 DDL/安装引擎、B14/B19 配置、动态表单、状态机、RecordService、审批、工作日历、附件服务、多厂商 LLM 网关与管理端配置（21 个 Provider / 三协议，API/CLI，API Key 加密存储与脱敏审计）、安全中间件、敏感字段加密与 /apidoc 接口文档；自动化/通知引擎、HTTP API 控制器层、Filament/Vue3 界面与其余行业包按开发任务规划推进。"
+    "text": "当前版本 v1.4.0（2026-12-26，723 项测试 / 15426 断言）：后端服务层与运维脚本落地。已完成认证与 RBAC、行业包 DDL/安装引擎与 pack:list/pack:health、管理端配置与主数据 API（B14/B15/B17/B19）、动态表单、状态机、RecordService、审批、工作日历、附件、多厂商 LLM 网关与管理端配置、自动化引擎、五通道通知引擎与消息中心、CSV 导入/数据请求/留存/归档导出、工具网关与看板 API、后台选行业初始化 API（INIT1-6/8/9）、备份/PITR 与恢复演练（5 项 / 209 断言）、日志分区/存储巡检与 erik_ 表前缀升级、安全中间件、敏感字段加密与 /apidoc；Filament/Vue3 界面、Agent runtime 与问答 UI、INIT7 向导界面、pack:upgrade/switch/rollback 与覆盖层写入、其余 6 包端到端验收仍待推进。"
   },
   {
     "lang": "zh",
     "page": "功能迭代",
     "title": "功能地图 M0-M14",
     "url": "features.html#map",
-    "text": "M0 行业包引擎、M1 基础平台、M2 数据与业务 API、M3 PC 管理端、M4 移动端 H5/PWA、M5 自动化与工作流、M6 AI Agent、M7 通知中心、M8 仪表盘、M9 运维与安全、M10 验收与试运行、M11 主数据与初始化、M12 技术保障、M13 合规与数据治理、M14 行业包管理。"
+    "text": "M0 行业包引擎、M1 基础平台、M2 数据与业务 API、M3 PC 管理端、M4 移动端 H5/PWA、M5 自动化与工作流（v1.4.0 后端已交付）、M6 AI Agent（v1.4.0 工具网关已交付，runtime/UI 待推进）、M7 通知中心（v1.4.0 五通道已交付）、M8 仪表盘（v1.4.0 看板 API 已交付，前端渲染待推进）、M9 运维与安全（v1.4.0 备份/PITR 与分区已交付）、M10 验收与试运行、M11 主数据与初始化（v1.4.0 配置 API 与 INIT1-6/8/9 已交付）、M12 技术保障、M13 合规与数据治理（v1.4.0 导入/数据请求/留存/归档已交付）、M14 行业包管理。"
   },
   {
     "lang": "zh",
     "page": "功能迭代",
     "title": "底座机制：IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T/SEC/GP",
     "url": "features.html#mechanisms",
-    "text": "行业包注册版本签名兼容预览事务安装幂等补偿覆盖层升级健康检查受控切换归档审计供应链；后台选行业初始化 9 步；受控切换 10 步；Agent 工具网关 S1-S10；技术保障 T1-T19；安全合规 SEC1-SEC20；通用防呆 GP1-GP15。"
+    "text": "行业包注册版本签名兼容预览事务安装幂等补偿覆盖层升级健康检查受控切换归档审计供应链；后台选行业初始化 9 步（INIT1-6/8/9 API 已交付，INIT7 复用 CSV 导入 API）；受控切换 10 步（升级/切换/回滚待 P4）；Agent 工具网关 S1-S10（v1.4.0 工具网关 9 工具已交付）；五通道通知、自动化扫描、CSV 导入与归档导出；技术保障 T1-T19；安全合规 SEC1-SEC20；通用防呆 GP1-GP15。"
   },
   {
     "lang": "zh",
     "page": "功能迭代",
     "title": "七个行业包配置规模",
     "url": "features.html#packs",
-    "text": "纺织 TEXT D1-D31 R1-R16 F1-F32 A1-A24；3C CONS D1-D35 R1-R17 F1-F30 A1-A26；充电器 CHGR D1-D32 R1-R18 F1-F32 A1-A27；照明灯具 LIGHT D1-D29 R1-R17 F1-F30 A1-A26；家具 FURN D1-D31 R1-R18 F1-F32 A1-A27；设计 DSGN D1-D26 R1-R14 F1-F29 A1-A25；模具 MOLD D1-D25 R1-R14 F1-F26 A1-A22 G1-G8 DB1-DB9 PY1-PY24。"
+    "text": "纺织 TEXT D1-D31 R1-R16 F1-F32 A1-A24；3C CONS D1-D35 R1-R17 F1-F30 A1-A26；充电器 CHGR D1-D32 R1-R18 F1-F32 A1-A27；照明灯具 LIGHT D1-D29 R1-R17 F1-F30 A1-A26；家具 FURN D1-D31 R1-R18 F1-F32 A1-A27；设计 DSGN D1-D26 R1-R14 F1-F29 A1-A25；模具 MOLD D1-D25 R1-R14 F1-F26 A1-A22 G1-G8 DB1-DB9 PY1-PY24；pack:list 顺序固定为 TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 最后。"
   },
   {
     "lang": "zh",
     "page": "功能迭代",
     "title": "开发路线与工作量",
     "url": "features.html#roadmap",
-    "text": "P0 第1-3周 16.5 人天；P1 第2-6周 40；P2 第4-9周 58.5；P3 第7-11周 25；P4 第8-12周 28.5；P5 第10-15周 80；P6 第14-20周 24。合计 272 人天，含 15% 缓冲 255-290 人天；6 人团队 20 周，4-5 人 24-26 周。二期扩展 X1-X25。"
+    "text": "P0 第1-3周 16.5 人天；P1 第2-6周 40；P2 第4-9周 58.5；P3 第7-11周 25；P4 第8-12周 28.5；P5 第10-15周 80；P6 第14-20周 24。合计 272 人天，含 15% 缓冲 255-290 人天；6 人团队 20 周，4-5 人 24-26 周；v1.4.0 当前：P2 自动化/通知、P3 工具网关/看板 API、P4 INIT1-6/8/9 与 pack:list/health、P6 备份/PITR/分区/erik_ 前缀已交付，界面、受控升级/切换与其余 6 包端到端验收继续推进。二期扩展 X1-X25。"
   },
   {
     "lang": "zh",
@@ -172,21 +172,21 @@
     "page": "安装文档",
     "title": "安装文档：前置要求与获取仓库",
     "url": "install.html",
-    "text": "Git、PHP 8.5（启用 pdo_pgsql）与 Composer、PostgreSQL 16、Docker Compose、oss / MinIO。git clone https://github.com/erikwang2013/ai-industry.git。仓库包含 Laravel 13 应用、行业包定义、docs 与静态站点；支持本地运行与 Docker Compose 部署。"
+    "text": "Git、PHP 8.5（启用 pdo_pgsql）与 Composer、PostgreSQL 16、Docker Compose、oss / MinIO。git clone https://github.com/erikwang2013/ai-industry.git。仓库包含 Laravel 13 应用、行业包定义、docs、docs/ops 运维手册与静态站点；v1.4.0 支持本地运行、DB_PREFIX=erik_ 旧库升级、备份/PITR 与 Docker Compose 部署。"
   },
   {
     "lang": "zh",
     "page": "安装文档",
     "title": "阅读规划与设计文档",
     "url": "install.html#docs",
-    "text": "README.md、docs/industry-packs/01~07、docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md（均在 main 分支）；静态站点源码在 site/。"
+    "text": "README.md、docs/industry-packs/01~07、docs/通用底座-项目规划与功能拆分.md、docs/design/00~04、docs/开发任务规划.md、docs/ops/backup-restore.md、docs/ops/partitioning.md（均在 main 分支）；静态站点源码在 site/。"
   },
   {
     "lang": "zh",
     "page": "安装文档",
     "title": "Docker Compose 部署",
     "url": "install.html#production",
-    "text": "本地运行与 Docker Compose：nginx + php-fpm（Laravel）+ queue worker + scheduler + PostgreSQL 16 + oss / MinIO；PHP 8.5；database queue + Supervisor；HTTPS 必须开启；ENCRYPTION_KEY 与 APIDOC 生产鉴权；每日 pg_dump 与恢复演练。"
+    "text": "本地运行与 Docker Compose：nginx + php-fpm（Laravel）+ queue worker + scheduler + backup + PostgreSQL 16（WAL 归档卷）+ oss / MinIO；PHP 8.5；database queue + Supervisor；定时任务含 automation:scan（每 10 分钟）、notifications:dispatch（每分钟）、digest（每日 08:30）、retention:scan、分区预建与存储巡检；HTTPS 必须开启；ENCRYPTION_KEY、BACKUP_PASSPHRASE 与 APIDOC 生产鉴权；restore-drill 恢复演练。"
   },
   {
     "lang": "zh",
@@ -200,7 +200,7 @@
     "page": "安装文档",
     "title": "常见问题",
     "url": "install.html#faq",
-    "text": "本地与 Docker Compose 安装命令；现在能用到什么；文档从哪里读起；ENCRYPTION_KEY 生成；LLM 的 API Key 存在哪里；生产环境依赖哪些组件；在哪里反馈或参与。"
+    "text": "本地与 Docker Compose 安装命令；现在能用到什么；文档从哪里读起；ENCRYPTION_KEY 生成；LLM 的 API Key 存在哪里；备份/PITR 与 restore-drill 怎么用；日志分区与 maintenance:* 命令；DB_PREFIX=erik_ 旧库如何升级；生产环境依赖哪些组件；在哪里反馈或参与。"
   },
   {
     "lang": "zh",
@@ -214,63 +214,63 @@
     "page": "使用说明",
     "title": "后台选行业初始化 INIT1-INIT9",
     "url": "usage.html#onboarding",
-    "text": "INIT1 创建租户、INIT2 选择行业包、INIT3 生成安装预览、INIT4 参数配置、INIT5 确认审批、INIT6 事务安装、INIT7 初始导入、INIT8 自检验收、INIT9 激活。"
+    "text": "INIT1 创建租户、INIT2 选择行业包、INIT3 生成安装预览、INIT4 参数配置、INIT5 确认审批、INIT6 事务安装、INIT7 初始导入（复用 CSV 导入 API）、INIT8 自检验收、INIT9 激活；v1.4.0 已交付 INIT1-6/8/9 后端 API、bootstrap 报告、pack:list（MOLD 最后）与 pack:health，Filament 向导界面待前端阶段。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
     "title": "初始化后的日常使用",
     "url": "usage.html#daily",
-    "text": "PC 管理端视图与配置；H5 动态表单任务卡扫码拍照补录；写请求幂等键与乐观锁；审批路由 B14/B11；通知 24h 提醒 48h 升级、每日 08:30 汇总、静默时段 20:00-08:00；Agent 与问答；看板。"
+    "text": "PC 管理端视图与配置；H5 动态表单任务卡扫码拍照补录；写请求幂等键与乐观锁；审批路由 B14/B11；v1.4.0 五通道通知（inapp/wecom/wechat/smtp/sms）、24h 提醒 48h 升级、每日 08:30 汇总、静默时段 20:00-08:00；Agent 工具网关（9 工具）与安全查询、看板 API；自动化扫描每 10 分钟。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
     "title": "租户覆盖、升级与受控切换",
     "url": "usage.html#switch",
-    "text": "B20 非破坏性覆盖层审批；IP7 同包升级预览审批快照迁移校验激活回滚；SW1-SW10 申请影响报告审批冻结快照导出归档只读安装映射校验激活审计清理。"
+    "text": "B20 非破坏性覆盖层审批；IP7 同包升级预览审批快照迁移校验激活回滚；SW1-SW10 申请影响报告审批冻结快照导出归档只读安装映射校验激活审计清理；v1.4.0 已交付 pack:list/pack:health 与 INIT 初始化 API，pack:upgrade/switch/rollback 与覆盖层写入待 P4。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
     "title": "防呆与审计",
     "url": "usage.html#guard",
-    "text": "GP1-GP15 与各包 PY 系列拦截非法输入、非法迁移、跳过前置、自批、重复提交、误删误停用、非法安装切换；B12 仅追加；每日对账只告警，修复经人工确认或幂等重跑。"
+    "text": "GP1-GP15 与各包 PY 系列拦截非法输入、非法迁移、跳过前置、自批、重复提交、误删误停用、非法安装切换；B12 仅追加；自动化与工具网关写操作留审计并带递归保护/幂等；每日对账只告警，修复经人工确认或幂等重跑；旧库升级 migrate --force 与分区归档永不 DROP。"
   },
   {
     "lang": "en",
     "page": "Home",
     "title": "AI Industry — Multi-industry collaboration platform",
     "url": "en/index.html",
-    "text": "Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design, mold. Current release v1.3.0: P1 foundation closed out, P2 core engines landed, multi-provider LLM gateway and admin configuration added (backend service layer)."
+    "text": "Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs (fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD always last): textile, 3C, charger, lighting, furniture, design, mold. Current release v1.4.0: automation, five-channel notifications, admin config/master-data APIs, CSV import/data requests/archive, tool gateway (9 tools) and dashboard API, onboarding APIs (INIT1-6/8/9), backup/PITR, log partitioning and erik_ table prefix (backend service layer and ops scripts; 723 tests / 15426 assertions)."
   },
   {
     "lang": "en",
     "page": "Home",
     "title": "Launch industry packs: seven industries, one metamodel",
     "url": "en/index.html#packs",
-    "text": "TEXT fabric_no/order_no; CONS work_order_no; CHGR batch_no; LIGHT order_no; FURN order_no; DSGN project_no; MOLD mold_no. Total: 209 tables, 114 roles, 211 forms, 177 automations, 61 Agents, 70 dashboards, 184 poka-yoke rules."
+    "text": "TEXT fabric_no/order_no; CONS work_order_no; CHGR batch_no; LIGHT order_no; FURN order_no; DSGN project_no; MOLD mold_no. Total: 209 tables, 114 roles, 211 forms, 177 automations, 61 Agents, 70 dashboards, 184 poka-yoke rules; pack:list uses the fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD with MOLD last."
   },
   {
     "lang": "en",
     "page": "Home",
     "title": "Core capabilities: tables, workflows and Agents",
     "url": "en/index.html#features",
-    "text": "Pack engine IP1-IP12, choose-industry onboarding INIT1-INIT9, controlled switch SW1-SW10, common core B1-B20, automation and consistency, AI Agents and Q&A S1-S10 (including the multi-provider LLM gateway with 21 providers / 3 protocols and admin configuration, encrypted API key storage and redacted audit), dynamic dashboards, data governance and security, mobile H5/PWA."
+    "text": "Pack engine IP1-IP12, choose-industry onboarding INIT1-INIT9 (INIT1-6/8/9 APIs delivered), controlled switch SW1-SW10 (upgrade/switch pending P4), common core B1-B20, automation engine (automation:scan and allowlisted actions), five-channel notification engine and message center, admin config and master-data APIs (B14/B15/B17/B19), CSV import/data requests/retention/archive export, AI Agent tool gateway (9 controlled tools) with safe query DSL/dashboard API, multi-provider LLM gateway with 21 providers / 3 protocols, data governance and security, backup/PITR and log partitioning, mobile H5/PWA."
   },
   {
     "lang": "en",
     "page": "Home",
     "title": "Architecture: system, pack engine, tenant isolation, consistency",
     "url": "en/index.html#architecture",
-    "text": "PC Filament admin and mobile H5/PWA enter Laravel + Filament common core services via HTTPS/Nginx; PostgreSQL 16 core + tenant_<id> + archive schemas; local attachment volume and oss/MinIO; Queue Worker + Laravel Schedule; LLM provider and notification adapters."
+    "text": "PC Filament admin and mobile H5/PWA enter Laravel 13 + Filament common core services via HTTPS/Nginx; PostgreSQL 16 core + tenant_<id> + archive schemas with erik_ physical table prefix and monthly-partitioned core.erik_operation_log; local attachment volume and oss/MinIO; Queue Worker + Laravel Schedule (automation:scan, notifications:*, retention:scan, partition/storage patrol); docker/backup backup/PITR service; LLM provider, notification channels and Agent tool gateway."
   },
   {
     "lang": "en",
     "page": "Home",
     "title": "Roadmap: P0-P6 phases",
     "url": "en/index.html#timeline",
-    "text": "67 tasks, 10 sprints, 20 weeks; P0 scope/metamodel/prototype/security; P1 platform and pack engine; P2 workflow framework and mold reference pack; P3 tool gateway and Agent runtime (multi-provider LLM gateway and admin config delivered in v1.3.0); P4 onboarding and controlled switch; P5 remaining six packs; P6 integration trial and security acceptance."
+    "text": "67 tasks, 10 sprints, 20 weeks; P0 scope/metamodel/prototype/security; P1 platform and pack engine; P2 workflow framework and automation/notification engines (backend delivered in v1.4.0); P3 tool gateway and Agent (LLM gateway in v1.3.0; tool gateway 9 tools/safe query/dashboard API in v1.4.0; runtime and Q&A UI pending); P4 onboarding and controlled switch (INIT1-6/8/9 APIs and pack:list/pack:health delivered in v1.4.0; UI, INIT7 wizard, pack:upgrade/switch/rollback and override writes pending); P5 remaining six packs (metamodel in place, E2E acceptance ongoing); P6 integration trial and security acceptance (backup/PITR drill 5/209, log partitioning and erik_ prefix upgrade delivered in v1.4.0)."
   },
   {
     "lang": "en",
@@ -284,91 +284,91 @@
     "page": "Home",
     "title": "Quick start and support",
     "url": "en/index.html#support",
-    "text": "Clone the repo, run the backend service, read the planning and detailed design; WeChat Pay and Alipay donation QR codes open in a zoomable lightbox."
+    "text": "Clone the repo, run the v1.4.0 backend service (including erik_ prefix legacy upgrade, backup/PITR and partition ops per the install guide), read the planning/detailed design and docs/ops runbooks; WeChat Pay and Alipay donation QR codes open in a zoomable lightbox."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Overview: one core serving many industries",
     "url": "en/intro.html",
-    "text": "AI Industry is the repository for option B (self-hosted): runnable backend services, planning and design documents and a bilingual static site, paired with multi-platform edition ai-industry-saas. It removes third-party platform dependencies and uses a common core plus industry packs."
+    "text": "AI Industry is the repository for option B (self-hosted): runnable backend services, ops scripts, planning and design documents and a bilingual static site, paired with multi-platform edition ai-industry-saas. It removes third-party platform dependencies and uses a common core plus industry packs; v1.4.0 delivers automation, notifications, data governance, tool gateway/dashboard, onboarding APIs, backup/PITR and the erik_ table prefix."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "The nine-class metamodel",
     "url": "en/intro.html#metamodel",
-    "text": "Main object, tables and fields, state machines, roles and permissions, forms and actions, automation, AI Agent, dashboards and Q&A, dictionary/coding/poka-yoke. Main object examples: mold=mold_no, textile=fabric_no/order_no, 3C=work_order_no, charger=batch_no, lighting/furniture=order_no, design=project_no."
+    "text": "Main object, tables and fields, state machines, roles and permissions, forms and actions, automation, AI Agent, dashboards and Q&A, dictionary/coding/poka-yoke. Main object examples (fixed pack order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD last): textile=fabric_no/order_no, 3C=work_order_no, charger=batch_no, lighting/furniture=order_no, design=project_no, mold=mold_no."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Architecture and technology stack",
     "url": "en/intro.html#architecture",
-    "text": "PHP 8.5 + Laravel + Filament + Filament Shield + Sanctum; Vue 3 + TypeScript + Vite PWA; PostgreSQL 16; oss/MinIO; Laravel Schedule + database queue + Supervisor; no Redis; Docker Compose + Nginx + Let's Encrypt."
+    "text": "PHP 8.5 + Laravel 13 + Filament + Filament Shield + Sanctum; Vue 3 + TypeScript + Vite PWA; PostgreSQL 16 (erik_ table prefix, monthly-partitioned operation log); oss/MinIO; Laravel Schedule + database queue + Supervisor; no Redis; docker/backup backup and PITR; Docker Compose + Nginx + Let's Encrypt."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Multi-tenant schemas and industry isolation",
     "url": "en/intro.html#isolation",
-    "text": "core schema holds B1-B20 common tables and pack metadata; tenant_<id> schema holds active pack tables; archive_<tenant_id>_<timestamp> is read-only; TenantRepository whitelist access; dynamic DDL runs under the pack engine's controlled account."
+    "text": "core schema holds B1-B20 common tables and pack metadata; tenant_<id> schema holds active pack tables; archive_<tenant_id>_<timestamp> is read-only; physical tables use the erik_ prefix (core.erik_* / tenant_<id>.erik_* / Laravel system tables erik_*, manifests keep logical table names); legacy upgrades run php artisan migrate --force to rename tables; TenantRepository whitelist access; dynamic DDL runs under the pack engine's controlled account."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Roles, permissions and approvals",
     "url": "en/intro.html#roles",
-    "text": "Archetypes: executive, domain_admin, operator, observer, system_admin. Filament Shield + Laravel Policy + row scope + dynamic grants; approval routes B14 and records B11; no self-approval; must-deliver notifications."
+    "text": "Archetypes: executive, domain_admin, operator, observer, system_admin. Filament Shield + Laravel Policy + row scope + dynamic grants; admin config/master-data/import/data-request/onboarding permissions are gated by admin:config:*, admin:partner:*, admin:calendar:*, admin:import:*, admin:data:*, admin:pack:* and similar; approval routes B14 and records B11; no self-approval; must-deliver notifications."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "AI Agents, tool gateway and dashboards",
     "url": "en/intro.html#agent",
-    "text": "Agents hold no database credentials and run no SQL; they call allowlisted service tools S1-S10; JSON Schema retries up to 2 times; write only AI-dedicated fields and B13; suggestions only for human-confirmed items; management Q&A cites records; dashboards via Filament Widgets + ECharts."
+    "text": "Agents hold no database credentials and run no SQL; they call allowlisted service tools. v1.4.0 delivers the tool gateway with 9 controlled tools (read_entity, query_aggregate, search_records, get_record_detail, update_ai_summary, update_ai_impact_summary, create_outbox_notification, list_dictionaries, get_work_calendar) with allowlist/masking/DataScope/B12 audit; the safe query DSL enforces field/operator allowlists, limit ≤ 1000 and parameterized queries; the dashboard API reads pack dashboard definitions merged with B20 overrides (SafeCache 60s, Widgets and drilldown); Agent runtime, Q&A UI and Filament rendering remain later stages."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Document and planning map",
     "url": "en/intro.html#docs",
-    "text": "README.md, docs/industry-packs/01~07, docs/通用底座-项目规划与功能拆分.md, docs/design/00~04 and docs/开发任务规划.md (all on the main branch); static site source under site/."
+    "text": "README.md, docs/industry-packs/01~07, docs/通用底座-项目规划与功能拆分.md, docs/design/00~04, docs/开发任务规划.md, docs/ops/backup-restore.md and docs/ops/partitioning.md (all on the main branch); static site source under site/."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Current stage",
     "url": "en/intro.html#stage",
-    "text": "Current release v1.3.0 (2026-12-26): P1 foundation closed out and P2 core engines landed (backend service layer), plus the multi-provider LLM gateway and admin configuration. Delivered auth and RBAC, pack DDL/installer, B14/B19 config, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway and admin configuration (21 providers / 3 protocols, API/CLI, encrypted API key storage and redacted audit), security middleware, sensitive-field encryption and /apidoc API docs; automation/notification engines, HTTP API controllers, Filament/Vue 3 UIs and remaining packs continue per the task plan."
+    "text": "Current release v1.4.0 (2026-12-26; 723 tests / 15426 assertions): backend service layer and ops scripts delivered. Completed: auth and RBAC, pack DDL/installer with pack:list/pack:health, admin config and master-data APIs (B14/B15/B17/B19), dynamic forms, state machine, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway and admin config, automation engine, five-channel notification engine and message center, CSV import/data requests/retention/archive export, tool gateway and dashboard API, onboarding APIs (INIT1-6/8/9), backup/PITR and restore drills (5 tests / 209 assertions), log partitioning/storage patrol and erik_ table-prefix upgrade, security middleware, sensitive-field encryption and /apidoc; Filament/Vue 3 UIs, Agent runtime and Q&A UI, INIT7 wizard UI, pack:upgrade/switch/rollback and override writes, and E2E acceptance of the remaining six packs remain to be done."
   },
   {
     "lang": "en",
     "page": "Features",
     "title": "Feature map M0-M14",
     "url": "en/features.html#map",
-    "text": "M0 pack engine, M1 base platform, M2 data and business API, M3 PC admin, M4 mobile H5/PWA, M5 automation and workflow, M6 AI Agent, M7 notification center, M8 dashboards, M9 ops and security, M10 acceptance and trial, M11 master data and import, M12 technical assurance, M13 compliance and governance, M14 pack management."
+    "text": "M0 pack engine, M1 base platform, M2 data and business API, M3 PC admin, M4 mobile H5/PWA, M5 automation and workflow (backend delivered in v1.4.0), M6 AI Agent (tool gateway delivered in v1.4.0; runtime/UI pending), M7 notification center (five channels delivered in v1.4.0), M8 dashboards (dashboard API delivered in v1.4.0; frontend rendering pending), M9 ops and security (backup/PITR and partitioning delivered in v1.4.0), M10 acceptance and trial, M11 master data and import (config APIs and INIT1-6/8/9 delivered in v1.4.0), M12 technical assurance, M13 compliance and governance (import/data requests/retention/archive delivered in v1.4.0), M14 pack management."
   },
   {
     "lang": "en",
     "page": "Features",
     "title": "Core mechanisms: IP, INIT, SW, S, T, SEC, GP",
     "url": "en/features.html#mechanisms",
-    "text": "Pack register/version/sign/compatibility/preview/transactional install/idempotency/overrides/upgrade/health/switch/archive/audit/supply chain; onboarding 9 steps; controlled switch 10 steps; Agent tool gateway S1-S10; technical assurance T1-T19; security SEC1-SEC20; poka-yoke GP1-GP15."
+    "text": "Pack register/version/sign/compatibility/preview/transactional install/idempotency/overrides/upgrade/health/switch/archive/audit/supply chain; onboarding 9 steps (INIT1-6/8/9 APIs delivered, INIT7 reuses the CSV import API); controlled switch 10 steps (upgrade/switch/rollback pending P4); Agent tool gateway S1-S10 (9-tool gateway delivered in v1.4.0); five-channel notifications, automation scan, CSV import and archive export; technical assurance T1-T19; security SEC1-SEC20; poka-yoke GP1-GP15."
   },
   {
     "lang": "en",
     "page": "Features",
     "title": "Scale of seven industry packs",
     "url": "en/features.html#packs",
-    "text": "TEXT D1-D31 R1-R16 F1-F32 A1-A24; CONS D1-D35 R1-R17 F1-F30 A1-A26; CHGR D1-D32 R1-R18 F1-F32 A1-A27; LIGHT D1-D29 R1-R17 F1-F30 A1-A26; FURN D1-D31 R1-R18 F1-F32 A1-A27; DSGN D1-D26 R1-R14 F1-F29 A1-A25; MOLD D1-D25 R1-R14 F1-F26 A1-A22 G1-G8 DB1-DB9 PY1-PY24."
+    "text": "TEXT D1-D31 R1-R16 F1-F32 A1-A24; CONS D1-D35 R1-R17 F1-F30 A1-A26; CHGR D1-D32 R1-R18 F1-F32 A1-A27; LIGHT D1-D29 R1-R17 F1-F30 A1-A26; FURN D1-D31 R1-R18 F1-F32 A1-A27; DSGN D1-D26 R1-R14 F1-F29 A1-A25; MOLD D1-D25 R1-R14 F1-F26 A1-A22 G1-G8 DB1-DB9 PY1-PY24; pack:list uses the fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD with MOLD last."
   },
   {
     "lang": "en",
     "page": "Features",
     "title": "Delivery roadmap and effort",
     "url": "en/features.html#roadmap",
-    "text": "P0 weeks 1-3 16.5 pd; P1 weeks 2-6 40; P2 weeks 4-9 58.5; P3 weeks 7-11 25; P4 weeks 8-12 28.5; P5 weeks 10-15 80; P6 weeks 14-20 24. Total 272 person-days, 255-290 with 15% buffer; 6 people 20 weeks, 4-5 people 24-26 weeks. Phase-two extensions X1-X25."
+    "text": "P0 weeks 1-3 16.5 pd; P1 weeks 2-6 40; P2 weeks 4-9 58.5; P3 weeks 7-11 25; P4 weeks 8-12 28.5; P5 weeks 10-15 80; P6 weeks 14-20 24. Total 272 person-days, 255-290 with 15% buffer; 6 people 20 weeks, 4-5 people 24-26 weeks; v1.4.0 current: P2 automation/notifications, P3 tool gateway/dashboard API, P4 INIT1-6/8/9 and pack:list/health, P6 backup/PITR/partitioning/erik_ prefix delivered; UI, controlled upgrade/switch and E2E acceptance of the remaining six packs continue. Phase-two extensions X1-X25."
   },
   {
     "lang": "en",
@@ -410,21 +410,21 @@
     "page": "Install",
     "title": "Install: requirements and getting the repo",
     "url": "en/install.html",
-    "text": "Git, PHP 8.5 (with pdo_pgsql) and Composer, PostgreSQL 16, Docker Compose, oss / MinIO. git clone https://github.com/erikwang2013/ai-industry.git. The repository includes the Laravel 13 app, pack definitions, docs and static site; supports local run and Docker Compose deployment."
+    "text": "Git, PHP 8.5 (with pdo_pgsql) and Composer, PostgreSQL 16, Docker Compose, oss / MinIO. git clone https://github.com/erikwang2013/ai-industry.git. The repository includes the Laravel 13 app, pack definitions, docs, docs/ops runbooks and static site; v1.4.0 supports local run, DB_PREFIX=erik_ legacy upgrade, backup/PITR and Docker Compose deployment."
   },
   {
     "lang": "en",
     "page": "Install",
     "title": "Read the plan and design documents",
     "url": "en/install.html#docs",
-    "text": "README.md, docs/industry-packs/01~07, docs/通用底座-项目规划与功能拆分.md, docs/design/00~04 and docs/开发任务规划.md (all on the main branch); static site source under site/."
+    "text": "README.md, docs/industry-packs/01~07, docs/通用底座-项目规划与功能拆分.md, docs/design/00~04, docs/开发任务规划.md, docs/ops/backup-restore.md and docs/ops/partitioning.md (all on the main branch); static site source under site/."
   },
   {
     "lang": "en",
     "page": "Install",
     "title": "Docker Compose deployment",
     "url": "en/install.html#production",
-    "text": "Local run and Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + PostgreSQL 16 + oss / MinIO; PHP 8.5; database queue + Supervisor; HTTPS mandatory; ENCRYPTION_KEY and production apidoc auth; daily pg_dump and restore drills."
+    "text": "Local run and Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + backup + PostgreSQL 16 (WAL archive volume) + oss / MinIO; PHP 8.5; database queue + Supervisor; scheduled jobs include automation:scan (every 10 minutes), notifications:dispatch (every minute), digest (daily 08:30), retention:scan, partition ensure and storage report; HTTPS mandatory; ENCRYPTION_KEY, BACKUP_PASSPHRASE and production apidoc auth; restore-drill restores."
   },
   {
     "lang": "en",
@@ -438,7 +438,7 @@
     "page": "Install",
     "title": "FAQ",
     "url": "en/install.html#faq",
-    "text": "Local and Docker Compose install commands; what works today; where to start reading; generating ENCRYPTION_KEY; where the LLM API key is stored; production dependencies; where to give feedback."
+    "text": "Local and Docker Compose install commands; what works today; where to start reading; generating ENCRYPTION_KEY; where the LLM API key is stored; how to use backup/PITR and restore-drill; log partitions and maintenance:* commands; how to upgrade legacy databases to DB_PREFIX=erik_; production dependencies; where to give feedback."
   },
   {
     "lang": "en",
@@ -452,28 +452,28 @@
     "page": "Usage",
     "title": "Choose-industry onboarding INIT1-INIT9",
     "url": "en/usage.html#onboarding",
-    "text": "INIT1 create tenant, INIT2 select pack, INIT3 preview, INIT4 parameters, INIT5 confirm and approve, INIT6 transactional install, INIT7 initial import, INIT8 self-check and acceptance, INIT9 activate."
+    "text": "INIT1 create tenant, INIT2 select pack, INIT3 preview, INIT4 parameters, INIT5 confirm and approve, INIT6 transactional install, INIT7 initial import (reuses the CSV import API), INIT8 self-check and acceptance, INIT9 activate; v1.4.0 delivers INIT1-6/8/9 backend APIs, bootstrap report, pack:list (MOLD last) and pack:health; the Filament wizard UI lands with the frontend stage."
   },
   {
     "lang": "en",
     "page": "Usage",
     "title": "Daily use after onboarding",
     "url": "en/usage.html#daily",
-    "text": "PC admin views and configuration; H5 dynamic forms, task cards, scanning, photos and back-fill; write idempotency keys and optimistic locks; approval routes B14/B11; notifications 24h reminder, 48h escalation, 08:30 digest, quiet hours 20:00-08:00; Agents and Q&A; dashboards."
+    "text": "PC admin views and configuration; H5 dynamic forms, task cards, scanning, photos and back-fill; write idempotency keys and optimistic locks; approval routes B14/B11; v1.4.0 five-channel notifications (inapp/wecom/wechat/smtp/sms), 24h reminder, 48h escalation, 08:30 digest, quiet hours 20:00-08:00; Agent tool gateway (9 tools) and safe query, dashboard API; automation scan every 10 minutes."
   },
   {
     "lang": "en",
     "page": "Usage",
     "title": "Tenant overrides, upgrades and controlled switch",
     "url": "en/usage.html#switch",
-    "text": "B20 non-destructive override approval; IP7 same-pack upgrade preview/approve/snapshot/migrate/validate/activate/rollback; SW1-SW10 request, impact report, approval, freeze, snapshot/export, read-only archive, install, mapping, validate, activate, audit, cleanup."
+    "text": "B20 non-destructive override approval; IP7 same-pack upgrade preview/approve/snapshot/migrate/validate/activate/rollback; SW1-SW10 request, impact report, approval, freeze, snapshot/export, read-only archive, install, mapping, validate, activate, audit, cleanup; v1.4.0 delivers pack:list/pack:health and INIT APIs; pack:upgrade/switch/rollback and override writes remain P4."
   },
   {
     "lang": "en",
     "page": "Usage",
     "title": "Poka-yoke and audit",
     "url": "en/usage.html#guard",
-    "text": "GP1-GP15 and pack PY series block invalid input, invalid transitions, skipped prerequisites, self-approval, duplicate submits, accidental deletion/deactivation and illegal install/switch; B12 append-only; daily reconciliation alerts only, fixes need human confirmation or an idempotent rerun."
+    "text": "GP1-GP15 and pack PY series block invalid input, invalid transitions, skipped prerequisites, self-approval, duplicate submits, accidental deletion/deactivation and illegal install/switch; B12 append-only; automation and tool-gateway writes are audited with recursion guard/idempotency; daily reconciliation alerts only, fixes need human confirmation or an idempotent rerun; legacy migrate --force and partition archive never DROP."
   },
   {
     "lang": "zh",
@@ -492,30 +492,30 @@
   {
     "lang": "zh",
     "page": "功能迭代",
-    "title": "当前实现进度（v1.3.0）",
+    "title": "当前实现进度（v1.4.0）",
     "url": "features.html#progress",
-    "text": "认证与账号安全、RBAC/数据范围/字段裁剪、行业包 DDL 与 PackInstaller（预览/安装/激活）、B14/B19 配置、动态表单、状态机 Guard DSL、RecordService 统一写入口（B18 幂等与乐观锁）、审批框架、工作日历、附件服务、多厂商 LLM 网关与管理端配置（ProviderCatalog 21 个 Provider 国际 6 / 国内 13 / 本地与自定义 2，OpenAI 兼容 / Anthropic / Gemini 三协议，LlmManager chat()/test()，管理 API /api/v1/admin/llm/* 与 POST /api/v1/llm/chat，API Key AES-256-GCM enc:v1: 加密存储与脱敏审计，CLI llm:*）、API 安全加固（限流、HMAC 签名防重放、报文加解密、租户冻结/终止闸门）、SafeCache 缓存防护、security-php/encryptable/apidoc-php、代码层 AES-256-GCM 加密版权水印与发布混淆脚本已落地；493 项测试（10451 断言）、PHPStan level 6 0 错误与 Pint 门禁通过。自动化/通知引擎、HTTP API 控制器层、Filament/Vue3 界面与升级切换推进中。"
+    "text": "v1.4.0 已交付：自动化引擎（AutomationEngine 领域事件、automation:scan 每 10 分钟、白名单动作 create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent、call_webhook 默认硬编码禁用、B18 幂等与 B12 审计）；五通道通知引擎与消息中心（inapp/wecom/wechat/smtp/sms，模板/偏好/收件人解析/升级扫描，SendNotificationJob 租约与 1/5/15/60/240 分钟退避重试、回退与失败告警，notifications:* 命令与通知 API）；管理端配置与主数据 API（B14 配置、B15 工作日历、B17 合作伙伴、B19 字典）；CSV 导入/数据请求/留存扫描/归档导出；Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API；后台选行业初始化 API（INIT1-6/8/9、pack:list（MOLD 最后）、pack:health、bootstrap 报告）；运维治理（docker/backup 与 scripts/ops/* 备份/PITR/恢复演练（独立脚本测试 5 项 / 209 断言）、core.erik_operation_log 月分区与 maintenance:partitions/storage-report、DB_PREFIX=erik_ 表前缀与旧库升级、docs/ops 手册）。723 项自动化测试（15426 断言）全部通过，PHPStan level 6 0 错误与 Pint 门禁通过。Filament/Vue3 界面、Agent runtime/问答 UI、INIT7 向导界面、pack:upgrade/switch/rollback 与覆盖层写入、其余 6 包端到端验收推进中。"
   },
   {
     "lang": "en",
     "page": "Features",
-    "title": "Current implementation status (v1.3.0)",
+    "title": "Current implementation status (v1.4.0)",
     "url": "en/features.html#progress",
-    "text": "Delivered auth and account security, RBAC/data scope/field masking, pack DDL and PackInstaller (preview/install/activate), B14/B19 config, dynamic forms, state machine Guard DSL, RecordService unified writes (B18 idempotency and optimistic locking), approval framework, work calendar, attachment service, multi-provider LLM gateway and admin configuration (ProviderCatalog with 21 providers: 6 international / 13 domestic / 2 local and custom, OpenAI-compatible / Anthropic / Gemini protocols, LlmManager chat()/test(), admin API /api/v1/admin/llm/* and POST /api/v1/llm/chat, AES-256-GCM enc:v1: encrypted API key storage and redacted audit, llm:* CLI), API hardening (rate limits, HMAC signature replay guard, payload encryption, tenant freeze/terminate gates), SafeCache cache protection, security-php/encryptable/apidoc-php, code-layer AES-256-GCM encrypted copyright watermark and release obfuscation script; 493 tests (10451 assertions), PHPStan level 6 with 0 errors and Pint gates passing. Automation/notification engines, HTTP API controllers, Filament/Vue 3 UIs and upgrade/switch layers are in progress."
+    "text": "v1.4.0 delivered: automation engine (AutomationEngine domain events, automation:scan every 10 minutes, allowlisted actions create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent, call_webhook denied by default hardcoded, B18 idempotency and B12 audit); five-channel notification engine and message center (inapp/wecom/wechat/smtp/sms, templates/preferences/recipient resolution/escalation scan, SendNotificationJob lease with 1/5/15/60/240-minute backoff retries, fallback and failure alerts, notifications:* commands and notification APIs); admin config and master-data APIs (B14 config, B15 work calendar, B17 partners, B19 dictionaries); CSV import/data requests/retention scan/archive export; Agent tool gateway (9 controlled tools) with safe query DSL/dashboard API; onboarding APIs (INIT1-6/8/9, pack:list with MOLD last, pack:health, bootstrap report); ops governance (docker/backup and scripts/ops/* backup/PITR/restore drill with standalone script tests 5 tests / 209 assertions, monthly partitioning for core.erik_operation_log and maintenance:partitions/storage-report, DB_PREFIX=erik_ table prefix and legacy upgrade, docs/ops runbooks). 723 automated tests (15426 assertions) passing, PHPStan level 6 with 0 errors and Pint gates passing. Filament/Vue 3 UIs, Agent runtime/Q&A UI, INIT7 wizard UI, pack:upgrade/switch/rollback and override writes, and E2E acceptance of the remaining six packs are in progress."
   },
   {
     "lang": "zh",
     "page": "版本日志",
     "title": "v1.2.0 — P1 基础平台收口与 P2 核心引擎落地",
     "url": "releases.html",
-    "text": "2026-12-26：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、/api/v1 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 与 PackInstaller、B14/B19 配置、动态表单、状态机 Guard DSL、RecordService（B18 幂等）、通用审批框架、工作日历、附件服务；接入 security-php、encryptable（敏感字段加密与列加宽迁移）、apidoc-php（/apidoc）；397 项测试、PHPStan 与 Pint 门禁通过；文档与静态站点更新并统一到 main 分支。"
+    "text": "2026-12-26：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、/api/v1 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 与 PackInstaller、B14/B19 配置、动态表单、状态机 Guard DSL、RecordService（B18 幂等）、通用审批框架、工作日历、附件服务；接入 security-php、encryptable（敏感字段加密与列加宽迁移）、apidoc-php（/apidoc）；397 项测试（8459 断言）、PHPStan 与 Pint 门禁通过；文档与静态站点更新并统一到 main 分支。"
   },
   {
     "lang": "en",
     "page": "Changelog",
     "title": "v1.2.0 — P1 foundation closed out and P2 core engines landed",
     "url": "en/releases.html",
-    "text": "2026-12-26: auth and account security (Sanctum tokens, password policy/history, lockout, /api/v1 versioned routing), RBAC/data scope/field masking/Gate, pack DDL and PackInstaller, B14/B19 config, dynamic forms, state machine Guard DSL, RecordService (B18 idempotency), approval framework, work calendar, attachment service; integrated security-php, encryptable (sensitive-field encryption and column widening migration) and apidoc-php (/apidoc); 397 tests, PHPStan and Pint gates passing; docs and static site updated and consolidated on main."
+    "text": "2026-12-26: auth and account security (Sanctum tokens, password policy/history, lockout, /api/v1 versioned routing), RBAC/data scope/field masking/Gate, pack DDL and PackInstaller, B14/B19 config, dynamic forms, state machine Guard DSL, RecordService (B18 idempotency), approval framework, work calendar, attachment service; integrated security-php, encryptable (sensitive-field encryption and column widening migration) and apidoc-php (/apidoc); 397 tests (8459 assertions), PHPStan and Pint gates passing; docs and static site updated and consolidated on main."
   },
   {
     "lang": "zh",
@@ -558,5 +558,117 @@
     "title": "v1.3.0 — Multi-provider LLM gateway and admin configuration",
     "url": "en/releases.html",
     "text": "2026-12-26: App\\Domain\\Llm multi-provider LLM gateway (ProviderCatalog with 21 providers: 6 international / 13 domestic / 2 local and custom, OpenAI-compatible / Anthropic / Gemini protocols, LlmManager chat()/test(), normalized 502 errors and [REDACTED] key masking); admin API /api/v1/admin/llm/providers|config|test and business chat POST /api/v1/llm/chat (admin:config:read / admin:config:llm / ai.ask); tenant B14 llm.default_provider / llm.providers, API keys stored AES-256-GCM (enc:v1:) and only returned masked, B12 audit and llm.chat/llm.test logs exclude keys and message bodies; CLI llm:providers / llm:configure / llm:test and LLM_* env fallback; 493 tests (10451 assertions), PHPStan level 6 with 0 errors, Pint clean; README, design docs and 8 SVG diagrams updated."
+  },
+  {
+    "lang": "zh",
+    "page": "安装文档",
+    "title": "数据库表前缀与旧库升级（DB_PREFIX=erik_）",
+    "url": "install.html#prefix",
+    "text": "默认 DB_PREFIX=erik_：物理表为 core.erik_*、tenant_<id>.erik_* 与 Laravel 系统表 erik_*，迁移记录在 core.erik_migrations；行业包 manifest 保持逻辑 table_name。旧库先备份再执行 php artisan migrate --force：预检查重命名 core.erik_migrations，兼容迁移 2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php 批量重命名旧表。"
+  },
+  {
+    "lang": "zh",
+    "page": "安装文档",
+    "title": "备份/PITR、日志分区与运行配置（v1.4.0）",
+    "url": "install.html#backup",
+    "text": "docker/backup 服务与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh 支持 WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期/异地复制、校验与 PITR 恢复演练；环境变量含 DB_PREFIX、BACKUP_RETENTION_DAYS=30、BACKUP_MIN_KEEP=3、BACKUP_INTERVAL_SECONDS=86400、BACKUP_ON_START=0、BACKUP_BASEBACKUP=0、BACKUP_VERIFY_AFTER=1、NOTIFICATION_LEASE_MINUTES=5、NOTIFICATION_MAX_RETRIES=5、NOTIFICATION_FAILURE_THRESHOLD=5、NOTIFICATION_ESCALATION_WINDOW_DAYS=7、WECOM_*/WECHAT_*/NOTIFICATION_SMS_*、IMPORT_MAX_BYTES=5242880、IMPORT_MAX_ROWS=5000、IMPORT_TOKEN_TTL_MINUTES=15、IMPORT_PREVIEW_ROWS=5、DATA_REQUEST_REQUIRE_APPROVAL=false、MAINTENANCE_PARTITION_MONTHS_AHEAD=2、MAINTENANCE_STORAGE_WARN_TABLE_MB=1024、MAINTENANCE_STORAGE_TOP_TABLES=15；命令 maintenance:partitions（默认报告、--ensure --months、--archive-before --confirm 仅 DETACH+RENAME 永不 DROP）、maintenance:storage-report、pack:list（MOLD 最后）、pack:health --tenant=。手册见 docs/ops/backup-restore.md 与 docs/ops/partitioning.md。"
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "后台初始化 API 与向导（INIT1-6/8/9，v1.4.0）",
+    "url": "usage.html#wizard",
+    "text": "v1.4.0 交付初始化 API：POST /api/v1/admin/tenants 创建租户；GET /api/v1/admin/packs 与 /packs/{packId} 查看行业包；POST /api/v1/admin/tenants/{id}/pack-preview、pack-install、activate；PUT /api/v1/admin/tenants/{id}/pack-params；GET /api/v1/admin/pack-operations/{opId}（含 /health）；GET /api/v1/admin/tenants/{id}/bootstrap-report；CLI pack:list（TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 最后）与 pack:health --tenant=；INIT7 初始导入复用 CSV 导入 API；pack:upgrade/switch/rollback、覆盖层写入与 Filament 向导界面待 P4/前端阶段。"
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "通知中心与自动化（v1.4.0）",
+    "url": "usage.html#notifications",
+    "text": "五通道通知引擎与消息中心（inapp/wecom/wechat/smtp/sms）：模板、偏好、收件人解析、升级扫描与通道健康监控；SendNotificationJob 租约（NOTIFICATION_LEASE_MINUTES=5），失败按 1/5/15/60/240 分钟退避重试最多 5 次并回退，连续失败达阈值触发告警；定时任务 notifications:dispatch（每分钟）、notifications:recover-leases、notifications:digest（每日 08:30）、notifications:scan-escalations；API：GET /api/v1/notifications、POST /api/v1/notifications/{id}/read、POST /api/v1/notifications/read-all、GET/PUT /api/v1/me/notification-preferences、管理端 /api/v1/admin/notification-templates CRUD 与 /{id}/test；自动化 automation:scan 每 10 分钟，白名单动作 create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent，call_webhook 默认禁用（allow_webhook_automation=false），写操作经 RecordService 与 B18 幂等并写 B12 审计。"
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "CSV 导入、数据请求、留存与归档（v1.4.0）",
+    "url": "usage.html#import",
+    "text": "CSV 导入：GET /api/v1/import/template、POST /api/v1/import/preview（dry-run，15 分钟 HMAC 令牌）、POST /api/v1/import/commit（单事务、幂等、失败回滚）；仅 UTF-8（含 BOM），上限 5MB/5000 行，不支持 XLSX；权限 admin:import:*。数据请求：GET/POST /api/v1/data-requests 与 /{id}/process，状态 pending→processing→completed/rejected，含时间线、删除证明与可选审批凭证（DATA_REQUEST_REQUIRE_APPROVAL=false）；权限 admin:data:*。留存：retention:scan 按 B14 retention.* 生成 retention_cleanup 待办、不物理删除；GET /api/v1/admin/retention/summary。归档导出：POST /api/v1/admin/archives/export 导出 zip/JSON 与 NDJSON，脱敏、校验和与审计。"
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "看板 API、安全查询与工具网关（v1.4.0）",
+    "url": "usage.html#dashboards",
+    "text": "GET /api/v1/dashboards 与 GET /api/v1/dashboards/{code}/data：读取 core.erik_pack_installed_definition（def_type=dashboard）并合并 B20 租户覆盖，SafeCache 60 秒，支持 Widgets/下钻并写审计；App\\Domain\\Query 安全查询 DSL 提供字段/操作符白名单、limit ≤ 1000、参数化查询、DataScope 与 FieldMasker；Agent 工具网关内置 9 个受控工具：read_entity、query_aggregate、search_records、get_record_detail、update_ai_summary、update_ai_impact_summary、create_outbox_notification、list_dictionaries、get_work_calendar，写回经 RecordService（WriteContext::aiAgent）、外发经 NotificationServiceGateway；Agent runtime/问答 UI 与前端渲染待后续阶段。"
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "运维治理：备份/PITR、日志分区与表前缀（v1.4.0）",
+    "url": "usage.html#ops",
+    "text": "备份与 PITR：docker/backup 与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh，WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期清理、异地复制、校验与恢复演练（独立脚本测试 5 项 / 209 断言）；日志分区：core.erik_operation_log 按月 RANGE 分区，maintenance:partitions 默认报告、--ensure --months 幂等预建、--archive-before --confirm 仅 DETACH+RENAME 永不 DROP，maintenance:storage-report 列出大表/索引并按阈值告警（--fail-on-warn），每日调度；DB_PREFIX=erik_ 物理表前缀与旧库 migrate --force 自动重命名；手册 docs/ops/backup-restore.md 与 docs/ops/partitioning.md。"
+  },
+  {
+    "lang": "zh",
+    "page": "版本日志",
+    "title": "v1.4.0 — 后端能力闭环：自动化、通知、数据治理、工具网关与运维治理",
+    "url": "releases.html#v1-4-0",
+    "text": "2026-12-26：v1.4.0 交付自动化引擎（automation:scan、白名单动作、call_webhook 默认禁用、B18 幂等与 B12 审计）、五通道通知引擎与消息中心（inapp/wecom/wechat/smtp/sms，模板/偏好/退避重试/回退/失败告警，通知 API）、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存扫描/归档导出、Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API、后台选行业初始化 API（INIT1-6/8/9、pack:list 固定顺序 MOLD 最后、pack:health、bootstrap 报告）、备份/PITR 与恢复演练（5 项 / 209 断言）、core.erik_operation_log 月分区与 storage-report、DB_PREFIX=erik_ 表前缀与旧库升级，以及 docs/ops 两份手册；723 项自动化测试（15426 断言）全部通过，PHPStan level 6 0 错误、Pint 通过；README、设计文档、任务规划、8 张 SVG 图表与中英双语静态站点同步更新。"
+  },
+  {
+    "lang": "en",
+    "page": "Install",
+    "title": "Database table prefix and legacy upgrade (DB_PREFIX=erik_)",
+    "url": "en/install.html#prefix",
+    "text": "Default DB_PREFIX=erik_: physical tables are core.erik_*, tenant_<id>.erik_* and Laravel system tables erik_*, with migrations in core.erik_migrations; pack manifests keep logical table_name values. Back up first, then run php artisan migrate --force on legacy databases: the precheck renames core.erik_migrations and compatibility migration 2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php renames legacy tables in bulk."
+  },
+  {
+    "lang": "en",
+    "page": "Install",
+    "title": "Backup/PITR, log partitioning and runtime config (v1.4.0)",
+    "url": "en/install.html#backup",
+    "text": "The docker/backup service and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh support WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention/offsite copies, verification and PITR restore drills; env vars include DB_PREFIX, BACKUP_RETENTION_DAYS=30, BACKUP_MIN_KEEP=3, BACKUP_INTERVAL_SECONDS=86400, BACKUP_ON_START=0, BACKUP_BASEBACKUP=0, BACKUP_VERIFY_AFTER=1, NOTIFICATION_LEASE_MINUTES=5, NOTIFICATION_MAX_RETRIES=5, NOTIFICATION_FAILURE_THRESHOLD=5, NOTIFICATION_ESCALATION_WINDOW_DAYS=7, WECOM_*/WECHAT_*/NOTIFICATION_SMS_*, IMPORT_MAX_BYTES=5242880, IMPORT_MAX_ROWS=5000, IMPORT_TOKEN_TTL_MINUTES=15, IMPORT_PREVIEW_ROWS=5, DATA_REQUEST_REQUIRE_APPROVAL=false, MAINTENANCE_PARTITION_MONTHS_AHEAD=2, MAINTENANCE_STORAGE_WARN_TABLE_MB=1024, MAINTENANCE_STORAGE_TOP_TABLES=15; commands maintenance:partitions (report by default, --ensure --months, --archive-before --confirm DETACH+RENAME only, never DROP), maintenance:storage-report, pack:list (MOLD last) and pack:health --tenant=. Runbooks: docs/ops/backup-restore.md and docs/ops/partitioning.md."
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "Onboarding APIs and wizard (INIT1-6/8/9, v1.4.0)",
+    "url": "en/usage.html#wizard",
+    "text": "v1.4.0 onboarding APIs: POST /api/v1/admin/tenants creates a tenant; GET /api/v1/admin/packs and /packs/{packId} browse packs; POST /api/v1/admin/tenants/{id}/pack-preview, pack-install and activate; PUT /api/v1/admin/tenants/{id}/pack-params; GET /api/v1/admin/pack-operations/{opId} (including /health); GET /api/v1/admin/tenants/{id}/bootstrap-report; CLI pack:list (TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD last) and pack:health --tenant=; INIT7 initial import reuses the CSV import API; pack:upgrade/switch/rollback, override writes and the Filament wizard UI remain P4/frontend stages."
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "Notification center and automation (v1.4.0)",
+    "url": "en/usage.html#notifications",
+    "text": "Five-channel notification engine and message center (inapp/wecom/wechat/smtp/sms): templates, preferences, recipient resolution, escalation scan and channel health monitoring; SendNotificationJob lease (NOTIFICATION_LEASE_MINUTES=5), failures retry with 1/5/15/60/240-minute backoff up to 5 times then fall back, consecutive failures reaching the threshold raise an alert; commands notifications:dispatch (every minute), notifications:recover-leases, notifications:digest (daily 08:30), notifications:scan-escalations; APIs: GET /api/v1/notifications, POST /api/v1/notifications/{id}/read, POST /api/v1/notifications/read-all, GET/PUT /api/v1/me/notification-preferences, admin /api/v1/admin/notification-templates CRUD and /{id}/test; automation:scan every 10 minutes, allowlisted actions create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent, call_webhook denied by default (allow_webhook_automation=false), writes through RecordService with B18 idempotency and B12 audit."
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "CSV import, data requests, retention and archive (v1.4.0)",
+    "url": "en/usage.html#import",
+    "text": "CSV import: GET /api/v1/import/template, POST /api/v1/import/preview (dry-run, 15-minute HMAC token), POST /api/v1/import/commit (single transaction, idempotency, rollback on failure); UTF-8 (with BOM) only, limits 5MB/5000 rows, XLSX unsupported; admin:import:* permission. Data requests: GET/POST /api/v1/data-requests and /{id}/process, states pending→processing→completed/rejected with timeline, deletion proof and optional approval evidence (DATA_REQUEST_REQUIRE_APPROVAL=false); admin:data:* permission. Retention: retention:scan follows B14 retention.* and creates retention_cleanup to-dos without physical deletion; GET /api/v1/admin/retention/summary. Archive export: POST /api/v1/admin/archives/export exports zip/JSON and NDJSON with masking, checksum and audit."
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "Dashboard API, safe query and tool gateway (v1.4.0)",
+    "url": "en/usage.html#dashboards",
+    "text": "GET /api/v1/dashboards and GET /api/v1/dashboards/{code}/data read core.erik_pack_installed_definition (def_type=dashboard) merged with B20 tenant overrides, SafeCache 60 seconds, Widgets/drilldown and audit; App\\Domain\\Query safe query DSL enforces field/operator allowlists, limit ≤ 1000, parameterized queries, DataScope and FieldMasker; Agent tool gateway ships 9 controlled tools: read_entity, query_aggregate, search_records, get_record_detail, update_ai_summary, update_ai_impact_summary, create_outbox_notification, list_dictionaries and get_work_calendar, with writes through RecordService (WriteContext::aiAgent) and outbound notifications through NotificationServiceGateway; Agent runtime/Q&A UI and frontend rendering remain later stages."
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "Ops governance: backup/PITR, log partitioning and table prefix (v1.4.0)",
+    "url": "en/usage.html#ops",
+    "text": "Backup & PITR: docker/backup and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh with WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention cleanup, offsite copies, verification and restore drills (standalone script tests 5 tests / 209 assertions); log partitioning: core.erik_operation_log monthly RANGE partitions, maintenance:partitions reports by default, --ensure --months creates idempotently, --archive-before --confirm only DETACH+RENAMEs and never DROPs, maintenance:storage-report lists top tables/indexes with threshold alerts (--fail-on-warn), daily schedule; DB_PREFIX=erik_ physical table prefix and legacy migrate --force rename; runbooks docs/ops/backup-restore.md and docs/ops/partitioning.md."
+  },
+  {
+    "lang": "en",
+    "page": "Changelog",
+    "title": "v1.4.0 — Backend loop completed: automation, notifications, data governance, tool gateway and ops",
+    "url": "en/releases.html#v1-4-0",
+    "text": "2026-12-26: v1.4.0 delivers the automation engine (automation:scan, allowlisted actions, call_webhook denied by default, B18 idempotency and B12 audit), five-channel notification engine and message center (inapp/wecom/wechat/smtp/sms, templates/preferences/backoff retries/fallback/failure alerts, notification APIs), admin config and master-data APIs (B14/B15/B17/B19), CSV import/data requests/retention scan/archive export, Agent tool gateway (9 controlled tools) with safe query DSL/dashboard API, onboarding APIs (INIT1-6/8/9, pack:list fixed order with MOLD last, pack:health, bootstrap report), backup/PITR and restore drills (5 tests / 209 assertions), monthly partitioning for core.erik_operation_log and storage-report, DB_PREFIX=erik_ table prefix and legacy upgrade, plus two docs/ops runbooks; 723 automated tests (15426 assertions) passing, PHPStan level 6 with 0 errors, Pint clean; README, design docs, task plan, 8 SVG diagrams and the bilingual static site updated."
   }
 ]

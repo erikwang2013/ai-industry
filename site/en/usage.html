@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usage · AI Industry — choose-industry onboarding, daily use and controlled switch</title>
-<meta name="description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
+<meta name="description" content="AI Industry usage guide (v1.4.0): roles and entry points, onboarding APIs and wizard, PC and H5 daily operations, notification center/preferences/templates and automation scan, CSV import/data requests/retention and archive export, dashboard API and tool gateway, tenant overrides and controlled switch, backup/PITR and log-partition ops, poka-yoke and audit, multi-provider LLM gateway configuration and chat.">
 <meta name="keywords" content="AI Industry usage, choose-industry onboarding, pack switch, approvals, notifications, AI Agent, H5, Filament, poka-yoke">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta property="og:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
+<meta property="og:description" content="AI Industry usage guide (v1.4.0): roles and entry points, onboarding APIs and wizard, PC and H5 daily operations, notification center/preferences/templates and automation scan, CSV import/data requests/retention and archive export, dashboard API and tool gateway, tenant overrides and controlled switch, backup/PITR and log-partition ops, poka-yoke and audit, multi-provider LLM gateway configuration and chat.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta name="twitter:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.">
+<meta name="twitter:description" content="AI Industry usage guide (v1.4.0): roles and entry points, onboarding APIs and wizard, PC and H5 daily operations, notification center/preferences/templates and automation scan, CSV import/data requests/retention and archive export, dashboard API and tool gateway, tenant overrides and controlled switch, backup/PITR and log-partition ops, poka-yoke and audit, multi-provider LLM gateway configuration and chat.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,10 +35,10 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit, multi-provider LLM gateway configuration and chat; describes backend services delivered in v1.3.0 and planned UI layers.",
+  "description": "AI Industry usage guide (v1.4.0): roles and entry points, onboarding APIs and wizard, PC and H5 daily operations, notification center/preferences/templates and automation scan, CSV import/data requests/retention and archive export, dashboard API and tool gateway, tenant overrides and controlled switch, backup/PITR and log-partition ops, poka-yoke and audit, multi-provider LLM gateway configuration and chat.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "2.0",
+  "softwareVersion": "1.4.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Usage</p>
       <h1>From choosing an industry to daily collaboration</h1>
-      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.3.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, plus the multi-provider LLM gateway and admin configuration; HTTP API controllers beyond auth, Filament admin and Vue 3 H5 UIs, and automation/notification engines are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
+      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.4.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar, attachments, the multi-provider LLM gateway, admin config APIs, automation, notifications, CSV import/data requests/archive, dashboard API and tool gateway, onboarding APIs, plus backup/PITR, log partitioning and the <code>erik_</code> table-prefix upgrade; Filament admin, Vue 3 H5 UIs and Agent runtime/Q&amp;A UI are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
       <div class="doc-actions">
         <a class="btn" href="../install.html">Read install guide <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../features.html">View features</a>
@@ -98,8 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments, multi-provider LLM gateway and admin configuration) is implemented against pack definitions; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
-  <p><strong>Backend capabilities available now (v1.3.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate, dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service, multi-provider LLM gateway and admin configuration (<code>/api/v1/admin/llm/*</code>, <code>POST /api/v1/llm/chat</code>, <code>llm:*</code> commands; see section 6); API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
+  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments, LLM gateway, admin config, automation and notifications, import/data requests/archive, tool gateway and dashboard API, onboarding APIs) plus backup/PITR and partition ops scripts are implemented per plan; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
+  <p><strong>Backend capabilities available now (v1.4.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate with <code>pack:list</code>/<code>pack:health</code>, admin config and master-data APIs (B14/B15/B17/B19), dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service, multi-provider LLM gateway (<code>/api/v1/admin/llm/*</code>, <code>POST /api/v1/llm/chat</code>, <code>llm:*</code> commands; see section 10), automation engine, notification engine and message center, CSV import/data requests/retention scan/archive export, dashboard API and Agent tool gateway, and onboarding APIs; API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
 
   <h2 id="roles">1. Roles and entry points</h2>
   <table><thead><tr><th>Archetype</th><th>Entry point and responsibilities</th></tr></thead><tbody>
@@ -123,25 +123,55 @@
 <li><div><b>INIT8 Self-check &amp; acceptance</b><br>Run pack tests and acceptance checklist: tables/fields/relations/permissions/key forms/automations/Agent schemas/dashboards; failures block activation and prompt a fix.</div></li>
 <li><div><b>INIT9 Activate</b><br>B5 → active with activation time and schema name; B1 → active; send activation notice and admin report; write B12.</div></li>
   </ol>
+  <p><strong>v1.4.0 status:</strong> INIT1-6/8/9 backend APIs and bootstrap report are delivered (section 3); INIT7 initial import reuses the CSV import API in section 6; the Filament onboarding wizard lands with the UI stage.</p>
+  <h2 id="wizard">3. Onboarding APIs and wizard (INIT1-6/8/9, v1.4.0)</h2>
+  <p>v1.4.0 delivers the backend APIs and CLI for choose-industry onboarding (permissions <code>admin:tenant:create</code> / <code>admin:pack:read</code> / <code>admin:pack:install</code>): <code>POST /api/v1/admin/tenants</code> creates a tenant; <code>GET /api/v1/admin/packs</code> and <code>GET /api/v1/admin/packs/{packId}</code> browse the pack catalogue; <code>POST /api/v1/admin/tenants/{id}/pack-preview</code> previews, <code>POST /api/v1/admin/tenants/{id}/pack-install</code> installs transactionally, <code>PUT /api/v1/admin/tenants/{id}/pack-params</code> saves parameters and <code>POST /api/v1/admin/tenants/{id}/activate</code> activates; <code>GET /api/v1/admin/pack-operations/{opId}</code> (including <code>/health</code>) tracks install operations and health, and <code>GET /api/v1/admin/tenants/{id}/bootstrap-report</code> returns the self-check and acceptance report. CLI: <code>php artisan pack:list</code> (fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD always last) and <code>php artisan pack:health --tenant=&lt;id|code&gt;</code>.</p>
+  <ul>
+  <li><strong>Boundaries</strong>: INIT7 initial import reuses the CSV import API (section 6); <code>pack:upgrade</code> / <code>pack:switch</code> / <code>pack:rollback</code> and override writes remain P4; the Filament onboarding wizard lands with the frontend stage.</li>
+  <li><strong>Suggested path</strong>: confirm pack order with <code>pack:list</code>, then create tenant → preview → save params → install → poll operation health → bootstrap report → activate; everything writes B12 audit.</li>
+  </ul>
+
   <div class="pet-banner">
     <img src="../assets/img/en/pet/xiaoye-selecting.svg" alt="" width="84" height="84" loading="lazy">
     <p>Xiaoye is inspecting: every unauthorized access, invalid transition and unconfirmed write is blocked and audited.</p>
   </div>
 
-  <h2 id="daily">3. Daily use after onboarding</h2>
+  <h2 id="daily">4. Daily use after onboarding</h2>
   <table><thead><tr><th>Entry / capability</th><th>Notes</th></tr></thead><tbody>
 <tr><td><strong>PC admin</strong></td><td>Role-based main-object lists, details, filters and relation summaries; domain admins maintain master data, coding rules, notification rules and approval routes; management sees risk pages, dashboards and AI Q&amp;A.</td></tr>
 <tr><td><strong>Mobile H5/PWA</strong></td><td>Home shows my to-dos and task cards; forms render from metadata with scanning, photo upload, back-fill, message center, profile and account security.</td></tr>
 <tr><td><strong>Forms &amp; actions</strong></td><td>Front-line users change business data only through form and action endpoints; submits carry an idempotency key and key tables carry an optimistic-lock version; conflicts return 409.</td></tr>
 <tr><td><strong>Approvals</strong></td><td>Approvers are determined by B14 routes and cannot be changed by hand; support approve, reject, transfer, withdraw and timeout reminders; submitters cannot approve their own requests; rejection requires a comment.</td></tr>
-<tr><td><strong>Notifications</strong></td><td>In-app to-dos are always available; external channels are WeCom webhook or WeChat service account first, SMTP fallback and SMS downgrade. Pending approvals or tasks remind after 24h and escalate after 48h; patrol digests run at 08:30 daily; quiet hours 20:00-08:00 do not block must-deliver or escalations.</td></tr>
-<tr><td><strong>AI Agents &amp; Q&amp;A</strong></td><td>Agents run on schedule or events, validate output against JSON Schema, and only write AI-dedicated fields and B13 run records; human-confirmed items receive suggestions only. Management Q&amp;A must cite the main object and records, and states no related records when evidence is absent.</td></tr>
-<tr><td><strong>Dashboards</strong></td><td>Dashboards instantiate per pack DB series and render with Filament Widgets + ECharts; the query service aggregates on tenant schemas with field masking and row scope applied.</td></tr>
+<tr><td><strong>Notifications</strong></td><td>v1.4.0 delivers five channels (inapp / WeCom webhook / WeChat service account template / SMTP / SMS) with templates, personal preferences, recipient resolution, queue retries and channel fallback; pending approvals or tasks remind after 24h and escalate after 48h; patrol digests run at 08:30 daily; quiet hours 20:00-08:00 do not block must-deliver or escalations (see section 5).</td></tr>
+<tr><td><strong>AI Agents &amp; Q&amp;A</strong></td><td>v1.4.0 delivers the tool gateway (9 controlled tools) and safe query DSL; Agents run on schedule or events, validate output against JSON Schema, and only write AI-dedicated fields and B13 run records; human-confirmed items receive suggestions only. Management Q&amp;A must cite the main object and records, and states no related records when evidence is absent; Agent runtime and Q&amp;A UI remain for a later stage.</td></tr>
+<tr><td><strong>Dashboards</strong></td><td>v1.4.0 delivers the dashboard query API (<code>GET /api/v1/dashboards</code>, <code>GET /api/v1/dashboards/{code}/data</code>), merging pack dashboard definitions with B20 overrides and caching 60 seconds; Filament Widgets + ECharts rendering and Vue 3 H5 frontend land with the UI stage.</td></tr>
   </tbody></table>
 
-  <h2 id="switch">4. Tenant overrides, upgrades and controlled switch</h2>
+  <h2 id="notifications">5. Notification center and automation (v1.4.0)</h2>
+  <p>The notification engine and message center are delivered across five channels — <code>inapp</code> / <code>wecom</code> / <code>wechat</code> / <code>smtp</code> / <code>sms</code> — with templates, preferences, recipient resolution, a rule catalogue, escalation scanning and channel health monitoring. Delivery runs via <code>SendNotificationJob</code> with a lease of <code>NOTIFICATION_LEASE_MINUTES</code> (default 5); failures retry with 1/5/15/60/240-minute backoff up to 5 times, then fall back per channel, and consecutive failures reaching <code>NOTIFICATION_FAILURE_THRESHOLD</code> (default 5) raise an alert. Notification env vars in <code>config/notification.php</code> are documented in <a href="install.html#backup">Install section 4</a>.</p>
+  <ul>
+  <li><strong>Message center APIs</strong>: <code>GET /api/v1/notifications</code>, <code>POST /api/v1/notifications/{id}/read</code> and <code>POST /api/v1/notifications/read-all</code>; <code>GET/PUT /api/v1/me/notification-preferences</code> for personal preferences; admin <code>GET/POST/PUT/DELETE /api/v1/admin/notification-templates</code> and <code>POST /api/v1/admin/notification-templates/{id}/test</code>.</li>
+  <li><strong>Scheduled commands</strong>: <code>notifications:dispatch</code> every minute, <code>notifications:recover-leases</code> to reclaim expired leases, <code>notifications:digest</code> daily at 08:30, and <code>notifications:scan-escalations</code>.</li>
+  <li><strong>Automation engine</strong>: <code>automation:scan</code> runs every 10 minutes over pack A-series rules and emits domain events; allowlisted actions are <code>create_record</code>, <code>update_record</code>, <code>transition</code>, <code>create_task</code>, <code>update_ai_field</code>, <code>notify</code>, <code>create_approval</code> and <code>invoke_agent</code>; <code>call_webhook</code> is denied by default (<code>config/pack.php</code> <code>allow_webhook_automation=false</code>, hardcoded with no env switch). Writes go through RecordService with B18 idempotency (<code>core.erik_job_run_state</code>), recursion guard, consecutive-failure alerts and B12 audit; <code>notify</code> sends through the notification engine.</li>
+  </ul>
+
+  <h2 id="import">6. CSV import, data requests, retention scan and archive export (v1.4.0)</h2>
+  <p>Data-governance capabilities are delivered, with admin permissions <code>admin:import:*</code> and <code>admin:data:*</code>:</p>
+  <ul>
+  <li><strong>CSV import</strong>: <code>GET /api/v1/import/template</code> downloads the pack template; <code>POST /api/v1/import/preview</code> dry-runs validation and returns a 15-minute HMAC token; <code>POST /api/v1/import/commit</code> commits in a single transaction with idempotency and rollback on failure. UTF-8 (with BOM) CSV only, limits 5MB / 5000 rows (<code>IMPORT_MAX_BYTES</code> / <code>IMPORT_MAX_ROWS</code>); XLSX is unsupported.</li>
+  <li><strong>Data requests</strong>: <code>GET/POST /api/v1/data-requests</code> and <code>GET/POST /api/v1/data-requests/{id}/process</code>, states <code>pending → processing → completed / rejected</code>, with processing timeline, deletion proof and optional approval evidence (<code>DATA_REQUEST_REQUIRE_APPROVAL</code>, default <code>false</code>).</li>
+  <li><strong>Retention scan</strong>: <code>retention:scan</code> follows B14 <code>retention.*</code> and creates <code>retention_cleanup</code> to-dos without physical deletion; <code>GET /api/v1/admin/retention/summary</code> shows the retention summary.</li>
+  <li><strong>Archive export</strong>: <code>POST /api/v1/admin/archives/export</code> exports zip/JSON and NDJSON with field masking, checksum and audit.</li>
+  </ul>
+
+  <h2 id="dashboards">7. Dashboard API, safe query and tool gateway (v1.4.0)</h2>
+  <p>Dashboards and the Agent tool gateway are delivered: <code>GET /api/v1/dashboards</code> lists dashboards and <code>GET /api/v1/dashboards/{code}/data</code> returns data; definitions are read from <code>core.erik_pack_installed_definition</code> (<code>def_type=dashboard</code>) merged with B20 tenant overrides, cached via SafeCache for 60 seconds, with Widgets and drilldown and audited access. <code>App\Domain\Query</code> provides a safe query DSL: field/operator allowlists, limit ≤ 1000, parameterized queries, DataScope row scope and FieldMasker field masking.</p>
+  <p><strong>Agent tool gateway</strong> exposes 9 controlled tools: <code>read_entity</code>, <code>query_aggregate</code>, <code>search_records</code>, <code>get_record_detail</code>, <code>update_ai_summary</code>, <code>update_ai_impact_summary</code>, <code>create_outbox_notification</code>, <code>list_dictionaries</code> and <code>get_work_calendar</code>; allowlist checks, field masking, DataScope, B12 audit and structured errors, with AI field writes through RecordService (<code>WriteContext::aiAgent</code>) and outbound notifications through <code>NotificationServiceGateway</code>. Agent runtime, Q&amp;A UI and prompt-injection defense remain for later P3 stages; Filament dashboard rendering and Vue 3 H5 frontend land with the UI stage.</p>
+
+  <h2 id="switch">8. Tenant overrides, upgrades and controlled switch</h2>
   <p>A tenant may submit non-destructive customisations on top of a pack (optional fields, enum items, display labels, form layouts, dashboard filters) into B20 for approval; it may not delete core required fields, change state-machine semantics, bypass human gates or security checks, or alter B table structures.</p>
   <p>Same-pack upgrade (IP7): B5 keeps the pack and changes the version; preview diff → approve → snapshot (pg_dump or schema clone) → migration scripts with savepoints → validate → activate new version; roll back on failure; compatible tenant overrides are preserved.</p>
+  <p><strong>v1.4.0 status:</strong> pack catalogue/health (<code>pack:list</code> / <code>pack:health</code>) and INIT APIs are delivered; <code>pack:upgrade</code> / <code>pack:switch</code> / <code>pack:rollback</code> commands and override writes remain P4.</p>
   <ul>
 <li>SW1-SW3: tenant owner requests a switch, the system generates an impact report, and tenant owner + platform admin approve (no self-approval).</li>
 <li>SW4-SW6: freeze tenant writes → full snapshot and archive export → rename old schema to archive_&lt;tenant_id&gt;_&lt;timestamp&gt; and grant a read-only role.</li>
@@ -150,12 +180,12 @@
   </ul>
   <div class="diagram-frame"><img src="../assets/img/en/diagrams/pack-engine.svg" alt="Pack engine and controlled switching diagram" width="980" height="776" loading="lazy"></div>
 
-  <h2 id="guard">5. Poka-yoke and audit</h2>
+  <h2 id="guard">9. Poka-yoke and audit</h2>
   <p>Anything the system can block before submission does not rely on training or reminders: invalid input, invalid transitions, skipped prerequisites, self-approval, duplicate submits, accidental deletion/deactivation and illegal install/switch are blocked by GP1-GP15 and each pack&#x27;s PY series, with a reason and next step. Blocking messages must say why and how to fix; irreversible actions cannot be confirmed in one step.</p>
   <p>operation_log (B12) is append-only and records operator, source (human/automation/AI Agent), time, object, action, before/after values, request ID, tenant, pack version and result (including denials); AI writes carry a source marker and link to agent_run.id. Daily reconciliation checks state aggregates, B5 ↔ schema/installed assets, orphan attachments and stuck outbox rows; differences alert only and fixes need human confirmation or an idempotent rerun.</p>
   <div class="diagram-frame"><img src="../assets/img/en/diagrams/consistency.svg" alt="Transaction boundary, idempotency and recovery diagram" width="980" height="756" loading="lazy"></div>
 
-  <h2 id="llm">6. Configure and use LLMs (v1.3.0)</h2>
+  <h2 id="llm">10. Configure and use LLMs (v1.3.0)</h2>
   <p>Since v1.3.0 you can configure multi-provider LLM providers through the admin API and call a unified chat endpoint. It ships 21 built-in providers (6 international / 13 domestic / 2 local and custom) over OpenAI-compatible / Anthropic / Gemini protocols; external model calls run outside database transactions, and connection failures, non-2xx responses and malformed bodies normalize to 502.</p>
   <ol class="steps">
 <li><div><b>Get an admin token</b><br>Call <code>POST /api/v1/auth/login</code> (<code>tenant_code</code> / <code>username</code> / <code>password</code>) for <code>data.token</code>; configuration and tests require <code>admin:config:*</code> (<code>system_admin</code> holds it by default), and chat requires <code>ai.ask</code> (<code>executive</code> holds it by default). Denials return 403 and are written to the denial audit.</div></li>
@@ -171,7 +201,14 @@
 <li><strong>Rotating APP_KEY requires re-entering keys</strong>: the encryption key is derived from <code>APP_KEY</code>; after rotating <code>APP_KEY</code>, stored keys cannot be decrypted (500 <code>LLM_CONFIG_INVALID</code>), so re-enter them via the admin API or CLI beforehand.</li>
   </ul>
 
-  <h2 id="tips">7. Tips</h2>
+  <h2 id="ops">11. Ops governance: backup/PITR, log partitioning and table prefix (v1.4.0)</h2>
+  <ul>
+  <li><strong>Backup &amp; PITR</strong>: the <code>docker/backup</code> service and <code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code> support WAL archiving, encrypted base backups (mandatory <code>BACKUP_PASSPHRASE</code>), retention cleanup, offsite copies, post-backup verification, point-in-time restore from base backup + WAL replay and local restore drills (standalone script tests: 5 tests / 209 assertions passing). Manual commands are in <a href="install.html#backup">Install section 4</a>; runbook: <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>.</li>
+  <li><strong>Log partitions &amp; storage patrol</strong>: <code>core.erik_operation_log</code> is monthly RANGE-partitioned (<code>core.erik_operation_log_YYYY_MM</code> + default partition, preserving PK/indexes and the append-only trigger); <code>maintenance:partitions</code> reports by default, <code>--ensure --months</code> creates partitions idempotently, and <code>--archive-before ... --confirm</code> only <code>DETACH</code> + <code>RENAME</code>s, never <code>DROP</code>s; <code>maintenance:storage-report</code> lists top tables/indexes with threshold alerts (<code>--fail-on-warn</code> fails the job) and runs on the daily schedule. Runbook: <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>.</li>
+  <li><strong>Table prefix</strong>: default <code>DB_PREFIX=erik_</code> maps physical tables to <code>core.erik_*</code>, <code>tenant_&lt;id&gt;.erik_*</code> and Laravel system tables <code>erik_*</code>, while manifests keep logical <code>table_name</code> values; legacy databases upgrade via <code>php artisan migrate --force</code>.</li>
+  </ul>
+
+  <h2 id="tips">12. Tips</h2>
   <ul>
 <li>Read section 2.4 of docs/design/00 first to understand the single transaction boundary, idempotency keys and external side-effect semantics.</li>
 <li>Identifiers inside pack documents are local namespaces; cross-pack references use &lt;PACK&gt;.D1 (for example MOLD.D1, TEXT.D1).</li>
@@ -210,6 +247,7 @@
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">Ops runbooks ↗</a></li>
         </ul>
       </div>
       <div>
@@ -225,7 +263,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0</span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.4.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>
