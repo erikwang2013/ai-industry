@@ -14,6 +14,7 @@ use InvalidArgumentException;
  * @phpstan-type EntityPlan array{
  *     key: string,
  *     table: string,
+ *     physicalTable: string,
  *     fields: list<array{key: string, field: array<string, mixed>}>,
  *     columns: array<string, true>,
  *     indexes: list<mixed>,
@@ -77,7 +78,7 @@ final class DdlConstraintPlanner
         array &$usedNames,
         string $quotedSchema,
     ): array {
-        $quotedTable = SqlNaming::quote($entity['table']);
+        $quotedTable = SqlNaming::quote($entity['physicalTable']);
         /** @var list<IndexDefinition> $indices */
         $indices = [];
         $uniqueColumns = [];
@@ -184,7 +185,7 @@ final class DdlConstraintPlanner
                 $foreignKeys[] = 'alter table '.$quotedSchema.'.'.$quotedTable
                     .' add constraint '.SqlNaming::quote($this->claimName('fk_'.$entity['table'].'_'.$column, $usedNames))
                     .' foreign key ('.SqlNaming::quote($column).') references '
-                    .$quotedSchema.'.'.SqlNaming::quote($target['table']).' ('.SqlNaming::quote('id').')';
+                    .$quotedSchema.'.'.SqlNaming::quote($target['physicalTable']).' ('.SqlNaming::quote('id').')';
             }
 
             if ($this->hasLeadingColumn($column, $uniqueDefs, $indices)) {

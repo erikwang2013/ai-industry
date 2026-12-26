@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use App\Models\OperationLog;
 use Closure;
 use Illuminate\Database\QueryException;
@@ -37,7 +38,7 @@ class OperationLogAppendOnlyTest extends TestCase
             ->where('id', $log->id)
             ->delete());
 
-        $this->assertSqlState('42501', fn () => DB::statement('truncate table core.operation_log'));
+        $this->assertSqlState('42501', fn () => DB::statement('truncate table core.'.SqlNaming::physicalTable('operation_log')));
 
         $row = DB::table('core.operation_log')->where('id', $log->id)->first();
         $this->assertNotNull($row);

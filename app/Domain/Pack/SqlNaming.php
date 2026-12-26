@@ -3,6 +3,7 @@
 namespace App\Domain\Pack;
 
 use App\Domain\Tenancy\SchemaManager;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
@@ -24,6 +25,33 @@ final class SqlNaming
     public static function quote(string $identifier): string
     {
         return '"'.str_replace('"', '""', $identifier).'"';
+    }
+
+    public static function tablePrefix(?string $connection = null): string
+    {
+        return (string) DB::connection($connection)->getTablePrefix();
+    }
+
+    public static function physicalTable(string $table, ?string $connection = null): string
+    {
+        return self::tablePrefix($connection).$table;
+    }
+
+    /**
+     * Returns the physical table name and rejects logical names that overflow the 63-byte limit once prefixed.
+     */
+    public static function assertTableFits(string $table, ?string $connection = null): string
+    {
+        $prefix = self::tablePrefix($connection);
+        $physical = $prefix.$table;
+
+        if (strlen($physical) > self::MAX_BYTES) {
+            throw new InvalidArgumentException(
+                "Table name [{$table}] with prefix [{$prefix}] exceeds PostgreSQL's ".self::MAX_BYTES.'-byte identifier limit.'
+            );
+        }
+
+        return $physical;
     }
 
     public static function assertSchemaName(string $schema): void

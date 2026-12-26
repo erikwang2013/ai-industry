@@ -39,7 +39,7 @@ class Attachment extends Model
 
     public const UPDATED_AT = null;
 
-    protected $table = 'core.attachment';
+    protected $table = 'attachment';
 
     /**
      * @return array<string, string>

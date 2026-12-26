@@ -14,6 +14,9 @@ class DatabaseConfigTest extends TestCase
         $this->assertSame('ai_industry_test', config('database.connections.pgsql.database'));
         $this->assertSame('ai_industry', config('database.connections.pgsql.username'));
         $this->assertSame('core,public', config('database.connections.pgsql.search_path'));
+        $this->assertSame('erik_', config('database.connections.pgsql.prefix'));
+        $this->assertSame('erik_', config('database.connections.schema_admin.prefix'));
+        $this->assertSame('migrations', config('database.migrations.table'));
     }
 
     public function test_sessions_cache_and_queue_use_database_drivers(): void
@@ -35,6 +38,7 @@ class DatabaseConfigTest extends TestCase
             'DB_DATABASE=ai_industry',
             'DB_USERNAME=ai_industry',
             'DB_PASSWORD=ai_industry',
+            'DB_PREFIX=erik_',
             'DB_SEARCH_PATH=core,public',
             'DB_SCHEMA_ADMIN_CONNECTION=schema_admin',
             '# DB_SCHEMA_ADMIN_HOST=',
@@ -77,13 +81,18 @@ class DatabaseConfigTest extends TestCase
                 'DB_SCHEMA_ADMIN_USERNAME',
                 'DB_SCHEMA_ADMIN_PASSWORD',
                 'DB_URL',
+                'DB_PREFIX',
             ],
         );
 
         $this->assertSame('schema_admin', $config['schema_admin_connection']);
 
+        $runtime = $config['connections']['pgsql'];
         $admin = $config['connections']['schema_admin'];
+        $this->assertIsArray($runtime);
         $this->assertIsArray($admin);
+        $this->assertSame('erik_', $runtime['prefix']);
+        $this->assertSame('erik_', $admin['prefix']);
         $this->assertSame('pgsql', $admin['driver']);
         $this->assertSame('runtime-db.internal', $admin['host']);
         $this->assertSame('5432', (string) $admin['port']);
@@ -124,6 +133,21 @@ class DatabaseConfigTest extends TestCase
         $this->assertSame('owner_secret', $admin['password']);
         $this->assertNotSame($runtime['username'], $admin['username']);
         $this->assertNotSame($runtime['password'], $admin['password']);
+    }
+
+    public function test_db_prefix_env_overrides_pgsql_and_schema_admin_connections(): void
+    {
+        $config = $this->loadDatabaseConfig([
+            'DB_CONNECTION' => 'pgsql',
+            'DB_PREFIX' => 'custom_',
+        ]);
+
+        $runtime = $config['connections']['pgsql'];
+        $admin = $config['connections']['schema_admin'];
+        $this->assertIsArray($runtime);
+        $this->assertIsArray($admin);
+        $this->assertSame('custom_', $runtime['prefix']);
+        $this->assertSame('custom_', $admin['prefix']);
     }
 
     /**

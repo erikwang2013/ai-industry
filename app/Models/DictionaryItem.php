@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class DictionaryItem extends Model
 {
-    protected $table = 'core.dictionary_item';
+    protected $table = 'dictionary_item';
 
     /**
      * @return array<string, string>

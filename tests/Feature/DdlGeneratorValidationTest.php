@@ -53,7 +53,7 @@ class DdlGeneratorValidationTest extends TestCase
     public function test_long_identifiers_and_duplicate_explicit_names_fit_pg_limit_and_execute(): void
     {
         $schema = $this->createTenantSchema(9904);
-        $table = str_repeat('t', 63);
+        $table = str_repeat('t', SqlNaming::MAX_BYTES - strlen(SqlNaming::tablePrefix()));
         $a = str_repeat('a', 40);
         $b = str_repeat('b', 40);
         $c = str_repeat('c', 40);
@@ -89,14 +89,35 @@ class DdlGeneratorValidationTest extends TestCase
         }
 
         $this->assertSame(2, count(array_filter($names, static fn (string $name): bool => str_starts_with($name, 'dup_idx_name'))));
-        $indexCount = DB::table('pg_indexes')->where('schemaname', $schema)->where('tablename', $table)->count();
-        $this->assertSame(7, $indexCount);
+        $physicalTable = SqlNaming::physicalTable($table);
+        $indexCount = DB::selectOne(
+            'select count(*) as count from pg_catalog.pg_indexes where schemaname = ? and tablename = ?',
+            [$schema, $physicalTable]
+        );
+        $this->assertSame(7, (int) $indexCount->count);
         $this->assertSame([[
-            'name' => $table,
+            'name' => $physicalTable,
             'columns' => 12,
             'indexes' => 5,
             'unique' => 1,
         ]], $plan->summary()['tables']);
+    }
+
+    public function test_table_name_overflowing_pg_limit_after_prefix_is_rejected(): void
+    {
+        $schema = $this->createTenantSchema(9906);
+        $table = str_repeat('t', SqlNaming::MAX_BYTES - strlen(SqlNaming::tablePrefix()) + 1);
+        $manifest = $this->singleEntityManifest([
+            'key' => 'probe',
+            'table_name' => $table,
+            'fields' => [['key' => 'ok_field', 'type' => 'string']],
+        ]);
+
+        $exception = $this->assertThrowsAndReturn(
+            InvalidArgumentException::class,
+            fn () => $this->generator->plan($manifest, $schema),
+        );
+        $this->assertStringContainsString('63-byte', $exception->getMessage());
     }
 
     public function test_preview_schema_name_is_generated_validated_and_executable(): void
@@ -124,19 +145,20 @@ class DdlGeneratorValidationTest extends TestCase
         $plan = $this->generator->plan($manifest, $schema);
         DB::transaction(fn () => $this->generator->execute($plan));
 
-        $exists = DB::table('information_schema.tables')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->exists();
-        $this->assertTrue($exists);
+        $physicalTable = SqlNaming::physicalTable('mold_project');
+        $exists = DB::selectOne(
+            'select 1 from information_schema.tables where table_schema = ? and table_name = ?',
+            [$schema, $physicalTable]
+        );
+        $this->assertNotNull($exists);
 
         DB::statement('drop schema '.SqlNaming::quote($schema).' cascade');
         $this->schemas = [];
-        $exists = DB::table('information_schema.tables')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->exists();
-        $this->assertFalse($exists);
+        $exists = DB::selectOne(
+            'select 1 from information_schema.tables where table_schema = ? and table_name = ?',
+            [$schema, $physicalTable]
+        );
+        $this->assertNull($exists);
         $this->assertFalse($this->manager->schemaExists($schema));
     }
 

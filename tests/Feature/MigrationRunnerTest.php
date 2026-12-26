@@ -141,11 +141,15 @@ class MigrationRunnerTest extends TestCase
             $this->assertGreaterThanOrEqual(0, $entry['duration_ms']);
         }
 
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->get()
-            ->keyBy('column_name');
+        $columnRows = DB::select(
+            'select * from information_schema.columns where table_schema = ? and table_name = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $columns = [];
+
+        foreach ($columnRows as $row) {
+            $columns[$row->column_name] = $row;
+        }
 
         $this->assertSame('date', $columns['planned_finish']->data_type);
         $this->assertSame('YES', $columns['planned_finish']->is_nullable);
@@ -163,18 +167,22 @@ class MigrationRunnerTest extends TestCase
             from pg_constraint c
             join pg_class t on t.oid = c.conrelid
             join pg_namespace n on n.oid = t.relnamespace
-            where n.nspname = ? and t.relname = 'mold_project' and c.contype = 'c'
-        SQL, [$schema]);
+            where n.nspname = ? and t.relname = ? and c.contype = 'c'
+        SQL, [$schema, SqlNaming::physicalTable('mold_project')]);
         $tierCheck = implode(' ', array_map(static fn (object $row): string => (string) $row->definition, $checks));
         $this->assertStringContainsString('tier', $tierCheck);
         $this->assertStringContainsString('low', $tierCheck);
         $this->assertStringContainsString('high', $tierCheck);
 
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', $schema)
-            ->where('tablename', 'mold_project')
-            ->pluck('indexdef', 'indexname')
-            ->all();
+        $indexRows = DB::select(
+            'select indexname, indexdef from pg_catalog.pg_indexes where schemaname = ? and tablename = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $indexes = [];
+
+        foreach ($indexRows as $row) {
+            $indexes[(string) $row->indexname] = (string) $row->indexdef;
+        }
         $this->assertArrayHasKey('idx_mold_project_planned_finish', $indexes);
         $this->assertStringContainsString('(planned_finish)', $indexes['idx_mold_project_planned_finish']);
         $this->assertArrayHasKey('idx_mold_planned_status', $indexes);
@@ -220,11 +228,11 @@ class MigrationRunnerTest extends TestCase
         $log = $this->runner->run($manifest, $schema, 9912, null, '1.0.0');
 
         $this->assertSame(['1.1.0'], array_column($log, 'version'));
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->pluck('column_name')
-            ->all();
+        $columnRows = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $columns = array_map(static fn (object $row): string => (string) $row->column_name, $columnRows);
         $this->assertNotContains('legacy_note', $columns);
         $this->assertContains('planned_finish', $columns);
 
@@ -258,20 +266,19 @@ class MigrationRunnerTest extends TestCase
         );
         $this->assertSame(['ok', 'ok', 'ok', 'ok', 'failed'], array_column($exception->migrationLog, 'status'));
 
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->pluck('column_name')
-            ->all();
+        $columnRows = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $columns = array_map(static fn (object $row): string => (string) $row->column_name, $columnRows);
         $this->assertNotContains('planned_finish', $columns);
         $this->assertCount(22, $columns);
 
-        $indexExists = DB::table('pg_indexes')
-            ->where('schemaname', $schema)
-            ->where('tablename', 'mold_project')
-            ->where('indexname', 'idx_mold_project_planned_finish')
-            ->exists();
-        $this->assertFalse($indexExists);
+        $indexExists = DB::selectOne(
+            'select 1 from pg_catalog.pg_indexes where schemaname = ? and tablename = ? and indexname = ?',
+            [$schema, SqlNaming::physicalTable('mold_project'), 'idx_mold_project_planned_finish']
+        );
+        $this->assertNull($indexExists);
 
         $itemExists = DB::table('core.dictionary_item')
             ->where('tenant_id', 9913)
@@ -332,11 +339,11 @@ class MigrationRunnerTest extends TestCase
         );
         $this->assertSame(['ok', 'ok', 'ok', 'failed'], array_column($exception->migrationLog, 'status'));
 
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->pluck('column_name')
-            ->all();
+        $columnRows = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $columns = array_map(static fn (object $row): string => (string) $row->column_name, $columnRows);
         $this->assertNotContains('temp_flag', $columns);
         $this->assertNotContains('temp_two', $columns);
         $this->assertCount(22, $columns);

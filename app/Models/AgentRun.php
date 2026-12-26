@@ -38,7 +38,7 @@ class AgentRun extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.agent_run';
+    protected $table = 'agent_run';
 
     /**
      * @return array<string, string>

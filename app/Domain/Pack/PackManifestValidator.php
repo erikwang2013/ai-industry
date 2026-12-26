@@ -732,6 +732,10 @@ class PackManifestValidator
             } elseif (! SchemaManager::isValidIdentifier($table)) {
                 $this->err($errors, 'PK-001', "{$path}.table_name", "Table name [{$table}] must match ^[a-z][a-z0-9_]{2,62}$.");
                 $table = null;
+            } elseif (strlen(SqlNaming::physicalTable($table)) > SqlNaming::MAX_BYTES) {
+                $prefix = SqlNaming::tablePrefix();
+                $this->err($errors, 'PK-001', "{$path}.table_name", "Table name [{$table}] with prefix [{$prefix}] exceeds PostgreSQL's 63-byte identifier limit.");
+                $table = null;
             } elseif (isset($tableOwners[$table]) && $tableOwners[$table] !== $key) {
                 $this->err($errors, 'PK-005', "{$path}.table_name", "Duplicate table name [{$table}].");
                 $store = false;

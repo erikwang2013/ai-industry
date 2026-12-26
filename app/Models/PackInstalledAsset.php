@@ -27,7 +27,7 @@ class PackInstalledAsset extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.pack_installed_asset';
+    protected $table = 'pack_installed_asset';
 
     /**
      * @return array<string, string>

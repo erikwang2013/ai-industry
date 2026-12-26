@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PartnerMaster extends Model
 {
-    protected $table = 'core.partner_master';
+    protected $table = 'partner_master';
 
     /**
      * @return array<string, string>

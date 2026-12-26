@@ -125,7 +125,7 @@ final class RolePermissionMatcher
     {
         $roles = $user->roles()
             ->wherePivot('tenant_id', $user->tenant_id)
-            ->where('core.sys_role.enabled', true)
+            ->where('sys_role.enabled', true)
             ->get();
 
         $result = [];

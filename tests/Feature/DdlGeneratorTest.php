@@ -61,7 +61,7 @@ class DdlGeneratorTest extends TestCase
         $this->assertSame($this->generator->generate($manifest, $schema), $this->generator->generate($manifest, $schema));
         $this->assertSame([
             'schema' => $schema,
-            'tables' => [['name' => 'mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1]],
+            'tables' => [['name' => SqlNaming::physicalTable('mold_project'), 'columns' => 22, 'indexes' => 4, 'unique' => 1]],
         ], $plan->summary());
 
         $columns = $this->columns($schema, 'mold_project');
@@ -134,17 +134,21 @@ class DdlGeneratorTest extends TestCase
             join pg_class t on t.oid = c.conrelid
             join pg_namespace n on n.oid = t.relnamespace
             where n.nspname = ? and t.relname = ? and c.contype = 'u'
-        SQL, [$schema, 'mold_project']);
+        SQL, [$schema, SqlNaming::physicalTable('mold_project')]);
 
         $this->assertCount(1, $uniques);
         $this->assertSame('uq_mold_project_mold_no', $uniques[0]->conname);
         $this->assertStringContainsString('UNIQUE (mold_no)', $uniques[0]->definition);
 
-        $indexes = DB::table('pg_indexes')
-            ->where('schemaname', $schema)
-            ->where('tablename', 'mold_project')
-            ->pluck('indexdef', 'indexname')
-            ->all();
+        $indexRows = DB::select(
+            'select indexname, indexdef from pg_catalog.pg_indexes where schemaname = ? and tablename = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $indexes = [];
+
+        foreach ($indexRows as $row) {
+            $indexes[(string) $row->indexname] = (string) $row->indexdef;
+        }
 
         $plainIndexes = [];
 
@@ -171,7 +175,7 @@ class DdlGeneratorTest extends TestCase
         $this->assertSame('fk_mold_project_parent_id', $foreignKeys[0]->conname);
         $this->assertSame('parent_id', $foreignKeys[0]->column_name);
         $this->assertSame($schema, $foreignKeys[0]->foreign_schema);
-        $this->assertSame('mold_project', $foreignKeys[0]->foreign_table);
+        $this->assertSame(SqlNaming::physicalTable('mold_project'), $foreignKeys[0]->foreign_table);
         $this->assertSame('id', $foreignKeys[0]->foreign_column);
         $this->assertSame('a', $foreignKeys[0]->confdeltype);
 
@@ -221,13 +225,12 @@ class DdlGeneratorTest extends TestCase
 
         $this->assertSame($plan->statements, $this->generator->plan($manifest, $schema)->statements);
 
-        $tables = DB::table('information_schema.tables')
-            ->where('table_schema', $schema)
-            ->where('table_type', 'BASE TABLE')
-            ->pluck('table_name')
-            ->sort()
-            ->values()
-            ->all();
+        $tableRows = DB::select(
+            "select table_name from information_schema.tables where table_schema = ? and table_type = 'BASE TABLE'",
+            [$schema]
+        );
+        $tables = array_map(static fn (object $row): string => (string) $row->table_name, $tableRows);
+        sort($tables);
 
         $summaryNames = array_column($plan->tables, 'name');
         sort($summaryNames);
@@ -241,7 +244,8 @@ class DdlGeneratorTest extends TestCase
             $summaryByName[$table['name']] = $table;
         }
 
-        $this->assertSame(['name' => 'mold_project', 'columns' => 26, 'indexes' => 7, 'unique' => 1], $summaryByName['mold_project']);
+        $physicalMoldProject = SqlNaming::physicalTable('mold_project');
+        $this->assertSame(['name' => $physicalMoldProject, 'columns' => 26, 'indexes' => 7, 'unique' => 1], $summaryByName[$physicalMoldProject]);
         $this->assertSame(66, array_sum(array_column($plan->tables, 'indexes')));
         $this->assertSame(12, array_sum(array_column($plan->tables, 'unique')));
 
@@ -268,11 +272,10 @@ class DdlGeneratorTest extends TestCase
         $this->assertStringContainsString('cancelled', $recordStatusCheck);
         $this->assertStringContainsString('voided', $recordStatusCheck);
 
-        $customerIndex = DB::table('pg_indexes')
-            ->where('schemaname', $schema)
-            ->where('tablename', 'mold_project')
-            ->where('indexname', 'idx_mold_project_customer')
-            ->first();
+        $customerIndex = DB::selectOne(
+            'select indexdef from pg_catalog.pg_indexes where schemaname = ? and tablename = ? and indexname = ?',
+            [$schema, $physicalMoldProject, 'idx_mold_project_customer']
+        );
         $this->assertNotNull($customerIndex);
         $this->assertStringContainsString('(customer_id)', $customerIndex->indexdef);
 
@@ -305,12 +308,10 @@ class DdlGeneratorTest extends TestCase
      */
     private function columns(string $schema, string $table): array
     {
-        $rows = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', $table)
-            ->orderBy('ordinal_position')
-            ->get()
-            ->all();
+        $rows = DB::select(
+            'select * from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+            [$schema, SqlNaming::physicalTable($table)]
+        );
 
         $columns = [];
 
@@ -333,7 +334,7 @@ class DdlGeneratorTest extends TestCase
             join pg_namespace n on n.oid = t.relnamespace
             where n.nspname = ? and t.relname = ? and c.contype = 'c'
             order by c.conname
-        SQL, [$schema, $table]);
+        SQL, [$schema, SqlNaming::physicalTable($table)]);
 
         return array_map(static fn (object $row): string => (string) $row->definition, $rows);
     }

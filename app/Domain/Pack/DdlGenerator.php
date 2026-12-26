@@ -24,6 +24,7 @@ use InvalidArgumentException;
  * @phpstan-type EntityPlan array{
  *     key: string,
  *     table: string,
+ *     physicalTable: string,
  *     fields: list<array{key: string, field: array<string, mixed>}>,
  *     columns: array<string, true>,
  *     indexes: list<mixed>,
@@ -50,17 +51,17 @@ class DdlGenerator
     /**
      * @return list<string>
      */
-    public function generate(PackManifest $manifest, string $schema): array
+    public function generate(PackManifest $manifest, string $schema, ?string $connection = null): array
     {
-        return $this->plan($manifest, $schema)->statements;
+        return $this->plan($manifest, $schema, $connection)->statements;
     }
 
-    public function plan(PackManifest $manifest, string $schema): DdlPlan
+    public function plan(PackManifest $manifest, string $schema, ?string $connection = null): DdlPlan
     {
         SqlNaming::assertSchemaName($schema);
 
         $quotedSchema = SqlNaming::quote($schema);
-        $entities = $this->resolveEntities($manifest);
+        $entities = $this->resolveEntities($manifest, $connection);
         $byKey = [];
         $byTable = [];
 
@@ -91,7 +92,7 @@ class DdlGenerator
             array_push($foreignKeys, ...$planned['foreignKeys']);
             array_push($indexes, ...$planned['statements']);
             $tables[] = [
-                'name' => $entity['table'],
+                'name' => $entity['physicalTable'],
                 'columns' => count($entity['fields']) + count(EntityDefinition::SYSTEM_COLUMNS),
                 'indexes' => $planned['count'],
                 'unique' => count($uniqueDefs),
@@ -116,7 +117,7 @@ class DdlGenerator
     /**
      * @return list<EntityPlan>
      */
-    private function resolveEntities(PackManifest $manifest): array
+    private function resolveEntities(PackManifest $manifest, ?string $connection = null): array
     {
         $entities = [];
         $keys = [];
@@ -142,6 +143,7 @@ class DdlGenerator
             }
 
             SchemaManager::assertIdentifier($table, 'table name');
+            $physicalTable = SqlNaming::assertTableFits($table, $connection);
 
             if (isset($tables[$table])) {
                 throw new InvalidArgumentException("Duplicate table name [{$table}].");
@@ -246,6 +248,7 @@ class DdlGenerator
             $entities[] = [
                 'key' => $key,
                 'table' => $table,
+                'physicalTable' => $physicalTable,
                 'fields' => $fields,
                 'columns' => $columns,
                 'indexes' => $rawIndexes,
@@ -281,7 +284,7 @@ class DdlGenerator
                 .' unique ('.$this->quoteList($definition['columns']).')';
         }
 
-        return 'create table '.$quotedSchema.'.'.SqlNaming::quote($entity['table'])
+        return 'create table '.$quotedSchema.'.'.SqlNaming::quote($entity['physicalTable'])
             ." (\n".implode(",\n", $lines)."\n)";
     }
 

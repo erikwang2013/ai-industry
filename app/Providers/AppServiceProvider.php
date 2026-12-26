@@ -8,6 +8,7 @@ use App\Domain\Partner\PartnerReferenceChecker;
 use App\Domain\Storage\ObjectStorage;
 use App\Domain\Storage\OssObjectStorage;
 use App\Domain\Tenancy\EntityRegistry;
+use App\Domain\Tenancy\TablePrefixMigrator;
 use App\Domain\Tenancy\TenantContext;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
@@ -65,6 +66,17 @@ class AppServiceProvider extends ServiceProvider
 
             if ($exists === null) {
                 $event->connection->statement('create schema if not exists "core"');
+            }
+
+            $prefix = (string) $event->connection->getTablePrefix();
+
+            if ($prefix !== '') {
+                (new TablePrefixMigrator)->renameLegacyTable(
+                    $event->connection,
+                    $prefix,
+                    'core',
+                    (string) config('database.migrations.table', 'migrations'),
+                );
             }
         });
     }

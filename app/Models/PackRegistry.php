@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PackRegistry extends Model
 {
-    protected $table = 'core.pack_registry';
+    protected $table = 'pack_registry';
 
     /**
      * @return array<string, string>

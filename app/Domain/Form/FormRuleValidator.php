@@ -3,6 +3,7 @@
 namespace App\Domain\Form;
 
 use App\Domain\Config\DictionaryService;
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\DictionaryItem;
 use Illuminate\Database\QueryException;
@@ -201,14 +202,16 @@ class FormRuleValidator
             ? $schema['schema_name']
             : $this->schemas->tenantSchema($tenantId);
         $qualified = $schemaName.'.'.$table;
+        $physical = SqlNaming::physicalTable($table);
+        $qualifiedPhysical = $schemaName.'.'.$physical;
         $primaryKey = is_string($schema['primary_key'] ?? null) && SchemaManager::isValidColumnIdentifier($schema['primary_key'])
             ? $schema['primary_key']
             : 'id';
 
-        $exists = DB::selectOne('select to_regclass(?::text) as regclass', ['"'.$schemaName.'"."'.$table.'"']);
+        $exists = DB::selectOne('select to_regclass(?::text) as regclass', [SqlNaming::quote($schemaName).'.'.SqlNaming::quote($physical)]);
 
         if (! is_object($exists) || ! isset($exists->regclass)) {
-            throw new FormException('FORM_TABLE_MISSING', 422, "Tenant table [{$qualified}] does not exist.");
+            throw new FormException('FORM_TABLE_MISSING', 422, "Tenant table [{$qualifiedPhysical}] does not exist.");
         }
 
         $query = DB::table($qualified)
@@ -225,7 +228,7 @@ class FormRuleValidator
             $duplicate = $query->exists();
         } catch (QueryException $exception) {
             if ($this->isUndefinedTable($exception)) {
-                throw new FormException('FORM_TABLE_MISSING', 422, "Tenant table [{$qualified}] does not exist.");
+                throw new FormException('FORM_TABLE_MISSING', 422, "Tenant table [{$qualifiedPhysical}] does not exist.");
             }
 
             throw $exception;

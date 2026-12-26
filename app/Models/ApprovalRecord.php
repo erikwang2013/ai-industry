@@ -30,7 +30,7 @@ class ApprovalRecord extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.approval_record';
+    protected $table = 'approval_record';
 
     /**
      * @return array<string, string>

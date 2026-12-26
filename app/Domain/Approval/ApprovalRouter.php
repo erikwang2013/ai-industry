@@ -362,16 +362,16 @@ class ApprovalRouter
         $query = $this->activeUsers($tenantId)
             ->whereExists(function (QueryBuilder $builder) use ($role, $tenantId): void {
                 $builder->select(DB::raw(1))
-                    ->from('core.sys_user_role')
-                    ->whereColumn('core.sys_user_role.user_id', 'core.sys_user.id')
-                    ->where('core.sys_user_role.role_id', $role->id)
-                    ->where('core.sys_user_role.tenant_id', $tenantId);
+                    ->from('sys_user_role')
+                    ->whereColumn('sys_user_role.user_id', 'sys_user.id')
+                    ->where('sys_user_role.role_id', $role->id)
+                    ->where('sys_user_role.tenant_id', $tenantId);
             });
 
-        $sawSelf = $excludeUserId > 0 && (clone $query)->where('core.sys_user.id', $excludeUserId)->exists();
+        $sawSelf = $excludeUserId > 0 && (clone $query)->where('sys_user.id', $excludeUserId)->exists();
         $user = $excludeUserId > 0
-            ? (clone $query)->where('core.sys_user.id', '!=', $excludeUserId)->orderBy('core.sys_user.id')->first()
-            : $query->orderBy('core.sys_user.id')->first();
+            ? (clone $query)->where('sys_user.id', '!=', $excludeUserId)->orderBy('sys_user.id')->first()
+            : $query->orderBy('sys_user.id')->first();
 
         return [$user, $sawSelf];
     }
@@ -382,11 +382,11 @@ class ApprovalRouter
     private function activeUsers(int $tenantId): Builder
     {
         return SysUser::query()
-            ->where('core.sys_user.tenant_id', $tenantId)
-            ->where('core.sys_user.status', 'active')
+            ->where('sys_user.tenant_id', $tenantId)
+            ->where('sys_user.status', 'active')
             ->where(function (Builder $builder): void {
-                $builder->whereNull('core.sys_user.locked_until')
-                    ->orWhere('core.sys_user.locked_until', '<=', now());
+                $builder->whereNull('sys_user.locked_until')
+                    ->orWhere('sys_user.locked_until', '<=', now());
             });
     }
 

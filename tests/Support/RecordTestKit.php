@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Domain\Pack\SqlNaming;
 use App\Models\DictionaryItem;
 use App\Models\PackInstalledDefinition;
 use App\Models\PackRegistry;
@@ -261,10 +262,12 @@ final class RecordTestKit
     public static function createTables(int $tenantId): void
     {
         $schema = 'tenant_'.$tenantId;
+        $demoTable = SqlNaming::quote($schema).'.'.SqlNaming::quote(SqlNaming::physicalTable('demo_item'));
+        $moldTable = SqlNaming::quote($schema).'.'.SqlNaming::quote(SqlNaming::physicalTable('mold_project'));
         DB::statement('create schema "'.$schema.'"');
 
         DB::statement(<<<SQL
-            create table "{$schema}"."demo_item" (
+            create table {$demoTable} (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 code varchar(12) not null,
@@ -299,7 +302,7 @@ final class RecordTestKit
         SQL);
 
         DB::statement(<<<SQL
-            create table "{$schema}"."mold_project" (
+            create table {$moldTable} (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 mold_no varchar(32) not null,

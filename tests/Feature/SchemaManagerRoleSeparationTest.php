@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -123,7 +124,7 @@ class SchemaManagerRoleSeparationTest extends TestCase
         $schema = $manager->createTenantSchema(self::TENANT_ID);
         $admin = DB::connection(self::ADMIN_CONNECTION);
         $admin->statement(
-            'create table "'.$schema.'"."items" (
+            'create table "'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable('items')).' (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 name varchar(64) not null
@@ -179,7 +180,7 @@ class SchemaManagerRoleSeparationTest extends TestCase
         $this->assertTrue($manager->archiveReadOnlyEnforced());
 
         $admin->statement(
-            'create table "'.$archive.'"."later_items" (
+            'create table "'.$archive.'".'.SqlNaming::quote(SqlNaming::physicalTable('later_items')).' (
                 id bigint generated always as identity primary key,
                 tenant_id bigint not null,
                 name varchar(64) not null
@@ -361,7 +362,7 @@ class SchemaManagerRoleSeparationTest extends TestCase
      */
     private function tablePrivileges(string $role, string $schema, string $table): array
     {
-        $qualified = '"'.$schema.'"."'.$table.'"';
+        $qualified = '"'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable($table));
 
         $row = DB::selectOne(
             "select

@@ -4,6 +4,7 @@ namespace Tests\Support;
 
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Form\FormException;
+use App\Domain\Pack\SqlNaming;
 use App\Models\SysRole;
 use App\Models\SysTenant;
 use App\Models\SysUser;
@@ -115,7 +116,7 @@ final class FormTestKit
     {
         $schema = 'tenant_'.$tenantId;
         DB::statement('create schema "'.$schema.'"');
-        DB::statement('create table "'.$schema.'"."demo_item" (id bigserial primary key, tenant_id bigint not null, code varchar(12))');
+        DB::statement('create table "'.$schema.'".'.SqlNaming::quote(SqlNaming::physicalTable('demo_item')).' (id bigserial primary key, tenant_id bigint not null, code varchar(12))');
     }
 
     /**
