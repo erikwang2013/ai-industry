@@ -29,5 +29,5 @@
 
 - 中英文页面与图片分开维护：英文页面引用 `assets/img/en/`，中文页面引用 `assets/img/zh/`
 - 修改内容后同步更新 `search-index.json` 与 `sitemap.xml` 的日期
-- 站点图表 `assets/img/{zh,en}/diagrams/*.svg` 与 `docs/diagrams/` 独立维护；v1.4.0 已更新 `docs/diagrams/` 的 8 张图表，并同步站点 `architecture.svg` 至包含自动化、通知、工具网关与备份/PITR 的版本（980x1320）；运维手册（备份/PITR、日志分区）位于 `docs/ops/`
+- 站点图表 `assets/img/{zh,en}/diagrams/*.svg` 与 `docs/diagrams/` 独立维护；v1.5.0 已更新 `docs/diagrams/` 的 8 张图表版本标签，并同步站点 `architecture.svg`；运维手册（备份/PITR、日志分区、业务关停开关）位于 `docs/ops/`；版本基线 968 项测试 / 82474 断言（2026-12-27）
 - 返回顶部按钮只放宠物图片 `xiaoye-onduty.svg`，不放文字

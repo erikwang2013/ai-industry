@@ -63,6 +63,7 @@
 | `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` | 回退 `DB_HOST`/`DB_PORT`/`DB_USERNAME`/`DB_PASSWORD`/`DB_DATABASE` | PostgreSQL 连接参数 |
 | `BACKUP_DIR` | 仓库 `storage/app/backups`，容器内 `/backups` | 本地备份批次根目录 |
 | `BACKUP_PASSPHRASE` | 无（必填） | 加密口令；为空时除非 `BACKUP_ALLOW_PLAINTEXT=1` 否则失败 |
+| `BACKUP_ENABLED` | `1` | 备份总开关（与业务关停开关 `backup` 对应）；设为 `0/false/off/no/disabled` 时脚本记录 `backup skipped` 并以 0 退出，不创建批次、不清理旧批次 |
 | `BACKUP_ALLOW_PLAINTEXT` | `0` | 显式允许无口令明文备份（仅限本地测试） |
 | `BACKUP_RETENTION_DAYS` | `30` | 超过该天数的批次可被清理（仍受 `MIN_KEEP` 保护） |
 | `BACKUP_MIN_KEEP` | `3` | 至少保留的批次数（含当前批次） |

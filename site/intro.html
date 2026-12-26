@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>项目介绍 · AI Industry — 多行业协同管理平台</title>
-<meta name="description" content="AI Industry 项目介绍（v1.4.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 工具网关与安全查询、看板 API、后台选行业初始化、备份/PITR 与日志分区，以及首批 7 个行业包。">
+<meta name="description" content="AI Industry 项目介绍（v1.5.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 运行时与 AI 问答、业务 HTTP API、看板 API、后台选行业初始化、升级/切换/归档治理、Filament 管理端、Vue 3 H5/PWA、业务关停开关、备份/PITR 与日志分区，以及首批 7 个行业包。">
 <meta name="keywords" content="AI Industry 项目介绍, 通用底座, 行业包, 多租户 schema, 行业包引擎, AI Agent, 自建版, 纺织, 3C, 充电器, 照明灯具, 家具, 设计, 模具">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="项目介绍 · AI Industry — 多行业协同管理平台">
-<meta property="og:description" content="AI Industry 项目介绍（v1.4.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 工具网关与安全查询、看板 API、后台选行业初始化、备份/PITR 与日志分区，以及首批 7 个行业包。">
+<meta property="og:description" content="AI Industry 项目介绍（v1.5.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 运行时与 AI 问答、业务 HTTP API、看板 API、后台选行业初始化、升级/切换/归档治理、Filament 管理端、Vue 3 H5/PWA、业务关停开关、备份/PITR 与日志分区，以及首批 7 个行业包。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/intro.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="项目介绍 · AI Industry — 多行业协同管理平台">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="项目介绍 · AI Industry — 多行业协同管理平台">
-<meta name="twitter:description" content="AI Industry 项目介绍（v1.4.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 工具网关与安全查询、看板 API、后台选行业初始化、备份/PITR 与日志分区，以及首批 7 个行业包。">
+<meta name="twitter:description" content="AI Industry 项目介绍（v1.5.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 运行时与 AI 问答、业务 HTTP API、看板 API、后台选行业初始化、升级/切换/归档治理、Filament 管理端、Vue 3 H5/PWA、业务关停开关、备份/PITR 与日志分区，以及首批 7 个行业包。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 项目介绍（v1.4.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 工具网关与安全查询、看板 API、后台选行业初始化、备份/PITR 与日志分区，以及首批 7 个行业包。",
+  "description": "AI Industry 项目介绍（v1.5.0）：自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；覆盖元模型、租户隔离与 erik_ 表前缀、角色权限、审批、自动化与五通道通知、Agent 运行时与 AI 问答、业务 HTTP API、看板 API、后台选行业初始化、升级/切换/归档治理、Filament 管理端、Vue 3 H5/PWA、业务关停开关、备份/PITR 与日志分区，以及首批 7 个行业包。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "1.4.0",
@@ -131,7 +131,7 @@
 <tr><td>数据库</td><td>PostgreSQL 16</td><td>core 放 B1-B20 + 行业包元数据；tenant_&lt;id&gt; 放行业包业务表；归档 schema 只读；物理表统一 <code>erik_</code> 前缀，<code>core.erik_operation_log</code> 按月 RANGE 分区</td></tr>
 <tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）</td><td>设计与大文件；表单附件 ≤20MB 走本地挂载卷</td></tr>
 <tr><td>定时与队列</td><td>Laravel Schedule + database queue + Supervisor</td><td><code>automation:scan</code> 每 10 分钟；<code>notifications:dispatch</code> 每分钟、08:30 汇总、租约回收与升级扫描；<code>retention:scan</code>、分区预建与存储巡检每日执行；不引入 Redis</td></tr>
-<tr><td>AI</td><td>多厂商 LLM 网关 + 工具网关 + 安全查询 + JSON Schema</td><td>ProviderCatalog 内置 21 个 Provider、三协议与租户级加密配置（v1.3.0）；v1.4.0 交付 9 个受控工具的 Agent 工具网关、安全查询 DSL 与看板 API；Agent runtime、问答 UI 与结构化白名单写回在后续阶段</td></tr>
+<tr><td>AI</td><td>多厂商 LLM 网关 + 工具网关 + 安全查询 + JSON Schema</td><td>ProviderCatalog 内置 21 个 Provider、三协议与租户级加密配置（v1.3.0）；v1.5.0 交付 Agent 运行时、AI 问答（权限/引用/拒答/反馈）、提示词与 schema 版本/评测、9 个受控工具、安全查询 DSL 与看板 API，以及结构化白名单写回</td></tr>
 <tr><td>部署</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + scheduler + backup + PostgreSQL 16（WAL 归档卷）+ oss / MinIO</td></tr>
 <tr><td>备份与运维</td><td><code>docker/backup</code> + <code>scripts/ops/*</code> + Laravel 命令</td><td>WAL 归档、加密基础备份（<code>BACKUP_PASSPHRASE</code>）、PITR 恢复与本地演练；<code>maintenance:partitions</code>/<code>maintenance:storage-report</code> 日调度</td></tr>
   </tbody></table>
@@ -162,11 +162,11 @@
 
   <h2 id="agent">7. AI Agent、工具网关与看板</h2>
   <ul>
-<li>Agent 不持有数据库凭据、不执行 SQL，只能调用白名单 service 工具；v1.4.0 已落地工具网关与 9 个受控工具（<code>read_entity</code>、<code>query_aggregate</code>、<code>search_records</code>、<code>get_record_detail</code>、<code>update_ai_summary</code>、<code>update_ai_impact_summary</code>、<code>create_outbox_notification</code>、<code>list_dictionaries</code>、<code>get_work_calendar</code>），带白名单校验、脱敏、DataScope、B12 审计与结构化错误；写入经 RecordService 标记来源 AI Agent，外发通知经 <code>NotificationServiceGateway</code>。</li>
+<li>Agent 不持有数据库凭据、不执行 SQL，只能调用白名单 service 工具；v1.5.0 已落地 Agent 运行时（受约束 JSON 工具调用、JSON Schema 校验修复、Token 费用与 B13 运行记录）、AI 问答与 9 个受控工具（<code>read_entity</code>、<code>query_aggregate</code>、<code>search_records</code>、<code>get_record_detail</code>、<code>update_ai_summary</code>、<code>update_ai_impact_summary</code>、<code>create_outbox_notification</code>、<code>list_dictionaries</code>、<code>get_work_calendar</code>），带白名单校验、脱敏、DataScope、B12 审计与结构化错误；写入经 RecordService 标记来源 AI Agent，外发通知经 <code>NotificationServiceGateway</code>。</li>
 <li>输出走行业包定义的 JSON Schema 校验，失败自动修复重试最多 2 次；仍失败则跳过该次写回并告警人工处理。</li>
 <li>Agent 只写行业包声明的 AI 专属字段与运行记录 B13，不覆盖人工字段、审批、状态、数量与日期；人工确认事项只输出建议，禁止自批。</li>
 <li>问答类 Agent 仅面向管理层角色，回答必须附主对象与对应记录作为依据；无依据时明示「无相关记录」，不编造。</li>
-<li>看板由行业包声明 DB 系列与指标查询，v1.4.0 已交付看板 API（读取 <code>core.erik_pack_installed_definition</code> 的 dashboard 定义并合并 B20 覆盖，SafeCache 60 秒，支持 Widgets 与下钻）；<code>App\Domain\Query</code> 安全查询 DSL 提供字段/操作符白名单、limit ≤ 1000、参数化查询、DataScope 与字段裁剪；Filament Widgets + ECharts 渲染待前端阶段。</li>
+<li>看板由行业包声明 DB 系列与指标查询，v1.5.0 已交付看板 API（读取 <code>core.erik_pack_installed_definition</code> 的 dashboard 定义并合并 B20 覆盖，SafeCache 60 秒，支持 Widgets 与下钻）；<code>App\Domain\Query</code> 安全查询 DSL 提供字段/操作符白名单、limit ≤ 1000、参数化查询、DataScope 与字段裁剪；Filament 管理端与 Vue 3 H5/PWA 已提供看板与业务页面。</li>
   </ul>
 
   <h2 id="packs">8. 首批 7 个行业包</h2>
@@ -185,18 +185,19 @@
   <h2 id="docs">9. 文档与规划位置</h2>
   <p>所有文档、代码与静态站点均在 <code>main</code> 分支维护：README、行业包文档、通用底座规划、详细功能设计 00~04、开发任务规划与静态站点源码 <code>site/</code>。</p>
   <table><thead><tr><th>文档</th><th>内容</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>项目说明与简介（v1.4.0）：架构、行业包、核心功能、自动化/通知、管理端配置、导入与归档、工具网关/看板、LLM 网关、备份/PITR 与表前缀、阶段规划与文档入口</td></tr>
+<tr><td><code>README.md</code></td><td>项目说明与简介（v1.5.0）：架构、行业包、核心功能、自动化/通知、管理端配置、导入与归档、工具网关/看板、LLM 网关、备份/PITR 与表前缀、阶段规划与文档入口</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>通用底座完整规划：元模型、B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/01~07</code></td><td>首批 7 个行业包完整配置：流程、D 表、角色、表单、自动化、Agent、看板、编码、防呆与验收</td></tr>
-<tr><td><code>docs/design/00~04</code></td><td>可开发级详细设计（v1.4.0 增补）：总体架构与数据模型（含 erik_ 前缀）、行业包引擎与切换、权限审批与自动化/通知、动态表单/API/看板/Agent（含 §5.7 多厂商 LLM 网关与管理端配置）、安全测试与 7 包配置</td></tr>
-<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、10 个 Sprint 排期、角色投入、验收门禁与 v1.4.0 当前进度</td></tr>
+<tr><td><code>docs/design/00~04</code></td><td>可开发级详细设计（v1.5.0 增补）：总体架构与数据模型（含 erik_ 前缀）、行业包引擎与切换、权限审批与自动化/通知、动态表单/API/看板/Agent（含 §5.7 多厂商 LLM 网关与管理端配置）、安全测试与 7 包配置</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、10 个 Sprint 排期、角色投入、验收门禁与 v1.5.0 当前进度</td></tr>
 <tr><td><code>docs/ops/backup-restore.md</code></td><td>备份与 PITR 运维手册：<code>docker/backup</code>、<code>scripts/ops/*</code>、WAL 归档、加密基础备份、保留/异地策略、PITR 与恢复演练</td></tr>
+<tr><td><code>docs/ops/feature-switches.md</code></td><td>业务关停开关运维手册：18 项开关清单、环境急停/租户 B14 优先级、CLI/管理 API、503 <code>FEATURE_DISABLED</code> 与应急流程</td></tr>
 <tr><td><code>docs/ops/partitioning.md</code></td><td>日志分区与存储巡检手册：<code>core.erik_operation_log</code> 月分区、<code>maintenance:partitions</code>/<code>maintenance:storage-report</code> 与告警</td></tr>
   </tbody></table>
   <p><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></p>
 
   <h2 id="stage">10. 当前阶段</h2>
-  <p>当前仓库已发布 v1.4.0（2026-12-26，723 项自动化测试 / 15426 断言全部通过）：在 v1.3.0 基础上交付自动化引擎（领域事件、<code>automation:scan</code>、白名单动作与 B18 幂等）、五通道通知引擎与消息中心（模板/偏好/租约重试/回退/失败告警）、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存扫描/归档导出、Agent 工具网关（9 个工具）与安全查询 DSL/看板 API、后台选行业初始化 API（INIT1-6/8/9，含 <code>pack:list</code>/<code>pack:health</code>，MOLD 始终最后）、备份/PITR 与恢复演练（独立脚本测试 5 项 / 209 断言）、<code>core.erik_operation_log</code> 月分区与存储巡检，以及 <code>DB_PREFIX=erik_</code> 表前缀与旧库升级。此前已完成 Laravel 13 应用与 Docker Compose、B1-B20 core schema、认证与 RBAC、行业包 DDL 与安装引擎、动态表单、状态机、RecordService、审批、工作日历、附件、多厂商 LLM 网关与管理端配置、安全中间件、敏感字段加密与 <code>/apidoc</code>。<strong>仍待推进：</strong>Filament 管理端与 Vue 3 H5/PWA 界面、Agent runtime 与问答 UI、INIT7 向导界面（导入复用 CSV API）、<code>pack:upgrade</code>/<code>pack:switch</code>/<code>pack:rollback</code> 与租户覆盖层写入，以及其余六个行业包的端到端验收与跨包切换演练。</p>
+  <p>当前仓库已发布 v1.5.0（2026-12-27，968 项自动化测试 / 82474 断言全部通过）：在 v1.4.0 底座上新增 Agent 运行时与 AI 问答、提示词/schema 版本与评测、行业包升级/覆盖层/漂移治理、受控切换与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置与 18 项业务关停开关；此前交付包括自动化引擎（领域事件、<code>automation:scan</code>、白名单动作与 B18 幂等）、五通道通知引擎与消息中心（模板/偏好/租约重试/回退/失败告警）、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存扫描/归档导出、工具网关（9 个工具）与安全查询 DSL/看板 API、后台选行业初始化 API（INIT1-6/8/9，含 <code>pack:list</code>/<code>pack:health</code>，MOLD 始终最后）、备份/PITR 与恢复演练（独立脚本测试 5 项 / 209 断言）、<code>core.erik_operation_log</code> 月分区与 <code>erik_</code> 表前缀；P6 联调试运行与安全验收、行业包跨表业务动作补全按计划推进。</p>
   <div class="btn-row"><a class="btn btn--ghost" href="releases.html">查看版本日志</a><a class="btn btn--ghost" href="install.html">查看安装文档</a></div>
 </article></div>
 </main>
@@ -245,7 +246,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.4.0</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.5.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>
