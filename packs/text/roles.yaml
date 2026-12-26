@@ -1,0 +1,1345 @@
+# 角色依据 docs/industry-packs/02-纺织行业包.md §5（R1-R16）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作（process.review、sampling.start、approval.approve 等）以 <group>.<action> 授予 permissions.actions。
+# - 数据范围：R1/R3/R8/R14 为 all；R2/R5/R7/R11/R12/R13 按 follow_up_id/buyer_id/owner_id 的 owner_or_org；
+#   R4/R6/R9 为 self + 业务负责人字段；R15/R16 为只读观察者（actions/forms 为空）。
+#   shortcut: owner_or_org 依赖实体含对应 owner_field，无该字段的关联实体按空结果处理，待底座补组织字段后升级。
+roles:
+  -
+    code: R1
+    name: 总经理/管理层
+    archetype: executive
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+          - approve
+          - transition
+        process_design:
+          - read
+          - export
+        sample_record:
+          - read
+          - export
+        material_purchase:
+          - read
+          - export
+        material_receipt:
+          - read
+          - export
+        production_schedule:
+          - read
+          - export
+        weaving_record:
+          - read
+          - export
+        outsourcing_record:
+          - read
+          - export
+        dyeing_record:
+          - read
+          - export
+        inspection_record:
+          - read
+          - export
+        physical_test_record:
+          - read
+          - export
+        packing_inbound:
+          - read
+          - export
+        shipment_settlement:
+          - read
+          - update
+          - export
+          - approve
+        unplanned_change:
+          - read
+          - create
+          - update
+          - export
+          - approve
+          - transition
+        textile_notification_rule:
+          - read
+          - export
+        textile_equipment:
+          - read
+          - export
+        textile_process_dict:
+          - read
+          - export
+        textile_material_dict:
+          - read
+          - export
+        dyeing_recipe:
+          - read
+          - export
+        dye_lot_roll:
+          - read
+          - export
+        textile_responsibility_record:
+          - read
+          - update
+          - export
+          - approve
+        textile_delivery_change:
+          - read
+          - create
+          - update
+          - export
+          - approve
+      forms:
+        - F16
+        - F19
+        - F20
+        - F21
+        - F22
+        - F24
+        - F26
+        - F28
+        - F29
+        - F30
+        - F31
+        - F32
+      dashboards:
+        - DB1
+        - DB2
+        - DB3
+        - DB4
+        - DB5
+        - DB6
+        - DB7
+        - DB8
+        - DB9
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - fabric.correct
+        - fabric.pause
+        - fabric.reopen
+        - fabric.resume
+        - fabric.terminate
+        - fabric.unfreeze
+        - notification.configure
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - responsibility.confirm
+        - responsibility.review
+        - settlement.approve_difference
+        - settlement.confirm
+  -
+    code: R2
+    name: 跟单员/订单管理
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: follow_up_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - create
+          - update
+          - transition
+          - export
+        process_design:
+          - read
+        sample_record:
+          - read
+          - create
+          - update
+        material_purchase:
+          - read
+        material_receipt:
+          - read
+        production_schedule:
+          - read
+        weaving_record:
+          - read
+        outsourcing_record:
+          - read
+        dyeing_record:
+          - read
+        inspection_record:
+          - read
+        physical_test_record:
+          - read
+        packing_inbound:
+          - read
+        shipment_settlement:
+          - read
+          - create
+          - update
+          - export
+        unplanned_change:
+          - read
+          - create
+        textile_delivery_change:
+          - read
+          - create
+          - update
+        textile_responsibility_record:
+          - read
+        dyeing_recipe:
+          - read
+        textile_process_dict:
+          - read
+        textile_material_dict:
+          - read
+        textile_equipment:
+          - read
+        dye_lot_roll:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F1
+        - F3
+        - F4
+        - F18
+        - F20
+        - F21
+        - F26
+        - F28
+        - F31
+        - F32
+      dashboards:
+        - DB1
+        - DB2
+        - DB3
+        - DB4
+        - DB5
+        - DB6
+        - DB7
+        - DB8
+        - DB9
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery.confirm_sign
+        - fabric.correct
+        - fabric.pause
+        - fabric.reopen
+        - fabric.resume
+        - fabric.terminate
+        - fabric.unfreeze
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - sampling.accept
+        - sampling.complete
+        - sampling.report_overdue
+        - sampling.start
+  -
+    code: R3
+    name: 工艺工程师/工艺主管
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        process_design:
+          - read
+          - create
+          - update
+          - export
+        sample_record:
+          - read
+          - create
+          - update
+        dyeing_recipe:
+          - read
+          - create
+          - update
+        unplanned_change:
+          - read
+          - create
+        textile_process_dict:
+          - read
+        inspection_record:
+          - read
+        physical_test_record:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F2
+        - F16
+        - F20
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB1
+        - DB2
+        - DB3
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - process.review
+  -
+    code: R4
+    name: 打样员
+    archetype: operator
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: self
+      owner_field: sampler_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+        process_design:
+          - read
+        sample_record:
+          - read
+          - create
+          - update
+          - export
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F3
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB3
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - sampling.accept
+        - sampling.complete
+        - sampling.report_overdue
+        - sampling.start
+  -
+    code: R5
+    name: 采购经理
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: buyer_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        material_purchase:
+          - read
+          - create
+          - update
+          - assign
+          - export
+        material_receipt:
+          - read
+        textile_material_dict:
+          - read
+          - create
+          - update
+        textile_delivery_change:
+          - read
+          - create
+          - update
+        unplanned_change:
+          - read
+          - create
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F5
+        - F6
+        - F20
+        - F21
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB1
+        - DB2
+        - DB4
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery_change.request
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - purchase.assign
+  -
+    code: R6
+    name: 采购员
+    archetype: operator
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: self
+      owner_field: buyer_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+        material_purchase:
+          - read
+          - create
+          - update
+          - export
+        material_receipt:
+          - read
+        textile_material_dict:
+          - read
+        textile_delivery_change:
+          - read
+          - create
+          - update
+        unplanned_change:
+          - read
+          - create
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F6
+        - F20
+        - F21
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB4
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery_change.request
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  -
+    code: R7
+    name: 原料仓管/到货检验
+    archetype: operator
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: follow_up_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+        material_purchase:
+          - read
+        material_receipt:
+          - read
+          - create
+          - update
+          - export
+        inspection_record:
+          - read
+          - create
+          - update
+        dye_lot_roll:
+          - read
+        textile_material_dict:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F7
+        - F10
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB4
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - inspection.recheck
+        - inventory.receive
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - rework.request
+  -
+    code: R8
+    name: 生产经理/计划主管
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - update
+          - transition
+          - export
+        process_design:
+          - read
+        sample_record:
+          - read
+        material_purchase:
+          - read
+        material_receipt:
+          - read
+        production_schedule:
+          - read
+          - create
+          - update
+          - export
+        weaving_record:
+          - read
+          - create
+          - update
+        outsourcing_record:
+          - read
+          - create
+          - update
+          - export
+        dyeing_record:
+          - read
+          - create
+          - update
+        inspection_record:
+          - read
+          - create
+          - update
+        physical_test_record:
+          - read
+        packing_inbound:
+          - read
+        shipment_settlement:
+          - read
+        unplanned_change:
+          - read
+          - create
+        textile_equipment:
+          - read
+          - create
+          - update
+        textile_process_dict:
+          - read
+          - create
+          - update
+        dyeing_recipe:
+          - read
+        dye_lot_roll:
+          - read
+          - create
+          - update
+        textile_responsibility_record:
+          - read
+          - create
+          - update
+        textile_delivery_change:
+          - read
+          - create
+          - update
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F8
+        - F9
+        - F11
+        - F12
+        - F16
+        - F20
+        - F21
+        - F22
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB1
+        - DB2
+        - DB5
+        - DB6
+        - DB7
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.accept_return
+        - outsourcing.assign_owner
+        - production.decide
+        - production.schedule
+        - responsibility.confirm
+        - responsibility.review
+        - weaving.backfill
+        - weaving.complete
+        - weaving.start
+  -
+    code: R9
+    name: 织造班组长/操作工
+    archetype: operator
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: self
+      owner_field: operator_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+        production_schedule:
+          - read
+        weaving_record:
+          - read
+          - create
+          - update
+          - export
+        textile_equipment:
+          - read
+        textile_process_dict:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F9
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB5
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - weaving.backfill
+        - weaving.complete
+        - weaving.start
+  -
+    code: R10
+    name: 外发/染整专员
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: owner_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        outsourcing_record:
+          - read
+          - create
+          - update
+          - export
+        dyeing_record:
+          - read
+          - create
+          - update
+          - export
+        dyeing_recipe:
+          - read
+          - update
+        dye_lot_roll:
+          - read
+          - create
+          - update
+        textile_delivery_change:
+          - read
+          - create
+          - update
+        unplanned_change:
+          - read
+          - create
+        textile_process_dict:
+          - read
+        textile_equipment:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F11
+        - F12
+        - F13
+        - F20
+        - F21
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB2
+        - DB6
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - dyeing.record
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.accept_return
+        - outsourcing.assign_owner
+  -
+    code: R11
+    name: 质检员/质检主管
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: follow_up_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        inspection_record:
+          - read
+          - create
+          - update
+          - export
+        physical_test_record:
+          - read
+          - create
+          - update
+        unplanned_change:
+          - read
+          - create
+        dye_lot_roll:
+          - read
+        dyeing_recipe:
+          - read
+        textile_responsibility_record:
+          - read
+          - create
+          - update
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F10
+        - F14
+        - F15
+        - F16
+        - F20
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB7
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - fabric.pause
+        - fabric.terminate
+        - inspection.recheck
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - rework.request
+  -
+    code: R12
+    name: 包装入库员
+    archetype: operator
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: follow_up_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+        packing_inbound:
+          - read
+          - create
+          - update
+          - export
+        dye_lot_roll:
+          - read
+          - update
+        shipment_settlement:
+          - read
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F17
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB1
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - packing.print_label
+  -
+    code: R13
+    name: 销售/对账结算员
+    archetype: domain_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: owner_or_org
+      owner_field: follow_up_id
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        shipment_settlement:
+          - read
+          - create
+          - update
+          - export
+        packing_inbound:
+          - read
+        dye_lot_roll:
+          - read
+        textile_delivery_change:
+          - read
+        unplanned_change:
+          - read
+          - create
+        textile_notification_rule:
+          - read
+          - update
+      forms:
+        - F18
+        - F19
+        - F20
+        - F26
+        - F31
+        - F32
+      dashboards:
+        - DB8
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery.confirm_sign
+        - fabric.pause
+        - fabric.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - settlement.approve_difference
+        - settlement.confirm
+  -
+    code: R14
+    name: 系统管理员
+    archetype: system_admin
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: false
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        process_design:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        sample_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        material_purchase:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        material_receipt:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        production_schedule:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        weaving_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        outsourcing_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        dyeing_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        inspection_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        physical_test_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        packing_inbound:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        shipment_settlement:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        unplanned_change:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_notification_rule:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_equipment:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_process_dict:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_material_dict:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        dyeing_recipe:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        dye_lot_roll:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_responsibility_record:
+          - read
+          - create
+          - update
+          - delete
+          - export
+        textile_delivery_change:
+          - read
+          - create
+          - update
+          - delete
+          - export
+      forms:
+        - F1
+        - F2
+        - F3
+        - F4
+        - F5
+        - F6
+        - F7
+        - F8
+        - F9
+        - F10
+        - F11
+        - F12
+        - F13
+        - F14
+        - F15
+        - F16
+        - F17
+        - F18
+        - F19
+        - F20
+        - F21
+        - F22
+        - F23
+        - F24
+        - F25
+        - F26
+        - F27
+        - F28
+        - F29
+        - F30
+        - F31
+        - F32
+      dashboards: {  }
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - config.update
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery.confirm_sign
+        - delivery_change.request
+        - dyeing.record
+        - fabric.correct
+        - fabric.pause
+        - fabric.reopen
+        - fabric.resume
+        - fabric.terminate
+        - fabric.unfreeze
+        - import.execute
+        - inspection.recheck
+        - inventory.receive
+        - master_data.maintain
+        - notification.configure
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.accept_return
+        - outsourcing.assign_owner
+        - packing.print_label
+        - process.review
+        - production.decide
+        - production.schedule
+        - purchase.assign
+        - rework.request
+        - sampling.accept
+        - sampling.complete
+        - sampling.report_overdue
+        - sampling.start
+        - settlement.approve_difference
+        - settlement.confirm
+        - weaving.backfill
+        - weaving.complete
+        - weaving.start
+  -
+    code: R15
+    name: 审计/只读观察者
+    archetype: observer
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: true
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        process_design:
+          - read
+          - export
+        sample_record:
+          - read
+          - export
+        material_purchase:
+          - read
+          - export
+        material_receipt:
+          - read
+          - export
+        production_schedule:
+          - read
+          - export
+        weaving_record:
+          - read
+          - export
+        outsourcing_record:
+          - read
+          - export
+        dyeing_record:
+          - read
+          - export
+        inspection_record:
+          - read
+          - export
+        physical_test_record:
+          - read
+          - export
+        packing_inbound:
+          - read
+          - export
+        shipment_settlement:
+          - read
+          - export
+        unplanned_change:
+          - read
+          - export
+        textile_notification_rule:
+          - read
+          - export
+        textile_equipment:
+          - read
+          - export
+        textile_process_dict:
+          - read
+          - export
+        textile_material_dict:
+          - read
+          - export
+        dyeing_recipe:
+          - read
+          - export
+        dye_lot_roll:
+          - read
+          - export
+        textile_responsibility_record:
+          - read
+          - export
+        textile_delivery_change:
+          - read
+          - export
+      forms: {  }
+      dashboards:
+        - DB7
+      actions: {  }
+  -
+    code: R16
+    name: 经营查询只读观察者
+    archetype: observer
+    entries:
+      - pc
+      - h5
+    data_scope:
+      type: all
+    is_readonly: true
+    permissions:
+      entities:
+        fabric_master:
+          - read
+          - export
+        process_design:
+          - read
+          - export
+        sample_record:
+          - read
+          - export
+        material_purchase:
+          - read
+          - export
+        material_receipt:
+          - read
+          - export
+        production_schedule:
+          - read
+          - export
+        weaving_record:
+          - read
+          - export
+        outsourcing_record:
+          - read
+          - export
+        dyeing_record:
+          - read
+          - export
+        inspection_record:
+          - read
+          - export
+        physical_test_record:
+          - read
+          - export
+        packing_inbound:
+          - read
+          - export
+        shipment_settlement:
+          - read
+          - export
+        unplanned_change:
+          - read
+          - export
+        textile_notification_rule:
+          - read
+          - export
+        textile_equipment:
+          - read
+          - export
+        textile_process_dict:
+          - read
+          - export
+        textile_material_dict:
+          - read
+          - export
+        dyeing_recipe:
+          - read
+          - export
+        dye_lot_roll:
+          - read
+          - export
+        textile_responsibility_record:
+          - read
+          - export
+        textile_delivery_change:
+          - read
+          - export
+      forms: {  }
+      dashboards:
+        - DB1
+        - DB2
+        - DB8
+        - DB9
+      actions: {  }

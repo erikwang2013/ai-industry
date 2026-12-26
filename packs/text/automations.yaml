@@ -1,0 +1,413 @@
+# 自动化依据 docs/industry-packs/02-纺织行业包.md §7（A1-A24）。
+# - 触发器仅使用引擎支持的事件/定时/手工类型；事件名与 RecordService 事件 <entity>.<created|updated> 对齐。
+# - 定时规则使用内置 scan（purchase_due）或通用扫描标识；notify 的 rule_node 对应 B8 通知模板
+#   （模板内容由底座 B8/通知中心承载，包内不建模板）；接收人角色对应 roles.yaml。
+# - 复杂跨表业务（按品类拆单、齐套累计、机台冲突、超损耗/超差分支、按 business_type/change_type 分支生效、
+#   24h/48h/48h/72h 升级、归档清理与数据请求提醒）受引擎能力限制，在本文件中以通知/状态迁移/Agent 调用近似，
+#   并在对应规则注释标明服务层待补项。
+automations:
+  - code: A1
+    name: 订单/来样受理
+    trigger:
+      type: event
+      event: fabric_master.created
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.id}"
+        action: start_process_design
+      - type: create_task
+        entity: process_design
+        data:
+          fabric_id: "${record.id}"
+          design_version: 1
+          process_engineer_id: "${record.created_by}"
+          review_status: draft
+      - type: notify
+        rule_node: A1.order_accepted
+        recipients: [R3]
+    idempotency: "order_accepted:${record.id}"
+    # shortcut: 布号/订单号由 D1 coding_rule 生成；默认工艺工程师按工艺组派工由服务层/F2 指派，当前以创建人占位。
+  - code: A2
+    name: 工艺设计确认
+    trigger:
+      type: event
+      event: process_design.updated
+    conditions:
+      - "review_status == 'approved'"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: confirm_process_design
+      - type: create_task
+        entity: sample_record
+        data:
+          fabric_id: "${record.fabric_id}"
+          sample_type: small_sample
+          round_no: 1
+          sampler_id: "${record.process_engineer_id}"
+          confirm_result: pending
+      - type: notify
+        rule_node: A2.sample_task_created
+        recipients: [R4]
+    idempotency: "process_confirmed:${record.id}"
+    # shortcut: 小样/色样需求按客户要求拆多条由服务层实现，默认打样人使用工艺工程师占位，待 F3 指派。
+  - code: A3
+    name: 打样寄样
+    trigger:
+      type: event
+      event: sample_record.updated
+    conditions:
+      - "sent_date != null"
+      - "confirm_result == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A3.sample_confirm_pending
+        recipients: [R2]
+      - type: invoke_agent
+        agent: G2
+    idempotency: "sample_sent:${record.id}:${record.round_no}"
+    # shortcut: 48h 提醒/72h 升级由 A22 定时扫描与服务层实现。
+  - code: A4
+    name: 小样/色样确认
+    trigger:
+      type: event
+      event: sample_record.updated
+    conditions:
+      - "confirm_result == 'confirmed'"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: confirm_sample
+      - type: notify
+        rule_node: A4.sample_confirmed
+        recipients: [R5]
+    idempotency: "sample_confirmed:${record.id}:${record.round_no}"
+    # shortcut: 拒绝/需修改时轮次+1 与返工提醒由 F4/服务层处理，当前仅确认通过分支推进状态。
+  - code: A5
+    name: 原料需求拆单
+    trigger:
+      type: event
+      event: sample_record.updated
+    conditions:
+      - "confirm_result == 'confirmed'"
+    actions:
+      - type: notify
+        rule_node: A5.purchase_split
+        recipients: [R6]
+    idempotency: "purchase_split:${record.fabric_id}"
+    # shortcut: 按品类(F5)生成采购需求草稿并分配采购员由服务层实现，当前仅通知采购员。
+  - code: A6
+    name: 采购交期跟踪
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan: purchase_due
+    thresholds:
+      purchase_remind_days: 3
+    conditions:
+      - "arrival_status != 'fully_arrived'"
+    actions:
+      - type: notify
+        rule_node: A6.purchase_due
+        recipients: [R5, R6, R7]
+    idempotency: "${now}"
+    # shortcut: 工作日历扣除、临期/超期计算与重复提醒抑制由扫描服务层实现。
+  - code: A7
+    name: 原料到货检验
+    trigger:
+      type: event
+      event: material_receipt.created
+    actions:
+      - type: invoke_agent
+        agent: G3
+      - type: notify
+        rule_node: A7.receipt_recorded
+        recipients: [R7, R5]
+    idempotency: "receipt_recorded:${record.id}"
+    # shortcut: 累计实收回写 D4.arrival_status、不合格退货/让步处置由服务层实现。
+  - code: A8
+    name: 原料齐套
+    trigger:
+      type: event
+      event: material_purchase.updated
+    conditions:
+      - "is_kitted == true"
+      - "arrival_status == 'fully_arrived'"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: materials_kitted
+      - type: notify
+        rule_node: A8.kit_complete
+        recipients: [R8]
+    idempotency: "kit_complete:${record.fabric_id}"
+    # shortcut: 同一布号多采购单齐套汇总判定由服务层回写 D4.is_kitted。
+  - code: A9
+    name: 排产保存
+    trigger:
+      type: event
+      event: production_schedule.updated
+    conditions:
+      - "schedule_status == 'in_progress'"
+    actions:
+      - type: invoke_agent
+        agent: G4
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: start_weaving
+      - type: notify
+        rule_node: A9.schedule_conflict
+        recipients: [R8]
+    idempotency: "schedule_started:${record.id}"
+    # shortcut: 机台占用/冲突检测与交期影响计算由 G4 与服务层完成；保存即冲突提示由服务层补充。
+  - code: A10
+    name: 织造工序报工
+    trigger:
+      type: event
+      event: weaving_record.updated
+    conditions:
+      - "process_type == 'weaving'"
+      - "end_time != null"
+    actions:
+      - type: invoke_agent
+        agent: G4
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: weaving_complete
+      - type: notify
+        rule_node: A10.weaving_completed
+        recipients: [R11]
+    idempotency: "weaving_completed:${record.id}"
+    # shortcut: 4h 未开工/停机超 2h/产量<90% 异常扫描由定时服务层补充；当前仅完工推进坯布待检与通知。
+  - code: A11
+    name: 坯布检验入库
+    trigger:
+      type: event
+      event: inspection_record.created
+    conditions:
+      - "inspection_stage == 'grey'"
+      - "grade in ('first_grade', 'second_grade', 'qualified')"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: start_dyeing
+      - type: notify
+        rule_node: A11.dyeing_task
+        recipients: [R10, R8]
+    idempotency: "grey_inspected:${record.id}"
+    # shortcut: 免印染(skip_dyeing)/不合格返工分支与坯布仓入库由 F10/F16 与服务层处理，当前合格分支推进印染中。
+  - code: A12
+    name: 外发发出登记
+    trigger:
+      type: event
+      event: outsourcing_record.created
+    actions:
+      - type: invoke_agent
+        agent: G5
+      - type: notify
+        rule_node: A12.outsourcing_dispatched
+        recipients: [R10, R8]
+    idempotency: "outsourcing_dispatched:${record.id}"
+    # shortcut: 回厂临期/超期提醒由 A22/服务层定时扫描实现。
+  - code: A13
+    name: 外发回厂验收
+    trigger:
+      type: event
+      event: outsourcing_record.updated
+    conditions:
+      - "actual_return_date != null"
+      - "dye_lot_id != null"
+    actions:
+      - type: update_record
+        entity: dye_lot_roll
+        id: "${record.dye_lot_id}"
+        data:
+          return_date: "${record.actual_return_date}"
+          status: returned
+      - type: invoke_agent
+        agent: G5
+      - type: notify
+        rule_node: A13.return_accepted
+        recipients: [R10, R8]
+    idempotency: "outsource_returned:${record.id}"
+    # shortcut: 损耗超 8% 阈值/对色不合格的让步或返修分支由服务层与 F12 处理。
+  - code: A14
+    name: 印染/后整理完成
+    trigger:
+      type: event
+      event: dyeing_record.updated
+    conditions:
+      - "end_time != null"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: dyeing_complete
+      - type: notify
+        rule_node: A14.dyeing_completed
+        recipients: [R11]
+    idempotency: "dyeing_completed:${record.id}"
+    # shortcut: 外发回厂(D8/A13)与自产印染(D9/A14)全部完工汇总由服务层判断，当前按单条完工推送。
+  - code: A15
+    name: 成品验布/物理测试完成
+    trigger:
+      type: event
+      event: inspection_record.created
+    conditions:
+      - "inspection_stage == 'finished'"
+      - "grade in ('first_grade', 'second_grade', 'qualified')"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: final_inspection_pass
+      - type: invoke_agent
+        agent: G6
+      - type: notify
+        rule_node: A15.inspection_passed
+        recipients: [R12]
+    idempotency: "final_inspected:${record.id}"
+    # shortcut: 物理测试(D11/F15)事件触发、四分制等外/不合格返工降等让步分支由 F14/F16 与服务层处理。
+  - code: A16
+    name: 包装入库完成
+    trigger:
+      type: event
+      event: packing_inbound.created
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: packing_inbound
+      - type: update_record
+        entity: dye_lot_roll
+        id: "${record.roll_id}"
+        data:
+          status: in_stock
+      - type: notify
+        rule_node: A16.packed_inbound
+        recipients: [R2, R12]
+    idempotency: "packed_inbound:${record.id}"
+  - code: A17
+    name: 出货交付
+    trigger:
+      type: event
+      event: shipment_settlement.created
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: ship_goods
+      - type: notify
+        rule_node: A17.shipment_created
+        recipients: [R13, R2]
+    idempotency: "shipment_created:${record.id}"
+    # shortcut: 卷号状态→已出货回写与签收超期提醒由服务层扫描实现。
+  - code: A18
+    name: 对账确认
+    trigger:
+      type: event
+      event: shipment_settlement.updated
+    conditions:
+      - "settlement_status == 'confirmed'"
+    actions:
+      - type: transition
+        entity: fabric_master
+        id: "${record.fabric_id}"
+        action: confirm_settlement
+      - type: notify
+        rule_node: A18.settlement_confirmed
+        recipients: [R1, R2, R13]
+    idempotency: "settlement_confirmed:${record.id}"
+    # shortcut: 差异>1% 升级审批、关单冻结(transition freeze)与归档视图生成由服务层实现。
+  - code: A19
+    name: 计划外变更审批通过
+    trigger:
+      type: event
+      event: unplanned_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: notify
+        rule_node: A19.change_approved
+        recipients: [R2, R8]
+    idempotency: "change_approved:${record.id}"
+    # shortcut: 按 change_type 分支生效（暂停/终止/返工/重开/原地更正/取消作废）由 F16/F20/F28 状态迁移与服务层实现。
+  - code: A20
+    name: 交期变更审批通过
+    trigger:
+      type: event
+      event: textile_delivery_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: update_record
+        entity: textile_delivery_change
+        id: "${record.id}"
+        data:
+          effective_at: "${now_datetime}"
+      - type: notify
+        rule_node: A20.delivery_change_effective
+        recipients: [R2, R5, R6, R8, R10]
+    idempotency: "delivery_change_effective:${record.id}"
+    # shortcut: 按 business_type 更新 D4/D8/D1 当前计划交期与影响评估由服务层实现，当前仅写生效时间并通知。
+  - code: A21
+    name: 通用写操作审计
+    trigger:
+      type: manual
+    actions:
+      - type: notify
+        rule_node: A21.manual_audit_review
+        recipients: [R14]
+    idempotency: "manual_audit_review:${now}"
+    # shortcut: 写操作审计由底座 B12 统一记录，本规则保留手工审计复核入口，不复制 B12 数据。
+  - code: A22
+    name: 通知升级/催办
+    trigger:
+      type: schedule
+      cron: "*/10 * * * *"
+      scan: sample_pending
+    thresholds:
+      sample_remind_hours: 48
+      sample_escalate_hours: 72
+      approval_remind_hours: 24
+      approval_escalate_hours: 48
+    actions:
+      - type: notify
+        rule_node: A22.sample_escalation
+        recipients: [R1, R2]
+    idempotency: "${now}"
+    # shortcut: 打样 48h/72h 催办与审批 24h/48h 升级由服务层按 B14 阈值/B15 工作日历计算，当前以打样待确认为代表扫描。
+  - code: A23
+    name: 责任判定确认
+    trigger:
+      type: event
+      event: textile_responsibility_record.updated
+    conditions:
+      - "confirmation_status == 'confirmed'"
+    actions:
+      - type: notify
+        rule_node: A23.responsibility_confirmed
+        recipients: [R1, R2, R8]
+    idempotency: "responsibility_confirmed:${record.id}"
+    # shortcut: 按 target_type 回写 D14 关联与责任统计由服务层实现。
+  - code: A24
+    name: 归档到期清理与数据请求提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+    actions:
+      - type: notify
+        rule_node: A24.archive_cleanup_due
+        recipients: [R14]
+      - type: notify
+        rule_node: A24.data_request_due
+        recipients: [R14, R1]
+    idempotency: "${now}"
+    # shortcut: 到期扫描/清理与法定期限数据请求提醒依赖 B14 留存期与 B16 数据请求能力，由服务层实现。

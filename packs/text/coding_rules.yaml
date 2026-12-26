@@ -1,0 +1,46 @@
+# 编码规则依据 docs/industry-packs/02-纺织行业包.md §9.1（B14，pack 作用域）。
+# 文档给出“前缀+日期+流水”形态；下列前缀/位数/重置周期为草稿默认值，安装时经 B14/F25 配置覆盖。
+# 卷号（fabric_no+卷序号）依赖布号拼接，编码规则引擎不支持引用字段，由 D20/包装服务层生成。
+coding_rules:
+  - key: fabric_no
+    prefix: "BL"
+    date_format: "Y"
+    sequence_length: 5
+    reset_period: year
+    dedupe: reject
+  - key: order_no
+    prefix: "DD"
+    date_format: "ym"
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: purchase_no
+    prefix: "CG"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: "WF"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: change_no
+    prefix: "BG"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: delivery_change_no
+    prefix: "JQ"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: dye_lot_no
+    prefix: "G"
+    date_format: "ymd"
+    sequence_length: 3
+    reset_period: day
+    dedupe: reject
