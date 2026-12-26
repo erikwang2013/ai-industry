@@ -1,0 +1,59 @@
+# 编码规则依据 docs/industry-packs/07-设计行业包.md §9.1（B14 pack 作用域）。
+# - 文档项目号含类型码段 DS-{YYYY}-{类型码}-{4位}，版本号为 V{主}.{次}；声明式规则仅支持
+#   前缀+日期格式+流水号+重置周期，类型码段/版本规则由服务层生成器实现（此处用等效最小声明）。
+# - 月度流水使用 date_format: ym（B14/ConfigValidator 允许安全格式串）。
+coding_rules:
+  - key: project_no
+    prefix: DS
+    date_format: Y
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: lead_no
+    prefix: LD
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: contract_no
+    prefix: HT
+    date_format: Y
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: quote_no
+    prefix: QT
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: WB
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject
+  - key: change_no
+    prefix: BG
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject
+  - key: after_sale_no
+    prefix: SH
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject
+  - key: delivery_no
+    prefix: JF
+    date_format: Y
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: service_code
+    prefix: SV
+    date_format: ""
+    sequence_length: 3
+    reset_period: never
+    dedupe: reject

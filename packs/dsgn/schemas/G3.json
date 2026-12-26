@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dsgn/G3.schema.json",
+  "title": "G3 Review and Revision Round Agent Output",
+  "type": "object",
+  "required": [
+    "agent_code",
+    "citations",
+    "generated_at",
+    "notifications",
+    "recommendations",
+    "report_type",
+    "review_findings",
+    "revision_risks",
+    "schema_version",
+    "summary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "agent_code": {
+      "const": "G3"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "report_type": {
+      "enum": [
+        "version_review_check",
+        "round_overrun_alert",
+        "manual"
+      ]
+    },
+    "citations": {
+      "$ref": "#/$defs/citations"
+    },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/notification"
+      }
+    },
+    "review_findings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/reviewFinding"
+      }
+    },
+    "revision_risks": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/revisionRisk"
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/recommendation"
+      }
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "entity",
+          "record_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entity": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "record_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "project_no": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": [
+        "rule_node",
+        "template",
+        "recipients"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "template": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "user",
+                      "role",
+                      "partner"
+                    ]
+                  },
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reviewFinding": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "conclusion",
+        "finding"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "version_no": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "conclusion": {
+          "enum": [
+            "passed",
+            "conditionally_passed",
+            "failed",
+            "needs_revision",
+            "pending"
+          ]
+        },
+        "finding": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "revisionRisk": {
+      "type": "object",
+      "required": [
+        "project_id",
+        "over_contract",
+        "rounds_used",
+        "free_rounds",
+        "risk_note"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "over_contract": {
+          "type": "boolean"
+        },
+        "rounds_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "free_rounds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "risk_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "required": [
+        "action",
+        "project_id",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "register_change",
+            "quote_extra",
+            "rework",
+            "notify"
+          ]
+        },
+        "project_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

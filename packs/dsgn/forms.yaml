@@ -1,0 +1,515 @@
+# 表单依据 docs/industry-packs/07-设计行业包.md §5（F1-F29）。
+# - 字段仅引用 entities.yaml 声明的实体字段（含系统列）；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；roles 与 roles.yaml permissions.forms 双向一致。
+# - on_success 声明表单成功后关联的文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+# - 标记“平台占位”的表单在文档中由底座 B 能力承载（B10/B11/B12/B14/B16/B19 等，包内无对应实体），
+#   按最接近的包内实体声明占位并仅开放给文档指定角色，真实 UI/服务语义待底座能力接入后替换。
+# - F3（报价/折扣）与 F18（尾款/开票）文档明确不建独立报价表/发票表，以 design_lead / payment_milestone
+#   的 quote_* / invoice_* 字段承载；F20 暂停/终止/重开经审批后驱动 states.yaml 中 pause_project/terminate_project/reopen_project。
+forms:
+  - code: F1
+    name: 线索登记
+    entity: design_lead
+    mode: create
+    title_field: contact_name
+    roles: [R2]
+    sections:
+      - title: 客户与来源
+        fields: [customer_id, customer_name, contact_name, contact_phone, source]
+      - title: 需求与预算
+        fields: [requirement_type, budget_min, budget_max, expected_delivery, follower_id, next_follow_date]
+    validations:
+      - {field: contact_name, rule: required}
+      - {field: contact_phone, rule: required}
+    actions:
+      - {code: submit_lead, type: submit, permission: lead.create, on_success: automation:A1}
+    submit_api: POST /api/v1/dsgn/forms/F1
+
+  - code: F2
+    name: 跟进记录
+    entity: design_lead
+    mode: update
+    title_field: customer_name
+    roles: [R2]
+    sections:
+      - title: 跟进记录
+        fields: [last_follow_method, last_follow_content, next_follow_date, last_follow_at]
+      - title: 商机推进
+        fields: [opportunity_stage, lost_reason, lost_note, requirement_type, budget_min, budget_max]
+    validations:
+      - {field: last_follow_content, rule: required}
+    actions:
+      - {code: save_followup, type: update, permission: lead.followup}
+    submit_api: POST /api/v1/dsgn/forms/F2
+
+  # F3 提案/报价单与折扣审批卡：文档不建独立报价实体，报价字段落在 design_lead
+  - code: F3
+    name: 提案/报价单与折扣审批
+    entity: design_lead
+    mode: update
+    title_field: customer_name
+    roles: [R1, R2, R3]
+    sections:
+      - title: 报价明细
+        fields: [requirement_type, budget_min, budget_max, quote_amount, discount_rate, quote_valid_until, quote_status]
+      - title: 关联信息
+        fields: [project_id, follower_id]
+    validations:
+      - {field: quote_amount, rule: required}
+      - {field: discount_rate, rule: range_0_100}
+    actions:
+      - {code: submit_quote, type: update, permission: lead.quote_submit, on_success: automation:A3}
+      - {code: approve_quote, type: approve, permission: approval.approve}
+      - {code: reject_quote, type: reject, permission: approval.reject}
+    submit_api: POST /api/v1/dsgn/forms/F3
+
+  - code: F4
+    name: 合同登记与审核
+    entity: design_contract
+    mode: create
+    title_field: contract_no
+    roles: [R1, R2, R11]
+    sections:
+      - title: 合同信息
+        fields: [contract_no, external_contract_no, customer_id, project_id, amount, tax_rate, currency, sign_date]
+      - title: 付款条款
+        fields: [prepayment_ratio, prepayment_amount, final_payment_days, status, attachment]
+      - title: 审核信息
+        fields: [approval_ref, termination_reason, receipt_status]
+    validations:
+      - {field: attachment, rule: has_attachment}
+      - {field: amount, rule: positive}
+    actions:
+      - {code: submit_contract, type: submit, permission: contract.register}
+      - {code: review_contract, type: update, permission: contract.review}
+      - {code: approve_contract, type: approve, permission: approval.approve, on_success: automation:A4}
+      - {code: reject_contract, type: reject, permission: approval.reject}
+    submit_api: POST /api/v1/dsgn/forms/F4
+
+  - code: F5
+    name: 回款节点与到账确认
+    entity: payment_milestone
+    mode: update
+    title_field: name
+    roles: [R1, R2, R9]
+    sections:
+      - title: 节点信息
+        fields: [milestone_no, project_id, contract_id, milestone_type, name, receivable_amount, due_date, status]
+      - title: 到账确认
+        fields: [received_amount, actual_received_date, receipt_attachment, confirmer_id, waiver_approval_ref, record_state]
+      - title: 开票信息
+        fields: [invoice_status, invoice_amount, invoice_info]
+    validations:
+      - {field: receipt_attachment, rule: receipt_required_on_confirm}
+    actions:
+      - {code: confirm_receipt, type: approve, permission: payment.confirm, on_success: automation:A5}
+      - {code: request_waiver, type: action, permission: change.request}
+    submit_api: POST /api/v1/dsgn/forms/F5
+
+  - code: F6
+    name: 项目立项
+    entity: design_project
+    mode: create
+    title_field: project_no
+    roles: [R3, R4]
+    sections:
+      - title: 立项信息
+        fields: [project_no, customer_id, contract_id, lead_id, project_type, design_director_id, pm_id]
+      - title: 项目计划
+        fields: [initiation_date, plan_start, plan_finish, is_outsourced, remark]
+    validations:
+      - {field: plan_finish, rule: plan_finish_gte_plan_start}
+    actions:
+      - {code: submit_project, type: submit, permission: project.initiate, on_success: automation:A6}
+    submit_api: POST /api/v1/dsgn/forms/F6
+
+  - code: F7
+    name: 需求确认
+    entity: requirement_confirmation
+    mode: create
+    title_field: confirmation_no
+    roles: [R4, R7, R10]
+    sections:
+      - title: 调研记录
+        fields: [project_id, confirmation_no, research_record, target_audience, tone]
+      - title: 需求边界
+        fields: [mandatory_elements, forbidden_elements, deliverables, reference_attachments]
+      - title: 客户确认
+        fields: [client_confirmer, confirm_method, client_confirmation_attachment, submit_time, status, confirm_time]
+    validations:
+      - {field: client_confirmation_attachment, rule: has_attachment}
+    actions:
+      - {code: submit_requirement, type: submit, permission: requirement.confirm, on_success: automation:A7}
+      - {code: confirm_requirement, type: approve, permission: requirement.confirm, on_success: automation:A7}
+    submit_api: POST /api/v1/dsgn/forms/F7
+
+  - code: F8
+    name: 设计任务分配视图
+    entity: design_task
+    mode: create
+    title_field: name
+    roles: [R3, R4, R5]
+    sections:
+      - title: 任务拆分
+        fields: [project_id, task_no, name, task_type, phase, assignee_id, predecessor_task_id, is_rework]
+      - title: 计划与优先级
+        fields: [plan_start, plan_finish, estimated_mandays, priority]
+    validations:
+      - {field: plan_finish, rule: plan_finish_gte_plan_start}
+    actions:
+      - {code: assign_tasks, type: submit, permission: task.assign, on_success: automation:A8}
+    submit_api: POST /api/v1/dsgn/forms/F8
+
+  - code: F9
+    name: 设计任务卡片
+    entity: design_task
+    mode: update
+    title_field: name
+    roles: [R4, R5, R6, R7]
+    sections:
+      - title: 任务执行
+        fields: [task_no, name, assignee_id, actual_start, actual_finish, actual_mandays, overdue_status, overdue_reason]
+      - title: 交付与改派
+        fields: [deliverable_files, priority, plan_start, plan_finish, record_state]
+    validations:
+      - {field: overdue_reason, rule: required_on_overdue}
+    actions:
+      - {code: start_task, type: action, permission: task.execute}
+      - {code: complete_task, type: update, permission: task.execute}
+    submit_api: POST /api/v1/dsgn/forms/F9
+
+  - code: F10
+    name: 设计稿上传
+    entity: design_version
+    mode: create
+    title_field: version_no
+    roles: [R5, R6]
+    sections:
+      - title: 版本信息
+        fields: [project_id, task_id, version_no, version_type, status, round_id]
+      - title: 文件与说明
+        fields: [preview_link, source_link, package_link, file_hash, revision_note, submitter_id, submit_time, is_current]
+    validations:
+      - {field: file_hash, rule: sha256_format}
+      - {field: source_link, rule: required}
+    actions:
+      - {code: submit_version, type: submit, permission: version.submit, on_success: automation:A9}
+    submit_api: POST /api/v1/dsgn/forms/F10
+
+  - code: F11
+    name: 内部评审与评审卡
+    entity: review_record
+    mode: create
+    title_field: review_no
+    roles: [R3, R4, R13]
+    sections:
+      - title: 评审信息
+        fields: [project_id, review_no, version_id, review_type, round_no, review_date, method, internal_reviewer_id]
+      - title: 结论与意见
+        fields: [conclusion, opinions, annotated_attachments]
+    validations:
+      - {field: conclusion, rule: required}
+    actions:
+      - {code: submit_internal_review, type: submit, permission: review.internal, on_success: automation:A10}
+    submit_api: POST /api/v1/dsgn/forms/F11
+
+  - code: F12
+    name: 客户评审记录与意见清单
+    entity: review_record
+    mode: update
+    title_field: review_no
+    roles: [R3, R4, R10]
+    sections:
+      - title: 客户评审
+        fields: [project_id, review_no, version_id, review_type, round_no, review_date, method, client_confirmer]
+      - title: 结论与确认
+        fields: [conclusion, opinions, client_confirmation_attachment, record_state]
+    validations:
+      - {field: client_confirmation_attachment, rule: required_when_passed}
+    actions:
+      - {code: submit_client_review, type: update, permission: review.client, on_success: automation:A11}
+    submit_api: POST /api/v1/dsgn/forms/F12
+
+  - code: F13
+    name: 修改轮次登记
+    entity: revision_round
+    mode: create
+    title_field: summary
+    roles: [R3, R4, R6]
+    sections:
+      - title: 轮次信息
+        fields: [project_id, round_no, round_type, trigger_review_id, start_at, end_at, status]
+      - title: 超轮次与变更
+        fields: [is_over_contract, change_id, extra_charge_amount, client_confirmation_attachment, summary]
+    validations:
+      - {field: change_id, rule: required_when_over_contract}
+    actions:
+      - {code: register_round, type: submit, permission: revision.register, on_success: automation:A12}
+    submit_api: POST /api/v1/dsgn/forms/F13
+
+  - code: F14
+    name: 定稿确认
+    entity: design_project
+    mode: update
+    title_field: project_no
+    roles: [R3, R4, R13]
+    sections:
+      - title: 定稿版本
+        fields: [project_no, current_version_no, status, revision_rounds_used, revision_rounds_contract]
+      - title: 定稿确认
+        fields: [actual_delivery_date, plan_finish, remark]
+    actions:
+      - {code: confirm_finalization, type: approve, permission: finalization.confirm, on_success: automation:A13}
+    submit_api: POST /api/v1/dsgn/forms/F14
+
+  - code: F15
+    name: 交付单
+    entity: delivery_acceptance
+    mode: create
+    title_field: delivery_no
+    roles: [R4, R8]
+    sections:
+      - title: 交付信息
+        fields: [delivery_no, project_id, batch, delivery_type, deliverables, delivery_date, delivery_method, delivery_link, link_expires_at]
+      - title: 源文件与版本
+        fields: [source_version_id, source_hash, source_handover_status, client_acceptance_status]
+    validations:
+      - {field: delivery_link, rule: required}
+      - {field: deliverables, rule: required_deliverables_checked}
+    actions:
+      - {code: submit_delivery, type: submit, permission: delivery.submit, on_success: automation:A14}
+    submit_api: POST /api/v1/dsgn/forms/F15
+
+  - code: F16
+    name: 源文件移交确认
+    entity: delivery_acceptance
+    mode: update
+    title_field: delivery_no
+    roles: [R4, R6, R10]
+    sections:
+      - title: 源文件移交
+        fields: [delivery_no, project_id, source_version_id, source_hash, source_handover_status]
+      - title: 客户确认
+        fields: [delivery_link, link_expires_at, client_acceptance_status]
+    validations:
+      - {field: source_hash, rule: sha256_format}
+    actions:
+      - {code: confirm_source_handover, type: approve, permission: source.handover, on_success: automation:A14}
+    submit_api: POST /api/v1/dsgn/forms/F16
+
+  - code: F17
+    name: 客户验收确认
+    entity: delivery_acceptance
+    mode: update
+    title_field: delivery_no
+    roles: [R2, R4, R10]
+    sections:
+      - title: 验收信息
+        fields: [delivery_no, project_id, acceptor, acceptance_date, client_acceptance_status]
+      - title: 确认与问题
+        fields: [acceptance_attachment, issues, final_payment_triggered, close_confirmed_by, closed_at]
+    validations:
+      - {field: acceptance_attachment, rule: has_attachment}
+    actions:
+      - {code: confirm_acceptance, type: approve, permission: acceptance.confirm, on_success: automation:A15}
+    submit_api: POST /api/v1/dsgn/forms/F17
+
+  # F18 尾款结算/开票申请：文档不建独立发票实体，开票字段落在 payment_milestone
+  - code: F18
+    name: 尾款结算与开票申请
+    entity: payment_milestone
+    mode: update
+    title_field: name
+    roles: [R2, R9]
+    sections:
+      - title: 尾款结算
+        fields: [project_id, contract_id, milestone_type, name, receivable_amount, received_amount, actual_received_date, status]
+      - title: 开票申请
+        fields: [invoice_status, invoice_amount, invoice_info, receipt_attachment]
+    actions:
+      - {code: submit_settlement, type: submit, permission: payment.invoice, on_success: automation:A15}
+    submit_api: POST /api/v1/dsgn/forms/F18
+
+  - code: F19
+    name: 外包任务与验收更新
+    entity: outsourcing_task
+    mode: create
+    title_field: outsourcing_no
+    roles: [R4, R8]
+    sections:
+      - title: 外包信息
+        fields: [outsourcing_no, project_id, outsourcing_type, supplier_id, content, amount]
+      - title: 进度与验收
+        fields: [sent_date, plan_finish, actual_finish, owner_id, acceptance_result, exception_note, attachments, record_state]
+    validations:
+      - {field: supplier_id, rule: required}
+      - {field: amount, rule: non_negative}
+    actions:
+      - {code: save_outsourcing, type: update, permission: outsourcing.manage, on_success: automation:A16}
+    submit_api: POST /api/v1/dsgn/forms/F19
+
+  - code: F20
+    name: 范围变更申请与审批卡
+    entity: scope_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R3, R4, R9]
+    sections:
+      - title: 变更信息
+        fields: [change_no, project_id, change_type, reason, before_scope, after_scope]
+      - title: 影响评估
+        fields: [amount_impact, schedule_impact_days, urgency_reason, expected_completion, change_ai_summary]
+      - title: 审批与确认
+        fields: [client_attachment, applicant_id, approver_id, approval_status, approval_ref, effective_at]
+    validations:
+      - {field: reason, rule: required}
+      - {field: client_attachment, rule: required_on_scope_change}
+    actions:
+      - {code: submit_change, type: submit, permission: change.request, on_success: automation:A17}
+      - {code: approve_change, type: approve, permission: approval.approve, on_success: automation:A17}
+      - {code: reject_change, type: reject, permission: approval.reject}
+      - {code: withdraw_change, type: action, permission: approval.withdraw}
+      - {code: transfer_change, type: action, permission: approval.transfer}
+    submit_api: POST /api/v1/dsgn/forms/F20
+
+  - code: F21
+    name: 项目复盘
+    entity: project_review
+    mode: create
+    title_field: review_no
+    roles: [R1, R3, R4, R14]
+    sections:
+      - title: 复盘数据
+        fields: [project_id, review_no, review_date, planned_hours, actual_hours, contract_amount, extra_amount, outsourcing_cost]
+      - title: 经营指标
+        fields: [estimated_gross_profit, gross_margin, revision_round_count, rework_count, overdue_task_count, scope_change_count, satisfaction_score]
+      - title: 复盘结论
+        fields: [conclusion, lessons, improvements, reviewer_id, review_ai_summary]
+    validations:
+      - {field: conclusion, rule: required}
+      - {field: satisfaction_score, rule: range_1_5}
+    actions:
+      - {code: submit_review, type: submit, permission: retro.submit, on_success: automation:A20}
+    submit_api: POST /api/v1/dsgn/forms/F21
+
+  - code: F22
+    name: 售后修改与处理卡
+    entity: after_sale_request
+    mode: create
+    title_field: after_sale_no
+    roles: [R2, R4, R6]
+    sections:
+      - title: 售后信息
+        fields: [after_sale_no, project_id, customer_id, source, problem_description, in_warranty, in_contract]
+      - title: 处理安排
+        fields: [is_charged, assigned_designer_id, plan_finish, actual_finish, status, linked_round_id, attachments, reject_reason]
+    validations:
+      - {field: reject_reason, rule: required_on_reject}
+    actions:
+      - {code: handle_after_sale, type: submit, permission: after_sale.handle, on_success: automation:A21}
+    submit_api: POST /api/v1/dsgn/forms/F22
+
+  # F23 数据请求与销毁处理页（平台占位：底座 B16 core.data_request）
+  - code: F23
+    name: 数据请求与销毁处理（平台占位）
+    entity: design_project
+    mode: update
+    title_field: project_no
+    roles: [R1, R12]
+    sections:
+      - title: 数据请求与销毁
+        fields: [project_no, customer_id, status, remark]
+    actions:
+      - {code: process_data_request, type: action, permission: data_request.handle}
+    submit_api: POST /api/v1/dsgn/forms/F23
+
+  # F24 归档导出与到期清理页（平台占位：底座 B12/B16，留存期 J17）
+  - code: F24
+    name: 归档导出与到期清理（平台占位）
+    entity: design_project
+    mode: update
+    title_field: project_no
+    roles: [R1, R12, R14]
+    sections:
+      - title: 归档与清理
+        fields: [project_no, status, actual_delivery_date, plan_finish, remark]
+    actions:
+      - {code: export_archive, type: action, permission: archive.manage}
+      - {code: confirm_cleanup, type: action, permission: archive.manage}
+    submit_api: POST /api/v1/dsgn/forms/F24
+
+  - code: F25
+    name: 主数据维护页
+    entity: design_service_dict
+    mode: update
+    title_field: name
+    roles: [R12]
+    sections:
+      - title: 服务项主数据
+        fields: [service_code, name, applicable_project_types, pricing_unit, reference_price, standard_mandays, is_enabled]
+      - title: 默认模板
+        fields: [default_deliverables, default_phase_template]
+    actions:
+      - {code: maintain_master_data, type: update, permission: master_data.maintain}
+    submit_api: POST /api/v1/dsgn/forms/F25
+
+  # F26 系统参数/编码规则/审批路由配置页（平台占位：底座 B14/B19 core.sys_config）
+  - code: F26
+    name: 系统参数与编码规则配置（平台占位）
+    entity: design_service_dict
+    mode: update
+    title_field: service_code
+    roles: [R12]
+    sections:
+      - title: 系统参数与编码规则占位
+        fields: [service_code, name, pricing_unit, reference_price, standard_mandays, is_enabled]
+    actions:
+      - {code: save_config, type: action, permission: config.manage}
+    submit_api: POST /api/v1/dsgn/forms/F26
+
+  - code: F27
+    name: 通知规则与模板配置页
+    entity: dsgn_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R12]
+    sections:
+      - title: 规则配置
+        fields: [rule_node, name, recipient_roles, recipient_ids, channels, is_enabled, template_code, quiet_hours]
+      - title: 汇总与升级
+        fields: [summary_strategy, advance_days, threshold_value, escalation_rule, requires_receipt, fallback_channels, channel_failure_alert]
+    actions:
+      - {code: save_notification_rule, type: update, permission: notification.configure}
+    submit_api: POST /api/v1/dsgn/forms/F27
+
+  # F28 个人通知偏好与消息中心（底座 B10 偏好 + 账号安全动作；R10/R14 不含）
+  - code: F28
+    name: 个人通知偏好与消息中心
+    entity: dsgn_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R11, R12, R13]
+    sections:
+      - title: 个人通知偏好
+        fields: [rule_node, channels, quiet_hours, summary_strategy, fallback_channels]
+      - title: 消息中心与账号安全
+        fields: [is_enabled, requires_receipt, template_code, name, advance_days, threshold_value]
+    actions:
+      - {code: save_preference, type: update, permission: notification.preference}
+      - {code: change_password, type: action, permission: account.profile}
+      - {code: logout_all, type: action, permission: account.logout_all}
+    submit_api: POST /api/v1/dsgn/forms/F28
+
+  # F29 初始化导入工具（平台占位：底座 B14/B14 import）
+  - code: F29
+    name: 初始化导入工具（平台占位）
+    entity: design_project
+    mode: create
+    title_field: project_no
+    roles: [R12]
+    sections:
+      - title: 初始化导入
+        fields: [project_no, customer_id, contract_id, project_type, design_director_id, pm_id, plan_start, plan_finish, status]
+    actions:
+      - {code: execute_import, type: action, permission: import.execute}
+    submit_api: POST /api/v1/dsgn/forms/F29
