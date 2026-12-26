@@ -1,0 +1,500 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Domain\Auth\Rbac\RbacAccessDeniedException;
+use App\Domain\Flow\InvalidTransitionException;
+use App\Domain\Form\ActionRegistry;
+use App\Domain\Form\FormException;
+use App\Domain\Form\FormService;
+use App\Domain\Query\QueryException;
+use App\Domain\Query\QueryService;
+use App\Domain\Record\EntitySchemaLoader;
+use App\Domain\Record\RecordException;
+use App\Domain\Record\RecordRuntime;
+use App\Domain\Record\RecordService;
+use App\Domain\Record\RecordValidationException;
+use App\Domain\Record\WriteContext;
+use App\Filament\Support\AdminPage;
+use App\Filament\Support\EntityCatalog;
+use App\Filament\Support\EntityFormAttachments;
+use App\Filament\Support\EntityFormSchema;
+use App\Filament\Support\HasOperationLogDrawer;
+use App\Models\SysUser;
+use Illuminate\Support\Str;
+use Livewire\Attributes\Url;
+use Livewire\WithFileUploads;
+use Throwable;
+
+/**
+ * Dynamic form/action renderer backed by FormSchema + FormService validation,
+ * ActionRegistry authorization and RecordService writes (idempotency key and
+ * optimistic version included). Attachment files are stored through
+ * AttachmentService after the business record exists.
+ */
+class EntityForm extends AdminPage
+{
+    use HasOperationLogDrawer;
+    use WithFileUploads;
+
+    protected string $view = 'filament.pages.entity-form';
+
+    protected static ?string $slug = 'entities/form';
+
+    protected static ?string $title = '业务表单';
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    #[Url]
+    public string $entity = '';
+
+    #[Url]
+    public int $recordId = 0;
+
+    public string $formCode = '';
+
+    /** @var array<string, mixed> */
+    public array $data = [];
+
+    /** @var array<string, list<string>> */
+    public array $fieldErrors = [];
+
+    /** @var array<string, array<string, mixed>> */
+    public array $schemaFields = [];
+
+    /** @var list<array{key: string, title: string, fields: list<string>}> */
+    public array $sections = [];
+
+    /** @var list<array{code: string, label: string, type: string}> */
+    public array $formActions = [];
+
+    /** @var list<string> */
+    public array $transitions = [];
+
+    /** @var array<string, mixed> */
+    public array $existingRecord = [];
+
+    /** @var array<string, list<array<string, mixed>>> */
+    public array $attachments = [];
+
+    /** @var array<string, mixed> */
+    public array $uploads = [];
+
+    public string $idempotencyKey = '';
+
+    public ?int $version = null;
+
+    public string $modalAction = '';
+
+    public string $modalPayload = '{}';
+
+    public ?string $modalError = null;
+
+    public function mount(): void
+    {
+        if ($this->entity === '') {
+            $this->entity = (string) request()->query('entity', '');
+        }
+
+        if ($this->recordId <= 0) {
+            $this->recordId = (int) request()->query('recordId', 0);
+        }
+
+        $user = $this->user();
+        $tenantId = $this->ctx()->tenantId();
+        $catalog = app(EntityCatalog::class);
+        $keys = $catalog->readableKeys($user, $tenantId);
+
+        if ($this->entity === '') {
+            abort(404);
+        }
+
+        if (! in_array($this->entity, $keys, true)) {
+            abort(403, '无权访问该业务实体');
+        }
+
+        $formService = app(FormService::class);
+        $schema = null;
+        $denied = false;
+        $lastError = null;
+
+        foreach ($catalog->formCodes($tenantId, $this->entity) as $code) {
+            try {
+                $schema = $formService->schema($tenantId, $code, $user);
+                $this->formCode = $code;
+
+                break;
+            } catch (RbacAccessDeniedException) {
+                $denied = true;
+            } catch (FormException $exception) {
+                $lastError = $exception->getMessage();
+            }
+        }
+
+        if ($schema === null) {
+            if ($denied) {
+                abort(403, '无权访问该表单');
+            }
+
+            abort(404, $lastError ?? '该实体尚未配置可用表单');
+        }
+
+        if ($this->recordId > 0) {
+            try {
+                $result = app(QueryService::class)->findOne($tenantId, $this->entity, $this->recordId, [
+                    'user' => $user,
+                    'authorize' => true,
+                ]);
+                $this->existingRecord = $result['record'];
+                $this->version = isset($result['record']['version']) ? (int) $result['record']['version'] : null;
+            } catch (QueryException $exception) {
+                abort($exception->httpStatus >= 400 ? $exception->httpStatus : 400, $exception->getMessage());
+            } catch (RecordException $exception) {
+                abort(404, $exception->getMessage());
+            }
+        }
+
+        $this->applySchema($schema, $tenantId);
+        $this->initData();
+        $this->idempotencyKey = (string) Str::uuid();
+        $this->refreshAllowedActions();
+        $this->loadAttachments();
+    }
+
+    /**
+     * @param  array<string, mixed>  $schema
+     */
+    private function applySchema(array $schema, int $tenantId): void
+    {
+        $built = app(EntityFormSchema::class)->build($schema, $tenantId);
+        $this->schemaFields = $built['schemaFields'];
+        $this->sections = $built['sections'];
+        $this->formActions = $built['actions'];
+    }
+
+    private function initData(): void
+    {
+        $this->data = app(EntityFormSchema::class)->initialData($this->schemaFields, $this->existingRecord);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        return [
+            'visibleFields' => $this->visibleFields(),
+            'isEdit' => $this->recordId > 0,
+            'actions' => $this->formActions,
+            'stateActions' => $this->transitions,
+        ];
+    }
+
+    /**
+     * @return array<string, bool>
+     */
+    private function visibleFields(): array
+    {
+        return app(EntityFormSchema::class)->visibleFields($this->schemaFields, $this->existingRecord, $this->data);
+    }
+
+    public function submitForm(string $actionCode = 'submit'): void
+    {
+        $this->clearMessages();
+        $this->fieldErrors = [];
+        $action = $this->findFormAction($actionCode);
+
+        if ($action === null) {
+            $this->mapErrors(['__form' => ['无权执行该操作或操作不存在。']]);
+
+            return;
+        }
+
+        $user = $this->user();
+
+        try {
+            app(ActionRegistry::class)->authorizeAction($user, $this->formCode, $actionCode);
+        } catch (RbacAccessDeniedException) {
+            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+
+            return;
+        } catch (FormException $exception) {
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+
+            return;
+        }
+
+        $collected = $this->collectInput();
+
+        foreach ($collected['errors'] as $field => $messages) {
+            $this->fieldErrors[$field] = array_merge($this->fieldErrors[$field] ?? [], $messages);
+        }
+
+        if ($collected['errors'] !== []) {
+            $this->errorMessage = '请修正表单错误。';
+
+            return;
+        }
+
+        $input = $collected['input'];
+
+        try {
+            $result = app(FormService::class)->validate(
+                $user,
+                $this->formCode,
+                $input,
+                $this->recordId > 0 ? $this->existingRecord : null,
+            );
+        } catch (RbacAccessDeniedException) {
+            $this->mapErrors(['__form' => ['无权限访问该表单。']]);
+
+            return;
+        } catch (FormException $exception) {
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+
+            return;
+        }
+
+        if ($result->fails()) {
+            $this->mapErrors($result->errors());
+
+            return;
+        }
+
+        $clean = $result->data();
+
+        if (in_array($action['type'], ['custom', 'transition'], true)) {
+            $this->modalAction = $actionCode;
+            $this->modalPayload = (string) json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            return;
+        }
+
+        $this->persistRecord($user, $clean);
+    }
+
+    /**
+     * @param  array<string, mixed>  $clean
+     */
+    private function persistRecord(SysUser $user, array $clean): void
+    {
+        try {
+            $service = app(RecordService::class);
+
+            if ($this->recordId > 0) {
+                if ($this->version === null) {
+                    $this->mapErrors(['__form' => ['缺少记录版本号，无法保存。']]);
+
+                    return;
+                }
+
+                $result = $service->update($user, $this->entity, $this->recordId, $clean, $this->version, $this->idempotencyKey);
+            } else {
+                $result = $service->create($user, $this->entity, $clean, $this->idempotencyKey);
+                $this->recordId = (int) ($result['record']['id'] ?? 0);
+            }
+
+            $this->applyRecordResult($result['record'], $result['allowed_actions']);
+            $attachmentErrors = $this->storeStagedAttachments($user);
+            $this->loadAttachments();
+            $this->idempotencyKey = (string) Str::uuid();
+            $this->notify('保存成功');
+
+            if ($attachmentErrors !== []) {
+                $this->fieldErrors = $attachmentErrors;
+                $this->fail('记录已保存，但部分附件上传失败。');
+            }
+        } catch (RecordValidationException $exception) {
+            $this->mapErrors($exception->errors);
+        } catch (RbacAccessDeniedException) {
+            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+        } catch (RecordException $exception) {
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+        } catch (FormException|InvalidTransitionException $exception) {
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $record
+     * @param  list<string>  $allowedActions
+     */
+    private function applyRecordResult(array $record, array $allowedActions): void
+    {
+        if ($record !== []) {
+            $this->existingRecord = $record;
+            $this->version = isset($record['version']) ? (int) $record['version'] : $this->version;
+        }
+
+        $this->transitions = array_values(array_filter($allowedActions, 'is_string'));
+        $this->initData();
+        $this->loadAttachments();
+    }
+
+    public function openActionModal(string $code): void
+    {
+        $this->clearMessages();
+        $this->fieldErrors = [];
+        $this->modalError = null;
+        $this->modalAction = $code;
+        $this->modalPayload = '{}';
+    }
+
+    public function closeActionModal(): void
+    {
+        $this->modalAction = '';
+        $this->modalPayload = '{}';
+        $this->modalError = null;
+    }
+
+    public function confirmAction(): void
+    {
+        $this->fieldErrors = [];
+        $this->modalError = null;
+        $code = $this->modalAction;
+
+        if ($code === '' || $this->recordId <= 0) {
+            $this->modalError = '请先保存记录后再执行操作。';
+
+            return;
+        }
+
+        $user = $this->user();
+        $payload = json_decode($this->modalPayload !== '' ? $this->modalPayload : '{}', true);
+
+        if (! is_array($payload)) {
+            $this->modalError = '操作参数必须是 JSON 对象。';
+
+            return;
+        }
+
+        try {
+            if ($this->findFormAction($code) !== null) {
+                app(ActionRegistry::class)->authorizeAction($user, $this->formCode, $code);
+            }
+
+            $result = app(RecordService::class)->action(
+                $user,
+                $this->entity,
+                $this->recordId,
+                $code,
+                $payload,
+                $this->version,
+                $this->idempotencyKey,
+            );
+
+            $this->applyRecordResult($result['record'] ?? [], $result['allowed_actions'] ?? []);
+            $this->idempotencyKey = (string) Str::uuid();
+            $this->closeActionModal();
+            $this->notify('操作已执行');
+        } catch (RbacAccessDeniedException) {
+            $this->modalError = '无权限执行该操作。';
+            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+        } catch (InvalidTransitionException $exception) {
+            $this->modalError = $exception->getMessage();
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+        } catch (RecordValidationException $exception) {
+            $this->modalError = '操作参数校验失败。';
+            $this->mapErrors($exception->errors);
+        } catch (RecordException $exception) {
+            $this->modalError = $exception->getMessage();
+            $this->mapErrors(['__form' => [$exception->getMessage()]]);
+        } catch (FormException $exception) {
+            $this->modalError = $exception->getMessage();
+        }
+    }
+
+    private function refreshAllowedActions(): void
+    {
+        $this->transitions = [];
+
+        if ($this->recordId <= 0 || $this->existingRecord === []) {
+            return;
+        }
+
+        $user = $this->user();
+        $tenantId = (int) $user->tenant_id;
+
+        if (! app(EntityCatalog::class)->can($user, $this->entity, 'transition')) {
+            return;
+        }
+
+        try {
+            $schema = app(EntitySchemaLoader::class)->load($tenantId, $this->entity);
+            $allowed = app(RecordRuntime::class)->allowedActions(
+                WriteContext::fromUser($user),
+                $schema,
+                $this->existingRecord,
+            );
+            $this->transitions = array_values(array_filter($allowed, 'is_string'));
+        } catch (Throwable) {
+            $this->transitions = [];
+        }
+    }
+
+    /**
+     * @return array{input: array<string, mixed>, errors: array<string, list<string>>}
+     */
+    private function collectInput(): array
+    {
+        return app(EntityFormSchema::class)->collectInput($this->schemaFields, $this->data);
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function storeStagedAttachments(SysUser $user): array
+    {
+        if ($this->recordId <= 0) {
+            return [];
+        }
+
+        $result = app(EntityFormAttachments::class)->storeStaged(
+            $user,
+            $this->entity,
+            $this->recordId,
+            $this->schemaFields,
+            $this->uploads,
+        );
+        $this->uploads = $result['remaining'];
+
+        return $result['errors'];
+    }
+
+    private function loadAttachments(): void
+    {
+        $this->attachments = $this->recordId > 0
+            ? app(EntityFormAttachments::class)->load((int) $this->user()->tenant_id, $this->entity, $this->recordId)
+            : [];
+    }
+
+    /**
+     * @return array{code: string, label: string, type: string}|null
+     */
+    private function findFormAction(string $code): ?array
+    {
+        foreach ($this->formActions as $action) {
+            if ($action['code'] === $code) {
+                return $action;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<string, list<string>>  $errors
+     */
+    private function mapErrors(array $errors): void
+    {
+        $mapped = app(EntityFormSchema::class)->mapErrors($errors, $this->schemaFields);
+
+        foreach ($mapped['fieldErrors'] as $field => $messages) {
+            $this->fieldErrors[$field] = array_merge($this->fieldErrors[$field] ?? [], $messages);
+        }
+
+        if ($this->fieldErrors !== []) {
+            $this->errorMessage = $mapped['firstError'] ?? '请修正表单错误。';
+        }
+    }
+}

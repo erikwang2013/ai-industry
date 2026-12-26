@@ -53,6 +53,7 @@ class AgentRun extends Model
             'cost' => 'decimal:4',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
+            'created_at' => 'datetime',
         ];
     }
 
