@@ -1,0 +1,49 @@
+# 照明灯具行业包（LIGHT）v1.0.0：依据 docs/industry-packs/05-照明灯具行业包.md 与
+# docs/design/01-行业包引擎与选行业切换.md §1.2。
+# 完整声明 entities/states/roles/forms/automations/agents(+prompts/schemas)/dashboards
+# 及校验所需的 dictionaries/coding_rules/poka_yoke；counts 与入口文件解析数量一致。
+pack_id: LIGHT
+name: 照明灯具行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 照明灯具订单、设计选型、BOM、采购、IQC、生产、老化光电、外协与工程安装验收全流程协同
+main_object:
+  key: order_no
+  label: 订单号
+  entity: lighting_order
+counts:
+  tables: 20
+  roles: 17
+  forms: 30
+  automations: 26
+  agents: 9
+  dashboards: 10
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+  poka_yoke: poka_yoke.yaml
+capabilities_required:
+  - agent
+  - approval
+  - archive
+  - attachment
+  - audit
+  - coding_rule
+  - dashboard
+  - data_request
+  - dictionary
+  - import
+  - notification
+  - partner_master
+  - schedule
+  - state_machine
+  - work_calendar
+schema_compat: postgres16
+signature: null

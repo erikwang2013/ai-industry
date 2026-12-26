@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "light/G6.schema.json",
+  "title": "G6 Aging and Photometric Quality Agent Output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_code",
+    "generated_at",
+    "report_type",
+    "test_summaries",
+    "unqualified_tests",
+    "calibration_risks",
+    "quality_report",
+    "summary_proposal",
+    "requires_human_confirmation",
+    "citations",
+    "notifications"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G6" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["aging_photometric_quality", "unqualified_review", "qa"] },
+    "test_summaries": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/testSummary" }
+    },
+    "unqualified_tests": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/unqualifiedTest" }
+    },
+    "calibration_risks": {
+      "type": "array",
+      "maxItems": 30,
+      "items": { "$ref": "#/$defs/calibrationRisk" }
+    },
+    "quality_report": { "type": ["string", "null"], "maxLength": 8000 },
+    "summary_proposal": { "type": ["string", "null"], "maxLength": 4000 },
+    "requires_human_confirmation": { "type": "boolean" },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "order_no": { "type": "string", "maxLength": 32 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "testSummary": {
+      "type": "object",
+      "required": ["test_id", "test_type", "judgment_result", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "test_id": { "type": "integer", "minimum": 1 },
+        "test_type": { "enum": ["aging", "photometric"] },
+        "judgment_result": { "type": ["string", "null"], "maxLength": 32 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "unqualifiedTest": {
+      "type": "object",
+      "required": ["test_id", "test_batch", "judgment_result", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "test_id": { "type": "integer", "minimum": 1 },
+        "test_batch": { "type": ["string", "null"], "maxLength": 64 },
+        "judgment_result": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "calibrationRisk": {
+      "type": "object",
+      "required": ["test_id", "equipment_id", "equipment_type", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "test_id": { "type": "integer", "minimum": 1 },
+        "equipment_id": { "type": ["integer", "null"], "minimum": 1 },
+        "equipment_type": { "type": ["string", "null"], "maxLength": 32 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

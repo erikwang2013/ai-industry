@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "light/G5.schema.json",
+  "title": "G5 Production Schedule and Reporting Agent Output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_code",
+    "generated_at",
+    "report_type",
+    "work_order_summaries",
+    "bottlenecks",
+    "anomaly_alerts",
+    "qa_answer",
+    "qa_has_evidence",
+    "citations",
+    "notifications"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G5" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["production_schedule", "process_report", "qa"] },
+    "work_order_summaries": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/workOrderSummary" }
+    },
+    "bottlenecks": {
+      "type": "array",
+      "maxItems": 30,
+      "items": { "$ref": "#/$defs/bottleneck" }
+    },
+    "anomaly_alerts": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/anomalyAlert" }
+    },
+    "qa_answer": { "type": ["string", "null"], "maxLength": 4000 },
+    "qa_has_evidence": { "type": "boolean" },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "order_no": { "type": "string", "maxLength": 32 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "workOrderSummary": {
+      "type": "object",
+      "required": ["work_order_id", "work_order_no", "production_status", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "work_order_id": { "type": "integer", "minimum": 1 },
+        "work_order_no": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "production_status": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "bottleneck": {
+      "type": "object",
+      "required": ["work_order_no", "process_code", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "work_order_no": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "process_code": { "type": ["string", "null"], "maxLength": 32 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "anomalyAlert": {
+      "type": "object",
+      "required": ["work_order_no", "alert_type", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "work_order_no": { "type": ["string", "null"], "maxLength": 32 },
+        "alert_type": { "enum": ["no_report_overdue", "defect_rate_high", "rework_frequent", "equipment_unavailable"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

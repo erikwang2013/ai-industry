@@ -1,0 +1,604 @@
+# 实体依据 docs/industry-packs/05-照明灯具行业包.md §3（D1-D29）与字段类型映射。
+# - 包内建表 20 张：D1-D14 核心业务表 + D15/D20/D21/D22/D23/D24 包内支撑表（code 保留文档 D 编号）。
+# - D16-D19、D25-D29 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加。
+# - 文档中文枚举统一映射为 dictionaries.yaml 中的 LIGHT.* 字典 code；BIN 范围字段保留为可录入字符串（PY4 一致性校验）。
+entities:
+  # D1 订单主表：订单号主线键；状态枚举与 states.yaml 12 个状态一一对应
+  - key: lighting_order
+    table_name: lighting_order
+    label: 订单主表
+    code: D1
+    fields:
+      - {key: order_no, label: 订单号, type: string, length: 32, required: true, unique: true, coding_rule: order_no}
+      - {key: customer_id, label: 客户, type: reference, ref: core_partner_master, required: true}
+      - {key: contract_no, label: 合同号, type: string, length: 64}
+      - {key: order_type, label: 订单类型, type: enum, dictionary: LIGHT.order_type, required: true}
+      - {key: product_model, label: 产品型号, type: string, length: 64}
+      - {key: fixture_category, label: 灯具品类, type: enum, dictionary: LIGHT.fixture_category}
+      - {key: quantity, label: 订单数量, type: integer, required: true}
+      - {key: required_delivery_date, label: 要求交期, type: date, required: true}
+      - {key: status, label: 当前状态, type: enum, dictionary: LIGHT.order_status, required: true}
+      - {key: pre_rework_status, label: 返工前状态, type: enum, dictionary: LIGHT.order_status}
+      - {key: sales_followup_id, label: 销售跟单员, type: reference, ref: sys_user, required: true}
+      - {key: project_address, label: 项目地址, type: string, length: 255}
+      - {key: install_contact, label: 安装联系人, type: string, length: 100}
+      - {key: bom_version, label: BOM 版本, type: string, length: 32}
+      - {key: design_completed_at, label: 设计完成时间, type: datetime}
+      - {key: plan_ship_date, label: 计划出货日期, type: date}
+      - {key: shipped_quantity, label: 已出货数量, type: integer}
+      - {key: ai_summary, label: AI 订单摘要, type: text, ai: true}
+      - {key: is_frozen, label: 冻结状态, type: boolean}
+      - {key: unfreeze_record, label: 解冻记录, type: text}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+      - {rule: shipped_within_quantity, expr: "shipped_quantity is null or shipped_quantity <= quantity"}
+    indexes:
+      - {name: idx_lighting_order_status, columns: [status]}
+      - {name: idx_lighting_order_customer, columns: [customer_id]}
+      - {name: idx_lighting_order_sales, columns: [sales_followup_id]}
+      - {name: idx_lighting_order_delivery, columns: [required_delivery_date]}
+      - {name: idx_lighting_order_type, columns: [order_type]}
+    unique_keys:
+      - columns: [order_no]
+    business_keys: [order_no]
+
+  # D2 设计任务表：光学/结构/电源驱动/散热/配置/包装/认证资料子任务
+  - key: lighting_design_task
+    table_name: lighting_design_task
+    label: 设计任务表
+    code: D2
+    fields:
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: task_type, label: 任务类型, type: enum, dictionary: LIGHT.design_task_type, required: true}
+      - {key: assignee_id, label: 负责人, type: reference, ref: sys_user}
+      - {key: plan_start, label: 计划开始, type: datetime}
+      - {key: plan_finish, label: 计划完成, type: datetime}
+      - {key: actual_start, label: 实际开始, type: datetime}
+      - {key: actual_finish, label: 实际完成, type: datetime}
+      - {key: attachments, label: 设计输出附件, type: json}
+      - {key: design_conclusion, label: 设计结论, type: text}
+      - {key: is_overdue, label: 是否超时, type: boolean}
+      - {key: overdue_reason, label: 超时原因, type: text}
+    validations:
+      - {rule: plan_finish_gte_plan_start, expr: "plan_finish is null or plan_start is null or plan_finish >= plan_start"}
+    indexes:
+      - {name: idx_lighting_design_task_order, columns: [order_id]}
+      - {name: idx_lighting_design_task_assignee, columns: [assignee_id]}
+      - {name: idx_lighting_design_task_type, columns: [task_type]}
+      - {name: idx_lighting_design_task_overdue, columns: [is_overdue]}
+
+  # D3 BOM 表：锁版后旧版本只读，版本 +1 由 A4 服务层执行；替代料需审批
+  - key: lighting_bom
+    table_name: lighting_bom
+    label: BOM 表
+    code: D3
+    fields:
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: bom_version, label: BOM 版本, type: string, length: 32, required: true}
+      - {key: material_code, label: 物料编码, type: string, length: 64, required: true}
+      - {key: material_name, label: 物料名称, type: string, length: 128}
+      - {key: material_category, label: 物料类别, type: enum, dictionary: LIGHT.material_category, required: true}
+      - {key: spec_model, label: 规格型号, type: string, length: 128}
+      - {key: cct_k, label: 色温 K, type: integer}
+      - {key: cri, label: 显指 Ra, type: integer}
+      - {key: luminous_flux_lm, label: 光通量 lm, type: decimal, precision: 10, scale: 2}
+      - {key: cct_bin, label: 色温 BIN, type: string, length: 32}
+      - {key: brightness_bin, label: 亮度 BIN, type: string, length: 32}
+      - {key: voltage_bin, label: 电压 BIN, type: string, length: 32}
+      - {key: power_w, label: 功率 W, type: decimal, precision: 8, scale: 2}
+      - {key: input_voltage, label: 输入电压, type: string, length: 64}
+      - {key: output_current, label: 输出电流, type: string, length: 64}
+      - {key: pf, label: 功率因数, type: decimal, precision: 5, scale: 3}
+      - {key: dimming_mode, label: 调光方式, type: string, length: 64}
+      - {key: quantity, label: 用量, type: integer, required: true}
+      - {key: unit, label: 单位, type: string, length: 16}
+      - {key: loss_rate, label: 损耗率, type: decimal, precision: 5, scale: 4}
+      - {key: substitute_material, label: 替代料, type: string, length: 128}
+      - {key: lock_status, label: 锁版状态, type: enum, dictionary: LIGHT.bom_lock_status, required: true}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_lighting_bom_order, columns: [order_id]}
+      - {name: idx_lighting_bom_material, columns: [material_code]}
+      - {name: idx_lighting_bom_category, columns: [material_category]}
+      - {name: idx_lighting_bom_lock, columns: [lock_status]}
+
+  # D4 采购单表：计划交期由最新审批通过的 D23 更新
+  - key: lighting_purchase_order
+    table_name: lighting_purchase_order
+    label: 采购单表
+    code: D4
+    fields:
+      - {key: order_no, label: 采购单号, type: string, length: 32, required: true, unique: true, coding_rule: purchase_order_no}
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: purchase_category, label: 采购分类, type: enum, dictionary: LIGHT.purchase_category, required: true}
+      - {key: buyer_id, label: 采购员, type: reference, ref: sys_user}
+      - {key: supplier_id, label: 供应商, type: reference, ref: core_partner_master}
+      - {key: material_code, label: 物料编码, type: string, length: 64}
+      - {key: quantity, label: 采购数量, type: integer, required: true}
+      - {key: unit, label: 单位, type: string, length: 16}
+      - {key: order_date, label: 下单日期, type: date}
+      - {key: plan_delivery_date, label: 计划交货日期, type: date}
+      - {key: delivery_change_record_id, label: 最新交期变更记录, type: reference, ref: lighting_delivery_change}
+      - {key: arrival_status, label: 到货状态, type: enum, dictionary: LIGHT.arrival_status, required: true}
+      - {key: attachments, label: 附件, type: json}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_lighting_po_order, columns: [order_id]}
+      - {name: idx_lighting_po_supplier, columns: [supplier_id]}
+      - {name: idx_lighting_po_buyer, columns: [buyer_id]}
+      - {name: idx_lighting_po_arrival, columns: [arrival_status]}
+      - {name: idx_lighting_po_material, columns: [material_code]}
+    unique_keys:
+      - columns: [order_no]
+
+  # D5 IQC 来料检验表：灯珠/驱动实测参数与 BIN 记录；抽检数不得超过到货数（J5 AQL 0.65）
+  - key: lighting_iqc
+    table_name: lighting_iqc
+    label: IQC 来料检验表
+    code: D5
+    fields:
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order}
+      - {key: purchase_order_id, label: 采购单, type: reference, ref: lighting_purchase_order, required: true}
+      - {key: receipt_batch_id, label: 收货批次, type: reference, ref: lighting_receipt}
+      - {key: material_category, label: 物料类别, type: enum, dictionary: LIGHT.material_category}
+      - {key: material_code, label: 物料编码, type: string, length: 64, required: true}
+      - {key: material_batch_no, label: 物料批次号, type: string, length: 64}
+      - {key: reel_no, label: 盘号, type: string, length: 64}
+      - {key: arrival_qty, label: 到货数量, type: integer, required: true}
+      - {key: sample_qty, label: 抽检数量, type: integer}
+      - {key: inspection_standard, label: 检验标准, type: enum, dictionary: LIGHT.inspection_standard}
+      - {key: cct_k, label: 实测色温 K, type: integer}
+      - {key: cri_ra, label: 实测显指 Ra, type: decimal, precision: 5, scale: 2}
+      - {key: luminous_flux_lm, label: 实测光通量 lm, type: decimal, precision: 10, scale: 2}
+      - {key: vf_v, label: 实测正向压降 Vf, type: decimal, precision: 6, scale: 3}
+      - {key: cct_bin, label: 色温 BIN, type: string, length: 32}
+      - {key: brightness_bin, label: 亮度 BIN, type: string, length: 32}
+      - {key: voltage_bin, label: 电压 BIN, type: string, length: 32}
+      - {key: input_power, label: 驱动输入功率 W, type: decimal, precision: 8, scale: 2}
+      - {key: output_voltage_current, label: 驱动输出/电流, type: string, length: 64}
+      - {key: pf, label: 驱动功率因数, type: decimal, precision: 5, scale: 3}
+      - {key: inspection_result, label: 检验结果, type: enum, dictionary: LIGHT.quality_result, required: true}
+      - {key: nonconformance_handling, label: 不合格处置, type: enum, dictionary: LIGHT.nonconformance_handling}
+      - {key: inspector_id, label: 检验员, type: reference, ref: sys_user}
+      - {key: inspected_at, label: 检验时间, type: datetime}
+      - {key: attachments, label: 检验附件, type: json}
+    validations:
+      - {rule: arrival_qty_positive, expr: "arrival_qty > 0"}
+      - {rule: sample_within_arrival, expr: "sample_qty is null or sample_qty <= arrival_qty"}
+    indexes:
+      - {name: idx_lighting_iqc_po, columns: [purchase_order_id]}
+      - {name: idx_lighting_iqc_order, columns: [order_id]}
+      - {name: idx_lighting_iqc_material, columns: [material_code]}
+      - {name: idx_lighting_iqc_result, columns: [inspection_result]}
+      - {name: idx_lighting_iqc_batch, columns: [material_batch_no]}
+
+  # D6 收货表：一张采购单可分多批收货
+  - key: lighting_receipt
+    table_name: lighting_receipt
+    label: 收货表
+    code: D6
+    fields:
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order}
+      - {key: purchase_order_id, label: 采购单, type: reference, ref: lighting_purchase_order, required: true}
+      - {key: actual_qty, label: 实收数量, type: integer, required: true}
+      - {key: arrived_at, label: 到货时间, type: datetime}
+      - {key: delivery_note, label: 送货单附件, type: attachment}
+      - {key: iqc_result_id, label: IQC 结果, type: reference, ref: lighting_iqc}
+      - {key: receiver_id, label: 收货人, type: reference, ref: sys_user}
+      - {key: kit_status, label: 齐套状态, type: enum, dictionary: LIGHT.kit_status}
+    validations:
+      - {rule: actual_qty_positive, expr: "actual_qty > 0"}
+    indexes:
+      - {name: idx_lighting_receipt_po, columns: [purchase_order_id]}
+      - {name: idx_lighting_receipt_order, columns: [order_id]}
+      - {name: idx_lighting_receipt_kit, columns: [kit_status]}
+
+  # D7 生产工单表：line_lead_id 为文档“动态授权”字段（R10 近似）
+  - key: lighting_work_order
+    table_name: lighting_work_order
+    label: 生产工单表
+    code: D7
+    fields:
+      - {key: work_order_no, label: 工单号, type: string, length: 32, required: true, unique: true, coding_rule: work_order_no}
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: product_model, label: 产品型号, type: string, length: 64}
+      - {key: plan_qty, label: 计划数量, type: integer, required: true}
+      - {key: actual_completed_qty, label: 实际完工数量, type: integer}
+      - {key: production_line, label: 产线, type: string, length: 64}
+      - {key: process_route_id, label: 工艺路线, type: reference, ref: lighting_process_dict}
+      - {key: current_process, label: 当前工序, type: string, length: 64}
+      - {key: production_status, label: 生产状态, type: enum, dictionary: LIGHT.work_order_status, required: true}
+      - {key: plan_start, label: 计划开始, type: datetime}
+      - {key: plan_finish, label: 计划完成, type: datetime}
+      - {key: actual_start, label: 实际开始, type: datetime}
+      - {key: actual_finish, label: 实际完成, type: datetime}
+      - {key: material_issue_status, label: 领料状态, type: enum, dictionary: LIGHT.material_issue_status}
+      - {key: rework_count, label: 返工次数, type: integer}
+      - {key: line_lead_id, label: 产线线长, type: reference, ref: sys_user}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: plan_qty_positive, expr: "plan_qty > 0"}
+      - {rule: plan_finish_gte_plan_start, expr: "plan_finish is null or plan_start is null or plan_finish >= plan_start"}
+    indexes:
+      - {name: idx_lighting_wo_order, columns: [order_id]}
+      - {name: idx_lighting_wo_status, columns: [production_status]}
+      - {name: idx_lighting_wo_lead, columns: [line_lead_id]}
+      - {name: idx_lighting_wo_plan_finish, columns: [plan_finish]}
+    unique_keys:
+      - columns: [work_order_no]
+
+  # D8 工序报工表：支持补录；不良数不得超过完成数
+  - key: lighting_process_record
+    table_name: lighting_process_record
+    label: 工序报工表
+    code: D8
+    fields:
+      - {key: work_order_id, label: 工单, type: reference, ref: lighting_work_order, required: true}
+      - {key: process_id, label: 工序, type: reference, ref: lighting_process_dict, required: true}
+      - {key: operator_id, label: 操作工, type: reference, ref: sys_user}
+      - {key: equipment_id, label: 设备/工位, type: reference, ref: lighting_equipment}
+      - {key: start_time, label: 开始时间, type: datetime}
+      - {key: end_time, label: 结束时间, type: datetime}
+      - {key: completed_qty, label: 完成数量, type: integer}
+      - {key: defect_qty, label: 不良数量, type: integer}
+      - {key: defect_reason, label: 不良原因, type: text}
+      - {key: is_backfill, label: 是否补录, type: boolean}
+      - {key: anomaly_note, label: 异常说明, type: text}
+      - {key: anomaly_photos, label: 异常照片, type: json}
+    validations:
+      - {rule: completed_qty_non_negative, expr: "completed_qty is null or completed_qty >= 0"}
+      - {rule: defect_qty_non_negative, expr: "defect_qty is null or defect_qty >= 0"}
+      - {rule: defect_within_completed, expr: "defect_qty is null or completed_qty is null or defect_qty <= completed_qty"}
+      - {rule: end_time_gte_start_time, expr: "end_time is null or start_time is null or end_time >= start_time"}
+    indexes:
+      - {name: idx_lighting_process_record_wo, columns: [work_order_id]}
+      - {name: idx_lighting_process_record_process, columns: [process_id]}
+      - {name: idx_lighting_process_record_operator, columns: [operator_id]}
+      - {name: idx_lighting_process_record_equipment, columns: [equipment_id]}
+
+  # D9 老化测试表：标准老化时长 ≥4h（J6，2-24h 可配置），设备校准有效性由 A12 校验
+  - key: lighting_aging_test
+    table_name: lighting_aging_test
+    label: 老化测试表
+    code: D9
+    fields:
+      - {key: work_order_id, label: 工单, type: reference, ref: lighting_work_order, required: true}
+      - {key: test_batch, label: 测试批次, type: string, length: 64}
+      - {key: aging_rack_id, label: 老化架, type: reference, ref: lighting_equipment}
+      - {key: aging_start, label: 老化开始时间, type: datetime}
+      - {key: aging_end, label: 老化结束时间, type: datetime}
+      - {key: aging_duration_hours, label: 老化时长（小时）, type: decimal, precision: 8, scale: 2}
+      - {key: aging_temp_c, label: 老化温度 ℃, type: decimal, precision: 6, scale: 2}
+      - {key: aging_voltage_v, label: 老化电压 V, type: decimal, precision: 8, scale: 2}
+      - {key: loaded_qty, label: 装载数量, type: integer}
+      - {key: sampled_qty, label: 抽测数量, type: integer}
+      - {key: anomaly_record, label: 异常记录, type: text}
+      - {key: aging_conclusion, label: 老化结论, type: enum, dictionary: LIGHT.aging_conclusion}
+      - {key: recorder_id, label: 记录人, type: reference, ref: sys_user}
+    validations:
+      - {rule: aging_end_gte_start, expr: "aging_end is null or aging_start is null or aging_end >= aging_start"}
+      - {rule: sampled_within_loaded, expr: "sampled_qty is null or loaded_qty is null or sampled_qty <= loaded_qty"}
+    indexes:
+      - {name: idx_lighting_aging_wo, columns: [work_order_id]}
+      - {name: idx_lighting_aging_rack, columns: [aging_rack_id]}
+      - {name: idx_lighting_aging_conclusion, columns: [aging_conclusion]}
+
+  # D10 光电测试表（积分球）：复测最多 1 次；阈值按 J6（光通量≥95%标称、CRI≥标称-2、SDCM≤5、光衰≤3%）
+  - key: lighting_photometric_test
+    table_name: lighting_photometric_test
+    label: 光电测试表
+    code: D10
+    fields:
+      - {key: work_order_id, label: 工单, type: reference, ref: lighting_work_order, required: true}
+      - {key: test_batch, label: 测试批次, type: string, length: 64}
+      - {key: retest_count, label: 复测次数, type: integer}
+      - {key: integrating_sphere_id, label: 积分球, type: reference, ref: lighting_equipment}
+      - {key: tested_at, label: 测试时间, type: datetime}
+      - {key: cct_k, label: 色温 K, type: integer}
+      - {key: cri_ra, label: 显指 Ra, type: decimal, precision: 5, scale: 2}
+      - {key: luminous_flux_lm, label: 光通量 lm, type: decimal, precision: 10, scale: 2}
+      - {key: luminous_efficacy_lm_w, label: 光效 lm/W, type: decimal, precision: 10, scale: 2}
+      - {key: power_w, label: 功率 W, type: decimal, precision: 8, scale: 2}
+      - {key: power_factor, label: 功率因数, type: decimal, precision: 5, scale: 3}
+      - {key: lumen_decay_pct, label: 光衰 %, type: decimal, precision: 6, scale: 3}
+      - {key: sdcm, label: 色容差 SDCM, type: decimal, precision: 5, scale: 2}
+      - {key: judgment_result, label: 判定结果, type: enum, dictionary: LIGHT.photometric_result, required: true}
+      - {key: judgment_basis, label: 判定依据快照, type: text}
+      - {key: tester_id, label: 测试员, type: reference, ref: sys_user}
+      - {key: quality_ai_summary, label: AI 质量摘要, type: text, ai: true}
+      - {key: test_report, label: 测试报告, type: attachment}
+    validations:
+      - {rule: retest_count_range, expr: "retest_count is null or retest_count >= 0 and retest_count <= 1"}
+    indexes:
+      - {name: idx_lighting_photo_wo, columns: [work_order_id]}
+      - {name: idx_lighting_photo_sphere, columns: [integrating_sphere_id]}
+      - {name: idx_lighting_photo_result, columns: [judgment_result]}
+
+  # D11 外协记录表：owner_id 为文档“动态授权”字段（R13 近似）；计划完工由 D23 更新
+  - key: lighting_outsourcing_record
+    table_name: lighting_outsourcing_record
+    label: 外协记录表
+    code: D11
+    fields:
+      - {key: record_no, label: 外协单号, type: string, length: 32, required: true, unique: true, coding_rule: outsourcing_no}
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: outsourcing_type, label: 外协类型, type: enum, dictionary: LIGHT.outsourcing_type, required: true}
+      - {key: outsourcing_content, label: 外协内容, type: text}
+      - {key: supplier_id, label: 外协供应商, type: reference, ref: core_partner_master, required: true}
+      - {key: sent_date, label: 发出日期, type: date}
+      - {key: sent_qty, label: 发出数量, type: integer, required: true}
+      - {key: plan_finish, label: 计划完工日期, type: date}
+      - {key: actual_return_date, label: 实际回厂日期, type: date}
+      - {key: returned_qty, label: 回厂数量, type: integer}
+      - {key: owner_id, label: 外协负责人, type: reference, ref: sys_user}
+      - {key: qc_result, label: 质检结果, type: enum, dictionary: LIGHT.quality_result}
+      - {key: anomaly_note, label: 异常说明, type: text}
+      - {key: attachments, label: 附件, type: json}
+    validations:
+      - {rule: sent_qty_positive, expr: "sent_qty > 0"}
+      - {rule: returned_within_sent, expr: "returned_qty is null or returned_qty <= sent_qty"}
+    indexes:
+      - {name: idx_lighting_outsourcing_order, columns: [order_id]}
+      - {name: idx_lighting_outsourcing_supplier, columns: [supplier_id]}
+      - {name: idx_lighting_outsourcing_owner, columns: [owner_id]}
+      - {name: idx_lighting_outsourcing_qc, columns: [qc_result]}
+    unique_keys:
+      - columns: [record_no]
+
+  # D12 包装出货表：出货数量不得超过订单未出货数量（A14 服务层累计校验）
+  - key: lighting_shipment
+    table_name: lighting_shipment
+    label: 包装出货表
+    code: D12
+    fields:
+      - {key: shipment_no, label: 出货单号, type: string, length: 32, required: true, unique: true, coding_rule: shipment_no}
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: shipment_batch, label: 出货批次, type: string, length: 64}
+      - {key: packaging_method, label: 包装方式, type: string, length: 64}
+      - {key: box_count, label: 箱数, type: integer}
+      - {key: qty_per_box, label: 每箱数量, type: integer}
+      - {key: total_qty, label: 出货总数, type: integer, required: true}
+      - {key: gross_weight, label: 毛重, type: decimal, precision: 10, scale: 3}
+      - {key: net_weight, label: 净重, type: decimal, precision: 10, scale: 3}
+      - {key: volume, label: 体积, type: decimal, precision: 10, scale: 4}
+      - {key: shipping_mark, label: 唛头, type: string, length: 128}
+      - {key: ship_date, label: 出货日期, type: date}
+      - {key: logistics_carrier, label: 物流承运商, type: string, length: 100}
+      - {key: tracking_no, label: 运单号, type: string, length: 100}
+      - {key: shipper_id, label: 发货人, type: reference, ref: sys_user}
+      - {key: sign_status, label: 签收状态, type: enum, dictionary: LIGHT.sign_status, required: true}
+      - {key: signed_at, label: 签收时间, type: datetime}
+      - {key: attachments, label: 附件, type: json}
+    validations:
+      - {rule: total_qty_positive, expr: "total_qty > 0"}
+    indexes:
+      - {name: idx_lighting_shipment_order, columns: [order_id]}
+      - {name: idx_lighting_shipment_sign, columns: [sign_status]}
+      - {name: idx_lighting_shipment_date, columns: [ship_date]}
+    unique_keys:
+      - columns: [shipment_no]
+
+  # D13 工程安装与验收表：acceptance_result 枚举对应 F16 验收流程，质保期由 A15 回写
+  - key: lighting_installation
+    table_name: lighting_installation
+    label: 工程安装与验收表
+    code: D13
+    fields:
+      - {key: install_no, label: 安装单号, type: string, length: 32, required: true, unique: true, coding_rule: installation_no}
+      - {key: order_id, label: 订单, type: reference, ref: lighting_order, required: true}
+      - {key: project_name, label: 项目名称, type: string, length: 128}
+      - {key: project_address, label: 项目地址, type: string, length: 255}
+      - {key: installation_unit, label: 安装单位, type: string, length: 128}
+      - {key: installation_owner_id, label: 安装负责人, type: reference, ref: sys_user}
+      - {key: plan_start, label: 计划开始, type: date}
+      - {key: plan_finish, label: 计划完成, type: date}
+      - {key: actual_start, label: 实际开始, type: date}
+      - {key: actual_finish, label: 实际完成, type: date}
+      - {key: install_point_count, label: 安装点位数量, type: integer}
+      - {key: quantity, label: 安装数量, type: integer}
+      - {key: completion_photos, label: 完工照片, type: json}
+      - {key: commissioning_record, label: 调试记录（照度/色温实测）, type: text}
+      - {key: acceptance_apply_date, label: 验收申请日期, type: date}
+      - {key: acceptance_result, label: 验收结果, type: enum, dictionary: LIGHT.acceptance_result, required: true}
+      - {key: acceptor, label: 验收人, type: string, length: 64}
+      - {key: customer_signature, label: 客户签字, type: string, length: 128}
+      - {key: rectification_items, label: 整改事项, type: text}
+      - {key: rectification_status, label: 整改闭环状态, type: string, length: 32}
+      - {key: acceptance_report, label: 验收报告, type: attachment}
+      - {key: warranty_start, label: 质保开始, type: date}
+      - {key: warranty_end, label: 质保结束, type: date}
+    validations:
+      - {rule: plan_finish_gte_plan_start, expr: "plan_finish is null or plan_start is null or plan_finish >= plan_start"}
+      - {rule: warranty_end_gte_start, expr: "warranty_end is null or warranty_start is null or warranty_end >= warranty_start"}
+    indexes:
+      - {name: idx_lighting_installation_order, columns: [order_id]}
+      - {name: idx_lighting_installation_owner, columns: [installation_owner_id]}
+      - {name: idx_lighting_installation_result, columns: [acceptance_result]}
+    unique_keys:
+      - columns: [install_no]
+
+  # D14 计划外变更表：审批走 B14/B11；AI 影响摘要字段 change_ai_summary 由 G8 写回
+  - key: lighting_unplanned_change
+    table_name: lighting_unplanned_change
+    label: 计划外变更表
+    code: D14
+    fields:
+      - {key: change_no, label: 变更单号, type: string, length: 32, required: true, unique: true, coding_rule: change_no}
+      - {key: change_type, label: 变更类型, type: enum, dictionary: LIGHT.change_type, required: true}
+      - {key: reason, label: 变更原因, type: text}
+      - {key: description, label: 变更说明, type: text}
+      - {key: initiator_id, label: 发起人, type: reference, ref: sys_user}
+      - {key: related_object_type, label: 关联对象类型, type: enum, dictionary: LIGHT.related_object_type}
+      - {key: related_object_id, label: 关联对象 ID, type: integer}
+      - {key: before_value, label: 变更前值, type: text}
+      - {key: after_value, label: 变更后值, type: text}
+      - {key: affected_order_id, label: 影响订单, type: reference, ref: lighting_order}
+      - {key: approver_id, label: 审批人, type: reference, ref: sys_user}
+      - {key: approval_status, label: 审批状态, type: enum, dictionary: LIGHT.approval_status, required: true}
+      - {key: approval_record, label: 审批记录, type: string, length: 128}
+      - {key: change_ai_summary, label: AI 变更影响摘要, type: text, ai: true}
+      - {key: responsibility_record_id, label: 责任判定记录, type: reference, ref: lighting_responsibility_record}
+      - {key: attachments, label: 附件, type: json}
+    indexes:
+      - {name: idx_lighting_change_order, columns: [affected_order_id]}
+      - {name: idx_lighting_change_status, columns: [approval_status]}
+      - {name: idx_lighting_change_type, columns: [change_type]}
+    unique_keys:
+      - columns: [change_no]
+
+  # D15 通知规则表：承载 B8 规则的包级配置（A20 升级/催办阈值、静默时段等）
+  - key: lighting_notification_rule
+    table_name: lighting_notification_rule
+    label: 通知规则表
+    code: D15
+    fields:
+      - {key: rule_node, label: 规则节点, type: string, length: 100, required: true, unique: true}
+      - {key: recipient_roles, label: 接收角色/人员, type: json}
+      - {key: channel, label: 通道, type: string, length: 32}
+      - {key: is_enabled, label: 是否启用, type: boolean}
+      - {key: template_code, label: 模板编码, type: string, length: 64}
+      - {key: quiet_hours, label: 免打扰时段, type: string, length: 64}
+      - {key: digest_strategy, label: 摘要策略, type: string, length: 64}
+      - {key: advance_days, label: 提前天数, type: integer}
+      - {key: thresholds, label: 阈值配置, type: json}
+      - {key: escalation_rule, label: 升级规则, type: string, length: 255}
+      - {key: requires_receipt, label: 是否需回执, type: boolean}
+      - {key: fallback_channel, label: 降级通道, type: string, length: 32}
+      - {key: channel_failure_alert, label: 通道失败告警, type: boolean}
+      - {key: personal_preference_enabled, label: 支持个人偏好, type: boolean}
+    indexes:
+      - {name: idx_lighting_notification_rule_enabled, columns: [is_enabled]}
+    unique_keys:
+      - columns: [rule_node]
+
+  # D20 工序字典表：示例 12 道工序（OP05-OP110）由 F22 初始化导入
+  - key: lighting_process_dict
+    table_name: lighting_process_dict
+    label: 工序字典表
+    code: D20
+    fields:
+      - {key: process_code, label: 工序编码, type: string, length: 32, required: true, unique: true}
+      - {key: process_name, label: 工序名称, type: string, length: 64, required: true}
+      - {key: applicable_line, label: 适用产线, type: string, length: 64}
+      - {key: standard_hours, label: 标准工时, type: decimal, precision: 8, scale: 2}
+      - {key: default_seq, label: 默认顺序, type: integer}
+      - {key: predecessor_process, label: 前置工序, type: string, length: 64}
+      - {key: key_control_point, label: 关键控制点, type: text}
+      - {key: requires_scan, label: 是否需扫码, type: boolean}
+      - {key: is_enabled, label: 是否启用, type: boolean}
+    indexes:
+      - {name: idx_lighting_process_dict_enabled, columns: [is_enabled]}
+    unique_keys:
+      - columns: [process_code]
+
+  # D21 物料主数据表：按品类前缀 + 规格流水编码（PY2 禁止自由文本）
+  - key: lighting_material_master
+    table_name: lighting_material_master
+    label: 物料主数据表
+    code: D21
+    fields:
+      - {key: material_code, label: 物料编码, type: string, length: 64, required: true, unique: true, coding_rule: material_code}
+      - {key: material_name, label: 物料名称, type: string, length: 128, required: true}
+      - {key: material_category, label: 物料类别, type: enum, dictionary: LIGHT.material_category, required: true}
+      - {key: spec_model, label: 规格型号, type: string, length: 128}
+      - {key: key_params, label: 关键参数, type: text}
+      - {key: brand, label: 品牌, type: string, length: 64}
+      - {key: default_supplier_id, label: 默认供应商, type: reference, ref: core_partner_master}
+      - {key: safety_stock, label: 安全库存, type: integer}
+      - {key: loss_rate, label: 损耗率, type: decimal, precision: 5, scale: 4}
+      - {key: is_enabled, label: 是否启用, type: boolean}
+    indexes:
+      - {name: idx_lighting_material_category, columns: [material_category]}
+      - {name: idx_lighting_material_enabled, columns: [is_enabled]}
+    unique_keys:
+      - columns: [material_code]
+
+  # D22 设备表：积分球/老化架/照度计需校准有效期（J25 年度校准、提前 30 天提醒、过期锁定）
+  - key: lighting_equipment
+    table_name: lighting_equipment
+    label: 设备表
+    code: D22
+    fields:
+      - {key: equipment_no, label: 设备编号, type: string, length: 32, required: true, unique: true}
+      - {key: equipment_type, label: 设备类型, type: enum, dictionary: LIGHT.equipment_type, required: true}
+      - {key: department_line, label: 部门/产线, type: string, length: 64}
+      - {key: calibration_date, label: 校准日期, type: date}
+      - {key: calibration_valid_until, label: 校准有效期至, type: date}
+      - {key: calibration_cert, label: 校准证书, type: attachment}
+      - {key: status, label: 设备状态, type: enum, dictionary: LIGHT.equipment_status, required: true}
+      - {key: daily_check_record, label: 日常点检记录, type: text}
+    validations:
+      - {rule: calibration_valid_gte_date, expr: "calibration_valid_until is null or calibration_date is null or calibration_valid_until >= calibration_date"}
+    indexes:
+      - {name: idx_lighting_equipment_type, columns: [equipment_type]}
+      - {name: idx_lighting_equipment_status, columns: [status]}
+      - {name: idx_lighting_equipment_calibration, columns: [calibration_valid_until]}
+    unique_keys:
+      - columns: [equipment_no]
+
+  # D23 交期变更表：审批通过后由 A21 回写 D1/D4/D11/D13 计划日期
+  - key: lighting_delivery_change
+    table_name: lighting_delivery_change
+    label: 交期变更表
+    code: D23
+    fields:
+      - {key: change_no, label: 交期变更单号, type: string, length: 32, required: true, unique: true, coding_rule: delivery_change_no}
+      - {key: business_type, label: 业务类型, type: enum, dictionary: LIGHT.delivery_change_business_type, required: true}
+      - {key: business_id, label: 业务 ID, type: integer, required: true}
+      - {key: original_plan_date, label: 原计划日期, type: date}
+      - {key: new_plan_date, label: 新计划日期, type: date, required: true}
+      - {key: delay_reason, label: 延期原因, type: text}
+      - {key: applicant_id, label: 申请人, type: reference, ref: sys_user}
+      - {key: attachments, label: 附件, type: json}
+      - {key: approval_status, label: 审批状态, type: enum, dictionary: LIGHT.approval_status, required: true}
+      - {key: approval_record, label: 审批记录, type: string, length: 128}
+      - {key: impact_assessment, label: 影响评估, type: text}
+      - {key: effective_at, label: 生效时间, type: datetime}
+    validations:
+      - {rule: new_plan_date_changed, expr: "original_plan_date is null or new_plan_date != original_plan_date"}
+    indexes:
+      - {name: idx_lighting_delivery_change_biz, columns: [business_type, business_id]}
+      - {name: idx_lighting_delivery_change_status, columns: [approval_status]}
+    unique_keys:
+      - columns: [change_no]
+
+  # D24 责任判定记录表：关联变更/异常，确认后闭环并写审计
+  - key: lighting_responsibility_record
+    table_name: lighting_responsibility_record
+    label: 责任判定记录表
+    code: D24
+    fields:
+      - {key: related_object_type, label: 关联对象类型, type: enum, dictionary: LIGHT.responsibility_object_type, required: true}
+      - {key: related_object_id, label: 关联对象 ID, type: integer, required: true}
+      - {key: responsibility_type, label: 责任类型, type: enum, dictionary: LIGHT.responsibility_type, required: true}
+      - {key: responsible_party_type, label: 责任方类型, type: enum, dictionary: LIGHT.responsible_party_type, required: true}
+      - {key: responsible_department, label: 责任部门, type: string, length: 64}
+      - {key: responsible_person_id, label: 责任人, type: reference, ref: sys_user}
+      - {key: responsible_supplier_id, label: 责任供应商, type: reference, ref: core_partner_master}
+      - {key: basis, label: 判定依据, type: text}
+      - {key: attachments, label: 附件, type: json}
+      - {key: determiner_id, label: 判定人, type: reference, ref: sys_user}
+      - {key: confirm_status, label: 确认状态, type: enum, dictionary: LIGHT.confirm_status, required: true}
+      - {key: confirmed_at, label: 确认时间, type: datetime}
+    indexes:
+      - {name: idx_lighting_resp_obj, columns: [related_object_type, related_object_id]}
+      - {name: idx_lighting_resp_type, columns: [responsibility_type]}
+      - {name: idx_lighting_resp_confirm, columns: [confirm_status]}
+      - {name: idx_lighting_resp_person, columns: [responsible_person_id]}
+
+# 底座 B 表承载映射（不建表，仅声明语义对应；B15 工作日历由底座提供）
+base_table_mappings:
+  - {code: D16, name: 操作日志表, base_table: core.operation_log, note: 承载于底座 B12；仅追加，写操作/导出/打印/Agent 操作均记录，包内不建表。}
+  - {code: D17, name: 通知发件箱与发送记录, base_table: core.notification_outbox, note: 承载于底座 B9；规则节点、接收人、通道、模板、发送/送达/回执/已读由 B9 承载。}
+  - {code: D18, name: Agent 运行与报告, base_table: core.agent_run, note: 承载于底座 B13；Agent 编码、触发方式、模型、输出 JSON、token 用量、人工反馈由 B13 承载。}
+  - {code: D19, name: 供应商/客户主数据, base_table: core.partner_master, note: 承载于底座 B17；编码、类型、名称、类别（灯珠/驱动/结构件/包材/外协/客户等）、联系人、启用状态由 B17 承载；包内引用 ref 写作 core_partner_master。}
+  - {code: D25, name: 系统参数、编码规则与审批路由, base_table: core.sys_config, note: 承载于底座 B14（pack 作用域）与 B19 字典；J3/J5/J6/J20/J25 阈值默认、编码规则、审批路由、留存期限由底座承载。}
+  - {code: D26, name: 审批记录, base_table: core.approval_record, note: 承载于底座 B11；D14/D23 审批记录与审批动作由 B11 承载。}
+  - {code: D27, name: 工作日历/班次表, base_table: core.work_calendar, note: 承载于底座 B15；工作日/节假日、班次、可用工时由 B15 承载，用于交期/超期计算。}
+  - {code: D28, name: 用户通知偏好, base_table: core.notification_preference, note: 承载于底座 B10；用户、规则节点、订阅开关、免打扰时段、首选/降级通道由 B10 承载。}
+  - {code: D29, name: 数据请求与销毁记录, base_table: core.data_request, note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明由 B16 承载。}

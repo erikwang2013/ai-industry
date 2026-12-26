@@ -1,0 +1,155 @@
+# 主状态机依据 docs/industry-packs/05-照明灯具行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 LIGHT.order_status 字典 12 个取值一一对应；A1 订单登记进入初始状态 designing。
+# 说明：
+# - 订单类型分支（J26）：标准品配置（standard_config）出货后经签收确认 → 已完成（A18）；
+#   定制工程/工程项目（custom_engineering/engineering_project）出货后进入待安装验收 → 验收合格 → 已完成（A15）。
+# - 暂停/终止由 F14 变更审批发起（requires_approval），A17 承接审批通过；恢复/重开走 F21 管理员流程。
+# - shortcut: 静态状态机不保存历史状态，F21 恢复（paused/terminated）与返工闭环（A23）统一回到 designing 或
+#   pending_packaging；“回原状态（pre_rework_status）”与原地解冻/更正需服务层按记录字段实现，后续升级。
+# - shortcut: 工程订单出货后由 A14 附加迁移进入待安装验收；如引擎对同一自动化多迁移的顺序执行存在差异，
+#   由服务层按 order_type 驱动 enter_installation_acceptance，包内保留声明与守卫。
+main_entity: lighting_order
+status_field: status
+initial: designing
+states:
+  - {code: designing, label: 设计中, allows_edit: true}
+  - {code: purchasing, label: 采购中, allows_edit: true}
+  - {code: pending_production, label: 待生产, allows_edit: true}
+  - {code: in_production, label: 生产中, allows_edit: true}
+  - {code: aging_testing, label: 老化测试中, allows_edit: true}
+  - {code: pending_packaging, label: 待包装出货, allows_edit: true}
+  - {code: pending_installation_acceptance, label: 待安装验收, allows_edit: true}
+  - {code: shipped, label: 已出货, allows_edit: true}
+  - {code: completed, label: 已完成, is_terminal: true}
+  - {code: paused, label: 已暂停, is_exception: true, sensitive: true, allows_edit: true}
+  - {code: terminated, label: 已终止, is_terminal: true, is_exception: true, sensitive: true}
+  - {code: reworking, label: 返工中, is_exception: true, allows_edit: true}
+transitions:
+  # A4：BOM 锁版后订单进入采购中（旧版本只读，版本 +1 由服务层执行）
+  - code: start_purchasing
+    from: [designing]
+    to: purchasing
+    guard: not_frozen
+    actions: [notify:R5]
+    trigger: automation:A4
+    doc_automation: A4
+  # A9：齐套判断（BOM 行均已 IQC 合格/让步接收）→ 待生产
+  - code: start_production
+    from: [purchasing]
+    to: pending_production
+    guard: not_frozen
+    actions: [notify:R9]
+    trigger: automation:A9
+    doc_automation: A9
+  # A10：生产工单下发（按 D20 工序路线生成工序任务）→ 生产中
+  - code: issue_work_order
+    from: [pending_production]
+    to: in_production
+    guard: not_frozen
+    actions: [notify:R10]
+    trigger: automation:A10
+    doc_automation: A10
+  # A12：老化测试开始 → 老化测试中（标准老化 ≥4h，校准有效期校验由服务层执行）
+  - code: start_aging
+    from: [in_production]
+    to: aging_testing
+    guard: not_frozen
+    actions: [notify:R12]
+    trigger: automation:A12
+    doc_automation: A12
+  # A13：光电测试合格 → 待包装出货（不合格转 F17 返工/复测，复测最多 1 次）
+  - code: complete_photometric
+    from: [aging_testing]
+    to: pending_packaging
+    guard: not_frozen
+    actions: [notify:R9]
+    trigger: automation:A13
+    doc_automation: A13
+  # A14：包装出货单登记 → 已出货（累计已出货数量校验由服务层执行）
+  - code: ship_order
+    from: [pending_packaging]
+    to: shipped
+    guard: not_frozen
+    actions: [notify:R2]
+    trigger: automation:A14
+    doc_automation: A14
+  # A14/A15：工程类订单出货后进入待安装验收（J26 分支）
+  - code: enter_installation_acceptance
+    from: [shipped]
+    to: pending_installation_acceptance
+    guard: "not_frozen and order_type in ('custom_engineering', 'engineering_project')"
+    actions: [notify:R14]
+    trigger: automation:A14
+    doc_automation: A14
+  # A18：标准品配置订单签收确认 → 已完成并冻结归档
+  - code: complete_order
+    from: [shipped]
+    to: completed
+    guard: "not_frozen and order_type == 'standard_config'"
+    actions: [freeze:lighting_order, notify:R2]
+    trigger: automation:A18
+    doc_automation: A18
+  # A15：工程安装验收合格 → 已完成并冻结归档（质保期起止回写 D13）
+  - code: complete_acceptance
+    from: [pending_installation_acceptance]
+    to: completed
+    guard: not_frozen
+    actions: [freeze:lighting_order, notify:R2, notify:R14]
+    trigger: automation:A15
+    doc_automation: A15
+  # F14/A17：订单暂停（R1/审批路由，进入敏感状态需审批）
+  - code: pause_order
+    from: [designing, purchasing, pending_production, in_production, aging_testing, pending_packaging, pending_installation_acceptance, shipped, reworking]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions: [notify:initiator]
+    trigger: form:F14
+    doc_form: F14
+    doc_automation: A17
+  # F14/A17：订单终止（终态且敏感，需审批；取消/作废走 record_status 逻辑删除）
+  - code: terminate_order
+    from: [designing, purchasing, pending_production, in_production, aging_testing, pending_packaging, pending_installation_acceptance, shipped, reworking]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions: [notify:initiator]
+    trigger: form:F14
+    doc_form: F14
+    doc_automation: A17
+  # F21：恢复/重开（管理员审批）；静态状态机统一回到 designing，原状态恢复由服务层实现
+  - code: resume_order
+    from: [paused, terminated]
+    to: designing
+    requires_approval: true
+    actions: [notify:initiator]
+    trigger: form:F21
+    doc_form: F21
+    doc_automation: A17
+  # F17/A23：返工发起（记录 pre_rework_status）；A23 复检通过后进入 finish_rework
+  - code: start_rework
+    from: [in_production, aging_testing, pending_packaging, pending_installation_acceptance, shipped]
+    to: reworking
+    guard: not_frozen
+    actions: [record:pre_rework_status, notify:R9]
+    trigger: form:F17
+    doc_form: F17
+    doc_automation: A23
+  # A23：返工复检通过 → 待包装出货（文档语义为原状态或待包装出货，静态机统一回待包装出货）
+  - code: finish_rework
+    from: [reworking]
+    to: pending_packaging
+    guard: not_frozen
+    actions: [notify:R9]
+    trigger: automation:A23
+    doc_automation: A23
+  # F21：归档解冻并重开已完成订单（管理员流程，留审计）
+  - code: reopen_order
+    from: [completed]
+    to: designing
+    requires_approval: true
+    guard: "is_frozen == true"
+    actions: [unfreeze:lighting_order, record:unfreeze_record, notify:initiator]
+    trigger: form:F21
+    doc_form: F21
+    doc_automation: A17

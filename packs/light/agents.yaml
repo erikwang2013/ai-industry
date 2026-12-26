@@ -1,0 +1,239 @@
+# Agent 依据 docs/industry-packs/05-照明灯具行业包.md §8（G1-G9）。
+# - 读写仅经统一工具网关：read 声明可读实体；write_tools 仅使用底座运行时白名单工具
+#   （update_ai_summary / update_ai_impact_summary / create_outbox_notification），
+#   write_fields 仅指向 entities.yaml 中 ai: true 的字段（D1 ai_summary、D10 quality_ai_summary、D14 change_ai_summary）。
+# - 文档写白名单名称映射：G1 使用 update_ai_summary（目标字段 ai_summary）；
+#   G6 使用 update_ai_summary 并显式传 field=quality_ai_summary；
+#   G8 使用 update_ai_impact_summary 并显式传 field=change_ai_summary。
+# - 业务状态、审批、BIN 判定、返工/重开、责任判定、数量与日期一律无写工具，仅输出建议，由 human_gate 人工确认。
+# - 输出 schema 见 schemas/G#.json，提示词见 prompts/G#.md；schema 校验失败至多重试 2 次，仍失败跳过写回并告警。
+agents:
+  - code: G1
+    name: 订单总控 Agent
+    enabled: true
+    triggers:
+      - {type: schedule, cron: "0 8 * * *"}
+      - {type: schedule, cron: "0 9 * * 1"}
+      - {type: qa}
+    read:
+      - lighting_order
+      - lighting_design_task
+      - lighting_bom
+      - lighting_purchase_order
+      - lighting_receipt
+      - lighting_iqc
+      - lighting_work_order
+      - lighting_process_record
+      - lighting_aging_test
+      - lighting_photometric_test
+      - lighting_shipment
+      - lighting_installation
+      - lighting_unplanned_change
+      - lighting_material_master
+      - lighting_process_dict
+      - lighting_equipment
+      - lighting_notification_rule
+    output_schema: schemas/G1.json
+    prompt: prompts/G1.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R9, R16]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - lighting_order.ai_summary
+    human_gate:
+      - human_confirm_approval
+      - human_review_summary
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G2
+    name: 设计选型 Agent
+    enabled: true
+    triggers:
+      - {type: schedule, cron: "30 8 * * *"}
+    read:
+      - lighting_design_task
+      - lighting_order
+      - lighting_material_master
+      - lighting_bom
+    output_schema: schemas/G2.json
+    prompt: prompts/G2.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3, R4]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_task_reassign
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G3
+    name: 采购齐套 Agent
+    enabled: true
+    triggers:
+      - {type: schedule, cron: "0 8 * * *"}
+    read:
+      - lighting_bom
+      - lighting_purchase_order
+      - lighting_receipt
+      - lighting_iqc
+      - lighting_order
+      - lighting_material_master
+      - lighting_delivery_change
+    output_schema: schemas/G3.json
+    prompt: prompts/G3.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R5, R6, R8]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_purchase
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G4
+    name: IQC 来料质量 Agent
+    enabled: true
+    triggers:
+      - {type: event, event: lighting_iqc.updated}
+      - {type: schedule, cron: "15 8 * * *"}
+    read:
+      - lighting_iqc
+      - lighting_purchase_order
+      - lighting_receipt
+      - lighting_material_master
+      - lighting_delivery_change
+      - lighting_order
+    output_schema: schemas/G4.json
+    prompt: prompts/G4.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R5, R7, R16]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_iqc_disposition
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G5
+    name: 生产排产与报工 Agent
+    enabled: true
+    triggers:
+      - {type: event, event: lighting_work_order.updated}
+      - {type: schedule, cron: "0 8 * * *"}
+    read:
+      - lighting_work_order
+      - lighting_process_record
+      - lighting_process_dict
+      - lighting_order
+      - lighting_equipment
+      - lighting_aging_test
+      - lighting_photometric_test
+      - lighting_bom
+    output_schema: schemas/G5.json
+    prompt: prompts/G5.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R9, R10]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_production_schedule
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G6
+    name: 老化光电质量 Agent
+    enabled: true
+    triggers:
+      - {type: event, event: lighting_photometric_test.updated}
+      - {type: schedule, cron: "20 8 * * *"}
+    read:
+      - lighting_photometric_test
+      - lighting_aging_test
+      - lighting_work_order
+      - lighting_equipment
+      - lighting_order
+      - lighting_process_dict
+    output_schema: schemas/G6.json
+    prompt: prompts/G6.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R9, R12, R16]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - lighting_photometric_test.quality_ai_summary
+    human_gate:
+      - human_confirm_test_judgment
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2560}
+  - code: G7
+    name: 外协跟踪 Agent
+    enabled: true
+    triggers:
+      - {type: schedule, cron: "0 8 * * *"}
+    read:
+      - lighting_outsourcing_record
+      - lighting_order
+      - lighting_delivery_change
+      - lighting_unplanned_change
+      - lighting_purchase_order
+    output_schema: schemas/G7.json
+    prompt: prompts/G7.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R5, R9, R13]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_outsourcing_action
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2048}
+  - code: G8
+    name: 变更影响 Agent
+    enabled: true
+    triggers:
+      - {type: event, event: lighting_unplanned_change.created}
+    read:
+      - lighting_unplanned_change
+      - lighting_order
+      - lighting_bom
+      - lighting_purchase_order
+      - lighting_work_order
+      - lighting_outsourcing_record
+      - lighting_delivery_change
+      - lighting_installation
+    output_schema: schemas/G8.json
+    prompt: prompts/G8.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R5, R9]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - lighting_unplanned_change.change_ai_summary
+    human_gate:
+      - human_confirm_approval
+      - human_confirm_schedule_change
+    limits: {max_tool_rounds: 8, timeout_seconds: 60, max_tokens: 2560}
+  - code: G9
+    name: 工程交付与复盘 Agent
+    enabled: true
+    triggers:
+      - {type: event, event: lighting_order.updated}
+      - {type: schedule, cron: "0 9 * * 1"}
+    read:
+      - lighting_order
+      - lighting_installation
+      - lighting_shipment
+      - lighting_photometric_test
+      - lighting_aging_test
+      - lighting_work_order
+      - lighting_unplanned_change
+      - lighting_responsibility_record
+      - lighting_delivery_change
+      - lighting_outsourcing_record
+    output_schema: schemas/G9.json
+    prompt: prompts/G9.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R14, R17]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_project_close
+    limits: {max_tool_rounds: 10, timeout_seconds: 60, max_tokens: 2560}

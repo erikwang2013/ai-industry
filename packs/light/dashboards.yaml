@@ -1,0 +1,540 @@
+# 看板依据 docs/industry-packs/05-照明灯具行业包.md §7（DB1-DB10）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；操作类角色 R6/R11 不配置看板，
+#   R16 可见 DB4/DB6/DB10，R17 可见 DB9（安装验收只读）。
+# - drilldown.params 使用 "$字段/别名" 占位由前端看板路由解析。
+dashboards:
+  - code: DB1
+    name: 全流程总进度
+    roles: [R1, R2, R3, R5, R9, R12, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: order_total
+        type: stat
+        title: 订单总数
+        query:
+          entity: lighting_order
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+      - key: order_status
+        type: bar
+        title: 订单状态分布
+        query:
+          entity: lighting_order
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /light/orders
+          params: {status: "$status"}
+      - key: order_type
+        type: pie
+        title: 订单类型分布
+        query:
+          entity: lighting_order
+          group_by: [order_type]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: design_overdue
+        type: stat
+        title: 设计超时任务数
+        query:
+          entity: lighting_design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+      - key: purchase_arrival
+        type: bar
+        title: 采购到货状态
+        query:
+          entity: lighting_purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+
+  - code: DB2
+    name: 设计选型进度与超时
+    roles: [R1, R2, R3, R4, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: design_total
+        type: stat
+        title: 设计任务总数
+        query:
+          entity: lighting_design_task
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+      - key: design_overdue
+        type: stat
+        title: 超时任务数
+        query:
+          entity: lighting_design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          aggregates:
+            - {fn: count, field: null, as: overdue_count}
+      - key: overdue_by_type
+        type: bar
+        title: 超时任务按类型
+        query:
+          entity: lighting_design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          group_by: [task_type]
+          aggregates:
+            - {fn: count, field: null, as: overdue_count}
+          order_by: [[overdue_count, desc]]
+          limit: 20
+        drilldown:
+          route: /light/design-tasks
+          params: {is_overdue: "true", task_type: "$task_type"}
+      - key: overdue_by_assignee
+        type: bar
+        title: 超时任务按负责人
+        query:
+          entity: lighting_design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          group_by: [assignee_id]
+          aggregates:
+            - {fn: count, field: null, as: overdue_count}
+          order_by: [[overdue_count, desc]]
+          limit: 50
+        drilldown:
+          route: /light/design-tasks
+          params: {is_overdue: "true", assignee_id: "$assignee_id"}
+      - key: task_by_type
+        type: pie
+        title: 设计任务类型分布
+        query:
+          entity: lighting_design_task
+          group_by: [task_type]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+
+  - code: DB3
+    name: 采购齐套
+    roles: [R1, R2, R5, R9, R13, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: po_total
+        type: stat
+        title: 采购单总数
+        query:
+          entity: lighting_purchase_order
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+      - key: arrival_status
+        type: pie
+        title: 到货状态分布
+        query:
+          entity: lighting_purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: purchase_category
+        type: bar
+        title: 采购分类分布
+        query:
+          entity: lighting_purchase_order
+          group_by: [purchase_category]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: receipt_total
+        type: stat
+        title: 收货批次总数
+        query:
+          entity: lighting_receipt
+          aggregates:
+            - {fn: count, field: null, as: receipt_count}
+      - key: kit_status
+        type: pie
+        title: 齐套状态分布
+        query:
+          entity: lighting_receipt
+          group_by: [kit_status]
+          aggregates:
+            - {fn: count, field: null, as: receipt_count}
+          order_by: [[receipt_count, desc]]
+          limit: 20
+
+  - code: DB4
+    name: IQC 来料质量
+    roles: [R1, R5, R7, R9, R15, R16]
+    layout: {columns: 2}
+    widgets:
+      - key: iqc_total
+        type: stat
+        title: 检验批次总数
+        query:
+          entity: lighting_iqc
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+      - key: inspection_result
+        type: pie
+        title: 检验结果分布
+        query:
+          entity: lighting_iqc
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: inspection_count}
+          order_by: [[inspection_count, desc]]
+          limit: 20
+      - key: unqualified_by_category
+        type: bar
+        title: 不合格按物料类别
+        query:
+          entity: lighting_iqc
+          filters:
+            - {field: inspection_result, op: eq, value: unqualified}
+          group_by: [material_category]
+          aggregates:
+            - {fn: count, field: null, as: nonconformance_count}
+          order_by: [[nonconformance_count, desc]]
+          limit: 20
+      - key: cct_bin_dist
+        type: bar
+        title: 合格批次色温 BIN 分布
+        query:
+          entity: lighting_iqc
+          filters:
+            - {field: inspection_result, op: eq, value: qualified}
+          group_by: [cct_bin]
+          aggregates:
+            - {fn: count, field: null, as: qualified_count}
+          order_by: [[qualified_count, desc]]
+          limit: 20
+      - key: supplier_order_dist
+        type: bar
+        title: 供应商采购单分布
+        query:
+          entity: lighting_purchase_order
+          group_by: [supplier_id]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 50
+
+  - code: DB5
+    name: 生产工单与工序良率
+    roles: [R1, R2, R9, R10, R12, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: work_order_total
+        type: stat
+        title: 生产工单总数
+        query:
+          entity: lighting_work_order
+          aggregates:
+            - {fn: count, field: null, as: work_order_count}
+      - key: wo_status
+        type: pie
+        title: 工单状态分布
+        query:
+          entity: lighting_work_order
+          group_by: [production_status]
+          aggregates:
+            - {fn: count, field: null, as: work_order_count}
+          order_by: [[work_order_count, desc]]
+          limit: 20
+      - key: process_completed
+        type: bar
+        title: 工序完成数量
+        query:
+          entity: lighting_process_record
+          group_by: [process_id]
+          aggregates:
+            - {fn: sum, field: completed_qty, as: completed_total}
+          order_by: [[completed_total, desc]]
+          limit: 20
+      - key: process_defect
+        type: bar
+        title: 工序不良数量
+        query:
+          entity: lighting_process_record
+          group_by: [process_id]
+          aggregates:
+            - {fn: sum, field: defect_qty, as: defect_total}
+          order_by: [[defect_total, desc]]
+          limit: 20
+      - key: wo_by_line
+        type: bar
+        title: 产线工单分布
+        query:
+          entity: lighting_work_order
+          group_by: [production_line]
+          aggregates:
+            - {fn: count, field: null, as: work_order_count}
+          order_by: [[work_order_count, desc]]
+          limit: 20
+
+  - code: DB6
+    name: 老化与光电测试
+    roles: [R1, R2, R9, R10, R12, R15, R16]
+    layout: {columns: 2}
+    widgets:
+      - key: aging_total
+        type: stat
+        title: 老化测试批次
+        query:
+          entity: lighting_aging_test
+          aggregates:
+            - {fn: count, field: null, as: aging_count}
+      - key: aging_conclusion
+        type: pie
+        title: 老化结论分布
+        query:
+          entity: lighting_aging_test
+          group_by: [aging_conclusion]
+          aggregates:
+            - {fn: count, field: null, as: aging_count}
+          order_by: [[aging_count, desc]]
+          limit: 20
+      - key: photometric_total
+        type: stat
+        title: 光电测试批次
+        query:
+          entity: lighting_photometric_test
+          aggregates:
+            - {fn: count, field: null, as: test_count}
+      - key: photometric_result
+        type: pie
+        title: 光电判定结果分布
+        query:
+          entity: lighting_photometric_test
+          group_by: [judgment_result]
+          aggregates:
+            - {fn: count, field: null, as: test_count}
+          order_by: [[test_count, desc]]
+          limit: 20
+      - key: retest_total
+        type: stat
+        title: 复测次数合计
+        query:
+          entity: lighting_photometric_test
+          filters:
+            - {field: retest_count, op: gte, value: 1}
+          aggregates:
+            - {fn: sum, field: retest_count, as: retest_total}
+      - key: avg_flux
+        type: stat
+        title: 平均光通量 lm
+        query:
+          entity: lighting_photometric_test
+          aggregates:
+            - {fn: avg, field: luminous_flux_lm, as: avg_flux}
+
+  - code: DB7
+    name: 外协风险
+    roles: [R1, R5, R9, R13, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: outsourcing_total
+        type: stat
+        title: 外协记录总数
+        query:
+          entity: lighting_outsourcing_record
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+      - key: outsourcing_by_type
+        type: pie
+        title: 外协类型分布
+        query:
+          entity: lighting_outsourcing_record
+          group_by: [outsourcing_type]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: outsourcing_by_qc
+        type: bar
+        title: 外协质检结果分布
+        query:
+          entity: lighting_outsourcing_record
+          group_by: [qc_result]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: supplier_dist
+        type: bar
+        title: 外协供应商分布
+        query:
+          entity: lighting_outsourcing_record
+          group_by: [supplier_id]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+
+  - code: DB8
+    name: 包装出货与签收
+    roles: [R1, R2, R8, R14, R15]
+    layout: {columns: 2}
+    widgets:
+      - key: shipment_total
+        type: stat
+        title: 出货单总数
+        query:
+          entity: lighting_shipment
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+      - key: sign_status
+        type: pie
+        title: 签收状态分布
+        query:
+          entity: lighting_shipment
+          group_by: [sign_status]
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+          order_by: [[shipment_count, desc]]
+          limit: 20
+      - key: shipped_total
+        type: stat
+        title: 累计出货数量
+        query:
+          entity: lighting_shipment
+          aggregates:
+            - {fn: sum, field: total_qty, as: shipped_total}
+      - key: by_packaging
+        type: bar
+        title: 包装方式分布
+        query:
+          entity: lighting_shipment
+          group_by: [packaging_method]
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+          order_by: [[shipment_count, desc]]
+          limit: 20
+
+  - code: DB9
+    name: 工程安装与验收
+    roles: [R1, R2, R14, R15, R17]
+    layout: {columns: 2}
+    widgets:
+      - key: install_total
+        type: stat
+        title: 安装单总数
+        query:
+          entity: lighting_installation
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+      - key: acceptance_result
+        type: pie
+        title: 验收结果分布
+        query:
+          entity: lighting_installation
+          group_by: [acceptance_result]
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+          order_by: [[install_count, desc]]
+          limit: 20
+      - key: install_quantity
+        type: stat
+        title: 安装数量合计
+        query:
+          entity: lighting_installation
+          aggregates:
+            - {fn: sum, field: quantity, as: install_total_qty}
+      - key: by_project
+        type: bar
+        title: 项目安装单分布
+        query:
+          entity: lighting_installation
+          group_by: [project_name]
+          aggregates:
+            - {fn: count, field: null, as: install_count}
+          order_by: [[install_count, desc]]
+          limit: 20
+
+  - code: DB10
+    name: 计划外变更、返工与设备校准状态
+    roles: [R1, R2, R9, R12, R15, R16]
+    layout: {columns: 2}
+    widgets:
+      - key: change_total
+        type: stat
+        title: 计划外变更总数
+        query:
+          entity: lighting_unplanned_change
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+      - key: change_by_type
+        type: bar
+        title: 变更类型分布
+        query:
+          entity: lighting_unplanned_change
+          group_by: [change_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: change_by_status
+        type: pie
+        title: 变更审批状态分布
+        query:
+          entity: lighting_unplanned_change
+          group_by: [approval_status]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: delivery_change_total
+        type: stat
+        title: 交期变更总数
+        query:
+          entity: lighting_delivery_change
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+      - key: rework_orders
+        type: stat
+        title: 返工工单数
+        query:
+          entity: lighting_work_order
+          filters:
+            - {field: rework_count, op: gte, value: 1}
+          aggregates:
+            - {fn: count, field: null, as: rework_orders}
+      - key: equipment_status
+        type: pie
+        title: 设备状态分布
+        query:
+          entity: lighting_equipment
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: equipment_count}
+          order_by: [[equipment_count, desc]]
+          limit: 20
+      - key: equipment_expired
+        type: stat
+        title: 校准过期设备数
+        query:
+          entity: lighting_equipment
+          filters:
+            - {field: status, op: eq, value: calibration_expired}
+          aggregates:
+            - {fn: count, field: null, as: expired_count}
+      - key: responsibility_by_type
+        type: bar
+        title: 责任类型分布
+        query:
+          entity: lighting_responsibility_record
+          group_by: [responsibility_type]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
