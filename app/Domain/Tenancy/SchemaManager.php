@@ -314,6 +314,118 @@ class SchemaManager
     }
 
     /**
+     * Reverses renameTenantSchema() during a failed switch or explicit
+     * rollback: archive_<id>_<UTC> becomes tenant_<id> again, archive_reader
+     * grants/defaults are removed, and the runtime role regains active DML.
+     */
+    public function restoreTenantSchemaFromArchive(int $tenantId, string $archiveSchema): string
+    {
+        $target = $this->tenantSchema($tenantId);
+        self::assertArchiveSchema($archiveSchema);
+
+        if (! str_starts_with($archiveSchema, 'archive_'.$tenantId.'_')) {
+            throw new InvalidArgumentException(
+                "Archive schema [{$archiveSchema}] does not belong to tenant [{$tenantId}]."
+            );
+        }
+
+        if (! $this->schemaExists($archiveSchema)) {
+            throw new RuntimeException("Schema [{$archiveSchema}] does not exist.");
+        }
+
+        if ($this->schemaExists($target)) {
+            throw new RuntimeException("Schema [{$target}] already exists.");
+        }
+
+        $connection = $this->admin();
+        $owner = $this->schemaOwner($connection, $archiveSchema);
+        $runtimeRole = $this->runtimeRole;
+        $production = config('app.env') === 'production';
+
+        if ($runtimeRole !== null && $this->adminConnection !== null) {
+            if ($production) {
+                $this->assertRuntimeConnectionRole($runtimeRole);
+            }
+
+            $this->assertRuntimeRoleSeparate($connection, $runtimeRole, $owner);
+        } elseif ($production) {
+            throw new RuntimeException(
+                'DB_SCHEMA_RUNTIME_ROLE and a separate schema admin connection must be configured in production '
+                .'to restore archived tenant schemas.'
+            );
+        }
+
+        $connection->transaction(function () use ($connection, $archiveSchema, $target, $owner, $runtimeRole): void {
+            $connection->statement(
+                'alter schema '.$this->quote($archiveSchema, $connection).' rename to '.$this->quote($target, $connection)
+            );
+            $this->revokeArchiveReader($connection, $target, $owner);
+
+            if ($runtimeRole !== null) {
+                $this->grantActivePrivileges($connection, $target, $owner, $runtimeRole);
+            }
+        });
+
+        if ($runtimeRole === null || $this->adminConnection === null) {
+            Log::warning(
+                "Restored schema [{$target}] without a configured runtime role; archive_reader grants were revoked."
+            );
+        }
+
+        return $target;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function listArchiveSchemas(int $tenantId): array
+    {
+        if ($tenantId <= 0) {
+            throw new InvalidArgumentException('Tenant id must be a positive integer.');
+        }
+
+        $rows = $this->admin()->select(
+            'select nspname from pg_catalog.pg_namespace where nspname like ? order by nspname',
+            ['archive_'.$tenantId.'_%'],
+        );
+        $schemas = [];
+
+        foreach ($rows as $row) {
+            $name = is_object($row) ? ($row->nspname ?? null) : null;
+
+            if (is_string($name) && self::isArchiveSchema($name) && str_starts_with($name, 'archive_'.$tenantId.'_')) {
+                $schemas[] = $name;
+            }
+        }
+
+        return $schemas;
+    }
+
+    private function revokeArchiveReader(Connection $connection, string $schema, string $owner): void
+    {
+        $role = 'archive_reader';
+        $exists = $connection->selectOne('select 1 from pg_catalog.pg_roles where rolname = ?', [$role]);
+        if ($exists === null) {
+            return;
+        }
+
+        $quotedSchema = $this->quote($schema, $connection);
+        $quotedRole = $this->quote($role, $connection);
+        $quotedOwner = $this->quote($owner, $connection);
+        $connection->statement('revoke all on schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement('revoke all on all tables in schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement('revoke all on all sequences in schema '.$quotedSchema.' from '.$quotedRole);
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on tables from '.$quotedRole
+        );
+        $connection->statement(
+            'alter default privileges for role '.$quotedOwner.' in schema '.$quotedSchema
+            .' revoke all on sequences from '.$quotedRole
+        );
+    }
+
+    /**
      * Idempotent drop restricted to managed tenant/archive schemas.
      */
     public function dropSchema(string $schema, bool $cascade = false): void

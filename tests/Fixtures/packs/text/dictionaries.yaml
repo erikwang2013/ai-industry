@@ -1,0 +1,12 @@
+dictionaries:
+  - code: TEXT.order_status
+    name: 订单状态
+    items:
+      - code: draft
+        label: 草稿
+      - code: in_progress
+        label: 处理中
+      - code: completed
+        label: 已完成
+      - code: cancelled
+        label: 已取消

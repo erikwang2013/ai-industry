@@ -1,0 +1,17 @@
+poka_yoke:
+  - code: PY11
+    scope: text_order
+    event: before_transition
+    guard: all_children_completed
+    message: 存在未完成的子任务，不能完成订单
+  - code: PY12
+    scope: form:F11
+    event: before_submit
+    guard: "due_date != null"
+    message: 必须填写交期
+    implemented: builtin:required_fields
+  - code: PY13
+    scope: automation:A11
+    event: before_action
+    guard: "amount >= 0"
+    message: 金额不能为负

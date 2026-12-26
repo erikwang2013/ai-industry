@@ -1,0 +1,14 @@
+agents:
+  - code: G11
+    name: 订单周报助手
+    triggers:
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: qa
+    read: [text_order]
+    write_tools: [update_ai_field, update_ai_summary]
+    write_fields:
+      - text_order.ai_summary
+    human_gate: [approve_publish]
+    output_schema: agents/g11_output_schema.json
+    prompt: agents/g11_prompt.md

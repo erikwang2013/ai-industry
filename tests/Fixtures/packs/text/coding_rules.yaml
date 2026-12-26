@@ -1,0 +1,8 @@
+coding_rules:
+  - key: order_no
+    prefix: "T"
+    date_format: "ym"
+    sequence_length: 4
+    checksum: mod11
+    reset_period: never
+    dedupe: reject

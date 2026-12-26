@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\V1\Admin\ArchiveAdminController;
 use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
 use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackOverrideAdminController;
+use App\Http\Controllers\Api\V1\Admin\PackSwitchAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackUpgradeAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
@@ -129,4 +131,23 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/admin/tenants/{id}/overrides/{overrideId}/activate', [PackOverrideAdminController::class, 'activate'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.activate');
     Route::post('/admin/tenants/{id}/overrides/{overrideId}/reject', [PackOverrideAdminController::class, 'reject'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.reject');
     Route::post('/admin/tenants/{id}/overrides/{overrideId}/rollback', [PackOverrideAdminController::class, 'rollback'])->middleware('tenant')->whereNumber('id')->whereNumber('overrideId')->name('api.admin.tenants.overrides.rollback');
+
+    Route::post('/admin/tenants/{id}/pack-switch', [PackSwitchAdminController::class, 'create'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.pack-switch');
+    Route::get('/admin/tenants/{id}/pack-switch/{opId}/impact', [PackSwitchAdminController::class, 'impact'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.impact');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/approve', [PackSwitchAdminController::class, 'approve'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.approve');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/reject', [PackSwitchAdminController::class, 'reject'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.reject');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/freeze', [PackSwitchAdminController::class, 'freeze'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.freeze');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/snapshot', [PackSwitchAdminController::class, 'snapshot'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.snapshot');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/archive', [PackSwitchAdminController::class, 'archive'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.archive');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/install', [PackSwitchAdminController::class, 'install'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.install');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/mapping-preview', [PackSwitchAdminController::class, 'mappingPreview'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.mapping-preview');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/mapping', [PackSwitchAdminController::class, 'mapping'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.mapping');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/activate', [PackSwitchAdminController::class, 'activate'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.activate');
+    Route::post('/admin/tenants/{id}/pack-switch/{opId}/rollback', [PackSwitchAdminController::class, 'rollback'])->middleware('tenant')->whereNumber('id')->whereNumber('opId')->name('api.admin.tenants.pack-switch.rollback');
+
+    Route::get('/admin/tenants/{id}/archives', [ArchiveAdminController::class, 'tenantArchives'])->middleware('tenant')->whereNumber('id')->name('api.admin.tenants.archives.index');
+    Route::get('/admin/archives/{archive}/tables', [ArchiveAdminController::class, 'tables'])->middleware('tenant')->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.tables');
+    Route::post('/admin/archives/{archive}/query', [ArchiveAdminController::class, 'query'])->middleware('tenant')->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.query');
+    Route::post('/admin/archives/{archive}/export', [ArchiveAdminController::class, 'export'])->middleware('tenant')->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.export.archive');
+    Route::post('/admin/archives/{archive}/cleanup', [ArchiveAdminController::class, 'cleanup'])->middleware('tenant')->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.cleanup');
 });
