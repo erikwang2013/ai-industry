@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\Llm\LlmAdminController;
 use App\Http\Controllers\Api\V1\Llm\LlmChatController;
 use Illuminate\Support\Facades\Route;
@@ -22,4 +23,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/admin/llm/config', [LlmAdminController::class, 'updateConfig'])->middleware('tenant')->name('api.admin.llm.config.update');
     Route::post('/admin/llm/test', [LlmAdminController::class, 'test'])->middleware('tenant')->name('api.admin.llm.test');
     Route::post('/llm/chat', [LlmChatController::class, 'chat'])->middleware('tenant')->name('api.llm.chat');
+
+    Route::get('/dashboards', [DashboardController::class, 'index'])->middleware('tenant')->name('api.dashboards.index');
+    Route::get('/dashboards/{code}/data', [DashboardController::class, 'data'])->middleware('tenant')->name('api.dashboards.data');
 });
