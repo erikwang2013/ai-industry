@@ -3,6 +3,7 @@
 namespace App\Domain\Notification;
 
 use App\Domain\Audit\OperationLogger;
+use App\Domain\Feature\FeatureFlagService;
 use App\Models\NotificationOutbox;
 use App\Models\NotificationPreference;
 use App\Models\NotificationTemplate;
@@ -44,6 +45,10 @@ class NotificationService
                 'code' => 'INVALID_RULE_NODE',
                 'message' => 'ruleNode must be 1..64 characters of letters, digits, _, ., : or -.',
             ]], []);
+        }
+
+        if (! app(FeatureFlagService::class)->enabled('notifications', $tenantId)) {
+            return $this->buildResult($ruleNode, [], [], [['reason' => 'feature_disabled']], [], []);
         }
 
         $tenant = SysTenant::query()->find($tenantId);

@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "furn/G9.schema.json",
+  "title": "G9 Delivery Review Agent Output",
+  "type": "object",
+  "required": [
+    "after_sales_warnings",
+    "agent_code",
+    "citations",
+    "cost_utilization_summary",
+    "exception_counts",
+    "generated_at",
+    "improvement_suggestions",
+    "notifications",
+    "order_review_report",
+    "report_type",
+    "schema_version",
+    "stage_durations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G9" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["acceptance_review", "monthly_summary"] },
+    "order_review_report": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/orderReview" }
+    },
+    "stage_durations": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/stageDuration" }
+    },
+    "exception_counts": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/exceptionCount" }
+    },
+    "cost_utilization_summary": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/utilizationSummary" }
+    },
+    "improvement_suggestions": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/improvementSuggestion" }
+    },
+    "after_sales_warnings": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/afterSalesWarning" }
+    },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "order_no": { "type": "string", "maxLength": 32 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "orderReview": {
+      "type": "object",
+      "required": ["order_no", "verdict", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "order_id": { "type": "integer", "minimum": 1 },
+        "order_no": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "verdict": { "enum": ["good", "attention", "risk"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 }
+      }
+    },
+    "stageDuration": {
+      "type": "object",
+      "required": ["stage", "avg_days", "sample_count"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avg_days": { "type": "number", "minimum": 0 },
+        "sample_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "exceptionCount": {
+      "type": "object",
+      "required": ["category", "count", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "count": { "type": "integer", "minimum": 0 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "utilizationSummary": {
+      "type": "object",
+      "required": ["avg_utilization_pct", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "avg_utilization_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "improvementSuggestion": {
+      "type": "object",
+      "required": ["area", "suggestion"],
+      "additionalProperties": false,
+      "properties": {
+        "area": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "suggestion": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "afterSalesWarning": {
+      "type": "object",
+      "required": ["order_no", "risk", "suggestion"],
+      "additionalProperties": false,
+      "properties": {
+        "order_no": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "risk": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "suggestion": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

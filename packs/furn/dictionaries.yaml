@@ -1,0 +1,591 @@
+# 字典依据 docs/industry-packs/06-家具行业包.md §9.2（枚举与主数据字典）。
+# 字典编码统一 FURN.<name>；取值可通过系统参数/配置页（F25）维护启停，已引用值不可删除/改码。
+dictionaries:
+  - code: FURN.order_status
+    name: 订单主状态
+    items:
+      - code: pending_measure
+        label: 待量尺
+      - code: pending_design
+        label: 待设计
+      - code: pending_customer_confirm
+        label: 待客户确认
+      - code: pending_split
+        label: 待拆单
+      - code: pending_review
+        label: 待审核
+      - code: purchasing
+        label: 采购中
+      - code: pending_production
+        label: 待生产
+      - code: in_production
+        label: 生产中
+      - code: pending_packing
+        label: 待包装
+      - code: pending_install
+        label: 待安装
+      - code: pending_acceptance
+        label: 待验收
+      - code: completed
+        label: 已完成
+      - code: paused
+        label: 已暂停
+      - code: terminated
+        label: 已终止
+  - code: FURN.order_type
+    name: 订单类型
+    items:
+      - code: custom
+        label: 定制
+      - code: project
+        label: 工程
+      - code: finished_product
+        label: 成品
+      - code: sample
+        label: 样品
+  - code: FURN.product_category
+    name: 产品类别
+    items:
+      - code: panel
+        label: 板式
+      - code: solid_wood
+        label: 实木
+      - code: upholstered
+        label: 软体
+      - code: hybrid
+        label: 混合
+  - code: FURN.measure_type
+    name: 量尺类型
+    items:
+      - code: initial
+        label: 初尺
+      - code: re_measure
+        label: 复尺
+  - code: FURN.site_anomaly
+    name: 现场异常标记
+    items:
+      - code: wall_uneven
+        label: 墙体不直
+      - code: utility_point
+        label: 水电点位
+      - code: elevator_size
+        label: 电梯尺寸
+      - code: floor_uneven
+        label: 地面不平
+      - code: none
+        label: 无异常
+  - code: FURN.design_confirm_status
+    name: 设计确认状态
+    items:
+      - code: pending
+        label: 待确认
+      - code: confirmed
+        label: 已确认
+      - code: rejected
+        label: 已驳回
+      - code: not_required
+        label: 无需确认
+  - code: FURN.split_review_status
+    name: 拆单审核状态
+    items:
+      - code: pending_submit
+        label: 待提交
+      - code: pending_review
+        label: 待审核
+      - code: approved
+        label: 已通过
+      - code: rejected
+        label: 已驳回
+  - code: FURN.panel_name
+    name: 板件名称
+    items:
+      - code: side_panel
+        label: 侧板
+      - code: top_panel
+        label: 顶板
+      - code: bottom_panel
+        label: 底板
+      - code: shelf
+        label: 层板
+      - code: back_panel
+        label: 背板
+      - code: door_panel
+        label: 门板
+      - code: drawer_front
+        label: 抽面
+      - code: drawer_bottom
+        label: 抽屉底板
+      - code: exposed_panel
+        label: 见光板
+      - code: skirting
+        label: 踢脚线
+      - code: crown
+        label: 顶线
+      - code: irregular_panel
+        label: 异形板
+  - code: FURN.material_type
+    name: 材质
+    items:
+      - code: particle_board
+        label: 颗粒板
+      - code: plywood
+        label: 多层板
+      - code: mdf
+        label: 中纤板
+      - code: solid_wood
+        label: 实木
+      - code: straw_board
+        label: 禾香板
+      - code: osb
+        label: 欧松板
+  - code: FURN.edge_type
+    name: 封边类型
+    items:
+      - code: four_sides
+        label: 四边
+      - code: single_side
+        label: 单边
+      - code: double_side
+        label: 双边
+      - code: none
+        label: 无
+  - code: FURN.process_type
+    name: 工艺类型
+    items:
+      - code: grooving
+        label: 开槽
+      - code: drilling
+        label: 打孔
+      - code: milling
+        label: 铣型
+      - code: shaping
+        label: 造型
+      - code: blister
+        label: 吸塑
+      - code: baking_paint
+        label: 烤漆
+      - code: wood_carving
+        label: 实木雕刻
+      - code: none
+        label: 无
+  - code: FURN.hardware_source
+    name: 五金来源
+    items:
+      - code: order_purchase
+        label: 订单采购
+      - code: own_stock
+        label: 自有库存
+      - code: customer_provided
+        label: 客户提供
+  - code: FURN.outsourcing_type
+    name: 外协类型
+    items:
+      - code: baking_paint
+        label: 烤漆
+      - code: glass
+        label: 玻璃
+      - code: stone
+        label: 石材
+      - code: upholstery
+        label: 软包
+      - code: blister
+        label: 吸塑
+      - code: metal
+        label: 金属件
+      - code: carving
+        label: 雕刻
+      - code: other
+        label: 其他
+  - code: FURN.outsourcing_status
+    name: 外协任务状态
+    items:
+      - code: pending_send
+        label: 待发出
+      - code: sent
+        label: 已发出
+      - code: processing
+        label: 外协加工中
+      - code: returned
+        label: 已回厂
+      - code: inspecting
+        label: 检验中
+      - code: completed
+        label: 已完成
+      - code: cancelled
+        label: 已取消
+      - code: voided
+        label: 已作废
+  - code: FURN.purchase_category
+    name: 采购分类
+    items:
+      - code: board
+        label: 板材
+      - code: edge_band
+        label: 封边条
+      - code: hardware
+        label: 五金
+      - code: paint
+        label: 油漆
+      - code: fabric
+        label: 面料
+      - code: foam
+        label: 海绵
+      - code: packaging
+        label: 包材
+      - code: stone
+        label: 石材
+      - code: glass
+        label: 玻璃
+  - code: FURN.arrival_status
+    name: 到货状态
+    items:
+      - code: not_arrived
+        label: 未到
+      - code: partially_arrived
+        label: 部分到货
+      - code: fully_arrived
+        label: 已到齐
+      - code: cancelled
+        label: 已取消
+  - code: FURN.iqc_result
+    name: 来料检验结果
+    items:
+      - code: qualified
+        label: 合格
+      - code: unqualified
+        label: 不合格
+      - code: concession
+        label: 让步接收
+      - code: pending_inspection
+        label: 待检
+  - code: FURN.color_match_result
+    name: 色号比对结果
+    items:
+      - code: match
+        label: 一致
+      - code: acceptable_deviation
+        label: 偏差可接受
+      - code: mismatch
+        label: 不符
+  - code: FURN.nonconformance_action
+    name: 不良处理
+    items:
+      - code: return
+        label: 退货
+      - code: exchange
+        label: 换货
+      - code: concession
+        label: 让步接收
+      - code: sort_use
+        label: 挑选使用
+  - code: FURN.production_task_status
+    name: 生产任务状态
+    items:
+      - code: pending_start
+        label: 待开始
+      - code: in_progress
+        label: 进行中
+      - code: completed
+        label: 已完成
+      - code: paused
+        label: 暂停
+      - code: cancelled
+        label: 取消
+  - code: FURN.process_segment
+    name: 工序段
+    items:
+      - code: cutting
+        label: 开料
+      - code: edge_banding
+        label: 封边
+      - code: drilling
+        label: 打孔
+      - code: sanding
+        label: 砂光
+      - code: painting
+        label: 涂装
+      - code: assembly
+        label: 组装
+      - code: upholstery
+        label: 软包
+      - code: packing
+        label: 包装
+  - code: FURN.qc_type
+    name: 质检类型
+    items:
+      - code: process
+        label: 过程检验
+      - code: finished
+        label: 成品检验
+      - code: outgoing
+        label: 出厂检验
+  - code: FURN.qc_result
+    name: 质检结果
+    items:
+      - code: qualified
+        label: 合格
+      - code: unqualified
+        label: 不合格
+      - code: concession
+        label: 让步接收
+      - code: pending_rework
+        label: 待返工
+  - code: FURN.qc_disposition
+    name: 质检处置
+    items:
+      - code: rework
+        label: 返工
+      - code: replacement
+        label: 补件
+      - code: scrap
+        label: 报废
+      - code: concession
+        label: 让步接收
+  - code: FURN.defect_type
+    name: 缺陷类型
+    items:
+      - code: size_out_of_tolerance
+        label: 尺寸超差
+      - code: edge_unglued
+        label: 封边脱胶
+      - code: color_diff
+        label: 色差
+      - code: scratch
+        label: 划伤
+      - code: paint_defect
+        label: 漆面缺陷
+      - code: structure_misalignment
+        label: 结构错位
+      - code: hardware_missing
+        label: 五金缺失
+      - code: fabric_stain
+        label: 面料污渍
+      - code: other
+        label: 其他
+  - code: FURN.rework_type
+    name: 返工补件类型
+    items:
+      - code: rework
+        label: 返工
+      - code: replacement
+        label: 补件
+      - code: exchange
+        label: 更换
+  - code: FURN.rework_source
+    name: 返工补件来源
+    items:
+      - code: incoming
+        label: 来料
+      - code: process
+        label: 过程
+      - code: finished
+        label: 成品
+      - code: install
+        label: 安装
+      - code: after_sales
+        label: 售后
+      - code: outsourcing
+        label: 外协
+  - code: FURN.rework_status
+    name: 返工补件状态
+    items:
+      - code: pending
+        label: 待处理
+      - code: processing
+        label: 处理中
+      - code: pending_reinspection
+        label: 待复检
+      - code: completed
+        label: 已完成
+      - code: cancelled
+        label: 已取消
+  - code: FURN.cost_bearer
+    name: 费用承担方
+    items:
+      - code: company
+        label: 公司
+      - code: supplier
+        label: 供应商
+      - code: outsourcing_party
+        label: 外协方
+      - code: installer
+        label: 安装方
+      - code: customer
+        label: 客户
+  - code: FURN.change_type
+    name: 变更类型
+    items:
+      - code: order_change
+        label: 订单变更
+      - code: dimension_change
+        label: 尺寸变更
+      - code: color_change
+        label: 色号变更
+      - code: expedite
+        label: 加急
+      - code: pause
+        label: 暂停
+      - code: terminate
+        label: 终止
+      - code: cancel
+        label: 取消
+      - code: replacement
+        label: 补件
+      - code: rework
+        label: 返工
+      - code: correction
+        label: 更正
+  - code: FURN.approval_status
+    name: 审批状态
+    items:
+      - code: pending
+        label: 待审批
+      - code: approved
+        label: 已通过
+      - code: rejected
+        label: 已驳回
+      - code: withdrawn
+        label: 已撤回
+  - code: FURN.delivery_status
+    name: 配送状态
+    items:
+      - code: pending_ship
+        label: 待发货
+      - code: shipped
+        label: 已发货
+      - code: in_transit
+        label: 运输中
+      - code: delivered
+        label: 已送达
+      - code: sign_exception
+        label: 签收异常
+  - code: FURN.install_type
+    name: 安装类型
+    items:
+      - code: first_install
+        label: 首次安装
+      - code: reinstall
+        label: 返工重装
+      - code: rectify_recheck
+        label: 整改复验
+  - code: FURN.acceptance_status
+    name: 验收状态
+    items:
+      - code: pending_acceptance
+        label: 待验收
+      - code: accepted
+        label: 验收通过
+      - code: rectifying
+        label: 整改中
+      - code: rejected
+        label: 验收不通过
+  - code: FURN.responsibility_type
+    name: 责任类型
+    items:
+      - code: design
+        label: 设计
+      - code: split
+        label: 拆单
+      - code: purchase
+        label: 采购
+      - code: incoming
+        label: 来料
+      - code: production
+        label: 生产
+      - code: outsourcing
+        label: 外协
+      - code: install
+        label: 安装
+      - code: logistics
+        label: 物流
+      - code: customer
+        label: 客户
+      - code: other
+        label: 其他
+  - code: FURN.responsible_party_type
+    name: 责任主体类型
+    items:
+      - code: department
+        label: 部门
+      - code: person
+        label: 人员
+      - code: supplier
+        label: 供应商
+      - code: install_team
+        label: 安装方
+      - code: customer
+        label: 客户
+  - code: FURN.confirm_status
+    name: 责任判定确认状态
+    items:
+      - code: pending
+        label: 待确认
+      - code: confirmed
+        label: 已确认
+      - code: disputed
+        label: 有异议
+  - code: FURN.delivery_change_business_type
+    name: 交期变更业务类型
+    items:
+      - code: order
+        label: 订单
+      - code: purchase
+        label: 采购
+      - code: outsourcing
+        label: 外协
+      - code: install
+        label: 安装
+  - code: FURN.summary_strategy
+    name: 通知汇总策略
+    items:
+      - code: realtime
+        label: 实时
+      - code: daily_digest
+        label: 每日汇总
+  - code: FURN.equipment_type
+    name: 设备类型
+    items:
+      - code: panel_saw
+        label: 电子开料锯
+      - code: cnc_cutting
+        label: 数控开料
+      - code: machining_center
+        label: 加工中心
+      - code: edge_banding
+        label: 封边机
+      - code: multi_drill
+        label: 排钻
+      - code: drilling
+        label: 打孔机
+      - code: sanding
+        label: 砂光机
+      - code: paint_line
+        label: 喷漆线
+      - code: assembly_station
+        label: 组装工位
+      - code: upholstery_station
+        label: 软包工位
+      - code: packing_station
+        label: 包装工位
+  - code: FURN.logistics_method
+    name: 物流方式
+    items:
+      - code: self_delivery
+        label: 自送
+      - code: dedicated_line
+        label: 专线
+      - code: express
+        label: 快递
+      - code: customer_pickup
+        label: 客户自提
+  - code: FURN.record_status
+    name: 记录状态
+    items:
+      - code: active
+        label: 有效
+      - code: cancelled
+        label: 取消
+      - code: voided
+        label: 作废
+      - code: replaced
+        label: 已被新版本替代

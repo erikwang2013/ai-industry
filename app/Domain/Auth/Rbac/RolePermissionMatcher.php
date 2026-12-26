@@ -40,6 +40,7 @@ final class RolePermissionMatcher
             'approval.read',
             'approval.approve',
             'admin:data:destroy',
+            'admin:agent:read',
             'notification.read',
         ],
         'domain_admin' => [
@@ -69,6 +70,7 @@ final class RolePermissionMatcher
             'admin:pack:install',
             'admin:pack:upgrade',
             'admin:pack:switch',
+            'admin:agent:*',
             'entity:partner_master:*',
             'entity:dictionary_item:*',
             'entity:master_data:*',

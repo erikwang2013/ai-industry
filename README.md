@@ -15,7 +15,7 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.4.0，2026-12-26）**：P1 基础平台收口，P2/P3/P4 后端能力集中落地；v1.4.0 新增自动化引擎、通知引擎与消息中心、管理端配置 API（B14/B19/B17/B15）、CSV 导入/数据请求/留存扫描/归档导出、Agent 工具网关（9 个工具）与安全看板查询 DSL、后台选行业初始化 INIT1-6/8/9 API、备份/PITR/恢复演练、日志分区与存储巡检，以及统一 `erik_` 数据库表前缀与旧库升级迁移。此前已交付：认证与账号安全（Sanctum、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL/安装/激活（advisory lock、B18 幂等、补偿回滚）、动态表单、状态机 Guard DSL、RecordService、审批、工作日历、附件、多厂商 LLM 网关（21 个 Provider、三协议、管理 API/CLI、Key 加密与脱敏审计）、API 安全加固、SafeCache、平台安全与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。推进中：P2-PACK-MOLD-02 部分扩展、受控切换/升级/覆盖层（INIT7 初始导入、pack:upgrade/switch/rollback）、Filament 管理端、Vue 3 H5/PWA、其余 6 个行业包与 P6 验收。
+- **状态（v1.5.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -52,15 +52,15 @@
 
 ## 功能设计
 
-<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：基础后端能力、v1.4.0 新增后端能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、备份/PITR、分区与 erik_ 前缀）与 P2-P6 剩余路线图" width="980">
+<img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：基础后端能力、v1.4.0/1.5.0 新增能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、Agent 运行时/问答、升级与受控切换、业务 API、管理端/H5、关停开关、备份/PITR、分区与 erik_ 前缀）与 P2-P6 剩余路线图" width="980">
 
-**已落地（后端服务层）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
+**已落地（后端服务层 / 管理端 / H5 / 行业包）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
 
-**推进中 / 规划（7 项）**：INIT7 初始数据导入向导（CSV 导入 API 已提供）与受控切换/升级/回滚（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）；Filament 管理端（PC 界面）；Vue 3 H5/PWA 消息中心与业务表单；Agent 运行时与 AI 问答界面（LLM 网关、工具网关、看板查询服务已落地）；模具包剩余扩展（P2-PACK-MOLD-02）与其余 6 个行业包（P5）；租户覆盖层 B20 写入流程（B20 读取合并已用于看板）；P6 联调试运行与安全验收。
+**推进中 / 规划（7 项）**：INIT7 初始数据导入向导（CSV 导入 API 已提供）与受控切换/升级/回滚（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）；Filament 管理端（PC 界面）；Vue 3 H5/PWA 消息中心与业务表单；Agent 运行时与 AI 问答界面（LLM 网关、工具网关、看板查询服务已落地）；模具包剩余扩展（P2-PACK-MOLD-02）与其余 6 个行业包（P5 已落地完整声明式配置）；租户覆盖层 B20 写入流程（B20 读取合并已用于看板）；P6 联调试运行与安全验收。
 
 ## 请求周期
 
-<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、LLM 分支、v1.4.0 领域/异步分支（自动化、通知、导入、数据请求、工具网关/看板、管理配置/初始化、归档、运维治理）、错误路径与单一事务边界" width="980">
+<img src="docs/diagrams/zh/request-lifecycle.svg" alt="AI Industry 请求周期图：从客户端到统一响应包络的中间件顺序、LLM 分支、v1.4.0/1.5.0 领域/异步分支（自动化、通知、导入、数据请求、Agent、升级/切换、关停开关、工具网关/看板、管理配置/初始化、归档、运维治理）、错误路径与单一事务边界" width="980">
 
 ### 中间件顺序
 
@@ -68,8 +68,8 @@
 2. **全局后置**：`AuditContextMiddleware`（审计上下文：IP / 终端 / 来源）→ `DenialAuditMiddleware`（401/403/423 拒绝写入 B12 审计）。
 3. **`/api/v1` 路由组**（`routes/api.php`）：`throttle:api` → `api-signature` → `api-encrypt`，再按优先级插入 `auth:sanctum` → `AuditIdentityMiddleware` → 绑定与授权（`SubstituteBindings` → `Authorize`）。优先级在 `bootstrap/app.php` 定义：限流早于签名，签名早于报文加解密，认证排在加解密之后，`AuditIdentityMiddleware` 紧随认证。
 4. **登录路由**：`POST /api/v1/auth/login` 额外叠加 `throttle:login` 与 `throttle:login-ip`，不挂 `auth:sanctum` 与 `tenant`（登录请求内按 `tenant_code` 解析租户）。
-5. **认证与业务路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；LLM 路由（`admin/llm/*`、`llm/chat`）、管理端配置（`admin/configs*`、`admin/dictionaries/*`、`admin/partners*`、`admin/work-calendar*`、`admin/tenant*`、`admin/packs*`、`admin/pack-operations/*`、`admin/retention/summary`、`admin/archives/export`、`admin/notification-templates*`）、通知中心（`notifications*`、`me/notification-preferences`）、导入（`import/preview|commit|template`）、数据请求（`data-requests*`）与看板（`dashboards*`）均挂 `auth:sanctum` + `tenant` 并按 `admin:*` / 业务权限校验；详细路由与权限见[后端 API 与领域能力](#v140-新增能力后端-api-与领域能力)；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
-6. **业务处理**：RBAC / FieldMasker 判定权限与数据范围 → Controller V1 校验（422）→ Service 层在单一 PostgreSQL 事务内落库（业务表 + B12 审计 + B18 幂等 + 领域事件）；通知经 outbox/队列任务（`SendNotificationJob` 租约、重试、降级通道）发送；自动化由事件或 `automation:scan` 定时触发，动作白名单默认拒绝 `call_webhook`；工具网关与看板查询在服务层统一应用 DataScope/FieldMasker 与安全查询 DSL 限制。
+5. **认证与业务路由**：`POST /api/v1/auth/logout`、`POST /api/v1/auth/logout-all`、`GET /api/v1/me`、`PUT /api/v1/me/password` 挂 `auth:sanctum` + `tenant`；LLM 路由（`admin/llm/*`、`llm/chat`）、管理端配置（`admin/configs*`、`admin/dictionaries/*`、`admin/partners*`、`admin/work-calendar*`、`admin/tenant*`、`admin/packs*`、`admin/pack-operations/*`、`admin/retention/summary`、`admin/archives/export`、`admin/archives*`、`admin/notification-templates*`、`admin/features*`、`admin/pack-switch*`、`admin/tenants/{id}/overrides*`、`admin/tenants/{id}/pack-upgrade*`）、通知中心（`notifications*`、`me/notification-preferences`）、导入（`import/preview|commit|template`）、数据请求（`data-requests*`）、看板（`dashboards*`）、业务 API（`meta/*`、`lookup`、`entities/*`、`forms/{code}/submit`、`attachments/*`、`approvals/*`）、Agent/问答（`agents*`、`agent-runs*`、`qa/*`）与关停开关均挂 `auth:sanctum` + `tenant`（或 `feature:<key>`）并按 `admin:*` / 业务权限校验；详细路由与权限见[v1.5.0 能力](#v150-新增能力全栈主体升级切换业务-api-与关停开关)与[v1.4.0 能力](#v140-能力后端-api-与领域能力)；`tenant` 解析 active 绑定（`tenant_<id>` / `pack_id` / `pack_version`），终止租户返回 403 `TENANT_TERMINATED`，缺失返回 403 `TENANT_NOT_FOUND`，冻结租户的写方法（POST/PUT/PATCH/DELETE，`/api/v1/auth/*` 豁免）返回 423 `TENANT_FROZEN`。
+6. **业务处理**：RBAC / FieldMasker 判定权限与数据范围 → Controller V1 校验（422）→ Service 层在单一 PostgreSQL 事务内落库（业务表 + B12 审计 + B18 幂等 + 领域事件）；通知经 outbox/队列任务（`SendNotificationJob` 租约、重试、降级通道）发送；自动化由事件或 `automation:scan` 定时触发，动作白名单默认拒绝 `call_webhook`；工具网关、看板与 Agent 运行时在服务层统一应用 DataScope/FieldMasker 与安全查询 DSL 限制；业务关停开关在中间件与服务层同时生效。
 7. **响应**：`ApiResponse` 输出统一 envelope；`X-Request-Id` 始终回写；异常响应经由 `exceptions->respond` 钩子补 `request_id`，加密请求的异常响应同样加密返回。
 
 ### 安全开关（默认关闭）
@@ -102,7 +102,49 @@
 - 成功：`{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
 - 失败：`{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}`（`errors` 仅校验类错误出现）
 
-## v1.4.0 新增能力（后端 API 与领域能力）
+## v1.5.0 新增能力（全栈主体、升级切换、业务 API 与关停开关）
+
+v1.5.0 在 v1.4.0 后端闭环之上补齐管理端、H5、Agent、升级/切换/归档与业务关停开关；全部能力沿用 `auth:sanctum` + `tenant` + RBAC/DataScope/FieldMasker 与 B12 审计。
+
+### Agent 运行时、AI 问答与评测（`App\Domain\Agent`）
+
+- **Agent 运行时**：`AgentRunner` 以受约束 JSON 工具调用协议循环执行（`{"tool_call":...}` / `{"final":...}`），`AgentRegistry` / `AgentDefinition` / `PromptRegistry` / `AgentModelClient` / `AgentPromptBuilder` / `AgentRunStore` 负责定义加载、模型调用、运行记录与 B13 `agent_run`；`JsonSchemaValidator` 校验工具参数与最终输出并在失败时修复重试（最多 2 次）；累计 Token 费用与耗时；`RunAgentJob` 异步执行，`php artisan agents:run` 手动触发。
+- **AI 问答**：`QaService` 按角色/数据范围/字段裁剪校验，回答要求主对象与记录引用，无依据时拒答；`POST /api/v1/qa/ask`、`POST /api/v1/qa/feedback` 记录问答与反馈。
+- **提示词版本与评测**：提示词与 JSON Schema 版本激活/回滚；`AgentEvalService` 与 `php artisan agent:eval`（别名 `prompt:eval`）执行定义校验与红队评测门禁。
+- **管理 API**：`/api/v1/agents`、`/api/v1/agents/{code}/run|versions`、`/api/v1/agent-runs*`，权限由 `agent` 资源与角色原型匹配。
+
+### 行业包升级、覆盖层与漂移治理
+
+- **同包升级**：`PackSnapshotService` / `PackUpgradePreviewer` / `PackUpgradeService` / `PackUpgradeFailureHandler` / `PackManifestDiff` 支持预览差异、升级前快照、执行与失败回滚；命令 `pack:preview`、`pack:upgrade`、`pack:rollback`（`--tenant` / `--to` / `--operation`）；管理 API `/api/v1/admin/tenants/{id}/pack-upgrade*` 与 `/api/v1/admin/pack-operations/{opId}/rollback`。
+- **B20 租户覆盖层**：`TenantOverrideService` / `TenantOverrideValidator` / `TenantOverrideMergeService` / `TenantOverrideEffects` / `TenantOverrideDashboardValidator`，管理 API `/api/v1/admin/tenants/{id}/overrides*`；看板查询合并 B20 覆盖。
+- **漂移治理**：`PackDriftService` / `PackRepairService` / `PackReconcileService`，命令 `pack:drift`、`pack:reconcile`、`pack:repair`（只读报告/安全修复/每日对账调度 `pack:reconcile`）。
+
+### 受控切换、归档查询与清理
+
+- **SW1-SW10 受控切换**：`PackSwitchService` / `PackSwitchApprovalService` / `PackSwitchExecutionService` / `PackSwitchCompensator` / `PackSwitchImpactService` / `PackSwitchMappingService`；命令 `pack:switch` 与管理 API `/api/v1/admin/pack-switch*`；覆盖申请、影响报告、审批、冻结、快照/归档只读、安装、映射、校验激活与失败补偿。
+- **归档**：`ArchiveQueryService` 只读查询/导出归档 schema；`ArchiveCleanupService` 按留存策略生成候选并需审批（B16 `retention_cleanup`）+ 双人复核后清理（`pack:archive-status`、`pack:cleanup-archives`），保留删除证明与 B12 审计。
+
+### 业务 HTTP API（V1 目录）
+
+- `app/Http/Controllers/Api/V1/{Meta,Entity,Form,Attachment,Approval}`：元数据/表单/字典/工作日历/查找（`/api/v1/meta/*`、`/api/v1/lookup`）、实体 CRUD/动作/导出（`/api/v1/entities/*`）、表单提交（`/api/v1/forms/{code}/submit`）、附件预签名/完成/存储/下载/预览/删除（`/api/v1/attachments/*`）、审批待办/已办/详情/同意/驳回/转交/撤回（`/api/v1/approvals/*`）；`RecordApiQuery`、`RelationSummaryResolver`、`RecordApprovalSubjectStore` 复用数据范围、字段裁剪、幂等与审计。
+
+### Filament 管理端与 Vue 3 H5/PWA
+
+- **管理端 `/admin`**：Filament 5 独立 `admin` guard/provider（`SysUser implements FilamentUser`），页面包括动态实体列表/详情/表单、行业包目录、租户列表与选行业向导、系统配置（含 LLM Provider/Key）、字典/往来/工作日历/通知模板与 Agent 运行记录；由 `feature:admin_panel` 保护。
+- **H5/PWA `/h5`**：Vue 3 + TypeScript + Vite（`resources/js/h5`、`public/h5` 构建产物、manifest/service worker 与图标），支持登录改密、待办与审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心与个人偏好；由 `feature:h5` 保护。
+
+### 7 个行业包完整声明式配置
+
+- `packs/{text,cons,chgr,light,furn,dsgn,mold}/` 全部包含 manifest、entities、states、roles、forms、automations、agents/prompts/schemas、dashboards、dictionaries、coding_rules 与 poka_yoke（CONS/LIGHT 含 poka_yoke）及专属契约/完整测试；`pack:list` 顺序固定 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`（MOLD 最后）。
+
+### 业务关停开关（Feature / Kill Switch）
+
+- `config/features.php` 定义 18 项：`llm`、`automation`、`notifications`、`agents`、`qa`、`tools`、`dashboards`、`import`、`data_requests`、`retention`、`archive_export`、`archive`、`pack_upgrade`、`pack_switch`、`tenant_init`、`admin_panel`、`h5`、`backup`。
+- 生效值 = 环境急停 `FEATURE_<KEY>_ENABLED`（默认 `true`，设为 `0/false/off/no/disabled` 时全站强制关闭、租户不可覆盖）AND 租户 B14 `feature.<key>.enabled`（默认 `true`）。
+- API/Web 返回 503 `FEATURE_DISABLED`（`errors.feature` 指明 key）；`feature:<key>` 中间件挂载到对应路由，服务层（`LlmManager`、`AutomationEngine`、`NotificationService`/`NotificationSender`、`AgentRunner`、`QaService`、`ToolGateway`、`DashboardQueryService`、`ImportService`、`DataRequestService`、`RetentionService`、`ArchiveExportService`、`ArchiveQueryService`、`PackUpgradeService`、`PackSwitchService` 等）同拦截；`scripts/ops/backup.sh` 遵循 `BACKUP_ENABLED`。
+- 管理 API `GET /api/v1/admin/features`、`PUT /api/v1/admin/features/{key}`（`admin:config:read/write`，写 B12 审计）；CLI `feature:list` / `feature:set <key> <on|off> --tenant=...`；`FeatureFlagValidator` 接入 `ConfigValidator`；运维手册 `docs/ops/feature-switches.md`。
+
+## v1.4.0 能力（后端 API 与领域能力）
 
 v1.4.0 补齐了 P2/P3/P4 的后端闭环，全部能力沿用 `auth:sanctum` + `tenant` + RBAC/DataScope/FieldMasker 与 B12 审计。
 
@@ -144,7 +186,7 @@ v1.4.0 补齐了 P2/P3/P4 的后端闭环，全部能力沿用 `auth:sanctum` + 
 
 - API：`POST /api/v1/admin/tenants`（创建租户）；`GET /api/v1/admin/packs`、`GET /api/v1/admin/packs/{packId}`；`POST /api/v1/admin/tenants/{id}/pack-preview|pack-install|activate`；`PUT /api/v1/admin/tenants/{id}/pack-params`；`GET /api/v1/admin/pack-operations/{opId}`（含 `/health`）；`GET /api/v1/admin/tenants/{id}/bootstrap-report`。对应 INIT1-6/8/9（创建租户、选包、预览、参数、安装、自检、激活）。权限：`admin:tenant:create`、`admin:pack:read`、`admin:pack:install`。
 - 服务：`TenantProvisioningService`、`PackCatalogService`、`PackInstallJob` / `TenantPackInstallService`、`PackOperationService`、`PackHealthChecker` / `PackHealthInspector`、`TenantActivationService`、`TenantPackParamsService`；CLI `pack:list`（目录固定排序 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，MOLD 最后）、`pack:health --tenant=`。
-- 边界：INIT7 初始导入走已提供的 CSV 导入 API；`pack:upgrade` / `pack:switch` / `pack:rollback` 与受控切换/覆盖层写入仍在 P4 后续。
+- 边界：INIT7 初始导入走已提供的 CSV 导入 API；`pack:upgrade` / `pack:switch` / `pack:rollback`、覆盖层写入与 Filament 选行业向导已在 v1.5.0 交付。
 
 ### 运维治理（备份/PITR、分区、表前缀）
 
@@ -244,25 +286,25 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 |------|------|
 | P0 口径 / 安全基线 | 已收口 |
 | P1 基础平台 | 已收口 |
-| P2 核心引擎 | 已落地（自动化/通知/导入/数据请求/留存/归档导出后端均已交付；模具包扩展 P2-PACK-MOLD-02 与前端界面推进中） |
-| P3 Agent / 看板 / 问答 | 推进中（LLM 网关、9 工具工具网关、安全查询 DSL 与看板数据 API 已落地；Agent 运行时/问答界面待建） |
-| P4 选行业初始化 / 切换 / 覆盖层 | 推进中（INIT1-6/8/9 API、pack:list/health 已落地；INIT7 走导入 API，升级/切换/回滚与覆盖层写入待建） |
-| P5 其余 6 个行业包 | 规划（P1-PACK-01 MOLD 草案已校验） |
+| P2 核心引擎 | 已落地（自动化/通知/导入/数据请求/留存/归档导出、7 个行业包与 Filament/H5 界面均已交付） |
+| P3 Agent / 看板 / 问答 | 已落地（LLM 网关、9 工具工具网关、安全查询 DSL/看板 API、Agent 运行时、AI 问答、提示词/schema 版本与评测） |
+| P4 选行业初始化 / 切换 / 覆盖层 | 已落地（INIT1-6/8/9 API 与向导、INIT7 走导入 API、升级/回滚、覆盖层、漂移/对账、SW1-SW10 受控切换与归档清理） |
+| P5 其余 6 个行业包 | 已落地完整声明式配置（TEXT/CONS/CHGR/LIGHT/FURN/DSGN；业务端到端动作继续补全） |
 | P6 联调 / 试运行 / 验收 | 规划 |
 
 ## 首批行业包
 
-> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，**MOLD 始终排在最后**；下表按文档编号顺序展示。
+> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，**MOLD 始终排在最后**；下表展示顺序将 MOLD 置于最后（文档编号保持原编号）。
 
 | 编号 | 行业包 | 包标识 | 主对象（主线键） | 文档 |
 |------|--------|--------|------------------|------|
-| 01 | 模具 | MOLD | 模号（mold_no） | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 | 02 | 纺织 | TEXT | 布号/订单号（fabric_no/order_no） | [`docs/industry-packs/02-纺织行业包.md`](docs/industry-packs/02-纺织行业包.md) |
 | 03 | 3C | CONS | 工单号（work_order_no） | [`docs/industry-packs/03-3C行业包.md`](docs/industry-packs/03-3C行业包.md) |
 | 04 | 充电器 | CHGR | 批次号（batch_no）/订单号 | [`docs/industry-packs/04-充电器行业包.md`](docs/industry-packs/04-充电器行业包.md) |
 | 05 | 照明灯具 | LIGHT | 订单号（order_no）/产品型号 | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
 | 06 | 家具 | FURN | 订单号（order_no） | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
 | 07 | 设计 | DSGN | 项目号（project_no） | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
+| 01 | 模具 | MOLD | 模号（mold_no） | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 
 每个行业包均按同一详略模板给出：行业定位、端到端流程与状态机、数据表字典（D 系列，通用支撑映射 B 表）、角色与入口（R 系列）、表单与卡片（F 系列）、自动化触发（A 系列）、AI Agents（G 系列）、看板与 AI 问答（DB 系列）、编码规则/字典/样例数据、防呆规则（PY 系列）、初始化套用与验收清单、行业默认参数与决策、专属二期扩展、仓库落地差异。
 
@@ -293,7 +335,16 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - **版权保护**：`App\Support\Copyright` 代码层 AES-256-GCM 加密水印（非注释）与 `scripts/obfuscate-release.php` 发布构建混淆，详见[版权与许可](#版权与许可)与[代码混淆与发布构建](#代码混淆与发布构建)。
 - **供应链**：`composer audit --no-dev` 纳入 CI 与本地检查。
 
-### 当前实现进度（v1.4.0）
+### 当前实现进度（v1.5.0）
+
+**v1.5.0 新增落地**
+- Agent 运行时与 AI 问答：`AgentRunner`/`AgentRegistry`/`AgentDefinition`/`PromptRegistry`/`AgentModelClient`/`AgentPromptBuilder`/`AgentRunStore`/`JsonSchemaValidator`/`AgentSleeper`、B13 `agent_run`、`RunAgentJob` 与 `agents:run`；`QaService` 与 `POST /api/v1/qa/ask|feedback`；`AgentAdminService`/`AgentEvalService` 与 `/api/v1/agents*`、`/api/v1/agent-runs*`、`agent:eval`/`prompt:eval`。
+- 升级/覆盖/漂移：`PackSnapshotService`、`PackUpgradePreviewer`、`PackUpgradeService`、`PackUpgradeFailureHandler`、`PackManifestDiff`、`MigrationBlockParser`、`PackDriftService`、`PackRepairService`、`PackReconcileService`、`TenantOverride*` 与管理 API/命令（`pack:preview|upgrade|rollback|drift|reconcile|repair`）。
+- 受控切换与归档：`PackSwitch*`（SW1-SW10、审批/执行/补偿/影响/映射）、`ArchiveQueryService`/`ArchiveCleanupService`/`ArchiveExportService`；命令 `pack:switch`、`pack:archive-status`、`pack:cleanup-archives`；管理 API `/api/v1/admin/pack-switch*`、归档查询/清理。
+- 业务 HTTP API：`Meta`/`Entity`/`Form`/`Attachment`/`Approval` V1 控制器与 `RecordApiQuery`、`RelationSummaryResolver`、`RecordApprovalSubjectStore`。
+- 管理端与 H5：Filament 5 管理端 `/admin`（动态实体/表单/行业包/租户向导/系统配置/主数据/通知模板/Agent 运行）与 Vue 3 H5/PWA `/h5`（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心/偏好）。
+- 行业包：7 个行业包（TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD）完整声明式配置与专属契约/完整测试，展示与目录 MOLD 最后。
+- 业务关停开关：`config/features.php` 18 项、`FeatureFlagService`/`FeatureDisabledException`/`EnsureFeatureEnabled`、管理 API `GET/PUT /api/v1/admin/features[/{key}]`、CLI `feature:list|set`、`BACKUP_ENABLED` 与全部服务层守卫。
 
 **v1.4.0 新增落地**
 - 自动化：`AutomationEngine` / `AutomationScanner` / `AutomationActionExecutor`（8 个白名单动作，`call_webhook` 默认拒绝）、`AutomationDefinitionLoader` / `ScanRegistry`、B18 幂等与递归防护、连续失败告警、`automation:scan` 每 10 分钟调度，`notify` 接入通知引擎。
@@ -315,18 +366,21 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - 缓存防护：`SafeCache`（互斥锁 + 双重检查 + 过期回退、负缓存、TTL 抖动、过期副本、可配置选项）。
 - 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）；`App\Support\Copyright` 加密版权水印与 `scripts/obfuscate-release.php` 发布混淆构建；根目录 `NOTICE` 与 `composer.json` homepage/authors 元数据。
 
-**推进中 / 规划**：INIT7 初始导入向导（导入 API 已提供）、受控切换/升级/回滚与覆盖层写入（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）、Filament 管理端、Vue 3 H5/PWA、Agent 运行时与问答界面、模具包剩余扩展与其余 6 个行业包（P5）、P6 验收。
+**推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：723 项自动化测试（15426 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：968 项自动化测试（82474 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
 ```
 ai-industry/
 ├── app/
-│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / llm:* 等
+│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / feature:* / agents:run / agent:eval / llm:* 等
 │   ├── Domain/                  # 领域服务层（模块化单体核心）
-│   │   ├── Agent/               # 工具网关（9 工具/白名单/脱敏/DataScope/结构化错误/通知网关）
+│   │   ├── Agent/               # Agent 运行时、工具网关（9 工具）、AI 问答与评测、提示词/schema 版本
+│   │   ├── Feature/             # FeatureFlagService / FeatureDisabledException 业务关停开关
+│   │   ├── Archive/             # 归档只读查询、导出与审批+双人复核清理
+│   │   ├── Pack/                # 包引擎、快照/升级/回滚、覆盖层、漂移、受控切换
 │   │   ├── Api/                 # ApiPayloadCipher 报文加解密
 │   │   ├── Approval/            # 通用审批框架（路由/审批/转交/撤回/超时）
 │   │   ├── Archive/             # ArchiveExportService 归档导出（zip/JSON/NDJSON/脱敏/校验和）
@@ -357,6 +411,8 @@ ai-industry/
 │   │   ├── Requests/Api/V1/     # 表单请求校验（含 Admin/Llm/Notification/Import/DataRequest 等）
 │   │   └── Responses/           # ApiResponse 统一响应 envelope
 │   ├── Jobs/                    # 队列任务（SendNotificationJob、PackInstallJob 等）
+│   ├── Filament/                # Filament 5 管理端页面（实体/行业包/租户向导/配置/通知/Agent）
+│   ├── Jobs/                    # RunAgentJob / SendNotificationJob / PackInstallJob 等
 │   ├── Models/                  # B1-B20 通用表与平台 Eloquent 模型
 │   ├── Providers/               # App / Authorization / RateLimit / Automation / Notification / Attachment 服务提供者
 │   └── Support/Copyright.php    # AES-256-GCM 加密版权水印（非注释代码）
@@ -367,20 +423,21 @@ ai-industry/
 ├── docs/
 │   ├── design/                  # 00-04 详细功能设计（含各批次实现补充）
 │   ├── industry-packs/          # 01-07 行业包完整配置
-│   ├── ops/                     # backup-restore.md、partitioning.md 运维手册
+│   ├── ops/                     # backup-restore.md、partitioning.md、feature-switches.md 运维手册
 │   ├── pet/                     # 小业（Xiaoye）中英文图集
 │   ├── diagrams/                # README 架构/功能/请求周期/生命周期 SVG（zh / en）
 │   ├── 开发任务规划.md
 │   └── 通用底座-项目规划与功能拆分.md
-├── packs/mold/                  # 模具行业包声明式定义（manifest/entities/states/...）
-├── public/                      # Web 入口（index.php 等）
-├── resources/                   # 视图与前端资源占位
+├── packs/                       # 7 个行业包声明式定义（mold/text/cons/chgr/light/furn/dsgn）
+├── public/                      # Web 入口（index.php）与 H5 构建产物（public/h5）
+├── resources/                   # Blade 视图与 Vue 3 H5 源码（resources/js/h5）
 ├── routes/
 │   ├── api.php                  # /api 分组：throttle:api + api-signature + api-encrypt + v1 前缀
-│   ├── api/v1.php               # /api/v1 全部业务路由（auth、llm、admin、notifications、import、data-requests、dashboards）
+│   ├── api/v1.php               # /api/v1 全部路由（auth、llm、admin、meta/entities/forms/attachments/approvals、agents/qa、features 等）
 │   ├── console.php              # 调度任务 / 控制台路由
 │   └── web.php                  # Web 路由
 ├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
+├── config/features.php          # 18 项业务关停开关定义（FEATURE_<KEY>_ENABLED + 租户 B14）
 ├── scripts/obfuscate-release.php # 发布构建：复制运行时文件、去注释/空白、php -l、build-manifest.json
 ├── site/                        # 中英双语静态站点（features/releases/install/usage 等）
 ├── tests/                       # Unit + Feature（PHPUnit 12）
@@ -409,13 +466,13 @@ ai-industry/
 
 首批覆盖 7 个行业包，每个行业包可独立启用：
 
-1. **模具**：注塑/压铸/冲压/吹塑等模具制造，模号主线，设计-采购-加工-外发-交付全流程
-2. **纺织**：织造/印染/后整理，布号/订单主线，打样-采购-织造-印染-验布-出货
-3. **3C**：消费电子/配件/智能硬件制造，工单主线，NPI-BOM-采购-IQC-SMT/组装-测试-出货-ECN/追溯
-4. **充电器**：电源适配器/充电器/快充/无线充，批次主线，规格评审-采购-IQC-组装-老化安规-出货-认证追溯
-5. **照明灯具**：LED 灯具/商业/户外/家居照明，订单主线，设计选型-采购-组装-老化光电测试-出货-工程安装
-6. **家具**：定制/板式/实木/软体家具，订单主线，量尺-拆单-开料封边打孔-涂装组装-包装-配送安装
-7. **设计**：品牌/平面/工业/空间/UI 设计服务，项目主线，商机提案-合同-立项-设计评审-交付验收-回款
+1. **纺织**：织造/印染/后整理，布号/订单主线，打样-采购-织造-印染-验布-出货
+2. **3C**：消费电子/配件/智能硬件制造，工单主线，NPI-BOM-采购-IQC-SMT/组装-测试-出货-ECN/追溯
+3. **充电器**：电源适配器/充电器/快充/无线充，批次主线，规格评审-采购-IQC-组装-老化安规-出货-认证追溯
+4. **照明灯具**：LED 灯具/商业/户外/家居照明，订单主线，设计选型-采购-组装-老化光电测试-出货-工程安装
+5. **家具**：定制/板式/实木/软体家具，订单主线，量尺-拆单-开料封边打孔-涂装组装-包装-配送安装
+6. **设计**：品牌/平面/工业/空间/UI 设计服务，项目主线，商机提案-合同-立项-设计评审-交付验收-回款
+7. **模具**：注塑/压铸/冲压/吹塑等模具制造，模号主线，设计-采购-加工-外发-交付全流程
 
 后续可按行业包规范扩展更多行业（如五金、包装、医疗器械、服装等）。
 
@@ -470,6 +527,8 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
+| `FEATURE_<KEY>_ENABLED` | `true` | 业务关停开关全局急停（如 `FEATURE_LLM_ENABLED=false` 强制关闭且租户不可覆盖）；也可通过 B14 `feature.<key>.enabled` 按租户关闭；详见 `docs/ops/feature-switches.md` |
+| `BACKUP_ENABLED` | `1` | 备份脚本/`backup` 服务开关；`0/false/off` 时跳过备份并正常退出 |
 | `DB_PREFIX` | `erik_` | 数据库物理表前缀（`core.erik_*`、`tenant_<id>.erik_*`、Laravel 系统表 `erik_*`）；manifest `table_name` 保持逻辑名，Laravel 连接/DDL 自动加前缀；已有旧库升级执行 `php artisan migrate --force`（预检重命名 `core.erik_migrations`，兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧 core/tenant/archive 表） |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` 每主体（认证用户按 `user:<id>`，匿名按 IP）+ 每路由每分钟请求数 |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | 登录端点按 IP + 用户名 + `tenant_code` 限流 |
@@ -538,7 +597,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php scripts/obfuscate-release.php [output-dir]` | 生成发布构建目录（默认 `build/obfuscated`）与 `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
 
-> 当前版本 v1.4.0：在 v1.3.0 基础上落地自动化/通知引擎、管理端配置 API、CSV 导入/数据请求/留存/归档导出、Agent 工具网关与看板 DSL、后台选行业初始化 API 与备份/PITR/分区治理；INIT7 向导、受控切换/升级/回滚、Filament 管理端与 Vue 3 H5 前端及其余行业包按开发任务规划继续推进。
+> 当前版本 v1.5.0：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关已落地；P6 联调试运行、安全验收与行业包跨表业务动作补全按开发任务规划继续推进。
 
 ## 代码注释与质量约定
 
@@ -577,8 +636,8 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ## 文档
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
-- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）与 `docs/ops/partitioning.md`（日志分区与存储巡检）
-- `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`：首批 7 个行业包完整配置
+- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）与 `docs/ops/feature-switches.md`（业务关停开关）
+- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）

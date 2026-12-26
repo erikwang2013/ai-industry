@@ -326,7 +326,7 @@
 ### 6.2 安全查询 DSL 与看板 API（`App\Domain\Query` / `App\Domain\Dashboard`）
 
 - **查询 DSL**：仅允许白名单实体/字段/操作符/聚合，limit 上限 1000，全部参数化绑定，禁止原始 SQL 片段；DataScope 与 FieldMasker 在查询服务统一生效；非法字段/操作符返回 422 结构化错误。
-- **看板查询**：`DashboardQueryService` 从 `core.erik_pack_installed_definition` 载入 `def_type=dashboard` 定义，合并 B20 租户覆盖（只读合并，覆盖写入待 P4），按 Widget 执行 DSL 查询并支持下钻；结果经 SafeCache 缓存 60 秒（按租户+看板+参数隔离键），查询与下钻写 B12 审计。
+- **看板查询**：`DashboardQueryService` 从 `core.erik_pack_installed_definition` 载入 `def_type=dashboard` 定义，合并 B20 租户覆盖（合并 B20 覆盖；覆盖写入由 `TenantOverrideService` 与管理 API 提供），按 Widget 执行 DSL 查询并支持下钻；结果经 SafeCache 缓存 60 秒（按租户+看板+参数隔离键），查询与下钻写 B12 审计。
 - **API**：`GET /api/v1/dashboards`（当前租户可用看板列表）与 `GET /api/v1/dashboards/{code}/data`（按看板/Widget/筛选参数取数，执行 DataScope/FieldMasker）。
 
 ### 6.3 CSV 导入（`App\Domain\Import`）
@@ -344,3 +344,12 @@
 
 - `ArchiveExportService` 生成 zip/JSON 归档包：数据以 NDJSON 导出、按字段分级脱敏、附校验和（SHA-256）与审计记录；`POST /api/v1/admin/archives/export` 触发导出，权限 `admin:archive:export`（或 `admin:data:*` 视路由定义），导出过程与结果写 B12 审计。
 
+
+
+## 7. v1.5.0 实现补充：Agent 运行时、AI 问答、业务 API 与 H5/管理端
+
+- **Agent 运行时**：`AgentRunner`/`AgentRegistry`/`AgentDefinition`/`AgentModelClient`/`AgentPromptBuilder`/`AgentRunStore`/`ToolGateway` 以受约束 JSON 工具调用协议循环执行（`{"tool_call":...}`/`{"final":...}`），经 `JsonSchemaValidator` 校验/修复工具参数与最终输出，累计 Token 费用并写入 B13 `agent_run`；`RunAgentJob` 异步执行，`agents:run` 手动触发。
+- **AI 问答与评测**：`QaService` 校验权限/数据范围、引用与拒答策略，`POST /api/v1/qa/ask|feedback` 记录反馈；`PromptRegistry` 管理提示词/JSON Schema 版本激活与回滚，`AgentEvalService`/`agent:eval` 提供评测门禁。
+- **看板/查询**：看板查询 DSL 与 `DashboardQueryService` 组合 SafeCache、数据范围与字段裁剪，受 `dashboards` 开关控制。
+- **业务 API 与前端**：`Meta`/`Entity`/`Form`/`Attachment`/`Approval` V1 控制器落地；Filament 5 `/admin` 与 Vue 3 H5/PWA `/h5` 提供动态业务界面；`feature:<key>` 中间件与服务层守卫贯穿上述模块。
+- **质量**：968 项自动化测试 / 82474 断言通过，PHPStan level 6 0 错误。

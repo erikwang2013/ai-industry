@@ -5,6 +5,7 @@ namespace App\Domain\Retention;
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Config\ConfigService;
 use App\Domain\DataRequest\DataRequestService;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Record\EntitySchemaLoader;
 use App\Domain\Record\RecordException;
 use App\Models\DataRequest;
@@ -71,6 +72,7 @@ class RetentionService
     public function scan(?int $tenantId = null): array
     {
         if ($tenantId !== null) {
+            app(FeatureFlagService::class)->assertEnabled('retention', $tenantId);
             $tenant = SysTenant::query()->find($tenantId);
 
             if (! $tenant instanceof SysTenant) {
@@ -117,6 +119,7 @@ class RetentionService
      */
     public function summary(int $tenantId): array
     {
+        app(FeatureFlagService::class)->assertEnabled('retention', $tenantId);
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {

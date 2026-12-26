@@ -1,0 +1,255 @@
+# 主状态机依据 docs/industry-packs/02-纺织行业包.md §2.2（状态流转与异常处理）。
+# 状态码与 TEXT.fabric_status 字典一一对应；F1 受理进入初始状态 accepted。
+# 说明：
+# - 文档状态流转由表单/自动化（F16/F20/F28/A1/A2/A4/A8/A9/A10/A11/A14/A15/A16/A17/A18）驱动；
+#   trigger 指向实际驱动的 form:F# 或 automation:A#，doc_form/doc_automation 保留文档来源。
+# - 子单据取消/作废为 record_status 逻辑删除，不是布号主状态迁移；变更类审批通过但不改状态的场景
+#   （数量/工艺/更正/取消作废等）由 A19 通知与服务层原地更新承载，不产生主状态迁移。
+# - F28 恢复/重开（paused/terminated）与归档解冻后重开（completed）：文档为“回原状态或工艺设计中”，
+#   静态状态机不保存历史状态，统一回到 process_designing；原状态恢复及原地解冻/更正留服务层/表单实现。
+# - 免印染（exempt_dyeing=true）由 skip_dyeing 直达待成品检验；文档“可配置直转待包装入库”由服务层配置实现。
+main_entity: fabric_master
+status_field: status
+initial: accepted
+states:
+  - code: accepted
+    label: 已受理
+    initial: true
+    allows_edit: true
+  - code: process_designing
+    label: 工艺设计中
+    allows_edit: true
+  - code: sampling_confirming
+    label: 打样确认中
+    allows_edit: true
+  - code: purchasing
+    label: 采购中
+    allows_edit: true
+  - code: pending_schedule
+    label: 待排产
+    allows_edit: true
+  - code: weaving
+    label: 织造中
+    allows_edit: true
+  - code: grey_pending_inspection
+    label: 坯布待检
+    allows_edit: true
+  - code: dyeing
+    label: 印染中
+    allows_edit: true
+  - code: pending_final_inspection
+    label: 待成品检验
+    allows_edit: true
+  - code: pending_packing_inbound
+    label: 待包装入库
+    allows_edit: true
+  - code: pending_shipment
+    label: 待出货
+    allows_edit: true
+  - code: pending_reconciliation
+    label: 待对账
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+  - code: reworking
+    label: 返工中
+    is_exception: true
+    allows_edit: true
+transitions:
+  # A1：订单/来样受理后进入工艺设计
+  - code: start_process_design
+    from: [accepted]
+    to: process_designing
+    guard: not_frozen
+    actions:
+      - notify:R3
+    trigger: automation:A1
+    doc_automation: A1
+  # A2：工艺设计审批通过后进入打样确认
+  - code: confirm_process_design
+    from: [process_designing]
+    to: sampling_confirming
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A2
+    doc_automation: A2
+  # A4：小样/色样确认通过后进入采购
+  - code: confirm_sample
+    from: [sampling_confirming]
+    to: purchasing
+    guard: not_frozen
+    actions:
+      - notify:R5
+    trigger: automation:A4
+    doc_automation: A4
+  # A8：原料齐套后进入待排产（齐套累计由服务层回写 is_kitted）
+  - code: materials_kitted
+    from: [purchasing]
+    to: pending_schedule
+    guard: not_frozen
+    actions:
+      - notify:R8
+    trigger: automation:A8
+    doc_automation: A8
+  # A9：排产首道工序开工后进入织造中
+  - code: start_weaving
+    from: [pending_schedule]
+    to: weaving
+    guard: not_frozen
+    actions:
+      - notify:R9
+    trigger: automation:A9
+    doc_automation: A9
+  # A10：织造完工报工后进入坯布待检
+  - code: weaving_complete
+    from: [weaving]
+    to: grey_pending_inspection
+    guard: not_frozen
+    actions:
+      - notify:R11
+    trigger: automation:A10
+    doc_automation: A10
+  # A11：坯布检验合格且非免印染进入印染中
+  - code: start_dyeing
+    from: [grey_pending_inspection]
+    to: dyeing
+    guard: "not_frozen and exempt_dyeing != true"
+    actions:
+      - notify:R10
+    trigger: automation:A11
+    doc_automation: A11
+  # A11：免印染布号坯布检验合格后直达待成品检验
+  - code: skip_dyeing
+    from: [grey_pending_inspection]
+    to: pending_final_inspection
+    guard: "not_frozen and exempt_dyeing == true"
+    actions:
+      - notify:R11
+    trigger: automation:A11
+    doc_automation: A11
+  # A14：印染/后整理完工并回厂验收后进入待成品检验
+  - code: dyeing_complete
+    from: [dyeing]
+    to: pending_final_inspection
+    guard: not_frozen
+    actions:
+      - notify:R11
+    trigger: automation:A14
+    doc_automation: A14
+  # A15：成品验布/物理测试合格后进入待包装入库
+  - code: final_inspection_pass
+    from: [pending_final_inspection]
+    to: pending_packing_inbound
+    guard: not_frozen
+    actions:
+      - notify:R12
+    trigger: automation:A15
+    doc_automation: A15
+  # A16：包装入库完成进入待出货
+  - code: packing_inbound
+    from: [pending_packing_inbound]
+    to: pending_shipment
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A16
+    doc_automation: A16
+  # A17：出货交付进入待对账
+  - code: ship_goods
+    from: [pending_shipment]
+    to: pending_reconciliation
+    guard: not_frozen
+    actions:
+      - notify:R13
+    trigger: automation:A17
+    doc_automation: A17
+  # A18：对账确认后完成并冻结布号（解冻/重开仅 F28 管理员）
+  - code: confirm_settlement
+    from: [pending_reconciliation]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:fabric_master
+      - notify:R2
+      - notify:R13
+    trigger: automation:A18
+    doc_automation: A18
+  # A19 + F20：暂停审批通过后进入已暂停（敏感状态）
+  - code: pause_order
+    from: [process_designing, sampling_confirming, purchasing, pending_schedule, weaving, grey_pending_inspection, dyeing, pending_final_inspection, pending_packing_inbound, pending_shipment, pending_reconciliation]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A19
+  # A19 + F20：终止审批通过后进入已终止（敏感终态）
+  - code: terminate_order
+    from: [accepted, process_designing, sampling_confirming, purchasing, pending_schedule, weaving, grey_pending_inspection, dyeing, pending_final_inspection, pending_packing_inbound, pending_shipment, pending_reconciliation, paused, reworking]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A19
+  # A19 + F16：返工/让步审批通过后进入返工中（生产经理 + 工艺主管审批）
+  - code: start_rework
+    from: [grey_pending_inspection, pending_final_inspection, pending_packing_inbound, pending_shipment, pending_reconciliation]
+    to: reworking
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:R11
+    trigger: form:F16
+    doc_form: F16
+    doc_automation: A19
+  # A19 + F14：返工后复检合格回待包装入库
+  - code: finish_rework
+    from: [reworking]
+    to: pending_packing_inbound
+    guard: not_frozen
+    actions:
+      - notify:R12
+    trigger: form:F14
+    doc_form: F14
+    doc_automation: A19
+  # F28 + A19：暂停/终止恢复，审批通过后回到工艺设计
+  - code: resume_order
+    from: [paused, terminated]
+    to: process_designing
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: form:F28
+    doc_form: F28
+    doc_automation: A19
+  # F28：归档解冻后重开，审批通过后回到工艺设计并解冻
+  - code: reopen_order
+    from: [completed]
+    to: process_designing
+    requires_approval: true
+    guard: "is_frozen == true"
+    actions:
+      - unfreeze:fabric_master
+      - record:unfreeze_record
+      - notify:R2
+    trigger: form:F28
+    doc_form: F28
+    doc_automation: A19

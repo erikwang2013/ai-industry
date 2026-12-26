@@ -2,6 +2,7 @@
 
 namespace App\Domain\Llm;
 
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Llm\Client\AnthropicClient;
 use App\Domain\Llm\Client\GeminiClient;
 use App\Domain\Llm\Client\LlmClientInterface;
@@ -27,6 +28,8 @@ class LlmManager
      */
     public function chat(int $tenantId, array $messages, array $options = [], ?string $providerId = null): LlmResponse
     {
+        app(FeatureFlagService::class)->assertEnabled('llm', $tenantId);
+
         $normalizedMessages = $this->validateMessages($messages);
         $normalizedOptions = $this->validateOptions($options);
         $system = $normalizedOptions['system'] ?? null;

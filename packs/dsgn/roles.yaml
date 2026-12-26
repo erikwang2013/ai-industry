@@ -1,0 +1,361 @@
+# 角色依据 docs/industry-packs/07-设计行业包.md §4（R1-R14）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R9/R11/R12/R14 为 all；R2 按 follower_id owner_or_org；R4 按 pm_id owner_or_org；
+#   R5/R6/R7/R8/R10/R13 按业务负责人字段 self。
+#   shortcut: owner_or_org 依赖实体含 owner_field，无该字段的关联实体按空结果处理，待底座补组织字段后升级。
+# - R10 客户代表仅 H5 受控页面（无源文件下载、链接 7 天可撤、不进大表）；R14 只读观察者（无写权限、金额脱敏）。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_project: [read, export]
+        design_lead: [read, export]
+        design_contract: [read, export]
+        payment_milestone: [read, export]
+        requirement_confirmation: [read, export]
+        design_task: [read, export]
+        design_version: [read, export]
+        review_record: [read, export]
+        revision_round: [read, export]
+        scope_change: [read, export]
+        outsourcing_task: [read, export]
+        delivery_acceptance: [read, export]
+        project_review: [read, export]
+        after_sale_request: [read, export]
+        dsgn_notification_rule: [read, export]
+        design_service_dict: [read, export]
+        deliverable_item: [read, export]
+      forms: [F3, F4, F5, F20, F21, F23, F24, F28]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - change.approve
+        - contract.approve
+        - notification.preference
+        - payment.confirm
+        - retro.submit
+  - code: R2
+    name: 商务/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: follower_id}
+    permissions:
+      entities:
+        design_lead: [read, create, update]
+        design_project: [read]
+        design_contract: [read, create, update]
+        payment_milestone: [read]
+        design_service_dict: [read]
+        deliverable_item: [read]
+        outsourcing_task: [read]
+        scope_change: [read, create]
+      forms: [F1, F2, F3, F4, F5, F17, F18, F20, F22, F28]
+      dashboards: [DB1, DB3, DB5, DB6, DB8, DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - change.request
+        - contract.register
+        - lead.create
+        - lead.followup
+        - lead.quote_submit
+        - notification.preference
+  - code: R3
+    name: 设计总监/创意总监
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_project: [read, update]
+        design_lead: [read]
+        design_contract: [read]
+        design_task: [read, create, update, assign]
+        design_version: [read]
+        review_record: [read, create, update]
+        revision_round: [read, create]
+        scope_change: [read, create, approve]
+        project_review: [read, update]
+        design_service_dict: [read]
+        deliverable_item: [read]
+        outsourcing_task: [read]
+      forms: [F3, F6, F8, F11, F12, F13, F14, F20, F21, F28]
+      dashboards: [DB1, DB2, DB3, DB4, DB6, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - change.approve
+        - change.request
+        - finalization.confirm
+        - notification.preference
+        - retro.submit
+        - review.internal
+        - revision.register
+        - task.assign
+  - code: R4
+    name: 项目经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        design_project: [read, create, update, transition]
+        design_lead: [read]
+        design_contract: [read]
+        payment_milestone: [read]
+        requirement_confirmation: [read, create, update]
+        design_task: [read, create, update, assign]
+        design_version: [read]
+        review_record: [read, create, update]
+        revision_round: [read, create]
+        scope_change: [read, create, update]
+        outsourcing_task: [read, create, update]
+        delivery_acceptance: [read, create, update]
+        project_review: [read, create, update]
+        after_sale_request: [read, create, update]
+        design_service_dict: [read]
+        deliverable_item: [read, create, update]
+        dsgn_notification_rule: [read]
+      forms: [F6, F7, F8, F9, F11, F12, F13, F14, F15, F16, F17, F19, F20, F21, F22, F28]
+      dashboards: [DB1, DB2, DB3, DB4, DB7, DB8, DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - acceptance.confirm
+        - after_sale.handle
+        - change.request
+        - delivery.submit
+        - finalization.confirm
+        - notification.preference
+        - outsourcing.manage
+        - project.initiate
+        - requirement.confirm
+        - retro.submit
+        - revision.register
+        - review.client
+        - source.handover
+        - task.assign
+  - code: R5
+    name: 设计组长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        design_project: [read]
+        design_task: [read, create, update, assign]
+        design_version: [read]
+        review_record: [read]
+        revision_round: [read]
+      forms: [F8, F9, F10, F28]
+      dashboards: [DB1, DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.assign
+        - task.review
+        - version.submit
+  - code: R6
+    name: 设计师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        design_project: [read]
+        design_task: [read, update]
+        design_version: [read, create, update]
+        review_record: [read]
+        revision_round: [read]
+        delivery_acceptance: [read, update]
+        after_sale_request: [read, update]
+        deliverable_item: [read]
+      forms: [F9, F10, F13, F16, F22, F28]
+      dashboards: [DB4, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - after_sale.handle
+        - notification.preference
+        - source.handover
+        - task.execute
+        - version.submit
+  - code: R7
+    name: 策略/文案
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        design_project: [read]
+        requirement_confirmation: [read, create, update]
+        design_task: [read, update]
+        design_lead: [read]
+      forms: [F7, F9, F28]
+      dashboards: []
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - requirement.confirm
+        - task.execute
+  - code: R8
+    name: 外包/制作负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        design_project: [read]
+        outsourcing_task: [read, create, update]
+        delivery_acceptance: [read, create, update]
+        deliverable_item: [read]
+      forms: [F15, F19, F28]
+      dashboards: [DB4, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - delivery.submit
+        - notification.preference
+        - outsourcing.manage
+  - code: R9
+    name: 财务/出纳
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_project: [read]
+        design_contract: [read, update]
+        payment_milestone: [read, create, update]
+        project_review: [read]
+        scope_change: [read, create]
+      forms: [F5, F18, F20, F28]
+      dashboards: [DB5, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - change.request
+        - notification.preference
+        - payment.confirm
+        - payment.invoice
+  - code: R10
+    name: 客户代表（外部协同）
+    archetype: operator
+    entries: [h5]
+    data_scope: {type: self, owner_field: client_confirmer}
+    permissions:
+      entities:
+        requirement_confirmation: [read, update]
+        review_record: [read, update]
+        delivery_acceptance: [read, update]
+      forms: [F7, F12, F16, F17]
+      dashboards: [DB4]
+      actions:
+        - acceptance.confirm
+        - requirement.confirm
+        - review.client
+        - source.handover
+  - code: R11
+    name: 法务/合同审核
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_contract: [read, update]
+      forms: [F4, F28]
+      dashboards: []
+      actions:
+        - account.logout_all
+        - account.profile
+        - contract.review
+        - notification.preference
+  - code: R12
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_project: [read, create, update, delete, export, import]
+        design_lead: [read, create, update, delete, export, import]
+        design_contract: [read, create, update, delete, export, import]
+        payment_milestone: [read, create, update, delete, export, import]
+        requirement_confirmation: [read, create, update, delete, export, import]
+        design_task: [read, create, update, delete, export, import]
+        design_version: [read, create, update, delete, export, import]
+        review_record: [read, create, update, delete, export, import]
+        revision_round: [read, create, update, delete, export, import]
+        scope_change: [read, create, update, delete, export, import]
+        outsourcing_task: [read, create, update, delete, export, import]
+        delivery_acceptance: [read, create, update, delete, export, import]
+        project_review: [read, create, update, delete, export, import]
+        after_sale_request: [read, create, update, delete, export, import]
+        dsgn_notification_rule: [read, create, update, delete, export, import]
+        design_service_dict: [read, create, update, delete, export, import]
+        deliverable_item: [read, create, update, delete, export, import]
+      forms: [F23, F24, F25, F26, F27, F28, F29]
+      dashboards: [DB1, DB2, DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - archive.manage
+        - config.manage
+        - data_request.handle
+        - import.execute
+        - master_data.maintain
+        - notification.configure
+        - notification.preference
+  - code: R13
+    name: 校对/质检
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: internal_reviewer_id}
+    permissions:
+      entities:
+        design_project: [read]
+        design_version: [read]
+        review_record: [read, create, update]
+        delivery_acceptance: [read]
+        deliverable_item: [read]
+        project_review: [read]
+      forms: [F11, F14, F28]
+      dashboards: [DB3, DB9, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - finalization.confirm
+        - notification.preference
+        - review.internal
+  - code: R14
+    name: 只读观察者
+    archetype: observer
+    is_readonly: true
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_project: [read]
+        design_contract: [read]
+        payment_milestone: [read]
+        project_review: [read]
+        design_task: [read]
+        delivery_acceptance: [read]
+      forms: [F21, F24]
+      dashboards: [DB1, DB5, DB9]
+      actions: []

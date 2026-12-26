@@ -1,0 +1,477 @@
+# 自动化依据 docs/industry-packs/06-家具行业包.md §6（A1-A27）。
+# - 触发器仅使用引擎支持的事件/定时/手工类型；事件名与 RecordService 事件 <entity>.<created|updated> 对齐。
+# - 定时规则使用内置 scan（purchase_due）或通用 scan {entity,time_field,filters,advance_days_expr,overdue_only}；
+#   notify 的 rule_node 对应 D16/B9 通知模板（模板内容由底座通知中心承载）。
+# - 复杂跨表业务（免量尺分流、自动生成采购单、齐套累计回写、多工序流转、审批分支迁移、冻结/归档执行、
+#   24h/48h 升级阈值、数据请求到期、板材利用率计算与余料登记）受引擎能力限制，以通知/状态迁移/审计近似，
+#   并在对应规则注释标注服务层待补项。
+automations:
+  - code: A1
+    name: 订单创建
+    trigger:
+      type: event
+      event: furniture_order.created
+    actions:
+      - type: create_task
+        entity: measure_record
+        data:
+          order_id: "${record.id}"
+          measure_type: initial
+          measurer_id: "${record.current_owner_id}"
+          appointment_at: "${record.promise_date} 09:00:00"
+      - type: notify
+        rule_node: A1.order_created
+        recipients: [R3, R6]
+    idempotency: "order_created:${record.id}"
+    # shortcut: needs_measure=false 的免量尺订单不创建量尺任务并由 F1 触发 skip_measure（待设计任务自动生成）；
+    # 当前 A1 统一创建初尺任务，分流与免量尺设计任务生成由服务层在 A1 执行后修正。
+  - code: A2
+    name: 量尺任务分配
+    trigger:
+      type: event
+      event: measure_record.created
+    actions:
+      - type: notify
+        rule_node: A2.measure_assigned
+        recipients: [R3]
+    idempotency: "measure_assigned:${record.id}"
+  - code: A3
+    name: 量尺完成
+    trigger:
+      type: event
+      event: measure_record.updated
+    conditions:
+      - "completed_at != null"
+    actions:
+      - type: update_record
+        entity: furniture_order
+        id: "${record.order_id}"
+        data:
+          measure_completed_at: "${record.completed_at}"
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: measure_complete
+      - type: create_task
+        entity: design_split
+        data:
+          order_id: "${record.order_id}"
+          design_version: "V01"
+          customer_confirm_status: pending
+          split_review_status: pending_submit
+      - type: notify
+        rule_node: A3.measure_completed
+        recipients: [R6]
+    idempotency: "measure_complete:${record.id}"
+    # shortcut: 复尺/重测量时 design_version 递增与设计任务派发由服务层生成；状态机仅允许 pending_measure→pending_design 一次。
+  - code: A4
+    name: 设计任务分配
+    trigger:
+      type: event
+      event: design_split.created
+    actions:
+      - type: notify
+        rule_node: A4.design_assigned
+        recipients: [R4]
+    idempotency: "design_assigned:${record.id}"
+  - code: A5
+    name: 设计方案提交与客户确认
+    trigger:
+      type: event
+      event: design_split.updated
+    conditions:
+      - "customer_confirm_status == 'confirmed'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: confirm_plan
+      - type: notify
+        rule_node: A5.plan_confirmed
+        recipients: [R2, R5, R6]
+    idempotency: "plan_confirmed:${record.id}"
+    # shortcut: F5 提交/驳回迁移（submit_plan/reject_plan）由 form:F5 触发；A5 承接客户确认通过后的订单流转与通知。
+  - code: A6
+    name: 拆单提交审核
+    trigger:
+      type: event
+      event: design_split.updated
+    conditions:
+      - "split_review_status == 'pending_review'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: submit_review
+      - type: invoke_agent
+        agent: G3
+      - type: notify
+        rule_node: A6.split_submitted
+        recipients: [R6]
+    idempotency: "split_submitted:${record.id}"
+    # shortcut: 拆单完整性（≥1 板件/五金、尺寸链与面积回填）由服务层前置校验；G3 给出审核建议。
+  - code: A7
+    name: 拆单审核结果
+    trigger:
+      type: event
+      event: design_split.updated
+    conditions:
+      - "split_review_status == 'approved'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: approve_split
+      - type: notify
+        rule_node: A7.split_approved
+        recipients: [R7, R8, R10]
+    idempotency: "split_approved:${record.id}"
+    # shortcut: 驳回迁移 reject_split 由 form:F8 触发；审核通过后按板件/五金生成采购需求由服务层/A8 完成。
+  - code: A8
+    name: 采购拆单
+    trigger:
+      type: event
+      event: purchase_order.created
+    actions:
+      - type: invoke_agent
+        agent: G4
+      - type: notify
+        rule_node: A8.purchase_created
+        recipients: [R8, R7]
+    idempotency: "purchase_created:${record.id}"
+    # shortcut: 按已审核拆单生成采购单与采购员分配由服务层实现（F9/F10 承接）。
+  - code: A9
+    name: 采购交期跟踪
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: purchase_order
+        time_field: current_plan_delivery_date
+        filters:
+          arrival_status: not_arrived
+        advance_days_expr: threshold.purchase_remind_days
+        overdue_only: false
+    thresholds:
+      purchase_remind_days: 3
+    conditions:
+      - "arrival_status != 'fully_arrived'"
+    actions:
+      - type: notify
+        rule_node: A9.purchase_due
+        recipients: [R8, R9]
+    idempotency: "${now}"
+    # shortcut: 部分到货/超期升级扫描由服务层按 A9 阈值扩展；当前扫描未到货且临期/超期采购单提醒采购与仓库。
+  - code: A10
+    name: 收货与来料检验
+    trigger:
+      type: event
+      event: iqc_record.created
+    actions:
+      - type: invoke_agent
+        agent: G5
+      - type: notify
+        rule_node: A10.iqc_recorded
+        recipients: [R8, R9]
+    idempotency: "iqc_recorded:${record.id}"
+    # shortcut: 采购单到货状态（部分/全部到齐）累计回写由服务层实现；色号/厚度/含水率复核由 G5 提醒。
+  - code: A11
+    name: 订单齐套
+    trigger:
+      type: event
+      event: iqc_record.created
+    conditions:
+      - "inspection_result == 'qualified'"
+      - "order_id != null"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: kitting_complete
+      - type: notify
+        rule_node: A11.kit_complete
+        recipients: [R10]
+    idempotency: "kit_complete:${record.id}"
+    # shortcut: 订单下全部采购/外协/库存齐套判定由服务层汇总后决定是否可达；安全库存采购（order_id 为空）不触发。
+  - code: A12
+    name: 生产排程下发
+    trigger:
+      type: event
+      event: production_task.created
+    conditions:
+      - "status == 'pending_start'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: release_schedule
+      - type: notify
+        rule_node: A12.schedule_released
+        recipients: [R11, R12]
+    idempotency: "schedule_released:${record.order_id}"
+    # shortcut: 按工序字典/产品模板展开多工序任务与设备占用校验由服务层实现；首个任务创建即触发订单进入生产中。
+  - code: A13
+    name: 工序报工与流转
+    trigger:
+      type: event
+      event: process_report.created
+    actions:
+      - type: update_record
+        entity: production_task
+        id: "${record.task_id}"
+        data:
+          completed_quantity: "${record.output_quantity}"
+          qualified_quantity: "${record.qualified_quantity}"
+      - type: invoke_agent
+        agent: G6
+      - type: notify
+        rule_node: A13.report_recorded
+        recipients: [R10, R11]
+    idempotency: "report_recorded:${record.id}"
+    # shortcut: 末工序完工标记、下游工序任务生成、2h/120%/5% 异常阈值判断（含定时扫描）由服务层/G6 实现；
+    # 当前仅回写任务完成/合格数量并通知。
+  - code: A14
+    name: 质检完成
+    trigger:
+      type: event
+      event: qc_record.created
+    conditions:
+      - "inspection_result == 'qualified'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: quality_pass
+      - type: invoke_agent
+        agent: G7
+      - type: notify
+        rule_node: A14.qc_passed
+        recipients: [R9, R13]
+    idempotency: "qc_passed:${record.id}"
+    # shortcut: 仅末道工序/出厂检验合格可进入待包装的判定由服务层实现；不合格返工补件由 F14/F15 生成 D15。
+  - code: A15
+    name: 外协跟踪
+    trigger:
+      type: event
+      event: outsourcing_task.updated
+    conditions:
+      - "actual_return_date != null"
+    actions:
+      - type: notify
+        rule_node: A15.outsourcing_returned
+        recipients: [R10, R8]
+    idempotency: "outsourcing_returned:${record.id}"
+    # shortcut: 发出前 3 天/超期提醒（定时扫描）与回厂质检/状态流转由服务层及 A15 定时扩展实现。
+  - code: A16
+    name: 返工补件闭环
+    trigger:
+      type: event
+      event: rework_replacement.updated
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - type: notify
+        rule_node: A16.rework_completed
+        recipients: [R13, R11]
+    idempotency: "rework_completed:${record.id}"
+    # shortcut: 返工超期扫描与复检放行、费用归集/责任判定联动由服务层及 A16 定时扩展实现。
+  - code: A17
+    name: 包装发货与签收
+    trigger:
+      type: event
+      event: packing_delivery.updated
+    conditions:
+      - "ship_date != null"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: ship_delivery
+      - type: notify
+        rule_node: A17.delivery_shipped
+        recipients: [R14, R2]
+    idempotency: "delivery_shipped:${record.id}"
+    # shortcut: 分批发货（首次发货后部分补发不再迁移）、签收异常与配送状态更新由服务层/F17 实现。
+  - code: A18
+    name: 安装派工与安装完成
+    trigger:
+      type: event
+      event: install_acceptance.updated
+    conditions:
+      - "install_completed_at != null"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: install_complete
+      - type: notify
+        rule_node: A18.install_completed
+        recipients: [R2, R16]
+    idempotency: "install_completed:${record.id}"
+  - code: A19
+    name: 安装验收
+    trigger:
+      type: event
+      event: install_acceptance.updated
+    conditions:
+      - "acceptance_status == 'accepted'"
+    actions:
+      - type: transition
+        entity: furniture_order
+        id: "${record.order_id}"
+        action: accept_complete
+      - type: invoke_agent
+        agent: G9
+      - type: notify
+        rule_node: A19.acceptance_passed
+        recipients: [R1, R2]
+    idempotency: "acceptance_passed:${record.id}"
+    # shortcut: 验收不通过/整改复验（F19/F15 生成返工补件与重装任务）及超期提醒、归档触发由服务层实现。
+  - code: A20
+    name: 变更审批通过
+    trigger:
+      type: event
+      event: unplanned_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: update_record
+        entity: unplanned_change
+        id: "${record.id}"
+        data:
+          effective_at: "${now_datetime}"
+      - type: notify
+        rule_node: A20.change_approved
+        recipients: [R1, R2, R10]
+    idempotency: "change_approved:${record.id}"
+    # shortcut: 变更按类型分支执行（暂停/终止状态由 F20 发起，改期/补件/返工/更正联动 D3/D4/D6/D9/D13）需服务层路由。
+  - code: A21
+    name: 交期变更审批通过
+    trigger:
+      type: event
+      event: furn_delivery_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: update_record
+        entity: furn_delivery_change
+        id: "${record.id}"
+        data:
+          effective_at: "${now_datetime}"
+      - type: notify
+        rule_node: A21.delivery_change_effective
+        recipients: [R2, R8, R9, R10, R14]
+    idempotency: "delivery_change_effective:${record.id}"
+    # shortcut: 按 business_type/business_id 回写订单/采购/外协/安装计划日期并通过 D16/B10 通知相关方由服务层实现。
+  - code: A22
+    name: 通知升级与催办
+    trigger:
+      type: schedule
+      cron: "*/10 * * * *"
+      scan:
+        entity: unplanned_change
+        time_field: created_at
+        filters:
+          approval_status: pending
+        overdue_only: true
+    thresholds:
+      remind_hours: 24
+      escalate_hours: 48
+    conditions:
+      - "approval_status == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A22.escalation
+        recipients: [R1, R10]
+    idempotency: "${now}"
+    # shortcut: 24h 提醒/48h 升级两级阈值与通知对象升级、通道失败降级由通知服务/底座 B9/B10 承载；
+    # 当前对超时未审批变更提醒管理层与生产经理。
+  - code: A23
+    name: 责任判定确认
+    trigger:
+      type: event
+      event: furn_responsibility_record.updated
+    conditions:
+      - "confirmation_status == 'confirmed'"
+    actions:
+      - type: update_record
+        entity: furn_responsibility_record
+        id: "${record.id}"
+        data:
+          confirmed_at: "${now_datetime}"
+      - type: notify
+        rule_node: A23.responsibility_confirmed
+        recipients: [R10, R2]
+    idempotency: "responsibility_confirmed:${record.id}"
+    # shortcut: 确认后费用承担方回写 D15 与供应商扣款/索赔联动由服务层实现。
+  - code: A24
+    name: 归档到期清理与数据请求提醒
+    trigger:
+      type: schedule
+      cron: "0 2 * * *"
+      scan:
+        entity: furniture_order
+        time_field: actual_delivery_date
+        filters:
+          status: completed
+        overdue_only: true
+    thresholds:
+      retention_days: 1095
+    actions:
+      - type: notify
+        rule_node: A24.archive_cleanup
+        recipients: [R17, R1]
+    idempotency: "${now}"
+    # shortcut: 归档策略判定/导出/清理（B14/F30）与 B16 数据请求到期提醒由底座归档与数据请求服务实现；
+    # 当前仅提醒系统管理员与老板。
+  - code: A25
+    name: 通用写操作审计复核
+    trigger:
+      type: manual
+    actions:
+      - type: notify
+        rule_node: A25.audit_review
+        recipients: [R17]
+    idempotency: "manual_audit_review"
+    # shortcut: 通用写操作审计由底座 B12 OperationLogger 全量记录，引擎无手工触发入口，
+    # 本规则仅作为人工复核占位；审计查询由平台审计中心提供。
+  - code: A26
+    name: 每日一致性对账
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: furniture_order
+        time_field: current_plan_date
+        filters:
+          status: pending_production
+    actions:
+      - type: notify
+        rule_node: A26.reconciliation
+        recipients: [R10, R17]
+    idempotency: "${now}"
+    # shortcut: 跨表一致性检查（订单状态 vs 采购/生产/质检/发货/安装单据、数量与金额、色号批次）由对账服务实现；
+    # 当前提醒生产经理与系统管理员执行/查看对账结果。
+  - code: A27
+    name: 板材利用率核算与余料登记
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: process_report
+        time_field: start_time
+        filters: {}
+        overdue_only: false
+    thresholds:
+      utilization_warn_pct: 75
+      utilization_alert_pct: 78
+    conditions:
+      - "utilization_rate != null"
+      - "utilization_rate < 78"
+    actions:
+      - type: notify
+        rule_node: A27.utilization_alert
+        recipients: [R6, R10]
+    idempotency: "${now}"
+    # shortcut: 板材利用率按领用面积/成品板件面积核算、余料登记（D10 leftovers）与 75%/78% 阈值提示由服务层实现；
+    # 当前扫描利用率低于 78% 的报工记录提醒拆单主管与生产经理。

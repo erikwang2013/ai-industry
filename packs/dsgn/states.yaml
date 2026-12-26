@@ -1,0 +1,203 @@
+# 主状态机依据 docs/industry-packs/07-设计行业包.md §2.2。
+# 状态码与 DSGN.project_status 字典一一对应；F6 立项进入初始状态 requirement_confirming。
+# 说明：
+# - 状态流转由表单/自动化（F7/F10/F11/F12/F14/F16/F17/F20 与 A7/A9/A10/A11/A13/A14/A15/A17）驱动；
+#   trigger 指向实际驱动的 form:F# 或 automation:A#，doc_form/doc_automation 保留文档来源。
+# - 子单据（任务/版本/评审/变更等）取消/作废为 record_status 逻辑删除，不是项目主状态迁移。
+# - F20 暂停/终止/重开与 J14 恢复：文档为“回原状态或设计中”，静态状态机不保存历史状态，
+#   重开统一回到 designing；回原状态、暂停期间工期顺延等由服务层/变更单处理（见报告差异说明）。
+# - 预付款门槛（J5：预付款到账或经审批豁免后才进入设计）、源文件已移交、验收凭证等跨实体/附件条件
+#   不在 GuardExpressionValidator 能力内，由服务层/自动化守卫实现；此处 guard 仅表达本项目字段前提。
+main_entity: design_project
+status_field: status
+initial: requirement_confirming
+states:
+  - code: requirement_confirming
+    label: 需求确认中
+    allows_edit: true
+  - code: designing
+    label: 设计中
+    allows_edit: true
+  - code: internal_reviewing
+    label: 内部评审中
+    allows_edit: true
+  - code: client_reviewing
+    label: 客户评审中
+    allows_edit: true
+  - code: revising
+    label: 修改中
+    allows_edit: true
+  - code: pending_finalization
+    label: 待定稿
+    allows_edit: true
+  - code: finalized
+    label: 已定稿
+    allows_edit: true
+  - code: pending_delivery
+    label: 待交付
+    allows_edit: true
+  - code: pending_client_acceptance
+    label: 待客户验收
+    allows_edit: true
+  - code: pending_settlement
+    label: 待结算
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # F7/A7：需求确认 + 预付款到账或豁免审批（J5）后进入设计
+  - code: requirement_confirmed
+    from: [requirement_confirming]
+    to: designing
+    guard: "not_frozen and prepayment_received == true or not_frozen and prepayment_waived == true"
+    actions:
+      - notify:R3
+    trigger: automation:A7
+    doc_form: F7
+    doc_automation: A7
+  # F10/A9：设计稿提交内部评审
+  - code: submit_internal_review
+    from: [designing, revising]
+    to: internal_reviewing
+    guard: not_frozen
+    actions:
+      - notify:R3
+    trigger: automation:A9
+    doc_form: F10
+    doc_automation: A9
+  # F11/A10：内部评审通过进入客户评审
+  - code: internal_review_passed
+    from: [internal_reviewing]
+    to: client_reviewing
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A10
+    doc_form: F11
+    doc_automation: A10
+  # F11/A10：内部评审不通过/需修改退回修改中（A10 服务层按 conclusion 分流）
+  - code: internal_review_failed
+    from: [internal_reviewing]
+    to: revising
+    guard: not_frozen
+    actions:
+      - notify:R6
+    trigger: automation:A10
+    doc_form: F11
+    doc_automation: A10
+  # F12/A11：客户评审需修改退回修改中并登记修改轮次
+  - code: client_review_needs_revision
+    from: [client_reviewing]
+    to: revising
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A11
+    doc_form: F12
+    doc_automation: A11
+  # F12/A11：客户评审通过进入待定稿
+  - code: client_review_passed
+    from: [client_reviewing]
+    to: pending_finalization
+    guard: not_frozen
+    actions:
+      - notify:R3
+    trigger: automation:A11
+    doc_form: F12
+    doc_automation: A11
+  # F14/A13：定稿确认（J8：定稿需内部终审 + 客户确认）
+  - code: confirm_finalization
+    from: [pending_finalization]
+    to: finalized
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A13
+    doc_form: F14
+    doc_automation: A13
+  # F14/A13：定稿后生成交付单，进入待交付
+  - code: generate_delivery
+    from: [finalized]
+    to: pending_delivery
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A13
+    doc_form: F14
+    doc_automation: A13
+  # F16/A14：交付提交且源文件已移交（J9：源文件未移交不得进入待验收，跨实体校验见服务层）
+  - code: submit_delivery
+    from: [pending_delivery]
+    to: pending_client_acceptance
+    guard: not_frozen
+    actions:
+      - notify:R2
+      - notify:R10
+    trigger: automation:A14
+    doc_form: F16
+    doc_automation: A14
+  # F17/A15：客户验收通过进入待结算
+  - code: acceptance_passed
+    from: [pending_client_acceptance]
+    to: pending_settlement
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A15
+    doc_form: F17
+    doc_automation: A15
+  # F18/A15：尾款结算完成进入完成并冻结（只读，仅 F20 变更审批后重开）
+  - code: settlement_completed
+    from: [pending_settlement]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:design_project
+      - notify:R1
+    trigger: automation:A15
+    doc_form: F18
+    doc_automation: A15
+  # F20/A17：项目暂停（R4/R2 发起，R1 审批），进入敏感状态需审批
+  - code: pause_project
+    from: [requirement_confirming, designing, internal_reviewing, client_reviewing, revising, pending_finalization, finalized, pending_delivery, pending_client_acceptance, pending_settlement]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A17
+  # F20/A17：项目终止（R4/R2 发起，R1 审批），终态且敏感
+  - code: terminate_project
+    from: [requirement_confirming, designing, internal_reviewing, client_reviewing, revising, pending_finalization, finalized, pending_delivery, pending_client_acceptance, pending_settlement]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A17
+  # F20/A17：暂停/终止后重开（R1 审批）；文档语义为回原状态或设计中，草稿统一回 designing
+  - code: reopen_project
+    from: [paused, terminated]
+    to: designing
+    requires_approval: true
+    actions:
+      - unfreeze:design_project
+      - notify:initiator
+    trigger: form:F20
+    doc_form: F20
+    doc_automation: A17

@@ -1,0 +1,529 @@
+# 看板依据 docs/industry-packs/04-充电器行业包.md §8（DB1-DB11）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；只读观察者 R17 可见全部看板、R18 可见计划相关看板。
+# - drilldown.params 使用 "$字段/别名" 占位由前端看板路由解析。
+dashboards:
+  - code: DB1
+    name: 批次全流程总览
+    roles: [R1, R2, R3, R5, R8, R9, R14, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: batch_total
+        type: stat
+        title: 批次总数
+        query:
+          entity: charger_batch
+          aggregates:
+            - {fn: count, field: null, as: batch_count}
+      - key: batch_status
+        type: bar
+        title: 批次状态分布
+        query:
+          entity: charger_batch
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: batch_count}
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /chgr/batches
+          params:
+            status: "$status"
+      - key: order_pending
+        type: stat
+        title: 执行中销售订单数
+        query:
+          entity: sales_order
+          filters:
+            - {field: status, op: in, value: [confirmed, in_production, pending_shipment]}
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+      - key: task_status
+        type: bar
+        title: 工序任务状态分布
+        query:
+          entity: production_task
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+
+  - code: DB2
+    name: 规格评审与认证风险
+    roles: [R1, R3, R4, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: review_conclusion
+        type: bar
+        title: 规格评审结论分布
+        query:
+          entity: spec_review
+          group_by: [review_conclusion]
+          aggregates:
+            - {fn: count, field: null, as: review_count}
+          order_by: [[review_count, desc]]
+          limit: 20
+      - key: cert_status
+        type: bar
+        title: 认证证书状态分布
+        query:
+          entity: certification_record
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: cert_count}
+          order_by: [[cert_count, desc]]
+          limit: 20
+        drilldown:
+          route: /chgr/certifications
+          params:
+            status: "$status"
+      - key: cert_risk
+        type: stat
+        title: 临期/过期证书数
+        query:
+          entity: certification_record
+          filters:
+            - {field: status, op: in, value: [expiring, expired]}
+          aggregates:
+            - {fn: count, field: null, as: risk_cert_count}
+      - key: batches_in_review
+        type: stat
+        title: 待评审/评审中批次数
+        query:
+          entity: charger_batch
+          filters:
+            - {field: status, op: in, value: [pending_review, in_review]}
+          aggregates:
+            - {fn: count, field: null, as: review_batch_count}
+
+  - code: DB3
+    name: 采购齐套与物料批次
+    roles: [R1, R5, R6, R7, R8, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: purchase_arrival
+        type: bar
+        title: 采购到货状态分布
+        query:
+          entity: purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+        drilldown:
+          route: /chgr/purchase-orders
+          params:
+            arrival_status: "$arrival_status"
+      - key: purchase_by_category
+        type: bar
+        title: 采购单按物料类别
+        query:
+          entity: purchase_order
+          group_by: [material_category]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+      - key: material_lot_status
+        type: bar
+        title: 物料批次检验状态分布
+        query:
+          entity: material_lot
+          group_by: [inspection_status]
+          aggregates:
+            - {fn: count, field: null, as: lot_count}
+          order_by: [[lot_count, desc]]
+          limit: 20
+      - key: pending_lots
+        type: stat
+        title: 待检物料批次数
+        query:
+          entity: material_lot
+          filters:
+            - {field: inspection_status, op: eq, value: pending}
+          aggregates:
+            - {fn: count, field: null, as: pending_lots}
+
+  - code: DB4
+    name: 来料质量
+    roles: [R1, R5, R7, R8, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: iqc_result
+        type: bar
+        title: IQC 检验结果分布
+        query:
+          entity: iqc_inspection
+          group_by: [inspection_result]
+          aggregates:
+            - {fn: count, field: null, as: iqc_count}
+          order_by: [[iqc_count, desc]]
+          limit: 20
+      - key: iqc_disposal
+        type: bar
+        title: 不合格 IQC 处置分布
+        query:
+          entity: iqc_inspection
+          filters:
+            - {field: inspection_result, op: ne, value: qualified}
+          group_by: [disposal]
+          aggregates:
+            - {fn: count, field: null, as: defect_count}
+          order_by: [[defect_count, desc]]
+          limit: 20
+      - key: quarantined_lots
+        type: stat
+        title: 隔离/不合格物料批次数
+        query:
+          entity: material_lot
+          filters:
+            - {field: inspection_status, op: in, value: [quarantined, unqualified]}
+          aggregates:
+            - {fn: count, field: null, as: quarantined_lots}
+      - key: safety_key_lots
+        type: stat
+        title: 安规关键件批次数
+        query:
+          entity: material_lot
+          filters:
+            - {field: safety_key_part, op: eq, value: "yes"}
+          aggregates:
+            - {fn: count, field: null, as: safety_key_lots}
+
+  - code: DB5
+    name: 产能与工序进度
+    roles: [R1, R8, R9, R10, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: task_status
+        type: bar
+        title: 工序任务状态分布
+        query:
+          entity: production_task
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+        drilldown:
+          route: /chgr/production-tasks
+          params:
+            status: "$status"
+      - key: task_by_process
+        type: bar
+        title: 工序任务按工序分布
+        query:
+          entity: production_task
+          group_by: [process_id]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: resource_status
+        type: bar
+        title: 生产资源状态分布
+        query:
+          entity: production_resource
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: resource_count}
+          order_by: [[resource_count, desc]]
+          limit: 20
+      - key: task_defect_total
+        type: stat
+        title: 工序累计不良数
+        query:
+          entity: production_task
+          aggregates:
+            - {fn: sum, field: defect_qty, as: defect_total}
+
+  - code: DB6
+    name: 老化房负荷与老化结果
+    roles: [R1, R9, R11, R14, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: aging_result
+        type: bar
+        title: 老化测试结果分布
+        query:
+          entity: aging_test_record
+          group_by: [test_result]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20
+      - key: aging_room_capacity
+        type: bar
+        title: 老化房容量与占用
+        query:
+          entity: production_resource
+          filters:
+            - {field: resource_type, op: eq, value: aging_room}
+          group_by: [resource_code]
+          aggregates:
+            - {fn: sum, field: capacity, as: capacity_total}
+            - {fn: sum, field: current_occupied, as: occupied_total}
+          order_by: [[capacity_total, desc]]
+          limit: 20
+      - key: aging_defect_total
+        type: stat
+        title: 老化累计不良数
+        query:
+          entity: aging_test_record
+          aggregates:
+            - {fn: sum, field: defect_qty, as: defect_total}
+      - key: batch_aging
+        type: stat
+        title: 待老化/老化中批次数
+        query:
+          entity: charger_batch
+          filters:
+            - {field: status, op: in, value: [pending_aging, aging]}
+          aggregates:
+            - {fn: count, field: null, as: aging_batches}
+
+  - code: DB7
+    name: 安规测试与设备校准
+    roles: [R1, R4, R12, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: safety_result
+        type: bar
+        title: 安规测试判定分布
+        query:
+          entity: safety_test_record
+          group_by: [result]
+          aggregates:
+            - {fn: count, field: null, as: test_count}
+          order_by: [[test_count, desc]]
+          limit: 20
+      - key: safety_by_type
+        type: bar
+        title: 安规测试按类型分布
+        query:
+          entity: safety_test_record
+          group_by: [test_type]
+          aggregates:
+            - {fn: count, field: null, as: test_count}
+          order_by: [[test_count, desc]]
+          limit: 20
+        drilldown:
+          route: /chgr/safety-tests
+          params:
+            test_type: "$test_type"
+      - key: equipment_calibration_status
+        type: bar
+        title: 测试仪器状态分布
+        query:
+          entity: production_resource
+          filters:
+            - {field: resource_type, op: in, value: [hipot_tester, ground_tester, power_meter, temp_riser, load_tester, efficiency_tester]}
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: device_count}
+          order_by: [[device_count, desc]]
+          limit: 20
+      - key: hipot_devices
+        type: stat
+        title: 耐压仪数量
+        query:
+          entity: production_resource
+          filters:
+            - {field: resource_type, op: eq, value: hipot_tester}
+          aggregates:
+            - {fn: count, field: null, as: device_count}
+
+  - code: DB8
+    name: QC 抽检与返工
+    roles: [R1, R9, R13, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: qc_result
+        type: bar
+        title: QC 抽检结果分布
+        query:
+          entity: qc_inspection
+          group_by: [result]
+          aggregates:
+            - {fn: count, field: null, as: qc_count}
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: qc_stage
+        type: bar
+        title: QC 抽检按阶段分布
+        query:
+          entity: qc_inspection
+          group_by: [stage]
+          aggregates:
+            - {fn: count, field: null, as: qc_count}
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: rework_status
+        type: bar
+        title: 返工状态分布
+        query:
+          entity: rework_record
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: rework_count}
+          order_by: [[rework_count, desc]]
+          limit: 20
+        drilldown:
+          route: /chgr/rework-records
+          params:
+            status: "$status"
+      - key: rework_source
+        type: pie
+        title: 返工来源分布
+        query:
+          entity: rework_record
+          group_by: [rework_source]
+          aggregates:
+            - {fn: count, field: null, as: rework_count}
+          order_by: [[rework_count, desc]]
+          limit: 20
+
+  - code: DB9
+    name: 外协跟踪
+    roles: [R1, R9, R14, R15, R16, R17, R18]
+    layout:
+      columns: 2
+    widgets:
+      - key: outsourcing_type
+        type: bar
+        title: 外协按类型分布
+        query:
+          entity: outsourcing_record
+          group_by: [outsourcing_type]
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+          order_by: [[outsource_count, desc]]
+          limit: 20
+      - key: outsourcing_return_qc
+        type: bar
+        title: 外协接回质检结果分布
+        query:
+          entity: outsourcing_record
+          group_by: [return_qc_result]
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+          order_by: [[outsource_count, desc]]
+          limit: 20
+      - key: outsourcing_total
+        type: stat
+        title: 外协单总数
+        query:
+          entity: outsourcing_record
+          aggregates:
+            - {fn: count, field: null, as: outsource_count}
+      - key: outsourced_tasks
+        type: stat
+        title: 外协工序任务数
+        query:
+          entity: production_task
+          filters:
+            - {field: is_outsourced, op: eq, value: true}
+          aggregates:
+            - {fn: count, field: null, as: outsourced_tasks}
+
+  - code: DB10
+    name: 认证放行与出货
+    roles: [R1, R2, R4, R8, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: cert_status
+        type: bar
+        title: 认证证书状态分布
+        query:
+          entity: certification_record
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: cert_count}
+          order_by: [[cert_count, desc]]
+          limit: 20
+      - key: cert_standard
+        type: bar
+        title: 认证标准分布
+        query:
+          entity: certification_record
+          group_by: [cert_standard]
+          aggregates:
+            - {fn: count, field: null, as: cert_count}
+          order_by: [[cert_count, desc]]
+          limit: 20
+      - key: shipment_sign
+        type: bar
+        title: 出货签收状态分布
+        query:
+          entity: packing_shipment
+          group_by: [sign_status]
+          aggregates:
+            - {fn: count, field: null, as: shipment_count}
+          order_by: [[shipment_count, desc]]
+          limit: 20
+      - key: shipped_qty_total
+        type: stat
+        title: 累计出货数量
+        query:
+          entity: packing_shipment
+          aggregates:
+            - {fn: sum, field: ship_qty, as: shipped_total}
+
+  - code: DB11
+    name: 客诉追溯与责任
+    roles: [R1, R2, R14, R16, R17]
+    layout:
+      columns: 2
+    widgets:
+      - key: complaint_type
+        type: bar
+        title: 客诉类型分布
+        query:
+          entity: complaint_recall
+          group_by: [complaint_type]
+          aggregates:
+            - {fn: count, field: null, as: complaint_count}
+          order_by: [[complaint_count, desc]]
+          limit: 20
+      - key: complaint_severity
+        type: pie
+        title: 客诉严重等级分布
+        query:
+          entity: complaint_recall
+          group_by: [severity]
+          aggregates:
+            - {fn: count, field: null, as: complaint_count}
+          order_by: [[complaint_count, desc]]
+          limit: 20
+      - key: recall_status
+        type: bar
+        title: 召回状态分布
+        query:
+          entity: complaint_recall
+          group_by: [recall_status]
+          aggregates:
+            - {fn: count, field: null, as: complaint_count}
+          order_by: [[complaint_count, desc]]
+          limit: 20
+      - key: responsibility_type
+        type: bar
+        title: 责任判定类型分布
+        query:
+          entity: responsibility_record
+          group_by: [responsibility_type]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+          order_by: [[record_count, desc]]
+          limit: 20

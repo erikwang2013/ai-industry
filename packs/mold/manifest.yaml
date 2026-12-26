@@ -1,7 +1,7 @@
-# 模具行业包（MOLD）草稿：依据 docs/industry-packs/01-模具行业包.md v2.0 与
+# 模具行业包（MOLD）v1.0.0：依据 docs/industry-packs/01-模具行业包.md v2.0 与
 # docs/design/01-行业包引擎与选行业切换.md §1.2。
-# 本阶段仅包含 manifest / entities / states 及校验所需的 dictionaries / coding_rules；
-# roles / forms / automations / agents / dashboards 留待后续 P2 任务补齐，counts 与当前文件一致。
+# 完整声明 entities/states/roles/forms/automations/agents(+prompts/schemas)/dashboards
+# 及校验所需的 dictionaries/coding_rules；counts 与入口文件解析数量一致。
 pack_id: MOLD
 name: 模具行业包
 version: 1.0.0
@@ -13,23 +13,36 @@ main_object:
   entity: mold_project
 counts:
   tables: 16
-  roles: 0
-  forms: 0
-  automations: 0
-  agents: 0
-  dashboards: 0
+  roles: 14
+  forms: 26
+  automations: 22
+  agents: 8
+  dashboards: 9
 entrypoints:
   entities: entities.yaml
   states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
   dictionaries: dictionaries.yaml
   coding_rules: coding_rules.yaml
 capabilities_required:
+  - agent
   - approval
+  - archive
   - attachment
+  - audit
   - coding_rule
+  - dashboard
+  - data_request
   - dictionary
+  - import
   - notification
   - partner_master
+  - schedule
   - state_machine
+  - work_calendar
 schema_compat: postgres16
 signature: null

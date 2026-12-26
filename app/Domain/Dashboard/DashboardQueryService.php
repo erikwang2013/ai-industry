@@ -6,6 +6,7 @@ use App\Domain\Audit\OperationLogger;
 use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RolePermissionMatcher;
 use App\Domain\Cache\SafeCache;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Query\QueryException;
 use App\Domain\Query\QueryService;
 use App\Domain\Query\QueryValue;
@@ -40,6 +41,8 @@ class DashboardQueryService
             throw DashboardException::forbidden();
         }
 
+        app(FeatureFlagService::class)->assertEnabled('dashboards', $tenantId);
+
         $visible = [];
 
         foreach ($this->definitions->all($tenantId) as $definition) {
@@ -65,6 +68,8 @@ class DashboardQueryService
         if ((int) $user->tenant_id !== $tenantId) {
             throw DashboardException::forbidden();
         }
+
+        app(FeatureFlagService::class)->assertEnabled('dashboards', $tenantId);
 
         $definition = $this->definitions->find($tenantId, $code);
         $this->authorizeView($user, $definition);

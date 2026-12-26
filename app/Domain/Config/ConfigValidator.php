@@ -80,9 +80,21 @@ final class ConfigValidator
             return;
         }
 
+        if (str_starts_with($key, 'agent.')) {
+            (new AgentConfigValidator)->validate($key, $value);
+
+            return;
+        }
+
+        if (str_starts_with($key, 'feature.')) {
+            (new FeatureFlagValidator)->validate($key, $value);
+
+            return;
+        }
+
         $this->fail(
             $key,
-            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification., llm.',
+            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification., llm., agent., feature.',
         );
     }
 

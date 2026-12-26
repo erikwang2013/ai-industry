@@ -1,0 +1,275 @@
+# 自动化依据 docs/industry-packs/05-照明灯具行业包.md §6（A1-A26）。
+# - 触发器仅使用引擎支持的事件/定时/手工类型；事件名对齐 <entity>.<created|updated>。
+# - 定时规则使用内置 scan 名称或通用 scan {entity,time_field,filters,advance_days_expr,overdue_only}；
+#   notify 的 rule_node 对应 B8 通知规则/模板（模板内容由底座 B8 通知中心承载，包内不建模板）。
+# - shortcut: 跨表业务（BOM 版本 +1 与旧版只读、采购拆单累计、齐套判断、老化时长/校准锁定、光电阈值判定、
+#   出货累计校验、工程验收质保回写、变更应用的动态迁移、24h/48h 升级、归档清理与数据请求到期执行）受引擎
+#   声明能力限制，在对应规则以通知/迁移/阈值近似，精确语义由服务层/表单动作实现（见注释）。
+automations:
+  # A1 订单登记：生成 7 类设计任务卡（光学/结构/电源驱动/散热/配置/包装/认证）+ 通知设计主管与生产计划
+  - code: A1
+    name: 订单登记
+    trigger: {type: event, event: lighting_order.created}
+    actions:
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: optical}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: structural}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: power_driver}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: thermal}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: configuration}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: packaging}}
+      - {type: create_task, entity: lighting_design_task, data: {order_id: "${record.id}", task_type: certification}}
+      - {type: notify, rule_node: A1.order_created, recipients: [R3, R9]}
+    idempotency: "order_created:${record.id}"
+  # A2 设计任务分配通知
+  - code: A2
+    name: 设计任务分配
+    trigger: {type: event, event: lighting_design_task.created}
+    actions:
+      - {type: notify, rule_node: A2.design_task_assigned, recipients: [R4]}
+    idempotency: "design_task_assigned:${record.id}"
+  # A3 设计输出提交：同步设计完成时间回订单主表（附件校验由 F3 内置 has_attachment 执行）
+  - code: A3
+    name: 设计输出提交
+    trigger: {type: event, event: lighting_design_task.updated}
+    conditions:
+      - "actual_finish != null"
+    actions:
+      - {type: update_record, entity: lighting_order, id: "${record.order_id}", data: {design_completed_at: "${record.actual_finish}"}}
+      - {type: notify, rule_node: A3.design_output_submitted, recipients: [R3]}
+    idempotency: "design_output:${record.id}"
+  # A4 BOM 锁版：版本 +1 与旧版只读由服务层执行；订单进入采购中
+  - code: A4
+    name: BOM 锁版
+    trigger: {type: event, event: lighting_bom.updated}
+    conditions:
+      - "lock_status == 'locked'"
+    actions:
+      - {type: transition, entity: lighting_order, id: "${record.order_id}", action: start_purchasing}
+      - {type: notify, rule_node: A4.bom_locked, recipients: [R5]}
+    idempotency: "bom_locked:${record.order_id}:${record.bom_version}"
+  # A5 采购拆单：按 BOM 行生成采购任务（按供应商/品类拆分与去重由服务层执行）
+  - code: A5
+    name: 采购拆单
+    trigger: {type: event, event: lighting_bom.updated}
+    conditions:
+      - "lock_status == 'locked'"
+    actions:
+      - {type: create_task, entity: lighting_purchase_order, data: {order_id: "${record.order_id}", material_code: "${record.material_code}", quantity: "${record.quantity}", purchase_category: other, arrival_status: not_arrived}}
+      - {type: notify, rule_node: A5.purchase_split, recipients: [R6, R5]}
+    idempotency: "purchase_split:${record.order_id}:${record.bom_version}:${record.material_code}"
+  # A6 采购交期跟踪：提前 3 天/超期提醒（J3/J20），工作日计算由 B15 服务层参与
+  - code: A6
+    name: 采购交期跟踪
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: lighting_purchase_order
+        time_field: plan_delivery_date
+        filters: {arrival_status: not_arrived}
+        overdue_only: false
+    thresholds:
+      purchase_remind_days: 3
+    conditions:
+      - "arrival_status != 'complete'"
+    actions:
+      - {type: notify, rule_node: A6.purchase_due, recipients: [R6, R5]}
+    idempotency: "${now}"
+  # A7 仓库收货：更新采购单到货状态，生成 IQC 待检任务（累计到货/齐套由服务层执行）
+  - code: A7
+    name: 仓库收货
+    trigger: {type: event, event: lighting_receipt.created}
+    actions:
+      - {type: update_record, entity: lighting_purchase_order, id: "${record.purchase_order_id}", data: {arrival_status: partial}}
+      - {type: create_task, entity: lighting_iqc, data: {purchase_order_id: "${record.purchase_order_id}", arrival_qty: "${record.actual_qty}"}}
+      - {type: notify, rule_node: A7.receipt_arrived, recipients: [R7]}
+    idempotency: "receipt_arrived:${record.id}"
+  # A8 IQC 结果：合格放行/不合格退换/让步特采审批通知（BIN 实测值随 D5 落库，不合格后续动作由服务层驱动）
+  - code: A8
+    name: IQC 来料检验结果
+    trigger: {type: event, event: lighting_iqc.updated}
+    conditions:
+      - "inspection_result != null"
+    actions:
+      - {type: notify, rule_node: A8.iqc_result, recipients: [R6, R8, R5, R16]}
+    idempotency: "iqc_result:${record.id}:${record.inspection_result}"
+  # A9 齐套判断：全部 BOM 行 IQC 合格/让步接收后进入待生产（完整齐套聚合由服务层执行）
+  - code: A9
+    name: 齐套判断
+    trigger: {type: event, event: lighting_iqc.updated}
+    conditions:
+      - "inspection_result in ('qualified', 'concession')"
+    actions:
+      - {type: transition, entity: lighting_order, id: "${record.order_id}", action: start_production}
+      - {type: notify, rule_node: A9.kit_complete, recipients: [R9]}
+    idempotency: "kit_complete:${record.order_id}"
+  # A10 工单下发：按 D20 工序字典生成工序任务由服务层执行；订单进入生产中
+  - code: A10
+    name: 工单下发
+    trigger: {type: event, event: lighting_work_order.created}
+    actions:
+      - {type: transition, entity: lighting_order, id: "${record.order_id}", action: issue_work_order}
+      - {type: notify, rule_node: A10.work_order_issued, recipients: [R10]}
+    idempotency: "work_order_issued:${record.id}"
+  # A11 工序报工：累计完成数/不良率由服务层执行；超 2h 未报工或不良率 >5% 告警
+  - code: A11
+    name: 工序报工
+    trigger: {type: event, event: lighting_process_record.created}
+    thresholds:
+      defect_rate_alert_pct: 5
+      no_report_alert_hours: 2
+    actions:
+      - {type: notify, rule_node: A11.process_reported, recipients: [R9, R10]}
+    idempotency: "process_reported:${record.id}"
+  # A12 老化测试：标准时长 2-24h（默认 ≥4h，J6）；超时/温度异常告警与校准有效性校验由服务层执行
+  - code: A12
+    name: 老化测试
+    trigger: {type: event, event: lighting_aging_test.created}
+    thresholds:
+      min_aging_hours: 4
+      max_aging_hours: 24
+      temp_alert_c: 60
+    actions:
+      - {type: notify, rule_node: A12.aging_started, recipients: [R12]}
+    idempotency: "aging_started:${record.id}"
+  # A13 光电测试判定：阈值按 J6（光通量≥95%标称、CRI≥标称-2、CCT±5%或±200K、SDCM≤5、PF 阈值、光衰≤3%）；
+  # 不合格转 F17 返工/复测最多 1 次、校准过期拒绝测试由服务层与 F12 动作执行。
+  - code: A13
+    name: 光电测试判定
+    trigger: {type: event, event: lighting_photometric_test.updated}
+    conditions:
+      - "judgment_result != null"
+    thresholds:
+      flux_min_pct: 95
+      cri_delta: 2
+      cct_dev_pct: 5
+      sdcm_max: 5
+      pf_min_high: 0.9
+      pf_min_low: 0.5
+      lumen_decay_max_pct: 3
+      max_retest: 1
+    actions:
+      - {type: notify, rule_node: A13.photometric_result, recipients: [R9, R12, R16]}
+    idempotency: "photometric_result:${record.id}:${record.retest_count}"
+  # A14 包装出货：写入出货单后订单进入已出货；累计已出货数量校验、工程订单转待安装验收由服务层执行
+  - code: A14
+    name: 包装出货
+    trigger: {type: event, event: lighting_shipment.created}
+    actions:
+      - {type: transition, entity: lighting_order, id: "${record.order_id}", action: ship_order}
+      - {type: notify, rule_node: A14.order_shipped, recipients: [R2, R14]}
+    idempotency: "order_shipped:${record.id}"
+  # A15 工程安装与验收：验收计划到期/超期、整改闭环由服务层执行；验收合格转已完成与质保回写见状态机
+  - code: A15
+    name: 工程安装与验收
+    trigger: {type: event, event: lighting_installation.updated}
+    conditions:
+      - "acceptance_result != null"
+    actions:
+      - {type: notify, rule_node: A15.acceptance_updated, recipients: [R14, R2]}
+    idempotency: "installation_acceptance:${record.id}:${record.acceptance_result}"
+  # A16 外协更新：发/回/质检登记通知；到期前 3 天与超期提醒由服务层按 plan_finish 扫描
+  - code: A16
+    name: 外协更新
+    trigger: {type: event, event: lighting_outsourcing_record.created}
+    thresholds:
+      outsourcing_remind_days: 3
+    actions:
+      - {type: notify, rule_node: A16.outsourcing_updated, recipients: [R9, R5, R13]}
+    idempotency: "outsourcing_updated:${record.id}"
+  # A17 变更审批通过：设计/BOM/采购/数量/状态变更应用（暂停/终止/重开/逻辑删除）由服务层执行
+  - code: A17
+    name: 变更审批通过
+    trigger: {type: event, event: lighting_unplanned_change.updated}
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - {type: notify, rule_node: A17.change_approved, recipients: [R1, R2, R9]}
+    idempotency: "change_approved:${record.id}"
+  # A18 订单完成与归档：标准品签收/验收合格后冻结归档由状态机 complete_order/complete_acceptance 动作执行
+  - code: A18
+    name: 订单完成与归档
+    trigger: {type: event, event: lighting_order.updated}
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - {type: notify, rule_node: A18.order_completed, recipients: [R2, R1]}
+    idempotency: "order_completed:${record.id}"
+  # A19 通用写操作审计：平台 B12 操作日志由 RecordService/OperationLog 自动写入，此处保留人工补记通知入口
+  - code: A19
+    name: 通用写操作审计
+    trigger: {type: manual}
+    actions:
+      - {type: notify, rule_node: A19.write_audit, recipients: [R15]}
+    idempotency: "write_audit:${record.id}:${now}"
+  # A20 通知升级/催办：24h 未处理提醒，48h 升级（J3/J16），精确计时与升级对象由服务层/B8 执行
+  - code: A20
+    name: 通知升级与催办
+    trigger: {type: schedule, cron: "0 9 * * *"}
+    thresholds:
+      remind_hours: 24
+      escalate_hours: 48
+    actions:
+      - {type: notify, rule_node: A20.notification_escalation, recipients: [R1, R9]}
+    idempotency: "${now}"
+  # A21 交期变更审批通过：回写 D1/D4/D11/D13 计划日期与影响重算由服务层执行（D23 生效时间/审批记录）
+  - code: A21
+    name: 交期变更审批通过
+    trigger: {type: event, event: lighting_delivery_change.updated}
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - {type: notify, rule_node: A21.delivery_change_approved, recipients: [R2, R5, R9]}
+    idempotency: "delivery_change_approved:${record.id}"
+  # A22 设备校准到期提醒：提前 30 天提醒，过期锁定由服务层按 calibration_valid_until 执行（J25）
+  - code: A22
+    name: 设备校准到期提醒
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: lighting_equipment
+        time_field: calibration_valid_until
+        filters: {status: available}
+        overdue_only: false
+    thresholds:
+      calibration_remind_days: 30
+    actions:
+      - {type: notify, rule_node: A22.calibration_due, recipients: [R7, R12, R15]}
+    idempotency: "${now}"
+  # A23 返工闭环：复检通过回原状态/待包装出货、失败再返工、返工次数累计与 ≥2 次预警（R16/R9）由服务层与状态机执行
+  - code: A23
+    name: 返工闭环
+    trigger: {type: event, event: lighting_work_order.updated}
+    conditions:
+      - "rework_count != null"
+    thresholds:
+      rework_warn_count: 2
+    actions:
+      - {type: notify, rule_node: A23.rework_updated, recipients: [R9, R10, R16]}
+    idempotency: "rework_updated:${record.id}:${record.rework_count}"
+  # A24 责任判定确认：关联 D14/异常记录与审计由服务层执行
+  - code: A24
+    name: 责任判定确认
+    trigger: {type: event, event: lighting_responsibility_record.created}
+    actions:
+      - {type: notify, rule_node: A24.responsibility_created, recipients: [R1, R9]}
+    idempotency: "responsibility_created:${record.id}"
+  # A25 归档到期清理：按 B14 留存期限扫描与清理待办（平台归档能力 B14/Archive 承载）
+  - code: A25
+    name: 归档到期清理
+    trigger: {type: schedule, cron: "0 2 * * *"}
+    thresholds:
+      retention_years: 5
+    actions:
+      - {type: notify, rule_node: A25.archive_retention_due, recipients: [R1, R15]}
+    idempotency: "${now}"
+  # A26 数据请求与删除到期提醒：B16 数据请求到期与销毁证明由底座 B16 能力执行
+  - code: A26
+    name: 数据请求与删除到期提醒
+    trigger: {type: schedule, cron: "0 2 * * *"}
+    thresholds:
+      advance_days: 7
+    actions:
+      - {type: notify, rule_node: A26.data_request_due, recipients: [R15, R1]}
+    idempotency: "${now}"

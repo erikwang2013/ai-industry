@@ -44,6 +44,13 @@ while [ $# -gt 0 ]; do
 done
 
 load_default_env_file "$ENV_FILE_ARG"
+BACKUP_ENABLED="${BACKUP_ENABLED:-1}"
+case "$(printf '%s' "$BACKUP_ENABLED" | tr '[:upper:]' '[:lower:]')" in
+    0|false|off|no|disabled)
+        log "BACKUP_ENABLED=$BACKUP_ENABLED; backup skipped"
+        exit 0
+        ;;
+esac
 resolve_pg_env
 
 BACKUP_DIR="$(resolve_backup_dir)"

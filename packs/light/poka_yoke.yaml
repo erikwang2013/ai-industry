@@ -1,0 +1,154 @@
+# 防错规则依据 docs/industry-packs/05-照明灯具行业包.md §2.3 与 §9（PY1-PY28）。
+# - scope 指向已声明实体（lighting_*）或表单（form:F#）；guard 使用引擎 GuardExpressionValidator 白名单语法，
+#   implemented 引用底座内置校验 builtin（has_attachment / attachment_required / required_fields /
+#   plan_finish_gte_plan_start 等），具体执行由表单提交与记录写入服务层调用内置校验器完成。
+# - shortcut: 需要跨表聚合/动态计算的防错（如 BOM 齐套、订单累计出货、老化时长/校准锁定、复测次数上限、
+#   责任判定必填依据、归档冻结写保护）以单字段/内置校验近似，服务层在具体动作中补充精确校验。
+poka_yoke:
+  - code: PY1
+    name: 订单号必填
+    scope: lighting_order
+    guard: "order_no != null"
+    message: 订单号不能为空，请先完成订单编号生成或录入。
+  - code: PY2
+    name: BOM 物料编码必填
+    scope: lighting_bom
+    guard: "material_code != null"
+    message: BOM 行必须填写物料编码，禁止自由文本描述替代物料编码。
+  - code: PY3
+    name: 设计输出附件必传
+    scope: form:F3
+    form: F3
+    implemented: builtin:has_attachment
+    message: 设计任务提交前必须上传设计输出附件（图纸/BOM/光学/结构/包装/认证资料）。
+  - code: PY4
+    name: IQC 灯珠 BIN 三要素齐全
+    scope: lighting_iqc
+    guard: "cct_bin != null and brightness_bin != null and voltage_bin != null"
+    message: 灯珠类来料检验必须记录色温 BIN、亮度 BIN 与电压 BIN 三项实测分档。
+  - code: PY5
+    name: 光电测试判定依据必填
+    scope: lighting_photometric_test
+    guard: "judgment_basis != null"
+    message: 光电测试必须填写判定依据快照（标准与阈值）后才能保存判定结果。
+  - code: PY6
+    name: BOM 用量大于零
+    scope: lighting_bom
+    guard: "quantity > 0"
+    message: BOM 物料用量必须大于 0。
+  - code: PY7
+    name: 安装计划完成不早于开始
+    scope: lighting_installation
+    form: F16
+    implemented: builtin:plan_finish_gte_plan_start
+    message: 工程安装计划完成日期不得早于计划开始日期。
+  - code: PY8
+    name: 工序报工关联工序必填
+    scope: lighting_process_record
+    guard: "process_id != null"
+    message: 工序报工记录必须选择已启用的工序字典项。
+  - code: PY9
+    name: 工序报工关联工单必填
+    scope: lighting_process_record
+    guard: "work_order_id != null"
+    message: 工序报工记录必须关联生产工单。
+  - code: PY10
+    name: 订单状态必填
+    scope: lighting_order
+    guard: "status != null"
+    message: 订单必须处于已定义的状态之一后才能保存。
+  - code: PY11
+    name: 工单关联订单必填
+    scope: lighting_work_order
+    guard: "order_id != null"
+    message: 生产工单必须关联销售订单。
+  - code: PY12
+    name: 出货单号必填
+    scope: lighting_shipment
+    guard: "shipment_no != null"
+    message: 包装出货单必须生成出货单号后才能提交。
+  - code: PY13
+    name: 变更审批状态必填
+    scope: lighting_unplanned_change
+    guard: "approval_status != null"
+    message: 计划外变更必须记录审批状态。
+  - code: PY14
+    name: 外协负责人必填
+    scope: lighting_outsourcing_record
+    guard: "owner_id != null"
+    message: 外协记录必须指定外协负责人。
+  - code: PY15
+    name: 设备状态必填
+    scope: lighting_equipment
+    guard: "status != null"
+    message: 检测/生产设备必须维护状态（含校准过期状态）。
+  - code: PY16
+    name: 通知规则节点必填
+    scope: lighting_notification_rule
+    guard: "rule_node != null"
+    message: 通知规则必须声明规则节点编码，且与自动化 rule_node 对应。
+  - code: PY17
+    name: 通知规则启用开关
+    scope: lighting_notification_rule
+    guard: "is_enabled == true"
+    message: 通知规则需启用后方可生效，停用节点不得触发发送。
+  - code: PY18
+    name: 初始化导入必填字段
+    scope: form:F22
+    form: F22
+    implemented: builtin:required_fields
+    message: 初始化导入订单必须完整填写订单号、客户、订单类型、数量、交期与跟单员。
+  - code: PY19
+    name: 系统参数配置必填
+    scope: form:F24
+    form: F24
+    implemented: builtin:required_fields
+    message: 工序字典配置必须填写工序编码与工序名称。
+  - code: PY20
+    name: 物料主数据必填
+    scope: form:F19
+    form: F19
+    implemented: builtin:required_fields
+    message: 物料主数据必须填写物料编码、物料名称与物料类别。
+  - code: PY21
+    name: 验收报告附件必传
+    scope: form:F16
+    form: F16
+    implemented: builtin:attachment_required
+    message: 工程安装验收提交时必须上传验收报告附件。
+  - code: PY22
+    name: 冻结订单禁止修改
+    scope: lighting_order
+    guard: not_frozen
+    message: 已冻结归档订单禁止修改，需走管理员解冻与重开流程。
+  - code: PY23
+    name: 已出货数量不超过订单数量
+    scope: lighting_order
+    guard: "shipped_quantity is null or shipped_quantity <= quantity"
+    message: 累计已出货数量不得超过订单数量。
+  - code: PY24
+    name: 工序不良数不超过完成数
+    scope: lighting_process_record
+    guard: "defect_qty is null or completed_qty is null or defect_qty <= completed_qty"
+    message: 工序不良数量不得超过本工序完成数量。
+  - code: PY25
+    name: 个人中心账号安全必填
+    scope: form:F29
+    form: F29
+    implemented: builtin:required_fields
+    message: 个人中心保存前需确认账号基础信息与安全操作项完整。
+  - code: PY26
+    name: 变更批准须有审批记录
+    scope: lighting_unplanned_change
+    guard: "approval_status != 'approved' or approval_record != null"
+    message: 计划外变更审批通过时必须留存审批记录编码。
+  - code: PY27
+    name: 工程验收结果必填
+    scope: lighting_installation
+    guard: "acceptance_result != null"
+    message: 工程安装验收记录必须填写验收结果。
+  - code: PY28
+    name: 返工次数不得为负
+    scope: lighting_work_order
+    guard: "rework_count is null or rework_count >= 0"
+    message: 工单返工次数不得为负数。

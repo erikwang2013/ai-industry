@@ -6,6 +6,7 @@ use App\Domain\Approval\ApprovalException;
 use App\Domain\Audit\AuditContext;
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Automation\Contracts\NotificationSender;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Flow\DomainEvent;
 use App\Domain\Flow\GuardEvaluator;
 use App\Domain\Record\RecordException;
@@ -65,6 +66,10 @@ final class AutomationEngine
         $tenantId = is_int($tenantId) || (is_string($tenantId) && ctype_digit($tenantId)) ? (int) $tenantId : 0;
 
         if ($tenantId <= 0 || $this->depth >= self::MAX_DEPTH) {
+            return [];
+        }
+
+        if (! app(FeatureFlagService::class)->enabled('automation', $tenantId)) {
             return [];
         }
 
@@ -140,6 +145,19 @@ final class AutomationEngine
     {
         $now = $now ?? CarbonImmutable::now();
         $ruleCode = $rule['code'];
+
+        if (! app(FeatureFlagService::class)->enabled('automation', $tenantId)) {
+            return [
+                'rule_code' => $ruleCode,
+                'status' => 'skipped',
+                'reason' => 'feature_disabled',
+                'scanned' => 0,
+                'executed' => 0,
+                'skipped' => 0,
+                'failed' => 0,
+                'results' => [],
+            ];
+        }
         $scan = $rule['trigger']['scan'];
 
         if ($scan === null || $scan === '') {

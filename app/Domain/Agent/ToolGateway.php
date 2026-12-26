@@ -5,6 +5,7 @@ namespace App\Domain\Agent;
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Config\DictionaryException;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Query\QueryException;
 use App\Domain\Record\RecordException;
 use InvalidArgumentException;
@@ -35,6 +36,10 @@ class ToolGateway
     {
         if ($context->tenantId <= 0) {
             return $this->error($tool, 'INVALID_CONTEXT', 'Tool context tenant is invalid.');
+        }
+
+        if (! app(FeatureFlagService::class)->enabled('tools', $context->tenantId)) {
+            return $this->error($tool, 'FEATURE_DISABLED', 'Feature [tools] is disabled.');
         }
 
         $user = $context->user;

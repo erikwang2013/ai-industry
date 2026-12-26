@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Domain\Approval\ApprovalSubjectStore;
+use App\Domain\Approval\RecordApprovalSubjectStore;
 use App\Domain\Audit\AuditContext;
+use App\Domain\Auth\Admin\AdminLoginService;
 use App\Domain\Partner\NullPartnerReferenceChecker;
 use App\Domain\Partner\PartnerReferenceChecker;
 use App\Domain\Storage\ObjectStorage;
@@ -10,6 +13,8 @@ use App\Domain\Storage\OssObjectStorage;
 use App\Domain\Tenancy\EntityRegistry;
 use App\Domain\Tenancy\TablePrefixMigrator;
 use App\Domain\Tenancy\TenantContext;
+use App\Models\SysUser;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TenantContext::class, fn (): TenantContext => new TenantContext);
         $this->app->scoped(EntityRegistry::class, fn (): EntityRegistry => new EntityRegistry);
         $this->app->singleton(PartnerReferenceChecker::class, NullPartnerReferenceChecker::class);
+        $this->app->bind(ApprovalSubjectStore::class, RecordApprovalSubjectStore::class);
     }
 
     /**
@@ -49,6 +55,12 @@ class AppServiceProvider extends ServiceProvider
                 @mkdir($securityLogDir, 0700, true);
             }
         }
+
+        Event::listen(Logout::class, function (Logout $event): void {
+            if ($event->guard === 'admin' && $event->user instanceof SysUser) {
+                app(AdminLoginService::class)->logout($event->user, request()->ip());
+            }
+        });
 
         // Migrations and tests need the core schema first; create it before Laravel creates its migration table.
         Event::listen(ConnectionEstablished::class, function (ConnectionEstablished $event): void {

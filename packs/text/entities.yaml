@@ -1,0 +1,688 @@
+# 实体依据 docs/industry-packs/02-纺织行业包.md §4（D1-D31）与字段类型映射
+# docs/design/00-总体架构与数据模型.md §3.3。
+# - 包内表共 22 张：D1-D14 核心业务表 + D15-D22 包内支撑表（code 保留文档 D 编号）。
+# - D23-D31 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+#   此处不重复声明；记录状态枚举值见 TEXT.record_status。
+entities:
+  # D1 布号主表：布号主线键，状态枚举对应 states.yaml 的 16 个状态
+  - key: fabric_master
+    table_name: fabric_master
+    label: 布号主表
+    code: D1
+    fields:
+      - {key: fabric_no, label: 布号, type: string, length: 32, required: true, unique: true, coding_rule: fabric_no}
+      - {key: order_no, label: 订单号, type: string, length: 32, required: true, coding_rule: order_no}
+      - {key: customer_id, label: 客户, type: reference, ref: core_partner_master, required: true}
+      - {key: style_no, label: 款号, type: string, length: 64, required: true}
+      - {key: product_name, label: 品名, type: string, length: 128}
+      - {key: composition, label: 成分, type: string, length: 128}
+      - {key: color, label: 颜色, type: string, length: 64}
+      - {key: color_no, label: 色号, type: string, length: 32, required: true}
+      - {key: width_cm, label: 门幅(cm), type: decimal, precision: 10, scale: 2}
+      - {key: gsm, label: 克重(g/m2), type: decimal, precision: 10, scale: 2}
+      - {key: order_qty, label: 订单数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: original_delivery_date, label: 原定交期, type: date, required: true}
+      - {key: planned_delivery_date, label: 当前计划交期, type: date, required: true}
+      - {key: status, label: 当前状态, type: enum, dictionary: TEXT.fabric_status, required: true}
+      - {key: processing_mode, label: 加工方式, type: enum, dictionary: TEXT.processing_mode}
+      - {key: exempt_dyeing, label: 免印染, type: boolean}
+      - {key: exempt_dyeing_reason, label: 免印染原因, type: text}
+      - {key: follow_up_id, label: 跟单员, type: reference, ref: sys_user}
+      - {key: is_frozen, label: 已冻结, type: boolean}
+      - {key: unfreeze_record, label: 解冻/重开记录, type: text}
+      - {key: ai_summary, label: AI 风险摘要, type: text, ai: true}
+      - {key: sample_attachments, label: 来样/色卡附件, type: attachment}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: order_qty_positive, expr: "order_qty > 0"}
+    indexes:
+      - {name: idx_fabric_master_order_no, columns: [order_no]}
+      - {name: idx_fabric_master_status, columns: [status]}
+      - {name: idx_fabric_master_customer, columns: [customer_id]}
+      - {name: idx_fabric_master_planned_delivery, columns: [planned_delivery_date]}
+      - {name: idx_fabric_master_follow_up, columns: [follow_up_id]}
+    unique_keys:
+      - columns: [fabric_no]
+      - columns: [order_no, style_no, color_no]
+    business_keys: [fabric_no, order_no]
+
+  # D2 工艺设计表：工艺设计版本；工艺设计引用关系由 D2.fabric_id 表达（D1 不反向建环）
+  - key: process_design
+    table_name: process_design
+    label: 工艺设计表
+    code: D2
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: design_version, label: 设计版本, type: integer, required: true}
+      - {key: is_current, label: 当前版本, type: boolean}
+      - {key: yarn_count, label: 纱支, type: string, length: 64}
+      - {key: warp_density, label: 经密, type: decimal, precision: 10, scale: 2}
+      - {key: weft_density, label: 纬密, type: decimal, precision: 10, scale: 2}
+      - {key: width_cm, label: 门幅(cm), type: decimal, precision: 10, scale: 2}
+      - {key: weave, label: 组织, type: string, length: 64}
+      - {key: process_route, label: 工艺流程, type: json}
+      - {key: recipe_id, label: 印染配方, type: reference, ref: dyeing_recipe}
+      - {key: process_params, label: 工艺参数, type: text}
+      - {key: process_engineer_id, label: 工艺工程师, type: reference, ref: sys_user, required: true}
+      - {key: review_status, label: 审核状态, type: enum, dictionary: TEXT.review_status, required: true}
+      - {key: reviewer_id, label: 审核人, type: reference, ref: sys_user}
+      - {key: reviewed_at, label: 审核时间, type: datetime}
+      - {key: attachments, label: 工艺单附件, type: attachment}
+    validations:
+      - {rule: version_positive, expr: "design_version > 0"}
+    indexes:
+      - {name: idx_process_design_fabric, columns: [fabric_id]}
+      - {name: idx_process_design_review_status, columns: [review_status]}
+    unique_keys:
+      - columns: [fabric_id, design_version]
+    business_keys: [fabric_id, design_version]
+
+  # D3 打样记录表：小样/色样/缸样/头缸多轮打样与客户确认
+  - key: sample_record
+    table_name: sample_record
+    label: 打样记录表
+    code: D3
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: sample_type, label: 打样类型, type: enum, dictionary: TEXT.sample_type, required: true}
+      - {key: round_no, label: 打样轮次, type: integer, required: true}
+      - {key: sampler_id, label: 打样人, type: reference, ref: sys_user, required: true}
+      - {key: sent_date, label: 送样日期, type: date}
+      - {key: attachments, label: 样品附件, type: attachment}
+      - {key: confirm_result, label: 确认结果, type: enum, dictionary: TEXT.confirm_result, required: true}
+      - {key: confirmer_id, label: 确认人, type: reference, ref: sys_user}
+      - {key: confirmed_at, label: 确认时间, type: datetime}
+      - {key: customer_opinion, label: 客户意见, type: text}
+    validations:
+      - {rule: round_positive, expr: "round_no > 0"}
+    indexes:
+      - {name: idx_sample_record_fabric, columns: [fabric_id]}
+      - {name: idx_sample_record_confirm_result, columns: [confirm_result]}
+      - {name: idx_sample_record_sent_date, columns: [sent_date]}
+    unique_keys:
+      - columns: [fabric_id, sample_type, round_no]
+
+  # D4 原料采购表：按品类拆单，记录供应商/交期/到货/齐套
+  - key: material_purchase
+    table_name: material_purchase
+    label: 原料采购表
+    code: D4
+    fields:
+      - {key: purchase_no, label: 采购单号, type: string, length: 32, required: true, unique: true, coding_rule: purchase_no}
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: purchase_category, label: 采购分类, type: enum, dictionary: TEXT.purchase_category, required: true}
+      - {key: material_id, label: 物料, type: reference, ref: textile_material_dict}
+      - {key: spec_requirement, label: 规格要求, type: string, length: 255}
+      - {key: quantity, label: 采购数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: supplier_id, label: 供应商, type: reference, ref: core_partner_master}
+      - {key: buyer_id, label: 采购员, type: reference, ref: sys_user, required: true}
+      - {key: order_date, label: 下单日期, type: date}
+      - {key: planned_delivery_date, label: 计划到货日期, type: date, required: true}
+      - {key: delivery_change_id, label: 交期变更单, type: reference, ref: textile_delivery_change}
+      - {key: arrival_status, label: 到货状态, type: enum, dictionary: TEXT.arrival_status, required: true}
+      - {key: is_kitted, label: 齐套, type: boolean}
+      - {key: attachments, label: 采购附件, type: attachment}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_material_purchase_planned_delivery, columns: [planned_delivery_date]}
+      - {name: idx_material_purchase_arrival_status, columns: [arrival_status]}
+      - {name: idx_material_purchase_fabric, columns: [fabric_id]}
+      - {name: idx_material_purchase_buyer, columns: [buyer_id]}
+    unique_keys:
+      - columns: [purchase_no]
+    business_keys: [purchase_no]
+
+  # D5 原料到货/检验表：按采购单批次收货，记录实收与检验结果
+  - key: material_receipt
+    table_name: material_receipt
+    label: 原料到货检验表
+    code: D5
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: purchase_id, label: 采购单, type: reference, ref: material_purchase, required: true}
+      - {key: batch_no, label: 批号/缸号, type: string, length: 32, required: true}
+      - {key: received_qty, label: 实收数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: arrival_date, label: 到货日期, type: date, required: true}
+      - {key: inspection_result, label: 检验结果, type: enum, dictionary: TEXT.inspection_result, required: true}
+      - {key: inspection_items, label: 检验项目, type: json}
+      - {key: receiver_id, label: 收货人, type: reference, ref: sys_user, required: true}
+      - {key: attachments, label: 送货单/检验单, type: attachment}
+    validations:
+      - {rule: received_qty_positive, expr: "received_qty > 0"}
+    indexes:
+      - {name: idx_material_receipt_fabric, columns: [fabric_id]}
+      - {name: idx_material_receipt_purchase, columns: [purchase_id]}
+      - {name: idx_material_receipt_arrival_date, columns: [arrival_date]}
+    unique_keys:
+      - columns: [purchase_id, batch_no]
+    business_keys: [purchase_id, batch_no]
+
+  # D6 生产排程表：织造/印染/包装工序机台排程与冲突标记
+  - key: production_schedule
+    table_name: production_schedule
+    label: 生产排程表
+    code: D6
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: process_id, label: 工序, type: reference, ref: textile_process_dict, required: true}
+      - {key: equipment_id, label: 设备/机台, type: reference, ref: textile_equipment, required: true}
+      - {key: shift_code, label: 班次, type: string, length: 32}
+      - {key: plan_start, label: 计划开始, type: datetime, required: true}
+      - {key: plan_finish, label: 计划完成, type: datetime, required: true}
+      - {key: planned_qty, label: 计划产量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: actual_qty, label: 实际产量, type: decimal, precision: 14, scale: 3}
+      - {key: schedule_status, label: 排程状态, type: enum, dictionary: TEXT.schedule_status, required: true}
+      - {key: conflict_flag, label: 机台冲突, type: boolean}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: plan_finish_after_start, expr: "plan_finish >= plan_start"}
+      - {rule: planned_qty_positive, expr: "planned_qty > 0"}
+    indexes:
+      - {name: idx_production_schedule_equipment_start, columns: [equipment_id, plan_start]}
+      - {name: idx_production_schedule_fabric, columns: [fabric_id]}
+      - {name: idx_production_schedule_status, columns: [schedule_status]}
+    unique_keys:
+      - columns: [fabric_id, process_id, equipment_id, plan_start]
+
+  # D7 织造工序记录表：整经/浆纱/织造报工、产出与停机异常
+  - key: weaving_record
+    table_name: weaving_record
+    label: 织造工序记录表
+    code: D7
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: process_type, label: 织造工序, type: enum, dictionary: TEXT.weaving_process, required: true}
+      - {key: equipment_id, label: 机台, type: reference, ref: textile_equipment, required: true}
+      - {key: operator_id, label: 操作工, type: reference, ref: sys_user, required: true}
+      - {key: warp_beam_no, label: 经轴号, type: string, length: 32}
+      - {key: weaving_beam_no, label: 织轴号, type: string, length: 32}
+      - {key: start_time, label: 开始时间, type: datetime, required: true}
+      - {key: end_time, label: 结束时间, type: datetime}
+      - {key: output_qty, label: 产出数量, type: decimal, precision: 14, scale: 3}
+      - {key: measured_warp_density, label: 实测经密, type: decimal, precision: 10, scale: 2}
+      - {key: measured_weft_density, label: 实测纬密, type: decimal, precision: 10, scale: 2}
+      - {key: downtime_minutes, label: 停机分钟, type: integer}
+      - {key: downtime_reason, label: 停机原因, type: text}
+      - {key: exception_note, label: 异常说明, type: text}
+      - {key: is_backfilled, label: 补报, type: boolean}
+      - {key: attachments, label: 附件, type: attachment}
+    validations:
+      - {rule: end_after_start, expr: "end_time is null or end_time > start_time"}
+      - {rule: output_non_negative, expr: "output_qty is null or output_qty >= 0"}
+    indexes:
+      - {name: idx_weaving_record_fabric_start, columns: [fabric_id, start_time]}
+      - {name: idx_weaving_record_equipment, columns: [equipment_id]}
+      - {name: idx_weaving_record_operator, columns: [operator_id]}
+
+  # D8 外发加工表：外发工序/供应商/发出/计划与实回/对色验收/损耗
+  - key: outsourcing_record
+    table_name: outsourcing_record
+    label: 外发加工表
+    code: D8
+    fields:
+      - {key: outsourcing_no, label: 外发单号, type: string, length: 32, required: true, unique: true, coding_rule: outsourcing_no}
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: outsource_process_type, label: 外发工序, type: enum, dictionary: TEXT.outsource_process_type, required: true}
+      - {key: supplier_id, label: 外发供应商, type: reference, ref: core_partner_master, required: true}
+      - {key: qty, label: 外发数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: sent_date, label: 发出日期, type: date, required: true}
+      - {key: planned_return_date, label: 计划回厂日期, type: date, required: true}
+      - {key: actual_return_date, label: 实际回厂日期, type: date}
+      - {key: returned_qty, label: 实回数量, type: decimal, precision: 14, scale: 3}
+      - {key: loss_rate, label: 损耗率(%), type: decimal, precision: 5, scale: 2}
+      - {key: dye_lot_id, label: 缸号卷, type: reference, ref: dye_lot_roll}
+      - {key: color_acceptance_result, label: 对色验收结果, type: enum, dictionary: TEXT.color_acceptance_result}
+      - {key: owner_id, label: 外发负责人, type: reference, ref: sys_user, required: true}
+      - {key: delivery_change_id, label: 交期变更单, type: reference, ref: textile_delivery_change}
+      - {key: exception_note, label: 异常说明, type: text}
+      - {key: attachments, label: 回厂单/对色报告, type: attachment}
+    validations:
+      - {rule: qty_positive, expr: "qty > 0"}
+      - {rule: return_after_sent, expr: "planned_return_date >= sent_date"}
+      - {rule: actual_return_after_sent, expr: "actual_return_date is null or actual_return_date >= sent_date"}
+      - {rule: loss_rate_range, expr: "loss_rate is null or loss_rate >= 0 and loss_rate <= 30"}
+    indexes:
+      - {name: idx_outsourcing_record_fabric, columns: [fabric_id]}
+      - {name: idx_outsourcing_record_planned_return, columns: [planned_return_date]}
+      - {name: idx_outsourcing_record_owner, columns: [owner_id]}
+      - {name: idx_outsourcing_record_result, columns: [color_acceptance_result]}
+      - {name: idx_outsourcing_record_supplier, columns: [supplier_id]}
+    unique_keys:
+      - columns: [outsourcing_no]
+
+  # D9 印染后整理记录表：内部/外发印染工序参数、投入产出与损耗
+  - key: dyeing_record
+    table_name: dyeing_record
+    label: 印染后整理记录表
+    code: D9
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: process_type, label: 工序类型, type: enum, dictionary: TEXT.dyeing_process_type, required: true}
+      - {key: processing_mode, label: 加工方式, type: enum, dictionary: TEXT.processing_mode, required: true}
+      - {key: outsourcing_id, label: 外发单, type: reference, ref: outsourcing_record}
+      - {key: dye_lot_id, label: 缸号卷, type: reference, ref: dye_lot_roll}
+      - {key: recipe_id, label: 配方, type: reference, ref: dyeing_recipe}
+      - {key: dye_auxiliary_batch, label: 染辅料批号, type: string, length: 128}
+      - {key: temperature, label: 温度, type: decimal, precision: 8, scale: 2}
+      - {key: duration_minutes, label: 时长(分钟), type: integer}
+      - {key: speed, label: 车速, type: decimal, precision: 10, scale: 2}
+      - {key: liquor_ratio, label: 浴比, type: string, length: 32}
+      - {key: input_qty, label: 投入数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: output_qty, label: 产出数量, type: decimal, precision: 14, scale: 3}
+      - {key: loss_rate, label: 损耗率(%), type: decimal, precision: 5, scale: 2}
+      - {key: operator_id, label: 操作人, type: reference, ref: sys_user, required: true}
+      - {key: start_time, label: 开始时间, type: datetime, required: true}
+      - {key: end_time, label: 结束时间, type: datetime}
+    validations:
+      - {rule: input_qty_positive, expr: "input_qty > 0"}
+      - {rule: end_after_start, expr: "end_time is null or end_time > start_time"}
+      - {rule: loss_rate_range, expr: "loss_rate is null or loss_rate >= 0 and loss_rate <= 30"}
+      - {rule: output_non_negative, expr: "output_qty is null or output_qty >= 0"}
+    indexes:
+      - {name: idx_dyeing_record_fabric, columns: [fabric_id]}
+      - {name: idx_dyeing_record_dye_lot, columns: [dye_lot_id]}
+      - {name: idx_dyeing_record_outsourcing, columns: [outsourcing_id]}
+      - {name: idx_dyeing_record_mode, columns: [processing_mode]}
+
+  # D10 检验记录表：坯布/印染后/成品验布、四分制评分、等级判定与复检
+  - key: inspection_record
+    table_name: inspection_record
+    label: 检验记录表
+    code: D10
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: inspection_stage, label: 检验阶段, type: enum, dictionary: TEXT.inspection_stage, required: true}
+      - {key: inspection_type, label: 检验类型, type: enum, dictionary: TEXT.inspection_type, required: true}
+      - {key: inspected_qty, label: 检验数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: roll_id, label: 卷, type: reference, ref: dye_lot_roll}
+      - {key: defect_types, label: 疵点类型, type: json}
+      - {key: defect_detail, label: 疵点明细, type: text}
+      - {key: four_point_score, label: 四分制得分, type: decimal, precision: 10, scale: 1}
+      - {key: four_point_per_100sqyd, label: 每百平方码分数, type: decimal, precision: 6, scale: 1}
+      - {key: grade, label: 等级, type: enum, dictionary: TEXT.grade}
+      - {key: judge_id, label: 检验员, type: reference, ref: sys_user, required: true}
+      - {key: inspection_date, label: 检验日期, type: date, required: true}
+      - {key: recheck_ref_id, label: 复检原记录, type: reference, ref: inspection_record}
+      - {key: rework_id, label: 返工变更单, type: reference, ref: unplanned_change}
+      - {key: report_attachments, label: 验布报告, type: attachment}
+    validations:
+      - {rule: inspected_qty_positive, expr: "inspected_qty > 0"}
+      - {rule: four_point_range, expr: "four_point_per_100sqyd is null or four_point_per_100sqyd >= 0 and four_point_per_100sqyd <= 100"}
+    indexes:
+      - {name: idx_inspection_record_fabric_stage, columns: [fabric_id, inspection_stage]}
+      - {name: idx_inspection_record_grade, columns: [grade]}
+      - {name: idx_inspection_record_date, columns: [inspection_date]}
+      - {name: idx_inspection_record_roll, columns: [roll_id]}
+
+  # D11 物理测试记录表：成分/克重/门幅/密度/强力/色牢度/缩水/起球/甲醛/pH
+  - key: physical_test_record
+    table_name: physical_test_record
+    label: 物理测试记录表
+    code: D11
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: test_batch, label: 测试批次, type: string, length: 32, required: true}
+      - {key: test_item, label: 测试项目, type: enum, dictionary: TEXT.test_item, required: true}
+      - {key: standard_value, label: 标准值, type: string, length: 64}
+      - {key: actual_value, label: 实测值, type: string, length: 64}
+      - {key: unit, label: 单位, type: string, length: 16}
+      - {key: result, label: 结果, type: enum, values: [qualified, unqualified], required: true}
+      - {key: tester_id, label: 测试员, type: reference, ref: sys_user, required: true}
+      - {key: test_date, label: 测试日期, type: date, required: true}
+      - {key: report_attachments, label: 测试报告, type: attachment}
+    indexes:
+      - {name: idx_physical_test_fabric, columns: [fabric_id]}
+      - {name: idx_physical_test_result, columns: [result]}
+      - {name: idx_physical_test_date, columns: [test_date]}
+    business_keys: [fabric_id, test_batch, test_item]
+
+  # D12 包装入库表：卷号/长度/重量/包装方式/入库数量/库位/条码
+  - key: packing_inbound
+    table_name: packing_inbound
+    label: 包装入库表
+    code: D12
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: roll_id, label: 缸号卷, type: reference, ref: dye_lot_roll, required: true}
+      - {key: roll_no, label: 卷号, type: string, length: 64, required: true, unique: true}
+      - {key: width_cm, label: 门幅(cm), type: decimal, precision: 10, scale: 2}
+      - {key: length_yard, label: 长度(码), type: decimal, precision: 14, scale: 2}
+      - {key: length_meter, label: 长度(米), type: decimal, precision: 14, scale: 2}
+      - {key: actual_weight, label: 实际重量, type: decimal, precision: 14, scale: 3}
+      - {key: packing_mode, label: 包装方式, type: enum, dictionary: TEXT.packing_mode, required: true}
+      - {key: inbound_qty, label: 入库数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: warehouse, label: 仓库, type: string, length: 64}
+      - {key: location, label: 库位, type: string, length: 64}
+      - {key: inbound_date, label: 入库日期, type: date, required: true}
+      - {key: storekeeper_id, label: 仓管员, type: reference, ref: sys_user, required: true}
+      - {key: label_barcode, label: 标签条码, type: string, length: 64}
+      - {key: attachments, label: 入库照片, type: attachment}
+    validations:
+      - {rule: inbound_qty_positive, expr: "inbound_qty > 0"}
+    indexes:
+      - {name: idx_packing_inbound_fabric, columns: [fabric_id]}
+      - {name: idx_packing_inbound_roll, columns: [roll_id]}
+      - {name: idx_packing_inbound_date, columns: [inbound_date]}
+      - {name: idx_packing_inbound_warehouse, columns: [warehouse]}
+    unique_keys:
+      - columns: [roll_no]
+    business_keys: [roll_no]
+
+  # D13 出货对账表：出货/签收/对账/结算/差异/价格与金额（敏感字段）
+  - key: shipment_settlement
+    table_name: shipment_settlement
+    label: 出货对账表
+    code: D13
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: shipment_no, label: 出货单号, type: string, length: 32, required: true}
+      - {key: delivery_date, label: 交付日期, type: date, required: true}
+      - {key: shipped_qty, label: 出货数量, type: decimal, precision: 14, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: dye_lot_detail, label: 缸号明细, type: json}
+      - {key: sign_status, label: 签收状态, type: enum, dictionary: TEXT.sign_status, required: true}
+      - {key: signed_qty, label: 签收数量, type: decimal, precision: 14, scale: 3}
+      - {key: sign_date, label: 签收日期, type: date}
+      - {key: settlement_status, label: 对账状态, type: enum, dictionary: TEXT.settlement_status, required: true}
+      - {key: statement_no, label: 对账单号, type: string, length: 32}
+      - {key: settled_qty, label: 对账数量, type: decimal, precision: 14, scale: 3}
+      - {key: unit_price, label: 单价, type: decimal, precision: 14, scale: 4, sensitive: true}
+      - {key: amount, label: 金额, type: decimal, precision: 16, scale: 2, sensitive: true}
+      - {key: difference_qty, label: 差异数量, type: decimal, precision: 14, scale: 3}
+      - {key: difference_reason, label: 差异原因, type: text}
+      - {key: close_confirmed_by, label: 关单确认人, type: reference, ref: sys_user}
+      - {key: closed_at, label: 关单时间, type: datetime}
+      - {key: attachments, label: 签收/对账附件, type: attachment}
+    validations:
+      - {rule: shipped_qty_positive, expr: "shipped_qty > 0"}
+      - {rule: unit_price_non_negative, expr: "unit_price is null or unit_price >= 0"}
+      - {rule: amount_non_negative, expr: "amount is null or amount >= 0"}
+      - {rule: sign_after_delivery, expr: "sign_date is null or sign_date >= delivery_date"}
+    indexes:
+      - {name: idx_shipment_settlement_fabric, columns: [fabric_id]}
+      - {name: idx_shipment_settlement_shipment_no, columns: [shipment_no]}
+      - {name: idx_shipment_settlement_settlement, columns: [settlement_status]}
+      - {name: idx_shipment_settlement_sign, columns: [sign_status]}
+      - {name: idx_shipment_settlement_delivery, columns: [delivery_date]}
+
+  # D14 计划外变更表：变更申请/审批/影响与返工/责任关联
+  - key: unplanned_change
+    table_name: unplanned_change
+    label: 计划外变更表
+    code: D14
+    fields:
+      - {key: change_no, label: 变更单号, type: string, length: 32, required: true, unique: true, coding_rule: change_no}
+      - {key: change_type, label: 变更类型, type: enum, dictionary: TEXT.change_type, required: true}
+      - {key: target_type, label: 目标类型, type: enum, values: [fabric, purchase, outsourcing, schedule, inspection], required: true}
+      - {key: target_id, label: 目标记录 ID, type: integer, required: true}
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: affected_fabric_ids, label: 受影响布号, type: json}
+      - {key: before_value, label: 变更前, type: json}
+      - {key: after_value, label: 变更后, type: json}
+      - {key: reason, label: 变更原因, type: text, required: true}
+      - {key: initiator_id, label: 发起人, type: reference, ref: sys_user, required: true}
+      - {key: approver_id, label: 审批人, type: reference, ref: sys_user}
+      - {key: approval_status, label: 审批状态, type: enum, dictionary: TEXT.approval_status, required: true}
+      - {key: change_ai_summary, label: AI 影响摘要, type: text, ai: true}
+      - {key: responsibility_record_id, label: 责任判定记录, type: reference, ref: textile_responsibility_record}
+      - {key: rework_type, label: 返工方式, type: enum, values: [redye, repair, downgrade, concession]}
+      - {key: rework_qty, label: 返工数量, type: decimal, precision: 14, scale: 3}
+      - {key: rework_unit, label: 返工单位, type: string, length: 16}
+      - {key: source_type, label: 来源类型, type: enum, values: [fabric_inspection, physical_test, grey_inspection, return_acceptance]}
+      - {key: attachments, label: 附件, type: attachment}
+    validations:
+      - {rule: target_id_positive, expr: "target_id > 0"}
+      - {rule: rework_qty_positive, expr: "rework_qty is null or rework_qty > 0"}
+    indexes:
+      - {name: idx_unplanned_change_type, columns: [change_type]}
+      - {name: idx_unplanned_change_approval, columns: [approval_status]}
+      - {name: idx_unplanned_change_fabric, columns: [fabric_id]}
+      - {name: idx_unplanned_change_target, columns: [target_type, target_id]}
+    unique_keys:
+      - columns: [change_no]
+    business_keys: [change_no]
+
+  # D15 通知规则表：规则节点、接收角色/人员、通道/降级、免打扰、阈值与升级
+  - key: textile_notification_rule
+    table_name: textile_notification_rule
+    label: 通知规则表
+    code: D15
+    fields:
+      - {key: rule_node, label: 规则节点, type: string, length: 64, required: true, unique: true}
+      - {key: recipient_roles, label: 接收角色, type: json}
+      - {key: recipient_ids, label: 接收人员, type: json}
+      - {key: channels, label: 通道, type: json, required: true}
+      - {key: is_enabled, label: 启用, type: boolean}
+      - {key: template_code, label: 模板编码, type: string, length: 64}
+      - {key: quiet_hours, label: 免打扰时段, type: json}
+      - {key: summary_strategy, label: 汇总策略, type: enum, values: [realtime, daily_digest]}
+      - {key: advance_days, label: 提前提醒天数, type: integer}
+      - {key: threshold_value, label: 阈值, type: integer}
+      - {key: threshold_config, label: 阈值配置, type: json}
+      - {key: escalation_rule, label: 升级规则, type: json}
+      - {key: requires_receipt, label: 需要回执, type: boolean}
+      - {key: fallback_channels, label: 降级通道, type: json}
+      - {key: channel_failure_alert, label: 通道失败告警, type: boolean}
+    indexes:
+      - {name: idx_textile_notification_rule_enabled, columns: [is_enabled]}
+    unique_keys:
+      - columns: [rule_node]
+    business_keys: [rule_node]
+
+  # D16 生产设备表：机台/设备产能与维护状态
+  - key: textile_equipment
+    table_name: textile_equipment
+    label: 生产设备表
+    code: D16
+    fields:
+      - {key: machine_no, label: 机台编号, type: string, length: 32, required: true, unique: true}
+      - {key: machine_type, label: 设备类型, type: enum, dictionary: TEXT.equipment_type, required: true}
+      - {key: workshop, label: 车间, type: string, length: 64}
+      - {key: daily_available_hours, label: 每日可用工时, type: decimal, precision: 8, scale: 2}
+      - {key: current_status, label: 当前状态, type: string, length: 32}
+      - {key: maintenance_status, label: 维护状态, type: string, length: 32}
+      - {key: supported_processes, label: 可加工工序, type: json}
+      - {key: dept_id, label: 部门, type: reference, ref: sys_org}
+    indexes:
+      - {name: idx_textile_equipment_type, columns: [machine_type]}
+    unique_keys:
+      - columns: [machine_no]
+
+  # D17 工序字典表：工序编码/类型/标准工时/标准损耗/默认顺序/可否外发
+  - key: textile_process_dict
+    table_name: textile_process_dict
+    label: 工序字典表
+    code: D17
+    fields:
+      - {key: process_code, label: 工序编码, type: string, length: 32, required: true, unique: true}
+      - {key: process_name, label: 工序名称, type: string, length: 64, required: true}
+      - {key: process_type, label: 工序类型, type: enum, dictionary: TEXT.process_type, required: true}
+      - {key: standard_hours, label: 标准工时, type: decimal, precision: 8, scale: 2}
+      - {key: standard_loss_rate, label: 标准损耗率(%), type: decimal, precision: 5, scale: 2}
+      - {key: default_sequence, label: 默认顺序, type: integer}
+      - {key: can_outsource, label: 可外发, type: boolean}
+      - {key: is_enabled, label: 启用, type: boolean}
+    indexes:
+      - {name: idx_textile_process_dict_sequence, columns: [default_sequence]}
+      - {name: idx_textile_process_dict_type, columns: [process_type]}
+    unique_keys:
+      - columns: [process_code]
+
+  # D18 物料字典表：原料/辅料/染化料/包装材料主数据
+  - key: textile_material_dict
+    table_name: textile_material_dict
+    label: 物料字典表
+    code: D18
+    fields:
+      - {key: material_code, label: 物料编码, type: string, length: 32, required: true, unique: true}
+      - {key: category, label: 物料分类, type: enum, dictionary: TEXT.material_category, required: true}
+      - {key: name, label: 物料名称, type: string, length: 128, required: true}
+      - {key: spec, label: 规格, type: string, length: 128}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: default_supplier_id, label: 默认供应商, type: reference, ref: core_partner_master}
+      - {key: is_enabled, label: 启用, type: boolean}
+    indexes:
+      - {name: idx_textile_material_dict_category, columns: [category]}
+    unique_keys:
+      - columns: [material_code]
+
+  # D19 印染配方表：配方参数/工艺曲线/版本/审批；配方明细与附件敏感
+  - key: dyeing_recipe
+    table_name: dyeing_recipe
+    label: 印染配方表
+    code: D19
+    fields:
+      - {key: recipe_no, label: 配方编号, type: string, length: 32, required: true, unique: true}
+      - {key: process_type, label: 工序类型, type: enum, dictionary: TEXT.recipe_process_type, required: true}
+      - {key: color, label: 颜色, type: string, length: 64}
+      - {key: color_no, label: 色号, type: string, length: 32}
+      - {key: applicable_fabric, label: 适用布种, type: string, length: 128}
+      - {key: liquor_ratio, label: 浴比, type: string, length: 32}
+      - {key: temperature_curve, label: 温度曲线, type: text}
+      - {key: duration_minutes, label: 时长(分钟), type: integer}
+      - {key: auxiliary_ratio, label: 助剂比例, type: text}
+      - {key: speed, label: 车速, type: decimal, precision: 10, scale: 2}
+      - {key: reference_loss_rate, label: 参考损耗率(%), type: decimal, precision: 5, scale: 2}
+      - {key: recipe_version, label: 版本, type: string, length: 16}
+      - {key: approval_status, label: 审批状态, type: enum, dictionary: TEXT.approval_status, required: true}
+      - {key: is_enabled, label: 启用, type: boolean}
+      - {key: formula_detail, label: 配方明细, type: text, sensitive: true}
+      - {key: attachments, label: 配方附件, type: attachment, sensitive: true}
+    validations:
+      - {rule: reference_loss_range, expr: "reference_loss_rate is null or reference_loss_rate >= 0 and reference_loss_rate <= 30"}
+    indexes:
+      - {name: idx_dyeing_recipe_process_type, columns: [process_type]}
+      - {name: idx_dyeing_recipe_color_no, columns: [color_no]}
+      - {name: idx_dyeing_recipe_approval, columns: [approval_status]}
+    unique_keys:
+      - columns: [recipe_no]
+
+  # D20 缸号卷表：缸号/卷号/长度/重量/色差等级/状态；一缸可多卷（卷号唯一，缸号不唯一）
+  - key: dye_lot_roll
+    table_name: dye_lot_roll
+    label: 缸号卷表
+    code: D20
+    fields:
+      - {key: dye_lot_no, label: 缸号, type: string, length: 64, required: true}
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: dye_factory_id, label: 染厂, type: reference, ref: core_partner_master}
+      - {key: vat_cycle, label: 缸次, type: string, length: 32}
+      - {key: color, label: 颜色, type: string, length: 64}
+      - {key: color_no, label: 色号, type: string, length: 32}
+      - {key: qty, label: 数量, type: decimal, precision: 14, scale: 3}
+      - {key: color_diff_grade, label: 缸差等级, type: enum, dictionary: TEXT.dye_lot_color_diff_grade}
+      - {key: return_date, label: 回厂日期, type: date}
+      - {key: roll_no, label: 卷号, type: string, length: 64, required: true, unique: true}
+      - {key: length_yard, label: 长度(码), type: decimal, precision: 14, scale: 2}
+      - {key: length_meter, label: 长度(米), type: decimal, precision: 14, scale: 2}
+      - {key: weight, label: 重量, type: decimal, precision: 14, scale: 3}
+      - {key: status, label: 状态, type: enum, dictionary: TEXT.dye_lot_status, required: true}
+    validations:
+      - {rule: qty_non_negative, expr: "qty is null or qty >= 0"}
+    indexes:
+      - {name: idx_dye_lot_roll_fabric, columns: [fabric_id]}
+      - {name: idx_dye_lot_roll_factory, columns: [dye_factory_id]}
+      - {name: idx_dye_lot_roll_status, columns: [status]}
+      - {name: idx_dye_lot_roll_dye_lot_no, columns: [dye_lot_no]}
+      - {name: idx_dye_lot_roll_roll_no, columns: [roll_no]}
+    unique_keys:
+      - columns: [roll_no]
+    business_keys: [dye_lot_no, roll_no]
+
+  # D21 责任判定记录表：质量/异常责任类型、责任方、依据与确认
+  - key: textile_responsibility_record
+    table_name: textile_responsibility_record
+    label: 责任判定记录表
+    code: D21
+    fields:
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master, required: true}
+      - {key: target_type, label: 目标类型, type: enum, values: [fabric, outsourcing, inspection, change], required: true}
+      - {key: target_id, label: 目标记录 ID, type: integer, required: true}
+      - {key: responsibility_type, label: 责任类型, type: enum, dictionary: TEXT.responsibility_type, required: true}
+      - {key: responsible_party_type, label: 责任方类型, type: enum, dictionary: TEXT.responsible_party_type, required: true}
+      - {key: responsible_party_id, label: 责任方 ID, type: integer}
+      - {key: basis, label: 判定依据, type: text, required: true}
+      - {key: attachments, label: 判定附件, type: attachment}
+      - {key: judge_id, label: 判定人, type: reference, ref: sys_user}
+      - {key: confirmation_status, label: 确认状态, type: enum, values: [pending, confirmed], required: true}
+      - {key: confirmed_at, label: 确认时间, type: datetime}
+    validations:
+      - {rule: target_id_positive, expr: "target_id > 0"}
+    indexes:
+      - {name: idx_textile_responsibility_fabric, columns: [fabric_id]}
+      - {name: idx_textile_responsibility_target, columns: [target_type, target_id]}
+      - {name: idx_textile_responsibility_confirm, columns: [confirmation_status]}
+
+  # D22 交期变更表：采购/外发/订单交期变更申请与审批生效
+  - key: textile_delivery_change
+    table_name: textile_delivery_change
+    label: 交期变更表
+    code: D22
+    fields:
+      - {key: change_no, label: 交期变更单号, type: string, length: 32, required: true, unique: true, coding_rule: delivery_change_no}
+      - {key: business_type, label: 业务类型, type: enum, dictionary: TEXT.delivery_change_business_type, required: true}
+      - {key: business_id, label: 业务记录 ID, type: integer, required: true}
+      - {key: fabric_id, label: 布号, type: reference, ref: fabric_master}
+      - {key: original_plan_date, label: 原计划日期, type: date, required: true}
+      - {key: new_plan_date, label: 新计划日期, type: date, required: true}
+      - {key: delay_reason, label: 延期原因, type: text, required: true}
+      - {key: applicant_id, label: 申请人, type: reference, ref: sys_user, required: true}
+      - {key: attachments, label: 附件, type: attachment}
+      - {key: approval_status, label: 审批状态, type: enum, dictionary: TEXT.approval_status, required: true}
+      - {key: impact_assessment, label: 影响评估, type: text}
+      - {key: effective_at, label: 生效时间, type: datetime}
+    validations:
+      - {rule: business_id_positive, expr: "business_id > 0"}
+      - {rule: new_date_differs, expr: "new_plan_date != original_plan_date"}
+    indexes:
+      - {name: idx_textile_delivery_change_business, columns: [business_type, business_id]}
+      - {name: idx_textile_delivery_change_approval, columns: [approval_status]}
+      - {name: idx_textile_delivery_change_fabric, columns: [fabric_id]}
+    unique_keys:
+      - columns: [change_no]
+
+# ---------------------------------------------------------------------------
+# D23-D31 映射到底座 B 表（§4 与 §11.1），属于通用底座能力，包内不重复建表。
+# ---------------------------------------------------------------------------
+base_table_mappings:
+  - code: D23
+    name: 审批记录表
+    base_table: core.approval_record
+    note: 承载于底座 B11；业务类型/ID、审批人、动作（同意/驳回/转交/撤回）、意见、时间、请求 ID 由 B11 承载；关联 D14/D16/D20/D22 等业务审批。
+  - code: D24
+    name: 通知发件箱与发送记录表
+    base_table: core.notification_outbox
+    note: 承载于底座 B9；规则节点、去重键、接收人、通道/降级通道、模板、内容摘要、状态、重试/错误、计划/发送/送达时间、回执、已读状态由 B9 承载。
+  - code: D25
+    name: Agent 运行与报告表
+    base_table: core.agent_run
+    note: 承载于底座 B13；Agent 编码、触发方式/来源、模型、输入摘要、输出 JSON、报告类型、状态、错误、token 用量、人工反馈、起止时间由 B13 承载。
+  - code: D26
+    name: 供应商/客户主数据表
+    base_table: core.partner_master
+    note: 承载于底座 B17（pack 分类：纱线/纤维/染化料/辅料/包装/印染外协）；编码、类型、名称、类别、联系人、联系方式、启用状态、合作统计由 B17 承载；包内引用 ref 写作 core_partner_master。
+  - code: D27
+    name: 操作日志表
+    base_table: core.operation_log
+    note: 承载于底座 B12；布号/业务单号、平台标识、操作来源（人工/自动化/AI Agent）、变更前后值、请求 ID、关联审批/结果由 B12 承载；仅追加。
+  - code: D28
+    name: 系统参数与编码规则表
+    base_table: core.sys_config
+    note: 承载于底座 B14（pack 作用域）；参数键/值/说明/版本、编码规则、审批路由规则、阈值默认、留存期限、通知默认由 B14 承载。
+  - code: D29
+    name: 工作日历/班次表
+    base_table: core.work_calendar
+    note: 承载于底座 B15；日期、是否工作日/节假日、班次、起止时间、每日可用工时、部门/设备例外由 B15 承载。
+  - code: D30
+    name: 数据请求与销毁记录表
+    base_table: core.data_request
+    note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明附件、结果由 B16 承载。
+  - code: D31
+    name: 用户通知偏好表
+    base_table: core.notification_preference
+    note: 承载于底座 B10；用户、规则/节点、是否订阅、免打扰时段、首选/降级通道、必达类开关限制由 B10 承载。

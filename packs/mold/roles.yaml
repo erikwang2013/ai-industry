@@ -1,0 +1,392 @@
+# 角色依据 docs/industry-packs/01-模具行业包.md §5（R1-R14）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作（design_task.start、production.clock_in 等）以 <group>.<action> 授予 permissions.actions。
+# - 数据范围：R1/R8/R12 为 all；R2 按 pm_id owner_or_org；操作类角色 self + 业务负责人字段。
+#   shortcut: owner_or_org 依赖实体含 pm_id/org_id，R2 在无该字段的关联实体上按空结果处理，待底座补组织字段后升级。
+# - shortcut: R8 文档“动态授权”（装配确认人/外发负责人）当前以 domain_admin + all 范围 + 动作权限近似，
+#   未启用 dynamic_rules；精确到记录动态规则待服务层按业务字段补充。
+roles:
+  - code: R1
+    name: 总经理/管理层
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        mold_project: [read, export, transition, approve]
+        design_task: [read, export]
+        purchase_order: [read, export]
+        warehouse_receipt: [read, export]
+        programming_task: [read, export]
+        production_schedule: [read, export]
+        work_time_record: [read, export]
+        equipment: [read, export]
+        outsourcing_record: [read, export]
+        unplanned_change: [read, export, approve, transition]
+        delivery_acceptance: [read, export]
+        mold_notification_rule: [read, export]
+        mold_process_dict: [read, export]
+        mold_part_bom: [read, export]
+        mold_responsibility_record: [read, export, approve]
+        mold_delivery_change: [read, export, approve]
+      forms: [F1, F2, F8, F12, F13, F15, F17, F18, F20, F22, F23, F24, F25, F26]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - project.pause
+        - project.reopen
+        - project.resume
+        - project.terminate
+        - project.unfreeze
+        - responsibility.confirm
+  - code: R2
+    name: 项目经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        mold_project: [read, create, update, transition, export]
+        design_task: [read, create, update, export]
+        purchase_order: [read]
+        warehouse_receipt: [read]
+        unplanned_change: [read, create]
+        delivery_acceptance: [read, create, update]
+        mold_responsibility_record: [read]
+        mold_delivery_change: [read]
+      forms: [F1, F2, F12, F13, F18, F22, F25, F26]
+      dashboards: [DB1, DB2, DB3, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - project.pause
+        - project.terminate
+  - code: R3
+    name: 设计经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_task: [read, create, update, assign, transition, export]
+        mold_part_bom: [read, create, update, export]
+        mold_project: [read, export]
+        purchase_order: [read]
+      forms: [F2, F3, F22, F25, F26]
+      dashboards: [DB1, DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - design_task.assign
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R4
+    name: 设计师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        design_task: [read]
+        mold_project: [read]
+        mold_part_bom: [read]
+      forms: [F2, F3, F22, F25, F26]
+      actions:
+        - account.logout_all
+        - account.profile
+        - design_task.complete
+        - design_task.report_overdue
+        - design_task.start
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R5
+    name: 采购经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        purchase_order: [read, create, update, assign, approve, export]
+        warehouse_receipt: [read, export]
+        outsourcing_record: [read, create, update, approve, export]
+        mold_project: [read, export]
+        design_task: [read]
+        unplanned_change: [read]
+        mold_delivery_change: [read, approve]
+      forms: [F4, F5, F12, F20, F22, F25, F26]
+      dashboards: [DB1, DB3, DB4, DB7, DB8]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - purchase.assign
+  - code: R6
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: buyer_id}
+    permissions:
+      entities:
+        purchase_order: [read]
+        mold_delivery_change: [read]
+      forms: [F5, F12, F20, F22, F25, F26]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R7
+    name: 仓库员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        warehouse_receipt: [read]
+        purchase_order: [read]
+        mold_project: [read]
+      forms: [F6, F22, F25, F26]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inventory.receive
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R8
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        mold_project: [read, update, transition, assign, approve, export]
+        design_task: [read, export]
+        purchase_order: [read, export]
+        warehouse_receipt: [read, export]
+        programming_task: [read, create, update, assign, export]
+        production_schedule: [read, create, update, delete, assign, export]
+        work_time_record: [read, create, update, export]
+        equipment: [read, export]
+        outsourcing_record: [read, create, update, approve, export]
+        unplanned_change: [read, create, update, approve, export]
+        delivery_acceptance: [read, create, update, approve, export]
+        mold_notification_rule: [read]
+        mold_process_dict: [read, export]
+        mold_part_bom: [read, export]
+        mold_responsibility_record: [read, create, update, approve, export]
+        mold_delivery_change: [read, create, update, approve, export]
+      forms: [F7, F8, F9, F10, F11, F12, F13, F14, F15, F20, F22, F25, F26]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - delivery.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.update
+        - production.assembly_confirm
+        - production.backfill
+        - production.clock_in
+        - production.clock_out
+        - production.decide
+        - production.schedule
+        - programming.assign
+        - project.pause
+        - project.terminate
+        - responsibility.confirm
+  - code: R9
+    name: 编程组长
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        programming_task: [read, create, update, assign, export]
+        production_schedule: [read, export]
+        equipment: [read, export]
+        work_time_record: [read, export]
+        mold_project: [read, export]
+        design_task: [read, export]
+        purchase_order: [read]
+      forms: [F8, F22, F25, F26]
+      dashboards: [DB1, DB2, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - programming.assign
+  - code: R10
+    name: 程序员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: programmer_id}
+    permissions:
+      entities:
+        programming_task: [read]
+      forms: [F8, F22, F25, F26]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - programming.complete
+        - programming.report_overdue
+        - programming.start
+  - code: R11
+    name: CNC/工序工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: operator_id}
+    permissions:
+      entities:
+        work_time_record: [read]
+        production_schedule: [read]
+      forms: [F10, F22, F25, F26]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - production.backfill
+        - production.clock_in
+        - production.clock_out
+  - code: R12
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        mold_project: [read, create, update, delete, export, import, transition]
+        design_task: [read, create, update, delete, export, import]
+        purchase_order: [read, create, update, delete, export, import]
+        warehouse_receipt: [read, create, update, delete, export, import]
+        programming_task: [read, create, update, delete, export, import]
+        production_schedule: [read, create, update, delete, export, import]
+        work_time_record: [read, create, update, delete, export, import]
+        equipment: [read, create, update, delete, export, import]
+        outsourcing_record: [read, create, update, delete, export, import]
+        unplanned_change: [read, create, update, delete, export, import]
+        delivery_acceptance: [read, create, update, delete, export, import]
+        mold_notification_rule: [read, create, update, delete, export, import]
+        mold_process_dict: [read, create, update, delete, export, import]
+        mold_part_bom: [read, create, update, delete, export, import]
+        mold_responsibility_record: [read, create, update, delete, export, import]
+        mold_delivery_change: [read, create, update, delete, export, import]
+      forms: [F4, F6, F9, F10, F11, F14, F16, F17, F18, F19, F20, F21, F22, F23, F24, F25, F26]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - config.update
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery.confirm
+        - design_task.assign
+        - design_task.complete
+        - design_task.report_overdue
+        - design_task.start
+        - import.execute
+        - inventory.receive
+        - master_data.maintain
+        - notification.configure
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.update
+        - production.assembly_confirm
+        - production.backfill
+        - production.clock_in
+        - production.clock_out
+        - production.decide
+        - production.schedule
+        - programming.assign
+        - programming.complete
+        - programming.report_overdue
+        - programming.start
+        - project.correct
+        - project.pause
+        - project.reopen
+        - project.resume
+        - project.terminate
+        - project.unfreeze
+        - purchase.assign
+        - responsibility.confirm
+  - code: R13
+    name: 设计总监（只读）
+    archetype: observer
+    is_readonly: true
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        design_task: [read]
+        mold_project: [read]
+        mold_part_bom: [read]
+      forms: [F2, F3, F22, F25]
+      dashboards: [DB2]
+      actions: []
+  - code: R14
+    name: 仓库主管（只读）
+    archetype: observer
+    is_readonly: true
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        warehouse_receipt: [read]
+        purchase_order: [read]
+        mold_project: [read]
+      forms: [F6, F22, F25]
+      dashboards: [DB3, DB4]
+      actions: []

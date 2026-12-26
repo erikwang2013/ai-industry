@@ -1,0 +1,77 @@
+# 编码规则依据 docs/industry-packs/05-照明灯具行业包.md §9.1（B14，pack 作用域）。
+# 单据号：前缀+日期+流水，按天重置；销售订单 SO 按年重置；批次号 IQC+日期+序号。
+# shortcut: 物料编码按品类 2 字母前缀（LB/DR/HS/LN/CP/RC/PC/HD/WR/PK/GL/SC/SM）+ 规格流水、
+# product_model（PL-24W-4000K-60D-V1）在 BOM 锁版时由服务层生成并锁定，此处仅登记默认规则；
+# 文档未给出全部流水位数，下列位数/前缀为默认值，安装后经 B14/F24 配置覆盖。
+coding_rules:
+  - key: order_no
+    prefix: "SO"
+    date_format: "ym"
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: work_order_no
+    prefix: "WO"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: purchase_order_no
+    prefix: "PO"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: "OS"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: shipment_no
+    prefix: "SH"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: change_no
+    prefix: "CHG"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: delivery_change_no
+    prefix: "DC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: rework_no
+    prefix: "RW"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: installation_no
+    prefix: "IN"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: material_code
+    prefix: "LB"
+    sequence_length: 6
+    reset_period: never
+    dedupe: reject
+  - key: product_model
+    prefix: "PL"
+    date_format: "Y"
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: iqc_batch_no
+    prefix: "IQC"
+    date_format: "ymd"
+    sequence_length: 3
+    reset_period: day
+    dedupe: reject

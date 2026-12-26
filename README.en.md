@@ -15,7 +15,7 @@ It adopts a **common core + industry packs** architecture:
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
 - **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
-- **Status (v1.4.0, 2026-12-26)**: P1 foundation closed out, and P2/P3/P4 backend capabilities landed in one batch; v1.4.0 adds the automation engine, notification engine and message center, admin configuration APIs (B14/B19/B17/B15), CSV import / data requests / retention scan / archive export, Agent tool gateway (9 tools) and safe dashboard query DSL, admin industry onboarding INIT1-6/8/9 APIs, backup/PITR/restore drill, operation-log partitioning and storage report, plus the unified `erik_` database table prefix and legacy upgrade migration. Previously delivered: auth and account security (Sanctum, password policy/history, lockout, unified error envelope, `/api/v1` versioned routing), RBAC/data scope/field masking/Gate, pack DDL/install/activate (advisory lock, B18 idempotency, compensation rollback), dynamic forms, state machine Guard DSL, RecordService, approvals, work calendar, attachments, multi-provider LLM gateway (21 providers, three protocols, admin API/CLI, encrypted keys and redacted audit), API hardening, SafeCache, and platform security/copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`). In progress: remaining P2-PACK-MOLD-02 extensions, controlled switch/upgrade/override (INIT7 initial import, pack:upgrade/switch/rollback), Filament admin, Vue 3 H5/PWA, the other six packs and P6 acceptance.
+- **Status (v1.5.0, 2026-12-27)**: P1-P5 backend and UI foundations are in place. v1.5.0 adds the Agent runtime (AgentRunner/tool loop/JSON Schema validation-repair/token cost/B13), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (`agents:run`/`agent:eval`); same-pack upgrade/snapshot/rollback, B20 tenant overrides and drift inspection/repair/reconcile; controlled switch SW1-SW10, read-only archive query and approval + dual-review cleanup; business HTTP APIs (metadata/entity CRUD/actions/export, form submit, attachments, approvals); Filament 5 admin (`/admin`); Vue 3 H5/PWA (`/h5`); complete declarative configs for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD, MOLD last); and 18 business kill switches (`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED`, API `503 FEATURE_DISABLED`/CLI/queue aware, `BACKUP_ENABLED` for backup). Previous capabilities remain. In progress: P6 integration/security acceptance, pack cross-entity service-layer actions and phase-two extensions.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Architecture
@@ -52,7 +52,7 @@ It adopts a **common core + industry packs** architecture:
 
 ## Feature Design
 
-<img src="docs/diagrams/en/features.svg" alt="AI Industry feature design diagram: foundational backend capabilities, newly delivered v1.4.0 capabilities (automation, notifications, admin config APIs, import and data governance, tool gateway and dashboards, onboarding, backup/PITR, partitioning and erik_ prefix) and remaining P2-P6 roadmap" width="980">
+<img src="docs/diagrams/en/features.svg" alt="AI Industry feature design diagram: foundational backend capabilities, newly delivered v1.4.0/1.5.0 capabilities (automation, notifications, admin config APIs, import and data governance, tool gateway and dashboards, onboarding, Agent runtime/Q&A, upgrade and controlled switch, business APIs, admin/H5, kill switches, backup/PITR, partitioning and erik_ prefix) and remaining P2-P6 roadmap" width="980">
 
 **Delivered (backend services)**: auth and account security; RBAC / data scope / field masking / Gate; industry pack engine (including `pack:list` / `pack:health` with MOLD ordered last); admin industry onboarding APIs (INIT1-6/8/9: tenant creation, preview, install, parameters, activation, operation progress and bootstrap report); admin configuration APIs (B14 config, B19 dictionary items, B17 partners, B15 work calendar); dynamic forms; state machine / Guard DSL; RecordService unified write entry; approvals; attachment service; LLM gateway and multi-provider access; automation engine (event triggers + `automation:scan` schedule + action allowlist + B18 idempotency/recursion guard/failure alerts); notification engine and message center (templates/preferences/recipients, channel adapters and fallback, lease/retry, `notifications:*` commands, escalation scan); CSV import (dry-run preview + HMAC batch token + single-transaction commit/idempotency/rollback); B16 data requests and retention scan (`retention:scan` creates cleanup todos without physical deletion); archive export package (zip/JSON, NDJSON, masking, checksum, audit); Agent tool gateway (9 controlled tools, field masking and DataScope, structured errors) and safe query DSL/dashboard APIs (`/api/v1/dashboards`, 60s SafeCache, B20 override merge); API hardening; SafeCache; backup/PITR/restore drill scripts and `docker/backup`; monthly partitioning of `core.erik_operation_log` and `maintenance:*` commands; `erik_` table prefix and legacy upgrade migration; platform security and copyright protection (security-php, encryptable, encryption, apidoc-php, `App\Support\Copyright`, `scripts/obfuscate-release.php`).
 
@@ -60,7 +60,7 @@ It adopts a **common core + industry packs** architecture:
 
 ## Request Lifecycle
 
-<img src="docs/diagrams/en/request-lifecycle.svg" alt="AI Industry request lifecycle diagram: middleware order, LLM branch, v1.4.0 domain/async branches (automation, notifications, import, data requests, tool gateway/dashboards, admin config/onboarding, archive, ops governance), error paths and single transaction boundary from client to unified response envelope" width="980">
+<img src="docs/diagrams/en/request-lifecycle.svg" alt="AI Industry request lifecycle diagram: middleware order, LLM branch, v1.4.0/1.5.0 domain/async branches (automation, notifications, import, data requests, tool gateway/dashboard, Agent, upgrade/switch, kill switches, admin config/onboarding, archive, ops governance), error paths and single transaction boundary from client to unified response envelope" width="980">
 
 ### Middleware order
 
@@ -68,8 +68,8 @@ It adopts a **common core + industry packs** architecture:
 2. **Global append**: `AuditContextMiddleware` (audit context: IP / terminal / source) → `DenialAuditMiddleware` (records 401/403/423 denials into B12 audit).
 3. **`/api/v1` route group** (`routes/api.php`): `throttle:api` → `api-signature` → `api-encrypt`, with `auth:sanctum` → `AuditIdentityMiddleware` → binding and authorization (`SubstituteBindings` → `Authorize`) sorted by priority. Priority is defined in `bootstrap/app.php`: throttling before signature, signature before payload crypto, authentication after crypto, and `AuditIdentityMiddleware` right after authentication.
 4. **Login route**: `POST /api/v1/auth/login` adds `throttle:login` and `throttle:login-ip`; it has neither `auth:sanctum` nor `tenant` (the login request resolves the tenant by `tenant_code`).
-5. **Authenticated and business routes**: `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me` and `PUT /api/v1/me/password` carry `auth:sanctum` + `tenant`; LLM routes (`admin/llm/*`, `llm/chat`), admin configuration (`admin/configs*`, `admin/dictionaries/*`, `admin/partners*`, `admin/work-calendar*`, `admin/tenant*`, `admin/packs*`, `admin/pack-operations/*`, `admin/retention/summary`, `admin/archives/export`, `admin/notification-templates*`), message center (`notifications*`, `me/notification-preferences`), import (`import/preview|commit|template`), data requests (`data-requests*`) and dashboards (`dashboards*`) all carry `auth:sanctum` + `tenant` with `admin:*` / business permissions; see [What's new in v1.4.0](#whats-new-in-v140-backend-apis-and-domain-capabilities) for routes and permissions; `tenant` resolves the active binding (`tenant_<id>` / `pack_id` / `pack_version`), returning 403 `TENANT_TERMINATED` for terminated tenants, 403 `TENANT_NOT_FOUND` when missing, and 423 `TENANT_FROZEN` for write methods (POST/PUT/PATCH/DELETE, with `/api/v1/auth/*` exempted) on frozen tenants.
-6. **Business handling**: RBAC / FieldMasker permission and data-scope checks → Controller V1 validation (422) → Service layer writes inside a single PostgreSQL transaction (business tables + B12 audit + B18 idempotency + domain events); notifications are delivered via outbox/queue jobs (`SendNotificationJob` lease, retries, fallback channels); automations fire from events or the `automation:scan` schedule with an action allowlist that denies `call_webhook` by default; the tool gateway and dashboards enforce DataScope/FieldMasker and safe query DSL limits in the service layer.
+5. **Authenticated and business routes**: `POST /api/v1/auth/logout`, `POST /api/v1/auth/logout-all`, `GET /api/v1/me` and `PUT /api/v1/me/password` carry `auth:sanctum` + `tenant`; LLM routes (`admin/llm/*`, `llm/chat`), admin configuration (`admin/configs*`, `admin/dictionaries/*`, `admin/partners*`, `admin/work-calendar*`, `admin/tenant*`, `admin/packs*`, `admin/pack-operations/*`, `admin/retention/summary`, `admin/archives/export`, `admin/archives*`, `admin/notification-templates*`, `admin/features*`, `admin/pack-switch*`, `admin/tenants/{id}/overrides*`, `admin/tenants/{id}/pack-upgrade*`), message center (`notifications*`, `me/notification-preferences`), import (`import/preview|commit|template`), data requests (`data-requests*`), dashboards (`dashboards*`), business APIs (`meta/*`, `lookup`, `entities/*`, `forms/{code}/submit`, `attachments/*`, `approvals/*`), Agent/Q&A (`agents*`, `agent-runs*`, `qa/*`) and kill switches carry `auth:sanctum` + `tenant` (or `feature:<key>`) with `admin:*` / business permissions; see [What's new in v1.5.0](#whats-new-in-v150-full-stack-foundation-upgradeswitch-business-apis-and-kill-switches) and [v1.4.0 capabilities](#whats-new-in-v140-backend-apis-and-domain-capabilities) for routes and permissions; `tenant` resolves the active binding (`tenant_<id>` / `pack_id` / `pack_version`), returning 403 `TENANT_TERMINATED` for terminated tenants, 403 `TENANT_NOT_FOUND` when missing, and 423 `TENANT_FROZEN` for write methods (POST/PUT/PATCH/DELETE, with `/api/v1/auth/*` exempted) on frozen tenants.
+6. **Business handling**: RBAC / FieldMasker permission and data-scope checks → Controller V1 validation (422) → Service layer writes inside a single PostgreSQL transaction (business tables + B12 audit + B18 idempotency + domain events); notifications are delivered via outbox/queue jobs (`SendNotificationJob` lease, retries, fallback channels); automations fire from events or the `automation:scan` schedule with an action allowlist that denies `call_webhook` by default; the tool gateway, dashboards and Agent runtime enforce DataScope/FieldMasker and safe query DSL limits in the service layer; business kill switches apply in both middleware and services.
 7. **Response**: `ApiResponse` emits the unified envelope; `X-Request-Id` is always echoed; the `exceptions->respond` hook attaches `request_id` to exception responses and encrypts them when the request was encrypted.
 
 ### Security switches (off by default)
@@ -101,6 +101,48 @@ It adopts a **common core + industry packs** architecture:
 
 - Success: `{"code": 0, "message": "ok", "data": ..., "request_id": "..."}`
 - Failure: `{"code": "ERROR_CODE", "message": "...", "errors": {...}, "request_id": "..."}` (`errors` appears for validation-type errors only)
+
+## What's new in v1.5.0 (Full-stack foundation, upgrade/switch, business APIs and kill switches)
+
+v1.5.0 adds the admin panel, H5, Agent runtime, upgrade/switch/archive and business kill switches on top of the v1.4.0 backend loop. All capabilities follow `auth:sanctum` + `tenant` + RBAC/DataScope/FieldMasker and B12 audit rules.
+
+### Agent runtime, AI Q&A and evaluation (`App\Domain\Agent`)
+
+- **Agent runtime**: `AgentRunner` loops via a constrained JSON tool-call protocol (`{"tool_call":...}` / `{"final":...}`); `AgentRegistry` / `AgentDefinition` / `PromptRegistry` / `AgentModelClient` / `AgentPromptBuilder` / `AgentRunStore` load definitions, call models, record runs and write B13 `agent_run`; `JsonSchemaValidator` validates tool arguments and final output and retries repairs (max 2); token cost and latency are tracked; `RunAgentJob` runs asynchronously and `php artisan agents:run` triggers manually.
+- **AI Q&A**: `QaService` enforces roles/data scope/field masking, requires main-object and record citations, and refuses when evidence is absent; `POST /api/v1/qa/ask` and `POST /api/v1/qa/feedback` record questions/feedback.
+- **Prompt versions and evaluation**: prompt and JSON Schema version activation/rollback; `AgentEvalService` and `php artisan agent:eval` (alias `prompt:eval`) run definition validation and red-team evaluation gates.
+- **Admin API**: `/api/v1/agents`, `/api/v1/agents/{code}/run|versions`, `/api/v1/agent-runs*`, gated by the `agent` admin resource and role prototypes.
+
+### Pack upgrade, override layer and drift governance
+
+- **Same-pack upgrade**: `PackSnapshotService` / `PackUpgradePreviewer` / `PackUpgradeService` / `PackUpgradeFailureHandler` / `PackManifestDiff` support diff preview, pre-upgrade snapshot, execution and failure rollback; commands `pack:preview`, `pack:upgrade`, `pack:rollback` (`--tenant` / `--to` / `--operation`); admin API `/api/v1/admin/tenants/{id}/pack-upgrade*` and `/api/v1/admin/pack-operations/{opId}/rollback`.
+- **B20 tenant overrides**: `TenantOverrideService` / `TenantOverrideValidator` / `TenantOverrideMergeService` / `TenantOverrideEffects` / `TenantOverrideDashboardValidator`, admin API `/api/v1/admin/tenants/{id}/overrides*`; dashboard queries merge B20 overrides.
+- **Drift governance**: `PackDriftService` / `PackRepairService` / `PackReconcileService`, commands `pack:drift`, `pack:reconcile`, `pack:repair` (read-only report / safe repairs / daily reconcile schedule).
+
+### Controlled switch, archive query and cleanup
+
+- **SW1-SW10 controlled switch**: `PackSwitchService` / `PackSwitchApprovalService` / `PackSwitchExecutionService` / `PackSwitchCompensator` / `PackSwitchImpactService` / `PackSwitchMappingService`; command `pack:switch` and admin API `/api/v1/admin/pack-switch*`; covers request, impact report, approval, freeze, snapshot/read-only archive, install, mapping, validation/activation and failure compensation.
+- **Archives**: `ArchiveQueryService` provides read-only archive schema queries/exports; `ArchiveCleanupService` finds retention candidates and cleans them only after approval (B16 `retention_cleanup`) + dual review (`pack:archive-status`, `pack:cleanup-archives`), keeping deletion proof and B12 audit.
+
+### Business HTTP APIs (V1 directories)
+
+- `app/Http/Controllers/Api/V1/{Meta,Entity,Form,Attachment,Approval}`: metadata/forms/dictionaries/work calendar/lookup (`/api/v1/meta/*`, `/api/v1/lookup`), entity CRUD/actions/export (`/api/v1/entities/*`), form submit (`/api/v1/forms/{code}/submit`), attachment presign/complete/store/download/preview/delete (`/api/v1/attachments/*`), approvals inbox/outbox/show/approve/reject/transfer/withdraw (`/api/v1/approvals/*`); `RecordApiQuery`, `RelationSummaryResolver` and `RecordApprovalSubjectStore` reuse data scope, field masking, idempotency and audit.
+
+### Filament admin and Vue 3 H5/PWA
+
+- **Admin `/admin`**: Filament 5 with a separate `admin` guard/provider (`SysUser implements FilamentUser`), with dynamic entity list/detail/forms, pack catalogue, tenant list and onboarding wizard, system config (including LLM provider/key), dictionaries/partners/work calendar/notification templates and Agent runs; protected by `feature:admin_panel`.
+- **H5/PWA `/h5`**: Vue 3 + TypeScript + Vite (`resources/js/h5`, built assets in `public/h5`, manifest/service worker/icons) with login/password change, todos and approvals, dynamic forms/drafts/weak-network retry, scan/photo upload, message center and preferences; protected by `feature:h5`.
+
+### Complete declarative configs for seven industry packs
+
+- `packs/{text,cons,chgr,light,furn,dsgn,mold}/` all include manifest, entities, states, roles, forms, automations, agents/prompts/schemas, dashboards, dictionaries, coding_rules and poka_yoke (CONS/LIGHT include poka_yoke) plus dedicated contract/complete tests; `pack:list` fixes the order `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → other → MOLD` (MOLD last).
+
+### Business kill switches (Feature / Kill Switch)
+
+- `config/features.php` defines 18 switches: `llm`, `automation`, `notifications`, `agents`, `qa`, `tools`, `dashboards`, `import`, `data_requests`, `retention`, `archive_export`, `archive`, `pack_upgrade`, `pack_switch`, `tenant_init`, `admin_panel`, `h5`, `backup`.
+- Effective state = environment hard stop `FEATURE_<KEY>_ENABLED` (default `true`; `0/false/off/no/disabled` force-disables globally and cannot be overridden by a tenant) AND tenant B14 `feature.<key>.enabled` (default `true`).
+- APIs/Web return 503 `FEATURE_DISABLED` (`errors.feature` names the key); `feature:<key>` middleware guards routes and service layers (`LlmManager`, `AutomationEngine`, `NotificationService`/`NotificationSender`, `AgentRunner`, `QaService`, `ToolGateway`, `DashboardQueryService`, `ImportService`, `DataRequestService`, `RetentionService`, `ArchiveExportService`, `ArchiveQueryService`, `PackUpgradeService`, `PackSwitchService`, etc.); `scripts/ops/backup.sh` honours `BACKUP_ENABLED`.
+- Admin API `GET /api/v1/admin/features`, `PUT /api/v1/admin/features/{key}` (`admin:config:read/write`, B12 audited); CLI `feature:list` / `feature:set <key> <on|off> --tenant=...`; `FeatureFlagValidator` integrates into `ConfigValidator`; runbook `docs/ops/feature-switches.md`.
 
 ## What's new in v1.4.0 (Backend APIs and Domain Capabilities)
 
@@ -144,7 +186,7 @@ v1.4.0 closes the backend loop for P2/P3/P4. Every capability follows the same `
 
 - API: `POST /api/v1/admin/tenants` (create tenant); `GET /api/v1/admin/packs`, `GET /api/v1/admin/packs/{packId}`; `POST /api/v1/admin/tenants/{id}/pack-preview|pack-install|activate`; `PUT /api/v1/admin/tenants/{id}/pack-params`; `GET /api/v1/admin/pack-operations/{opId}` (including `/health`); `GET /api/v1/admin/tenants/{id}/bootstrap-report`. This covers INIT1-6/8/9 (create tenant, choose pack, preview, parameters, install, self-check, activate). Permissions: `admin:tenant:create`, `admin:pack:read`, `admin:pack:install`.
 - Services: `TenantProvisioningService`, `PackCatalogService`, `PackInstallJob` / `TenantPackInstallService`, `PackOperationService`, `PackHealthChecker` / `PackHealthInspector`, `TenantActivationService`, `TenantPackParamsService`; CLI `pack:list` (fixed catalog order `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`, MOLD last) and `pack:health --tenant=`.
-- Boundary: INIT7 initial import uses the provided CSV import API; `pack:upgrade` / `pack:switch` / `pack:rollback` and controlled switch/override writes remain P4 follow-up work.
+- Boundary: INIT7 initial import uses the provided CSV import API; `pack:upgrade` / `pack:switch` / `pack:rollback`, override writes and the Filament onboarding wizard are delivered in v1.5.0.
 
 ### Operations governance (backup/PITR, partitioning, table prefix)
 
@@ -244,25 +286,25 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 |------|------|
 | P0 Scope / security baseline | Closed |
 | P1 Foundation | Closed |
-| P2 Core engines | Landed (automation/notifications/import/data requests/retention/archive export delivered; MOLD extensions P2-PACK-MOLD-02 and frontend UI in progress) |
-| P3 Agents / dashboards / Q&A | In progress (LLM gateway, 9-tool tool gateway, safe query DSL and dashboard data API delivered; Agent runtime/Q&A UI pending) |
-| P4 Onboarding / switch / overrides | In progress (INIT1-6/8/9 APIs and pack:list/health delivered; INIT7 uses the import API, upgrade/switch/rollback and override writes pending) |
-| P5 Remaining six industry packs | Planned (P1-PACK-01 MOLD draft validated) |
+| P2 Core engines | Landed (automation/notifications/import/data requests/retention/archive export, seven packs and Filament/H5 UIs delivered) |
+| P3 Agents / dashboards / Q&A | Landed (LLM gateway, 9-tool tool gateway, safe query DSL/dashboard API, Agent runtime, AI Q&A, prompt/schema versioning and eval) |
+| P4 Onboarding / switch / overrides | Landed (INIT1-6/8/9 APIs and wizard, INIT7 uses the import API, upgrade/rollback, overrides, drift/reconcile, SW1-SW10 switch and archive cleanup) |
+| P5 Remaining six industry packs | Complete declarative configs delivered (TEXT/CONS/CHGR/LIGHT/FURN/DSGN; service-layer end-to-end actions continue) |
 | P6 Integration / trial run / acceptance | Planned |
 
 ## Launch Industry Packs
 
-> The pack catalog/API order is fixed as `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 (Other) → MOLD`: **MOLD is always ordered last**. The table below follows the documentation numbering.
+> The pack catalog/API order is fixed as `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 (Other) → MOLD`: **MOLD is always ordered last**. The table below displays MOLD last while keeping the original document numbers.
 
 | No. | Industry pack | Pack ID | Main object (key) | Document |
 |------|--------|--------|------------------|------|
-| 01 | Mold | MOLD | Mold number (mold_no) | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 | 02 | Textile | TEXT | Fabric/order number (fabric_no/order_no) | [`docs/industry-packs/02-纺织行业包.md`](docs/industry-packs/02-纺织行业包.md) |
 | 03 | 3C | CONS | Work order number (work_order_no) | [`docs/industry-packs/03-3C行业包.md`](docs/industry-packs/03-3C行业包.md) |
 | 04 | Charger | CHGR | Batch number (batch_no) / order number | [`docs/industry-packs/04-充电器行业包.md`](docs/industry-packs/04-充电器行业包.md) |
 | 05 | Lighting | LIGHT | Order number (order_no) / product model | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
 | 06 | Furniture | FURN | Order number (order_no) | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
 | 07 | Design | DSGN | Project number (project_no) | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
+| 01 | Mold | MOLD | Mold number (mold_no) | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 
 Each pack follows the same template: industry positioning, end-to-end workflows and state machines, data table dictionary (D series, mapped to generic support tables B), roles and entry points (R series), forms and cards (F series), automation triggers (A series), AI Agents (G series), dashboards and AI Q&A (DB series), coding rules/dictionaries/sample data, poka-yoke rules (PY series), onboarding and acceptance checklist, industry default parameters and decisions, dedicated phase-two extensions, and repository landing gaps.
 
@@ -293,7 +335,16 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 - **Copyright protection**: code-layer AES-256-GCM encrypted watermark in `App\Support\Copyright` (not comments) and the release obfuscation build `scripts/obfuscate-release.php`; see [Copyright and license](#copyright-and-license) and [Release obfuscation and build](#release-obfuscation-and-build).
 - **Supply chain**: `composer audit --no-dev` is part of CI and local checks.
 
-### Current implementation status (v1.4.0)
+### Current implementation status (v1.5.0)
+
+**Newly delivered in v1.5.0**
+- Agent runtime and AI Q&A: `AgentRunner`/`AgentRegistry`/`AgentDefinition`/`PromptRegistry`/`AgentModelClient`/`AgentPromptBuilder`/`AgentRunStore`/`JsonSchemaValidator`/`AgentSleeper`, B13 `agent_run`, `RunAgentJob` and `agents:run`; `QaService` and `POST /api/v1/qa/ask|feedback`; `AgentAdminService`/`AgentEvalService` with `/api/v1/agents*`, `/api/v1/agent-runs*`, `agent:eval`/`prompt:eval`.
+- Upgrade/override/drift: `PackSnapshotService`, `PackUpgradePreviewer`, `PackUpgradeService`, `PackUpgradeFailureHandler`, `PackManifestDiff`, `MigrationBlockParser`, `PackDriftService`, `PackRepairService`, `PackReconcileService`, `TenantOverride*` with admin APIs and commands (`pack:preview|upgrade|rollback|drift|reconcile|repair`).
+- Controlled switch and archive: `PackSwitch*` (SW1-SW10, approval/execution/compensation/impact/mapping), `ArchiveQueryService`/`ArchiveCleanupService`/`ArchiveExportService`; commands `pack:switch`, `pack:archive-status`, `pack:cleanup-archives`; admin APIs `/api/v1/admin/pack-switch*` and archive query/cleanup.
+- Business HTTP APIs: `Meta`/`Entity`/`Form`/`Attachment`/`Approval` V1 controllers with `RecordApiQuery`, `RelationSummaryResolver` and `RecordApprovalSubjectStore`.
+- Admin and H5: Filament 5 admin `/admin` (dynamic entities/forms/pack catalogue/tenant wizard/system config/master data/notification templates/Agent runs) and Vue 3 H5/PWA `/h5` (login/password, todos/approvals, dynamic forms/drafts/weak-network retry, scan/photo upload, message center/preferences).
+- Industry packs: complete declarative configs and dedicated contract/complete test suites for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD), with MOLD shown last.
+- Business kill switches: 18 switches in `config/features.php`, `FeatureFlagService`/`FeatureDisabledException`/`EnsureFeatureEnabled`, admin API `GET/PUT /api/v1/admin/features[/{key}]`, CLI `feature:list|set`, `BACKUP_ENABLED` and guards across services.
 
 **Newly delivered in v1.4.0**
 - Automation: `AutomationEngine` / `AutomationScanner` / `AutomationActionExecutor` (8 allowlisted actions, `call_webhook` denied by default), `AutomationDefinitionLoader` / `ScanRegistry`, B18 idempotency and recursion guard, consecutive-failure alerts, `automation:scan` every 10 minutes, `notify` wired to the notification engine.
@@ -315,18 +366,23 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 - Cache protection: `SafeCache` (mutex + double-check + stale fallback, negative cache, TTL jitter, stale copy, configurable options).
 - Platform enhancements: security-php middleware and security headers, encryptable sensitive-field encryption (`SysUser.mobile/email`, `SysTenant.contact_phone/contact_email` with column widening migration), apidoc-php API docs (`/apidoc`); versioned API directories (`routes/api/v1.php`, `app/Http/Controllers/Api/V1`, `app/Domain/Auth/V1`); `App\Support\Copyright` encrypted copyright watermark and `scripts/obfuscate-release.php` release obfuscation build; root `NOTICE` and `composer.json` homepage/authors metadata.
 
-**In progress / planned**: INIT7 initial import wizard (import API provided), controlled switch/upgrade/rollback and override writes (INIT7/SW1-SW10, `pack:upgrade/switch/rollback`), Filament admin, Vue 3 H5/PWA, Agent runtime and Q&A UI, remaining MOLD extensions and the other six packs (P5), P6 acceptance.
+**Business kill-switch framework**: 18 business modules support tenant B14 switches (`feature.<key>.enabled`) and a global environment hard stop (`FEATURE_<KEY>_ENABLED=false`), admin API `GET/PUT /api/v1/admin/features[/{key}]` (`admin:config:read/write`), CLI `feature:list`/`feature:set`; disabled modules return API 503 `FEATURE_DISABLED` and skip CLI/queue/event paths for LLM, automation, notifications, agents, QA, tools, dashboards, import, data requests, retention, archive export/archive, upgrade/switch, tenant init, admin panel, H5 and backup (`BACKUP_ENABLED=0`); see `docs/ops/feature-switches.md`.
 
-**Quality gates**: 723 automated tests (15426 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**In progress / planned**: P6 integration trial, security acceptance, capacity/recovery drills and phase-two extensions X1-X25; pack cross-entity service-layer actions and edge cases.
+
+**Quality gates**: 968 automated tests (82474 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Structure
 
 ```
 ai-industry/
 ├── app/
-│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / llm:* etc.
+│   ├── Console/Commands/        # automation:scan / notifications:* / retention:scan / maintenance:* / pack:* / feature:* / agents:run / agent:eval / llm:* etc.
 │   ├── Domain/                  # domain service layer (modular monolith core)
-│   │   ├── Agent/               # tool gateway (9 tools/allowlist/masking/DataScope/structured errors/notification gateway)
+│   │   ├── Agent/               # Agent runtime, tool gateway (9 tools), AI Q&A/eval, prompt/schema versioning
+│   │   ├── Feature/             # FeatureFlagService / FeatureDisabledException kill switches
+│   │   ├── Archive/             # read-only archive query, export and approval + dual-review cleanup
+│   │   ├── Pack/                # pack engine, snapshot/upgrade/rollback, overrides, drift, controlled switch
 │   │   ├── Api/                 # ApiPayloadCipher payload encryption
 │   │   ├── Approval/            # approval framework (routing/actions/transfer/withdraw/timeout)
 │   │   ├── Archive/             # ArchiveExportService (zip/JSON/NDJSON/masking/checksum)
@@ -357,6 +413,8 @@ ai-industry/
 │   │   ├── Requests/Api/V1/     # form request validation (Admin/Llm/Notification/Import/DataRequest, etc.)
 │   │   └── Responses/           # ApiResponse unified response envelope
 │   ├── Jobs/                    # queue jobs (SendNotificationJob, PackInstallJob, etc.)
+│   ├── Filament/                # Filament 5 admin pages (entities/packs/tenant wizard/config/notifications/Agent)
+│   ├── Jobs/                    # RunAgentJob / SendNotificationJob / PackInstallJob etc.
 │   ├── Models/                  # B1-B20 generic tables and platform Eloquent models
 │   ├── Providers/               # App / Authorization / RateLimit / Automation / Notification / Attachment service providers
 │   └── Support/Copyright.php    # AES-256-GCM encrypted copyright watermark (code, not comments)
@@ -367,20 +425,21 @@ ai-industry/
 ├── docs/
 │   ├── design/                  # 00-04 detailed functional design (with batch implementation supplements)
 │   ├── industry-packs/          # 01-07 complete industry pack configurations
-│   ├── ops/                     # backup-restore.md, partitioning.md operations guides
+│   ├── ops/                     # backup-restore.md, partitioning.md, feature-switches.md operations guides
 │   ├── pet/                     # Xiaoye bilingual asset sets
 │   ├── diagrams/                # README architecture/features/request-lifecycle/lifecycle SVGs (zh / en)
 │   ├── 开发任务规划.md
 │   └── 通用底座-项目规划与功能拆分.md
-├── packs/mold/                  # mold pack declarative definitions (manifest/entities/states/...)
-├── public/                      # web entry (index.php, etc.)
-├── resources/                   # views and frontend asset placeholders
+├── packs/                       # declarative definitions for seven packs (mold/text/cons/chgr/light/furn/dsgn)
+├── public/                      # web entry (index.php) and built H5 assets (public/h5)
+├── resources/                   # Blade views and Vue 3 H5 source (resources/js/h5)
 ├── routes/
 │   ├── api.php                  # /api group: throttle:api + api-signature + api-encrypt + v1 prefix
-│   ├── api/v1.php               # /api/v1 business routes (auth, llm, admin, notifications, import, data-requests, dashboards)
+│   ├── api/v1.php               # /api/v1 routes (auth, llm, admin, meta/entities/forms/attachments/approvals, agents/qa, features, etc.)
 │   ├── console.php              # scheduled tasks / console routes
 │   └── web.php                  # web routes
 ├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
+├── config/features.php          # 18 business kill switch definitions (FEATURE_<KEY>_ENABLED + tenant B14)
 ├── scripts/obfuscate-release.php # release build: copy runtime files, strip comments/whitespace, php -l, build-manifest.json
 ├── site/                        # bilingual static site (features/releases/install/usage, ...)
 ├── tests/                       # Unit + Feature (PHPUnit 12)
@@ -409,13 +468,13 @@ Twelve expressions: smile, joy, cry, depressed, terrified, angry, coquettish, cu
 
 Seven launch packs, each independently enabled:
 
-1. **Mold**: injection/die-casting/stamping/blow molding mold manufacturing, mold-number key, design-procurement-machining-outsourcing-delivery full flow
-2. **Textile**: weaving/dyeing/finishing, fabric/order number key, sampling-procurement-weaving-dyeing-inspection-shipping
-3. **3C**: consumer electronics/accessories/smart hardware manufacturing, work-order key, NPI-BOM-procurement-IQC-SMT/assembly-testing-shipping-ECN/traceability
-4. **Charger**: power adapters/chargers/fast charging/wireless charging, batch key, spec review-procurement-IQC-assembly-burn-in/safety-shipping-certification traceability
-5. **Lighting**: LED luminaires/commercial/outdoor/residential lighting, order key, design selection-procurement-assembly-burn-in/optoelectronic testing-shipping-engineering installation
-6. **Furniture**: custom/panel/solid wood/upholstered furniture, order key, measurement-orders cutting-edge banding-drilling-painting/assembly-packaging-delivery/installation
-7. **Design**: brand/graphic/industrial/spatial/UI design services, project key, opportunity pitch-contract-project initiation-design review-delivery acceptance-collection
+1. **Textile**: weaving/dyeing/finishing, fabric/order number key, sampling-procurement-weaving-dyeing-inspection-shipping
+2. **3C**: consumer electronics/accessories/smart hardware manufacturing, work-order key, NPI-BOM-procurement-IQC-SMT/assembly-testing-shipping-ECN/traceability
+3. **Charger**: power adapters/chargers/fast charging/wireless charging, batch key, spec review-procurement-IQC-assembly-burn-in/safety-shipping-certification traceability
+4. **Lighting**: LED luminaires/commercial/outdoor/residential lighting, order key, design selection-procurement-assembly-burn-in/optoelectronic testing-shipping-engineering installation
+5. **Furniture**: custom/panel/solid wood/upholstered furniture, order key, measurement-orders cutting-edge banding-drilling-painting/assembly-packaging-delivery/installation
+6. **Design**: brand/graphic/industrial/spatial/UI design services, project key, opportunity pitch-contract-project initiation-design review-delivery acceptance-collection
+7. **Mold**: injection/die-casting/stamping/blow molding mold manufacturing, mold-number key, design-procurement-machining-outsourcing-delivery full flow
 
 More industries (hardware, packaging, medical devices, apparel, etc.) can be added following the industry pack specification.
 
@@ -470,6 +529,8 @@ All variables below have templates in `.env.example` (notification/import/data-r
 
 | Variable | Default | Description |
 |------|--------|------|
+| `FEATURE_<KEY>_ENABLED` | `true` | Global business kill-switch hard stop (e.g. `FEATURE_LLM_ENABLED=false` cannot be overridden by a tenant); tenant B14 `feature.<key>.enabled` also supported; see `docs/ops/feature-switches.md` |
+| `BACKUP_ENABLED` | `1` | Backup script/service switch; `0/false/off` skips backup and exits cleanly |
 | `DB_PREFIX` | `erik_` | Physical table prefix (`core.erik_*`, `tenant_<id>.erik_*`, Laravel system tables `erik_*`); manifest `table_name` stays logical and Laravel/DDL add the prefix; upgrade an existing database with `php artisan migrate --force` (precheck renames `core.erik_migrations`, compatibility migration `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` renames legacy core/tenant/archive tables) |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` requests per minute per actor (authenticated `user:<id>`, anonymous IP) and route |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | Login endpoint limit per IP + username + `tenant_code` |
@@ -522,6 +583,9 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `php artisan retention:scan` | Create `retention_cleanup` todos from B14 `retention.*` rules (no physical deletion) |
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
 | `php artisan pack:list [--status=published] [--json]` | List the pack catalogue (fixed order, MOLD last) |
+| `php artisan feature:list [--tenant=] [--json]` / `feature:set <key> <on\|off> --tenant=` | List/set tenant business kill switches (18 features) |
+| `php artisan agents:run --tenant=<id\|code> [--agent=] [--trigger=manual]` / `agent:eval [--suite=]` | Run an Agent manually / prompt and red-team eval gate |
+| `php artisan pack:preview|install|upgrade|rollback|drift|reconcile|repair|switch|cleanup-archives` | Pack preview/install/upgrade/rollback, drift/reconcile/repair, controlled switch and archive cleanup |
 | `php artisan pack:health --tenant=<id\|code> [--json]` | Check installed pack schema/table/index/definition health |
 | `php scripts/ops/backup.sh` / `backup-verify.sh` / `restore.sh` / `restore-drill.sh` | Encrypted base backup with WAL archiving (PITR), verification, point-in-time restore and restore drill (`docker/backup` schedules automatically; see `.env.example` and `docs/ops/backup-restore.md`) |
 | `php artisan maintenance:partitions [--report] [--ensure --months=2] [--archive-before=YYYY-MM --confirm]` | `core.erik_operation_log` partition report, idempotent future partitions, safe detach/archive (no DROP); scheduled daily |
@@ -538,7 +602,7 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `php scripts/obfuscate-release.php [output-dir]` | Generate the release build directory (default `build/obfuscated`) and `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
 
-> Current release v1.4.0: on top of v1.3.0, adds automation/notification engines, admin configuration APIs, CSV import/data requests/retention/archive export, Agent tool gateway and dashboard DSL, admin industry onboarding APIs and backup/PITR/partition governance; INIT7 wizard, controlled switch/upgrade/rollback, Filament admin and Vue 3 H5 frontend and remaining packs continue per the development task plan.
+> Current release v1.5.0: the common core, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches are delivered; P6 integration trial, security acceptance and pack service-layer action completion continue per the development task plan.
 
 ## Code Comments and Quality Conventions
 
@@ -577,8 +641,8 @@ php scripts/obfuscate-release.php [output-dir]   # default build/obfuscated; --h
 ## Documentation
 
 - Architecture / features / request lifecycle / lifecycle diagrams: `docs/diagrams/zh/` and `docs/diagrams/en/` (the embedded SVGs above)
-- Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill) and `docs/ops/partitioning.md` (operation-log partitioning and storage report)
-- `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`: complete configuration for the seven launch industry packs
+- Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill), `docs/ops/partitioning.md` (operation-log partitioning and storage report) and `docs/ops/feature-switches.md` (business kill switches)
+- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`, `docs/industry-packs/01-模具行业包.md` (shown last): complete configuration for the seven launch industry packs
 - Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
 - API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)
 - Related repository: [`../ai-industry-saas`](../ai-industry-saas) (multi-platform edition: DingTalk / WeCom / Feishu)

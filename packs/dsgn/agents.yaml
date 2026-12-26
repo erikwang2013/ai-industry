@@ -1,0 +1,280 @@
+# Agent 依据 docs/industry-packs/07-设计行业包.md §7（G1-G9）。
+# - 读写仅经统一工具网关：read 声明可读实体；write_tools 仅使用底座运行时白名单工具
+#   （update_ai_summary / update_ai_impact_summary / create_outbox_notification），
+#   write_fields 仅指向 entities.yaml 中 ai: true 的字段
+#   （D1 ai_summary、D10 change_ai_summary、D13 review_ai_summary、D2 follow_ai_summary）。
+# - 文档写白名单名称 update_project_ai_summary / update_change_ai_summary / update_retro_ai_summary /
+#   update_lead_ai_summary 与运行时工具映射：G1/G8/G9 使用 update_ai_summary（显式传目标字段），
+#   G6 使用 update_ai_impact_summary 并传 field=change_ai_summary。
+# - 业务状态、审批、定稿、交付放行、验收、付款/收款、合同条款与范围变更决定一律无写工具，
+#   仅输出分析与建议，由 human_gate 人工确认；金额/审批/数量等敏感字段禁止 AI 写入。
+# - 输出 schema 见 schemas/G#.json，提示词见 prompts/G#.md；schema 校验失败至多重试 2 次，仍失败跳过写回并告警。
+agents:
+  - code: G1
+    name: 项目总控 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: qa
+    read:
+      - design_project
+      - payment_milestone
+      - design_task
+      - design_version
+      - review_record
+      - revision_round
+      - scope_change
+      - delivery_acceptance
+      - project_review
+    output_schema: schemas/G1.json
+    prompt: prompts/G1.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R14]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - design_project.ai_summary
+    human_gate:
+      - confirm_summary_publish
+      - confirm_risk_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G2
+    name: 设计进度与负荷 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "*/10 * * * *"
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - design_task
+      - design_project
+      - design_version
+    output_schema: schemas/G2.json
+    prompt: prompts/G2.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3, R5, R13]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - confirm_task_reassign
+      - confirm_priority_change
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G3
+    name: 评审与修改轮次 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: design_version.created
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - design_version
+      - review_record
+      - revision_round
+      - design_project
+      - scope_change
+    output_schema: schemas/G3.json
+    prompt: prompts/G3.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3, R4, R13]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - confirm_revision_change
+      - confirm_rework_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G4
+    name: 合同与回款风险 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - design_contract
+      - payment_milestone
+      - design_project
+      - design_lead
+    output_schema: schemas/G4.json
+    prompt: prompts/G4.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R9]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - confirm_payment_action
+      - confirm_collection_escalation
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G5
+    name: 报价与工时估算 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: design_lead.updated
+      - type: manual
+    read:
+      - design_service_dict
+      - deliverable_item
+      - design_project
+      - design_contract
+      - design_task
+      - scope_change
+      - project_review
+    output_schema: schemas/G5.json
+    prompt: prompts/G5.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - confirm_quote_estimation
+      - confirm_discount_risk
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G6
+    name: 范围变更影响 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: scope_change.created
+    read:
+      - scope_change
+      - design_project
+      - payment_milestone
+      - design_task
+      - design_version
+      - review_record
+      - revision_round
+    output_schema: schemas/G6.json
+    prompt: prompts/G6.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3, R4]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - scope_change.change_ai_summary
+    human_gate:
+      - confirm_change_approval
+      - confirm_scope_impact
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G7
+    name: 外包与交付风险 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: delivery_acceptance.created
+    read:
+      - outsourcing_task
+      - delivery_acceptance
+      - deliverable_item
+      - design_version
+      - design_project
+    output_schema: schemas/G7.json
+    prompt: prompts/G7.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R4, R8]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - confirm_delivery_release
+      - confirm_source_handover
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G8
+    name: 复盘与毛利 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: delivery_acceptance.updated
+      - type: manual
+    read:
+      - design_project
+      - design_contract
+      - payment_milestone
+      - design_task
+      - review_record
+      - revision_round
+      - scope_change
+      - outsourcing_task
+      - project_review
+    output_schema: schemas/G8.json
+    prompt: prompts/G8.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3, R4]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - project_review.review_ai_summary
+    human_gate:
+      - confirm_review_conclusion
+      - confirm_improvement_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+
+  - code: G9
+    name: 商机与客户洞察 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - design_lead
+      - design_project
+      - design_contract
+    output_schema: schemas/G9.json
+    prompt: prompts/G9.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R3]
+    write_tools:
+      - update_ai_summary
+      - create_outbox_notification
+    write_fields:
+      - design_lead.follow_ai_summary
+    human_gate:
+      - confirm_followup_action
+      - confirm_customer_revisit
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048

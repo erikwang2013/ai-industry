@@ -1,0 +1,19 @@
+dashboards:
+  - code: DB11
+    name: 订单概览
+    roles: [R11, R12]
+    widgets:
+      - type: statistic
+        title: 订单总数
+        query:
+          entity: text_order
+          count: id
+          filter: "status != 'cancelled'"
+      - type: bar
+        title: 按状态分布
+        query:
+          entity: text_order
+          group_by: [status]
+          aggregate: count
+          order_by: status
+          limit: 20

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chgr/G9.schema.json",
+  "title": "G9 Batch Retrospective Agent Output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_code",
+    "generated_at",
+    "report_type",
+    "batch_review",
+    "root_causes",
+    "responsibility_advice",
+    "change_impact",
+    "citations",
+    "notifications"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G9" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["weekly_review", "batch_review", "change_impact"] },
+    "batch_review": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/batchReview" }
+    },
+    "root_causes": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/rootCause" }
+    },
+    "responsibility_advice": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/responsibilityAdvice" }
+    },
+    "change_impact": { "$ref": "#/$defs/changeImpact" },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "ref_no": { "type": "string", "maxLength": 64 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "batchReview": {
+      "type": "object",
+      "required": ["batch_no", "summary", "improvements"],
+      "additionalProperties": false,
+      "properties": {
+        "batch_no": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "improvements": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "maxLength": 300 }
+        }
+      }
+    },
+    "rootCause": {
+      "type": "object",
+      "required": ["category", "cause", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "category": { "enum": ["material", "process", "equipment", "design", "supplier", "human", "other"] },
+        "cause": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "evidence": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    },
+    "responsibilityAdvice": {
+      "type": "object",
+      "required": ["suggested_party", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "suggested_party": { "enum": ["internal", "supplier", "customer", "shared", "undetermined"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+      }
+    },
+    "changeImpact": {
+      "type": "object",
+      "required": ["summary"],
+      "additionalProperties": false,
+      "properties": {
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "affected_items": {
+          "type": "array",
+          "maxItems": 30,
+          "items": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

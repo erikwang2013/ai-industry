@@ -1,0 +1,227 @@
+# 枚举字典依据 docs/industry-packs/07-设计行业包.md §9.2；命名空间 DSGN.*。
+dictionaries:
+  - code: DSGN.project_status
+    name: 项目主状态
+    items:
+      - {code: requirement_confirming, label: 需求确认中}
+      - {code: designing, label: 设计中}
+      - {code: internal_reviewing, label: 内部评审中}
+      - {code: client_reviewing, label: 客户评审中}
+      - {code: revising, label: 修改中}
+      - {code: pending_finalization, label: 待定稿}
+      - {code: finalized, label: 已定稿}
+      - {code: pending_delivery, label: 待交付}
+      - {code: pending_client_acceptance, label: 待客户验收}
+      - {code: pending_settlement, label: 待结算}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: DSGN.project_type
+    name: 项目类型
+    items:
+      - {code: brand, label: 品牌设计}
+      - {code: graphic, label: 平面设计}
+      - {code: industrial, label: 工业设计}
+      - {code: space, label: 空间设计}
+      - {code: ui, label: UI设计}
+      - {code: other, label: 其他}
+  - code: DSGN.opportunity_stage
+    name: 商机阶段
+    items:
+      - {code: lead, label: 线索}
+      - {code: communicating, label: 需求沟通}
+      - {code: proposal_quoting, label: 提案报价}
+      - {code: negotiating, label: 谈判}
+      - {code: won, label: 赢单}
+      - {code: lost, label: 输单}
+  - code: DSGN.lead_source
+    name: 需求来源
+    items:
+      - {code: referral, label: 转介绍}
+      - {code: website, label: 官网}
+      - {code: platform, label: 平台}
+      - {code: exhibition, label: 展会}
+      - {code: old_customer, label: 老客户}
+      - {code: other, label: 其他}
+  - code: DSGN.lost_reason
+    name: 输单原因
+    items:
+      - {code: price_high, label: 价格过高}
+      - {code: schedule_mismatch, label: 工期不匹配}
+      - {code: proposal_not_selected, label: 方案未中标}
+      - {code: customer_cancelled, label: 客户取消}
+      - {code: competitor_won, label: 竞争对手拿下}
+      - {code: budget_insufficient, label: 预算不足}
+      - {code: other, label: 其他}
+  - code: DSGN.contract_status
+    name: 合同状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: reviewing, label: 审核中}
+      - {code: effective, label: 生效}
+      - {code: completed, label: 已完成}
+      - {code: terminated, label: 已终止}
+  - code: DSGN.milestone_type
+    name: 回款节点类型
+    items:
+      - {code: prepayment, label: 预付款}
+      - {code: stage, label: 阶段款}
+      - {code: final, label: 尾款}
+      - {code: supplement, label: 增补款}
+  - code: DSGN.milestone_status
+    name: 回款节点状态
+    items:
+      - {code: not_due, label: 未到期}
+      - {code: pending_confirm, label: 待确认}
+      - {code: received, label: 已到账}
+      - {code: partial, label: 部分到账}
+      - {code: overdue, label: 逾期}
+      - {code: waived, label: 已减免}
+  - code: DSGN.task_type
+    name: 设计任务类型
+    items:
+      - {code: research, label: 调研}
+      - {code: concept, label: 概念}
+      - {code: first_draft, label: 初稿}
+      - {code: deepen, label: 深化}
+      - {code: finalize, label: 完稿}
+      - {code: extension, label: 延展}
+      - {code: material, label: 物料}
+      - {code: outsourcing_follow, label: 外包跟进}
+      - {code: rework, label: 返工}
+  - code: DSGN.task_priority
+    name: 任务优先级
+    items:
+      - {code: normal, label: 普通}
+      - {code: urgent, label: 加急}
+  - code: DSGN.version_type
+    name: 版本类型
+    items:
+      - {code: concept, label: 概念稿}
+      - {code: first_draft, label: 初稿}
+      - {code: revision, label: 修改稿}
+      - {code: final, label: 定稿件}
+      - {code: final_delivery, label: 最终交付版}
+  - code: DSGN.version_status
+    name: 版本状态
+    items:
+      - {code: in_progress, label: 进行中}
+      - {code: pending_internal_review, label: 待内部评审}
+      - {code: pending_client_review, label: 待客户评审}
+      - {code: finalized, label: 已定稿}
+      - {code: delivered, label: 已交付}
+      - {code: voided, label: 已作废}
+  - code: DSGN.review_type
+    name: 评审类型
+    items:
+      - {code: internal, label: 内部评审}
+      - {code: client, label: 客户评审}
+      - {code: final_review, label: 终审定稿}
+  - code: DSGN.review_conclusion
+    name: 评审结论
+    items:
+      - {code: passed, label: 通过}
+      - {code: conditionally_passed, label: 有条件通过}
+      - {code: failed, label: 不通过}
+      - {code: needs_revision, label: 需修改}
+      - {code: pending, label: 待评审}
+  - code: DSGN.opinion_category
+    name: 评审意见类别
+    items:
+      - {code: required_change, label: 必要修改}
+      - {code: suggestion, label: 建议优化}
+  - code: DSGN.opinion_close_status
+    name: 意见关闭状态
+    items:
+      - {code: open, label: 未关闭}
+      - {code: closed, label: 已关闭}
+      - {code: rejected, label: 不采纳（必填原因）}
+  - code: DSGN.revision_round_type
+    name: 修改轮次类型
+    items:
+      - {code: free_in_contract, label: 合同内免费修改}
+      - {code: over_contract, label: 超轮次}
+      - {code: scope_change, label: 范围变更}
+      - {code: rework, label: 返工}
+  - code: DSGN.change_type
+    name: 变更类型
+    items:
+      - {code: addition, label: 增项}
+      - {code: deduction, label: 减项}
+      - {code: expedite, label: 加急}
+      - {code: extension, label: 延期}
+      - {code: scope_adjust, label: 范围调整}
+      - {code: pause, label: 暂停}
+      - {code: terminate, label: 终止}
+      - {code: reopen, label: 重开}
+      - {code: rework, label: 返工}
+      - {code: prepayment_waiver, label: 预付款豁免}
+  - code: DSGN.outsourcing_type
+    name: 外包类型
+    items:
+      - {code: photography, label: 摄影}
+      - {code: printing, label: 印刷}
+      - {code: production, label: 制作}
+      - {code: model, label: 模型}
+      - {code: development, label: 开发}
+      - {code: translation, label: 翻译}
+      - {code: other, label: 其他}
+  - code: DSGN.outsourcing_acceptance
+    name: 外包验收结果
+    items:
+      - {code: pending, label: 待验收}
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: rework, label: 返工}
+  - code: DSGN.delivery_type
+    name: 交付类型
+    items:
+      - {code: final_draft, label: 定稿件}
+      - {code: source_file, label: 源文件}
+      - {code: material, label: 物料}
+      - {code: printed_material, label: 印刷品}
+      - {code: model, label: 模型}
+      - {code: online_file, label: 上线文件}
+  - code: DSGN.source_handover_status
+    name: 源文件移交状态
+    items:
+      - {code: not_handed_over, label: 未移交}
+      - {code: handed_over, label: 已移交}
+      - {code: client_confirmed, label: 客户已确认}
+  - code: DSGN.acceptance_status
+    name: 客户验收状态
+    items:
+      - {code: pending, label: 待验收}
+      - {code: passed, label: 通过}
+      - {code: conditionally_passed, label: 有条件通过}
+      - {code: failed, label: 不通过}
+  - code: DSGN.after_sale_status
+    name: 售后处理状态
+    items:
+      - {code: pending_accept, label: 待受理}
+      - {code: processing, label: 处理中}
+      - {code: pending_client_confirm, label: 待客户确认}
+      - {code: completed, label: 已完成}
+      - {code: rejected, label: 拒绝}
+      - {code: converted_new_project, label: 已转新项目}
+  - code: DSGN.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 取消}
+      - {code: voided, label: 作废}
+  - code: DSGN.approval_status
+    name: 变更审批状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: pending, label: 待审批}
+      - {code: approved, label: 已通过}
+      - {code: rejected, label: 已驳回}
+      - {code: withdrawn, label: 已撤回}
+  - code: DSGN.lead_record_status
+    name: 线索记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: converted, label: 已转项目}
+      - {code: lost, label: 输单}
+      - {code: voided, label: 作废}

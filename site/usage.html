@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用说明 · AI Industry — 选行业初始化、日常使用与受控切换</title>
-<meta name="description" content="AI Industry 使用说明（v1.4.0）：覆盖角色与入口、后台选行业初始化 API 与向导、PC 与 H5 日常操作、通知中心/偏好/模板与自动化扫描、CSV 导入/数据请求/留存与归档导出、看板 API 与工具网关、租户覆盖与受控切换、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
+<meta name="description" content="AI Industry 使用说明（v1.5.0）：覆盖角色与入口、后台选行业初始化 API 与向导、Filament 管理端与 Vue 3 H5/PWA 日常操作、通知中心/自动化、CSV 导入/数据请求/留存与归档、看板/工具网关/Agent 运行时与 AI 问答、租户覆盖/升级/漂移/受控切换、业务关停开关、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
 <meta name="keywords" content="AI Industry 使用说明, 选行业初始化, 行业包切换, 审批, 通知, AI Agent, H5, Filament, 防呆">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta property="og:description" content="AI Industry 使用说明（v1.4.0）：覆盖角色与入口、后台选行业初始化 API 与向导、PC 与 H5 日常操作、通知中心/偏好/模板与自动化扫描、CSV 导入/数据请求/留存与归档导出、看板 API 与工具网关、租户覆盖与受控切换、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
+<meta property="og:description" content="AI Industry 使用说明（v1.5.0）：覆盖角色与入口、后台选行业初始化 API 与向导、Filament 管理端与 Vue 3 H5/PWA 日常操作、通知中心/自动化、CSV 导入/数据请求/留存与归档、看板/工具网关/Agent 运行时与 AI 问答、租户覆盖/升级/漂移/受控切换、业务关停开关、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta name="twitter:description" content="AI Industry 使用说明（v1.4.0）：覆盖角色与入口、后台选行业初始化 API 与向导、PC 与 H5 日常操作、通知中心/偏好/模板与自动化扫描、CSV 导入/数据请求/留存与归档导出、看板 API 与工具网关、租户覆盖与受控切换、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
+<meta name="twitter:description" content="AI Industry 使用说明（v1.5.0）：覆盖角色与入口、后台选行业初始化 API 与向导、Filament 管理端与 Vue 3 H5/PWA 日常操作、通知中心/自动化、CSV 导入/数据请求/留存与归档、看板/工具网关/Agent 运行时与 AI 问答、租户覆盖/升级/漂移/受控切换、业务关停开关、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 使用说明（v1.4.0）：覆盖角色与入口、后台选行业初始化 API 与向导、PC 与 H5 日常操作、通知中心/偏好/模板与自动化扫描、CSV 导入/数据请求/留存与归档导出、看板 API 与工具网关、租户覆盖与受控切换、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。",
+  "description": "AI Industry 使用说明（v1.5.0）：覆盖角色与入口、后台选行业初始化 API 与向导、Filament 管理端与 Vue 3 H5/PWA 日常操作、通知中心/自动化、CSV 导入/数据请求/留存与归档、看板/工具网关/Agent 运行时与 AI 问答、租户覆盖/升级/漂移/受控切换、业务关停开关、备份/PITR 与日志分区运维、防呆与审计、多厂商 LLM 网关配置与对话。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "1.4.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">使用说明</p>
       <h1>从后台选行业，到日常协同</h1>
-      <p class="lead">本页描述系统上线后的使用路径与当前可用能力。当前版本 v1.4.0：后端服务层已实现认证与 RBAC、动态表单、状态机、RecordService、审批、工作日历、附件服务、多厂商 LLM 网关、管理端配置、自动化、通知、CSV 导入与数据请求/归档、看板 API 与工具网关、后台选行业初始化 API，并交付备份/PITR、日志分区与 <code>erik_</code> 表前缀升级；Filament 管理端、Vue 3 H5 前端与 Agent runtime/问答 UI 仍在推进，界面、字段与动作以行业包配置和详细功能设计为准。</p>
+      <p class="lead">本页描述系统上线后的使用路径与当前可用能力。当前版本 v1.5.0：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关均已可用；覆盖认证与 RBAC、动态表单、状态机、RecordService、审批、工作日历、附件、多厂商 LLM 网关、自动化/通知、Agent 运行时与 AI 问答、业务 HTTP API、CSV 导入/归档、看板、升级/覆盖/漂移/受控切换、备份/PITR、日志分区与 <code>erik_</code> 表前缀；界面、字段与动作以行业包配置和详细功能设计为准。</p>
       <div class="doc-actions">
         <a class="btn" href="install.html">看安装文档 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="features.html">看功能迭代</a>
@@ -99,7 +99,7 @@
 </section>
 <div class="container"><article class="doc">
   <blockquote><p>状态说明：页面中的页面名、步骤与默认值来自通用底座规划与详细功能设计。后端服务层（认证、RBAC、行业包安装、表单校验、状态机、RecordService、审批、工作日历、附件、多厂商 LLM 网关、管理端配置、自动化与通知、导入/数据请求/归档、工具网关与看板 API、初始化 API）以及备份/PITR、分区运维脚本已按规划落地；界面与交互在后续 Filament / Vue 3 H5 阶段落地。</p></blockquote>
-  <p><strong>当前已可用的后端能力（v1.4.0）：</strong>账号登录/改密/登出与令牌（<code>POST /api/v1/auth/login</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>）、RBAC/数据范围/字段裁剪、行业包预览/安装/激活与 <code>pack:list</code>/<code>pack:health</code>、管理端配置与主数据 API（B14/B15/B17/B19）、动态表单校验、状态机与 Guard DSL、RecordService 统一写入口（幂等键与乐观锁）、通用审批框架、工作日历与附件服务、多厂商 LLM 网关（<code>/api/v1/admin/llm/*</code>、<code>POST /api/v1/llm/chat</code>、<code>llm:*</code> 命令，见第 10 节）、自动化引擎、通知引擎与消息中心、CSV 导入/数据请求/留存扫描/归档导出、看板 API 与 Agent 工具网关、后台选行业初始化 API；接口文档默认挂在 <code>/apidoc</code>（生产需开启鉴权或网关拦截）。</p>
+  <p><strong>当前已可用能力（v1.5.0）：</strong>账号登录/改密/登出与令牌（<code>POST /api/v1/auth/login</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>）、RBAC/数据范围/字段裁剪、行业包预览/安装/升级/回滚/漂移/对账/受控切换与归档清理、管理端配置与主数据 API（B14/B15/B17/B19）、动态表单校验、状态机与 Guard DSL、RecordService 统一写入口（幂等键与乐观锁）、通用审批与审批中心 API、工作日历与附件服务、多厂商 LLM 网关（<code>/api/v1/admin/llm/*</code>、<code>POST /api/v1/llm/chat</code>、<code>llm:*</code> 命令，见第 10 节）、自动化引擎、通知引擎与消息中心、Agent 运行时与 AI 问答/评测（<code>/api/v1/qa/*</code>、<code>/api/v1/agents*</code>、<code>/api/v1/agent-runs*</code>）、业务 HTTP API（元数据/实体/表单/附件/审批）、CSV 导入/数据请求/留存扫描/归档、看板 API、Filament 管理端（<code>/admin</code>）、Vue 3 H5/PWA（<code>/h5</code>）与 18 项业务关停开关（第 12 节）；接口文档默认挂在 <code>/apidoc</code>（生产需开启鉴权或网关拦截）。</p>
 
   <h2 id="roles">1. 角色与入口</h2>
   <table><thead><tr><th>角色原型</th><th>入口与职责</th></tr></thead><tbody>
@@ -123,11 +123,11 @@
 <li><div><b>INIT8 自检与验收</b><br>执行包内 tests 与验收清单：表/字段/关联/权限/关键表单/自动化/Agent schema/看板；未通过项阻止激活并提示修复。</div></li>
 <li><div><b>INIT9 激活</b><br>B5 → 生效，写入生效时间与 schema 名；B1 → 生效；发送开通通知与管理员报告；写 B12。</div></li>
   </ol>
-  <p><strong>v1.4.0 状态：</strong>INIT1-6/8/9 对应的后端 API 与自检报告已交付（见第 3 节）；INIT7 初始数据导入复用第 6 节 CSV 导入 API；Filament 选行业向导界面待前端阶段。</p>
-  <h2 id="wizard">3. 后台初始化 API 与向导（INIT1-6/8/9，v1.4.0）</h2>
-  <p>v1.4.0 已交付后台选行业初始化的后端 API 与 CLI（权限 <code>admin:tenant:create</code> / <code>admin:pack:read</code> / <code>admin:pack:install</code>）：<code>POST /api/v1/admin/tenants</code> 创建租户；<code>GET /api/v1/admin/packs</code>、<code>GET /api/v1/admin/packs/{packId}</code> 查看行业包目录；<code>POST /api/v1/admin/tenants/{id}/pack-preview</code> 预览、<code>POST /api/v1/admin/tenants/{id}/pack-install</code> 事务安装、<code>PUT /api/v1/admin/tenants/{id}/pack-params</code> 保存参数、<code>POST /api/v1/admin/tenants/{id}/activate</code> 激活；<code>GET /api/v1/admin/pack-operations/{opId}</code>（含 <code>/health</code>）查询安装任务与健康检查，<code>GET /api/v1/admin/tenants/{id}/bootstrap-report</code> 获取自检与验收报告。CLI 用 <code>php artisan pack:list</code>（顺序固定 TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 始终最后）与 <code>php artisan pack:health --tenant=&lt;id|code&gt;</code> 检查租户包健康度。</p>
+  <p><strong>v1.5.0 状态：</strong>INIT1-6/8/9 后端 API、<code>pack:list</code>/<code>pack:health</code> 与 Filament 选行业向导已交付；INIT7 初始数据导入复用第 6 节 CSV 导入 API；管理端租户/行业包页面与向导位于 <code>/admin</code>。</p>
+  <h2 id="wizard">3. 后台初始化 API 与向导（INIT1-6/8/9，v1.5.0）</h2>
+  <p>v1.5.0 已交付后台选行业初始化的后端 API 与 CLI（权限 <code>admin:tenant:create</code> / <code>admin:pack:read</code> / <code>admin:pack:install</code>）：<code>POST /api/v1/admin/tenants</code> 创建租户；<code>GET /api/v1/admin/packs</code>、<code>GET /api/v1/admin/packs/{packId}</code> 查看行业包目录；<code>POST /api/v1/admin/tenants/{id}/pack-preview</code> 预览、<code>POST /api/v1/admin/tenants/{id}/pack-install</code> 事务安装、<code>PUT /api/v1/admin/tenants/{id}/pack-params</code> 保存参数、<code>POST /api/v1/admin/tenants/{id}/activate</code> 激活；<code>GET /api/v1/admin/pack-operations/{opId}</code>（含 <code>/health</code>）查询安装任务与健康检查，<code>GET /api/v1/admin/tenants/{id}/bootstrap-report</code> 获取自检与验收报告。CLI 用 <code>php artisan pack:list</code>（顺序固定 TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 始终最后）与 <code>php artisan pack:health --tenant=&lt;id|code&gt;</code> 检查租户包健康度。</p>
   <ul>
-  <li><strong>边界</strong>：INIT7 初始数据导入复用 CSV 导入 API（见第 6 节）；<code>pack:upgrade</code> / <code>pack:switch</code> / <code>pack:rollback</code> 与租户覆盖层写入仍待 P4，Filament 选行业向导界面待前端阶段。</li>
+  <li><strong>边界</strong>：INIT7 初始数据导入复用 CSV 导入 API（见第 6 节）；<code>pack:upgrade</code> / <code>pack:switch</code> / <code>pack:rollback</code>、租户覆盖层写入与 Filament 选行业向导界面均已在 v1.5.0 交付（见第 8 节与 <code>/admin</code>）。</li>
   <li><strong>建议路径</strong>：先用 <code>pack:list</code> 确认已发布包顺序，再调用创建租户 → 预览 → 保存参数 → 安装 → 轮询操作健康度 → 自检报告 → 激活；全程写 B12 审计。</li>
   </ul>
 
@@ -142,12 +142,12 @@
 <tr><td><strong>移动端 H5/PWA</strong></td><td>首页展示我的待办与任务卡；表单按元数据动态渲染，支持扫码、拍照上传、补录、站内消息中心、个人中心与账号安全。</td></tr>
 <tr><td><strong>表单与动作</strong></td><td>基层只通过表单与动作接口修改业务数据；提交带幂等键，关键表带乐观锁 version，冲突返回 409。</td></tr>
 <tr><td><strong>审批</strong></td><td>审批人由 B14 路由自动确定，不可手改；支持同意、驳回、转交、撤回、超时提醒；禁止提交人审批本人申请；驳回必填意见。</td></tr>
-<tr><td><strong>通知</strong></td><td>v1.4.0 已交付五个通道（inapp / 企业微信 webhook / 微信服务号模板消息 / SMTP / 短信），支持模板、个人偏好、收件人解析、队列重试与通道回退；默认待审批或任务超 24h 提醒、48h 升级；巡检类每日 08:30 汇总；静默时段 20:00-08:00 不拦必达与升级（详见第 5 节）。</td></tr>
-<tr><td><strong>AI Agent 与问答</strong></td><td>v1.4.0 已交付工具网关（9 个受控工具）与安全查询 DSL；Agent 定时或事件触发，输出经 JSON Schema 校验后只写 AI 专属字段与 B13 运行记录；人工确认事项只给建议。管理层问答必须附主对象与记录依据，无依据时明示无相关记录；Agent runtime 与问答 UI 待后续阶段。</td></tr>
-<tr><td><strong>看板</strong></td><td>v1.4.0 已交付看板查询 API（<code>GET /api/v1/dashboards</code>、<code>GET /api/v1/dashboards/{code}/data</code>），按行业包看板定义与 B20 覆盖合并并缓存 60 秒；Filament Widgets + ECharts 渲染与 Vue 3 H5 前端待前端阶段。</td></tr>
+<tr><td><strong>通知</strong></td><td>v1.5.0 已交付五个通道（inapp / 企业微信 webhook / 微信服务号模板消息 / SMTP / 短信），支持模板、个人偏好、收件人解析、队列重试与通道回退；默认待审批或任务超 24h 提醒、48h 升级；巡检类每日 08:30 汇总；静默时段 20:00-08:00 不拦必达与升级（详见第 5 节）。</td></tr>
+<tr><td><strong>AI Agent 与问答</strong></td><td>v1.5.0 已交付 Agent 运行时（受约束 JSON 工具调用、JSON Schema 校验修复、Token 费用与 B13 运行记录）、提示词/schema 版本与 <code>agent:eval</code> 评测门禁、9 个受控工具与安全查询 DSL、<code>QaService</code> 权限/引用/拒答/反馈；Agent 可由定时/事件/手动（<code>agents:run</code>）触发，输出只写 AI 专属字段与 B13；人工确认事项只给建议。管理层问答必须附主对象与记录依据，无依据时明示无相关记录。</td></tr>
+<tr><td><strong>看板</strong></td><td>v1.5.0 已交付看板查询 API（<code>GET /api/v1/dashboards</code>、<code>GET /api/v1/dashboards/{code}/data</code>），按行业包看板定义与 B20 覆盖合并并缓存 60 秒；Filament 管理端与 Vue 3 H5/PWA 已提供看板与业务页面，受 <code>dashboards</code> 开关保护。</td></tr>
   </tbody></table>
 
-  <h2 id="notifications">5. 通知中心与自动化（v1.4.0）</h2>
+  <h2 id="notifications">5. 通知中心与自动化（v1.5.0）</h2>
   <p>通知引擎与消息中心已交付，支持 <code>inapp</code> / <code>wecom</code> / <code>wechat</code> / <code>smtp</code> / <code>sms</code> 五个通道，包含模板、偏好、收件人解析、规则目录、升级扫描与通道健康监控。发送由 <code>SendNotificationJob</code> 队列任务执行，租约 <code>NOTIFICATION_LEASE_MINUTES</code>（默认 5），失败按 1/5/15/60/240 分钟退避重试、最多 5 次，仍失败则按通道回退；连续失败达到 <code>NOTIFICATION_FAILURE_THRESHOLD</code>（默认 5）触发告警。通知 <code>config/notification.php</code> 环境变量见<a href="install.html#backup">安装文档第 4 节</a>。</p>
   <ul>
   <li><strong>消息中心 API</strong>：<code>GET /api/v1/notifications</code> 列表、<code>POST /api/v1/notifications/{id}/read</code> 单条已读、<code>POST /api/v1/notifications/read-all</code> 全部已读；<code>GET/PUT /api/v1/me/notification-preferences</code> 查看与修改个人偏好；管理端 <code>GET/POST/PUT/DELETE /api/v1/admin/notification-templates</code> 维护模板，<code>POST /api/v1/admin/notification-templates/{id}/test</code> 发送测试。</li>
@@ -155,7 +155,7 @@
   <li><strong>自动化引擎</strong>：<code>automation:scan</code> 每 10 分钟扫描行业包 A 系列规则并产生领域事件；白名单动作 <code>create_record</code>、<code>update_record</code>、<code>transition</code>、<code>create_task</code>、<code>update_ai_field</code>、<code>notify</code>、<code>create_approval</code>、<code>invoke_agent</code>；<code>call_webhook</code> 默认硬编码禁用（<code>config/pack.php</code> <code>allow_webhook_automation=false</code>，无环境变量开关）。写操作统一经 RecordService 与 B18 幂等（<code>core.erik_job_run_state</code>），带递归保护、连续失败告警与 B12 审计；<code>notify</code> 通过通知引擎发送。</li>
   </ul>
 
-  <h2 id="import">6. CSV 导入、数据请求、留存扫描与归档导出（v1.4.0）</h2>
+  <h2 id="import">6. CSV 导入、数据请求、留存扫描与归档导出（v1.5.0）</h2>
   <p>数据治理能力已交付，管理端权限为 <code>admin:import:*</code> 与 <code>admin:data:*</code>：</p>
   <ul>
   <li><strong>CSV 导入</strong>：<code>GET /api/v1/import/template</code> 下载行业包模板；<code>POST /api/v1/import/preview</code> 做 dry-run 预校验并返回 15 分钟有效的 HMAC 令牌；<code>POST /api/v1/import/commit</code> 在单事务中提交，支持幂等与失败回滚。仅支持 UTF-8（含 BOM）CSV，上限 5MB / 5000 行（<code>IMPORT_MAX_BYTES</code> / <code>IMPORT_MAX_ROWS</code>），XLSX 不支持。</li>
@@ -164,14 +164,14 @@
   <li><strong>归档导出</strong>：<code>POST /api/v1/admin/archives/export</code> 导出 zip/JSON 与 NDJSON，按字段脱敏，带校验和并写审计。</li>
   </ul>
 
-  <h2 id="dashboards">7. 看板 API、安全查询与工具网关（v1.4.0）</h2>
+  <h2 id="dashboards">7. 看板 API、安全查询与工具网关（v1.5.0）</h2>
   <p>看板与 Agent 工具网关已交付：<code>GET /api/v1/dashboards</code> 列出看板，<code>GET /api/v1/dashboards/{code}/data</code> 获取数据；看板定义读取 <code>core.erik_pack_installed_definition</code>（<code>def_type=dashboard</code>）并合并 B20 租户覆盖，查询结果经 SafeCache 缓存 60 秒，支持 Widgets 与下钻，访问写审计。<code>App\Domain\Query</code> 提供安全查询 DSL：字段/操作符白名单、limit ≤ 1000、参数化查询、DataScope 行级范围与 FieldMasker 字段裁剪。</p>
-  <p><strong>Agent 工具网关</strong>内置 9 个受控工具：<code>read_entity</code>、<code>query_aggregate</code>、<code>search_records</code>、<code>get_record_detail</code>、<code>update_ai_summary</code>、<code>update_ai_impact_summary</code>、<code>create_outbox_notification</code>、<code>list_dictionaries</code>、<code>get_work_calendar</code>；白名单校验、字段脱敏、DataScope、B12 审计与结构化错误，AI 字段写回经 RecordService（<code>WriteContext::aiAgent</code>），外发通知经 <code>NotificationServiceGateway</code>。Agent runtime、问答 UI 与防提示注入仍待 P3 后续阶段；Filament 看板渲染与 Vue 3 H5 前端待前端阶段。</p>
+  <p><strong>Agent 工具网关</strong>内置 9 个受控工具：<code>read_entity</code>、<code>query_aggregate</code>、<code>search_records</code>、<code>get_record_detail</code>、<code>update_ai_summary</code>、<code>update_ai_impact_summary</code>、<code>create_outbox_notification</code>、<code>list_dictionaries</code>、<code>get_work_calendar</code>；白名单校验、字段脱敏、DataScope、B12 审计与结构化错误，AI 字段写回经 RecordService（<code>WriteContext::aiAgent</code>），外发通知经 <code>NotificationServiceGateway</code>。Agent 运行时、AI 问答（权限/引用/拒答/反馈）与提示词/schema 评测门禁已在 v1.5.0 交付，Filament 管理端与 Vue 3 H5/PWA 已接入看板与业务页面。</p>
 
   <h2 id="switch">8. 租户覆盖、升级与受控切换</h2>
   <p>租户可以在行业包基础上提交非破坏性定制（可选字段、枚举项、显示标签、表单布局、看板筛选等），写入 B20 并经审批后生效；不得删除核心必填字段、改变状态机语义、绕过人工闸门或安全校验，不得修改 B 表结构。</p>
   <p>同包升级（IP7）：B5 保持包不变、版本变更；预览差异 → 审批 → 快照（pg_dump 或 schema 克隆）→ 迁移脚本（保存点）→ 校验 → 激活新版本；失败回滚；租户覆盖层兼容项自动保留。</p>
-  <p><strong>v1.4.0 状态：</strong>行业包目录与健康检查（<code>pack:list</code> / <code>pack:health</code>）及 INIT 初始化 API 已交付；<code>pack:upgrade</code> / <code>pack:switch</code> / <code>pack:rollback</code> 命令与覆盖层写入仍待 P4。</p>
+  <p><strong>v1.5.0 状态：</strong>同包升级/回滚（<code>pack:preview</code>/<code>pack:upgrade</code>/<code>pack:rollback</code>）、B20 覆盖层写入（<code>/api/v1/admin/tenants/{id}/overrides*</code>）、漂移巡检/修复/对账（<code>pack:drift</code>/<code>pack:reconcile</code>/<code>pack:repair</code>，每日对账调度）、受控切换 SW1-SW10（<code>pack:switch</code> 与管理 API）及归档查询/清理（<code>pack:archive-status</code>/<code>pack:cleanup-archives</code>，审批+双人复核）均已交付；管理端可查看租户与升级记录。详见第 12 节关停开关与 <code>docs/design/01</code>。</p>
   <ul>
 <li>SW1-SW3：租户负责人发起申请，系统生成影响报告，租户负责人 + 平台管理员审批（禁止自批）。</li>
 <li>SW4-SW6：冻结租户写入 → 完整快照与归档导出 → 旧 schema 重命名为 archive_&lt;tenant_id&gt;_&lt;时间戳&gt; 并授予只读角色。</li>
@@ -201,14 +201,24 @@
 <li><strong>更换 APP_KEY 需重录 Key</strong>：加密密钥由 <code>APP_KEY</code> 派生，轮换 <code>APP_KEY</code> 后已存 Key 无法解密并报 500 <code>LLM_CONFIG_INVALID</code>，轮换前请通过管理端或 CLI 重新录入。</li>
   </ul>
 
-  <h2 id="ops">11. 运维治理：备份/PITR、日志分区与表前缀（v1.4.0）</h2>
+  <h2 id="ops">11. 运维治理：备份/PITR、日志分区与表前缀（v1.5.0）</h2>
   <ul>
   <li><strong>备份与 PITR</strong>：<code>docker/backup</code> 服务配合 <code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code>，支持 WAL 归档、加密基础备份（<code>BACKUP_PASSPHRASE</code> 必填）、保留期清理、异地带外复制、备份后校验、按基础备份 + WAL 回放的时间点恢复，以及本地恢复演练（独立脚本测试 5 项 / 209 断言通过）。手动命令见<a href="install.html#backup">安装文档第 4 节</a>，手册见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>。</li>
   <li><strong>日志分区与存储巡检</strong>：<code>core.erik_operation_log</code> 已按月 RANGE 分区（<code>core.erik_operation_log_YYYY_MM</code> + 默认分区，保留主键/索引与仅追加触发器）；<code>maintenance:partitions</code> 默认只报告，<code>--ensure --months</code> 幂等预建分区，<code>--archive-before ... --confirm</code> 仅 <code>DETACH</code> + <code>RENAME</code> 归档、永不 <code>DROP</code>；<code>maintenance:storage-report</code> 列出大表/索引并按阈值告警（<code>--fail-on-warn</code> 可让任务失败）；每日调度执行。手册见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>。</li>
+  <li><strong>备份开关</strong>：<code>BACKUP_ENABLED=0/false/off/no/disabled</code> 时 <code>backup.sh</code> 记录 <code>backup skipped</code> 并以 0 退出，不创建批次也不清理旧批次。</li>
   <li><strong>表前缀</strong>：默认 <code>DB_PREFIX=erik_</code>，物理表为 <code>core.erik_*</code>、<code>tenant_&lt;id&gt;.erik_*</code> 与 Laravel 系统表 <code>erik_*</code>，清单保持逻辑 <code>table_name</code>；旧库执行 <code>php artisan migrate --force</code> 自动重命名。</li>
   </ul>
 
-  <h2 id="tips">12. 小贴士</h2>
+  <h2 id="features">12. 业务关停开关、管理端、H5 与 Agent/业务 API（v1.5.0）</h2>
+  <ul>
+  <li><strong>业务关停开关（18 项）</strong>：<code>config/features.php</code> 定义 llm / automation / notifications / agents / qa / tools / dashboards / import / data_requests / retention / archive_export / archive / pack_upgrade / pack_switch / tenant_init / admin_panel / h5 / backup。生效值 = 环境急停 <code>FEATURE_&lt;KEY&gt;_ENABLED</code>（默认 true，关闭后租户不可覆盖）AND 租户 B14 <code>feature.&lt;key&gt;.enabled</code>（默认 true）。管理 API <code>GET/PUT /api/v1/admin/features[/{key}]</code>（<code>admin:config:read/write</code>）或 CLI <code>feature:list --tenant=</code> / <code>feature:set &lt;key&gt; on|off --tenant=</code>；关闭后业务 API/管理端/H5 返回 503 <code>FEATURE_DISABLED</code>，队列/命令/事件跳过；备份脚本由 <code>BACKUP_ENABLED</code> 控制。详见 <code>docs/ops/feature-switches.md</code>。</li>
+  <li><strong>管理端 <code>/admin</code></strong>：Filament 5 管理端（独立 admin guard），提供动态实体列表/详情/表单、行业包目录、租户列表与选行业向导、系统配置（含 LLM Provider/Key）、字典/往来/工作日历/通知模板、Agent 运行记录页。</li>
+  <li><strong>H5/PWA <code>/h5</code></strong>：Vue 3 + TypeScript + Vite（PWA manifest/service worker），登录改密、待办与审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心与个人偏好。</li>
+  <li><strong>业务 HTTP API</strong>：<code>/api/v1/meta/*</code> 元数据/表单/字典/工作日历、<code>/api/v1/lookup</code> 查找、<code>/api/v1/entities/*</code> 实体 CRUD/动作/导出、<code>/api/v1/forms/{code}/submit</code> 表单提交、<code>/api/v1/attachments/*</code> 附件、<code>/api/v1/approvals/*</code> 审批待办/已办/同意/驳回/转交/撤回。</li>
+  <li><strong>Agent 与问答</strong>：<code>agents:run --tenant=&lt;id|code&gt; --agent=&lt;code&gt;</code> 手动运行、<code>agent:eval</code> 评测门禁；<code>POST /api/v1/qa/ask|feedback</code> 问答与反馈；提示词/schema 版本激活/回滚；所有输出与写入受 <code>agents</code>/<code>qa</code>/<code>tools</code> 开关保护。</li>
+  </ul>
+
+  <h2 id="tips">13. 小贴士</h2>
   <ul>
 <li>先看 docs/design/00 的 2.4 节，理解单事务边界、幂等键与外部副作用语义。</li>
 <li>行业包文档中的编号是局部命名空间；跨包引用写作 &lt;PACK&gt;.D1（如 MOLD.D1、TEXT.D1）。</li>
@@ -263,7 +273,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.4.0</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.5.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>

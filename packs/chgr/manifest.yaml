@@ -1,0 +1,48 @@
+# 充电器行业包（CHGR）v1.0.0：依据 docs/industry-packs/04-充电器行业包.md 与
+# docs/design/01-行业包引擎与选行业切换.md §1.2。
+# 完整声明 entities/states/roles/forms/automations/agents(+prompts/schemas)/dashboards
+# 及校验所需的 dictionaries/coding_rules；counts 与入口文件解析数量一致。
+pack_id: CHGR
+name: 充电器行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 充电器研发、采购、生产、安规测试与出货追溯全流程协同
+main_object:
+  key: batch_no
+  label: 批次号
+  entity: charger_batch
+counts:
+  tables: 22
+  roles: 18
+  forms: 32
+  automations: 27
+  agents: 9
+  dashboards: 11
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+capabilities_required:
+  - agent
+  - approval
+  - archive
+  - attachment
+  - audit
+  - coding_rule
+  - dashboard
+  - data_request
+  - dictionary
+  - import
+  - notification
+  - partner_master
+  - schedule
+  - state_machine
+  - work_calendar
+schema_compat: postgres16
+signature: null

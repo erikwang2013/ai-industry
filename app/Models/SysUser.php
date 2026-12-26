@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Erikwang2013\Encryptable\Encryptable;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -39,11 +41,17 @@ use Laravel\Sanctum\HasApiTokens;
     'last_login_ip', 'status',
 ])]
 #[Hidden(['password_hash'])]
-class SysUser extends Model implements Authenticatable
+class SysUser extends Model implements Authenticatable, FilamentUser
 {
     use AuthenticatableTrait, HasApiTokens;
 
     protected $table = 'sys_user';
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->status === 'active'
+            && ($this->locked_until === null || $this->locked_until->isPast());
+    }
 
     public function getAuthPassword(): string
     {

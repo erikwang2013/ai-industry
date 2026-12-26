@@ -1,0 +1,468 @@
+# 看板依据 docs/industry-packs/01-模具行业包.md §8（DB1-DB9）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；操作类角色（R4/R6/R7/R10/R11）不配置看板，
+#   只读观察者 R13 可见 DB2、R14 可见 DB3/DB4。
+# - drilldown.params 使用 "$字段/别名" 占位由前端看板路由解析。
+dashboards:
+  - code: DB1
+    name: 全流程总进度
+    roles: [R1, R2, R3, R5, R8, R9, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: project_total
+        type: stat
+        title: 项目总数
+        query:
+          entity: mold_project
+          aggregates:
+            - {fn: count, field: null, as: project_count}
+      - key: project_status
+        type: bar
+        title: 项目状态分布
+        query:
+          entity: mold_project
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: project_count}
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /mold/projects
+          params:
+            status: "$status"
+      - key: production_mode
+        type: pie
+        title: 生产方式分布
+        query:
+          entity: mold_project
+          filters:
+            - {field: status, op: in, value: [in_production, pending_capacity_assessment]}
+          group_by: [production_mode]
+          aggregates:
+            - {fn: count, field: null, as: project_count}
+          order_by: [[project_count, desc]]
+          limit: 20
+      - key: design_overdue
+        type: bar
+        title: 设计超时任务
+        query:
+          entity: design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          group_by: [task_type]
+          aggregates:
+            - {fn: count, field: null, as: overdue_tasks}
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+        drilldown:
+          route: /mold/design-tasks
+          params:
+            is_overdue: "true"
+      - key: purchase_arrival
+        type: bar
+        title: 采购到货状态
+        query:
+          entity: purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+
+  - code: DB2
+    name: 设计超时
+    roles: [R1, R2, R3, R8, R9, R12, R13]
+    layout:
+      columns: 2
+    widgets:
+      - key: overdue_tasks_stat
+        type: stat
+        title: 超时任务数
+        query:
+          entity: design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          aggregates:
+            - {fn: count, field: null, as: overdue_tasks}
+      - key: overdue_by_type
+        type: bar
+        title: 超时任务按类型
+        query:
+          entity: design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          group_by: [task_type]
+          aggregates:
+            - {fn: count, field: null, as: overdue_tasks}
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+      - key: overdue_by_assignee
+        type: bar
+        title: 超时任务按负责人
+        query:
+          entity: design_task
+          filters:
+            - {field: is_overdue, op: eq, value: true}
+          group_by: [assignee_id]
+          aggregates:
+            - {fn: count, field: null, as: overdue_tasks}
+          order_by: [[overdue_tasks, desc]]
+          limit: 50
+        drilldown:
+          route: /mold/design-tasks
+          params:
+            assignee_id: "$assignee_id"
+            is_overdue: "true"
+      - key: pending_start
+        type: stat
+        title: 待启动任务数
+        query:
+          entity: design_task
+          filters:
+            - {field: actual_start, op: is_null, value: true}
+          aggregates:
+            - {fn: count, field: null, as: pending_start}
+
+  - code: DB3
+    name: 采购齐套
+    roles: [R1, R2, R5, R8, R12, R14]
+    layout:
+      columns: 2
+    widgets:
+      - key: arrival_status_pie
+        type: pie
+        title: 采购到货状态占比
+        query:
+          entity: purchase_order
+          group_by: [arrival_status]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+      - key: uncovered_by_category
+        type: bar
+        title: 未到齐采购分类
+        query:
+          entity: purchase_order
+          filters:
+            - {field: arrival_status, op: ne, value: fully_arrived}
+          group_by: [purchase_category]
+          aggregates:
+            - {fn: count, field: null, as: uncovered_orders}
+          order_by: [[uncovered_orders, desc]]
+          limit: 20
+      - key: receipt_quality_pie
+        type: pie
+        title: 收货质检结果
+        query:
+          entity: warehouse_receipt
+          group_by: [quality_result]
+          aggregates:
+            - {fn: count, field: null, as: receipt_count}
+          order_by: [[receipt_count, desc]]
+      - key: kitted_receipts
+        type: stat
+        title: 已齐套收货批次
+        query:
+          entity: warehouse_receipt
+          filters:
+            - {field: is_kitted, op: eq, value: true}
+          aggregates:
+            - {fn: count, field: null, as: kitted_receipts}
+      - key: projects_waiting_kit
+        type: stat
+        title: 待齐套项目数
+        query:
+          entity: mold_project
+          filters:
+            - {field: status, op: in, value: [purchasing, pending_capacity_assessment]}
+          aggregates:
+            - {fn: count, field: null, as: projects_waiting}
+
+  - code: DB4
+    name: 仓库缺料
+    roles: [R1, R5, R8, R12, R14]
+    layout:
+      columns: 2
+    widgets:
+      - key: receipt_quality_bar
+        type: bar
+        title: 不合格/待检收货
+        query:
+          entity: warehouse_receipt
+          filters:
+            - {field: quality_result, op: in, value: [unqualified, pending_inspection]}
+          group_by: [quality_result]
+          aggregates:
+            - {fn: count, field: null, as: receipt_count}
+          order_by: [[receipt_count, desc]]
+          limit: 20
+      - key: pending_purchase_by_category
+        type: bar
+        title: 未到齐采购按分类
+        query:
+          entity: purchase_order
+          filters:
+            - {field: arrival_status, op: ne, value: fully_arrived}
+          group_by: [purchase_category]
+          aggregates:
+            - {fn: count, field: null, as: pending_orders}
+          order_by: [[pending_orders, desc]]
+          limit: 20
+      - key: not_kitted_stat
+        type: stat
+        title: 未确认齐套收货数
+        query:
+          entity: warehouse_receipt
+          filters:
+            - {field: is_kitted, op: is_null, value: true}
+          aggregates:
+            - {fn: count, field: null, as: not_kitted}
+      - key: late_suppliers
+        type: bar
+        title: 未到/部分到货供应商排行
+        query:
+          entity: purchase_order
+          filters:
+            - {field: arrival_status, op: in, value: [not_arrived, partially_arrived]}
+          group_by: [supplier_id]
+          aggregates:
+            - {fn: count, field: null, as: order_count}
+          order_by: [[order_count, desc]]
+          limit: 20
+
+  - code: DB5
+    name: 设备负荷
+    roles: [R1, R8, R9, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: equipment_by_type
+        type: bar
+        title: 设备类型分布
+        query:
+          entity: equipment
+          group_by: [machine_type]
+          aggregates:
+            - {fn: count, field: null, as: equipment_count}
+          order_by: [[equipment_count, desc]]
+          limit: 20
+      - key: equipment_status_pie
+        type: pie
+        title: 设备当前状态
+        query:
+          entity: equipment
+          group_by: [current_status]
+          aggregates:
+            - {fn: count, field: null, as: equipment_count}
+          order_by: [[equipment_count, desc]]
+          limit: 20
+      - key: planned_hours_by_equipment
+        type: bar
+        title: 机台计划工时
+        query:
+          entity: production_schedule
+          group_by: [equipment_id]
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+            - {fn: sum, field: planned_hours, as: planned_hours_sum}
+          order_by: [[planned_hours_sum, desc]]
+          limit: 10
+        drilldown:
+          route: /mold/schedules
+          params:
+            equipment_id: "$equipment_id"
+      - key: actual_hours_by_equipment
+        type: bar
+        title: 机台实际工时
+        query:
+          entity: work_time_record
+          group_by: [equipment_id]
+          aggregates:
+            - {fn: count, field: null, as: record_count}
+            - {fn: sum, field: actual_hours, as: actual_hours_sum}
+          order_by: [[actual_hours_sum, desc]]
+          limit: 10
+
+  - code: DB6
+    name: 生产排程
+    roles: [R1, R8, R9, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: schedule_total
+        type: stat
+        title: 排程总数
+        query:
+          entity: production_schedule
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+      - key: by_status
+        type: bar
+        title: 排程状态分布
+        query:
+          entity: production_schedule
+          group_by: [schedule_status]
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+          order_by: [[schedule_count, desc]]
+          limit: 20
+      - key: by_process
+        type: bar
+        title: 工序排程数量
+        query:
+          entity: production_schedule
+          group_by: [process_id]
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+          order_by: [[schedule_count, desc]]
+          limit: 10
+      - key: planned_hours_by_equipment
+        type: bar
+        title: 机台排程工时
+        query:
+          entity: production_schedule
+          group_by: [equipment_id]
+          aggregates:
+            - {fn: count, field: null, as: schedule_count}
+            - {fn: sum, field: planned_hours, as: planned_hours_sum}
+          order_by: [[planned_hours_sum, desc]]
+          limit: 10
+
+  - code: DB7
+    name: 外发风险
+    roles: [R1, R5, R8, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: open_outsourcing
+        type: stat
+        title: 未回厂外发数
+        query:
+          entity: outsourcing_record
+          filters:
+            - {field: actual_return_date, op: is_null, value: true}
+          aggregates:
+            - {fn: count, field: null, as: open_outsourcing}
+      - key: outsourcing_quality_pie
+        type: pie
+        title: 外发质检结果
+        query:
+          entity: outsourcing_record
+          group_by: [quality_result]
+          aggregates:
+            - {fn: count, field: null, as: outsourcing_count}
+          order_by: [[outsourcing_count, desc]]
+      - key: open_by_supplier
+        type: bar
+        title: 未回厂外发按供应商
+        query:
+          entity: outsourcing_record
+          filters:
+            - {field: actual_return_date, op: is_null, value: true}
+          group_by: [supplier_id]
+          aggregates:
+            - {fn: count, field: null, as: open_count}
+          order_by: [[open_count, desc]]
+          limit: 10
+      - key: by_owner
+        type: table
+        title: 外发按负责人
+        query:
+          entity: outsourcing_record
+          group_by: [owner_id]
+          aggregates:
+            - {fn: count, field: null, as: outsourcing_count}
+          order_by: [[outsourcing_count, desc]]
+          limit: 10
+
+  - code: DB8
+    name: 计划外变更
+    roles: [R1, R2, R5, R8, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: pending_changes
+        type: stat
+        title: 待审批变更数
+        query:
+          entity: unplanned_change
+          filters:
+            - {field: approval_status, op: eq, value: pending}
+          aggregates:
+            - {fn: count, field: null, as: pending_changes}
+      - key: by_change_type
+        type: bar
+        title: 变更类型分布
+        query:
+          entity: unplanned_change
+          group_by: [change_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: by_approval_status
+        type: bar
+        title: 审批状态分布
+        query:
+          entity: unplanned_change
+          group_by: [approval_status]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: by_target_type
+        type: pie
+        title: 变更对象类型
+        query:
+          entity: unplanned_change
+          group_by: [target_type]
+          aggregates:
+            - {fn: count, field: null, as: change_count}
+          order_by: [[change_count, desc]]
+          limit: 20
+
+  - code: DB9
+    name: 项目交付
+    roles: [R1, R2, R8, R12]
+    layout:
+      columns: 2
+    widgets:
+      - key: acceptance_status_pie
+        type: pie
+        title: 客户验收状态
+        query:
+          entity: delivery_acceptance
+          group_by: [customer_acceptance_status]
+          aggregates:
+            - {fn: count, field: null, as: acceptance_count}
+          order_by: [[acceptance_count, desc]]
+          limit: 20
+      - key: open_acceptance
+        type: stat
+        title: 未关闭验收数
+        query:
+          entity: delivery_acceptance
+          filters:
+            - {field: closed_at, op: is_null, value: true}
+          aggregates:
+            - {fn: count, field: null, as: open_acceptance}
+      - key: completed_projects
+        type: stat
+        title: 已完成项目数
+        query:
+          entity: mold_project
+          filters:
+            - {field: status, op: eq, value: completed}
+          aggregates:
+            - {fn: count, field: null, as: completed_projects}
+      - key: project_status_bar
+        type: bar
+        title: 项目状态分布
+        query:
+          entity: mold_project
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: project_count}
+          order_by: [[project_count, desc]]
+          limit: 20

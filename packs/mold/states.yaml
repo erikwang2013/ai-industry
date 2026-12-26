@@ -1,9 +1,8 @@
 # 主状态机依据 docs/industry-packs/01-模具行业包.md §2.2（状态流转与异常处理）。
 # 状态码与 MOLD.project_status 字典一一对应；A1 立项进入初始状态 designing。
 # 说明：
-# - 文档状态流转由表单/自动化（F12/F18/A5/A8/A13/A14/A16/A17 等）驱动；P1 草稿尚未声明
-#   forms/automations，故省略 trigger（避免引用不存在的 F#/A#），以 doc_form/doc_automation 标注文档来源，
-#   P2 补齐 forms/automations 后改为 trigger: form:F# / automation:A#。
+# - 文档状态流转由表单/自动化（F12/F18/A5/A8/A13/A14/A16/A17 等）驱动；trigger 指向实际驱动的
+#   form:F# 或 automation:A#（审批类迁移由 F12/F18 发起、A13 承接审批通知），doc_form/doc_automation 保留文档来源。
 # - 子单据（设计任务/采购单/外发记录等）取消/作废为 record_status 逻辑删除，不是项目主状态迁移。
 # - F18 恢复/重开（paused/terminated）与归档解冻后重开（completed）：文档为“回原状态或设计中”，
 #   静态状态机不保存历史状态，均统一回到 designing；原状态恢复及不重开的原地解冻/更正（J14）
@@ -50,6 +49,7 @@ transitions:
     guard: not_frozen
     actions:
       - notify:R6
+    trigger: automation:A5
     doc_automation: A5
   # A8：齐套触发待产能评估（齐套判断由 A7/A8 服务层实现）
   - code: request_capacity_assessment
@@ -58,6 +58,7 @@ transitions:
     guard: not_frozen
     actions:
       - notify:R8
+    trigger: automation:A8
     doc_automation: A8
   # A16：生产决策（内部/外发）后进入生产中
   - code: start_production
@@ -67,6 +68,7 @@ transitions:
     actions:
       - set_field:production_mode
       - notify:R9
+    trigger: automation:A16
     doc_automation: A16
   # A17：装配完成确认后进入待交付确认
   - code: assembly_complete
@@ -76,6 +78,7 @@ transitions:
     actions:
       - record:assembly_confirmed_at
       - notify:R2
+    trigger: automation:A17
     doc_automation: A17
   # A14：交付确认后项目完成并冻结（只读，仅 F18 管理员更正/解冻）
   - code: confirm_delivery
@@ -85,6 +88,7 @@ transitions:
     actions:
       - freeze:mold_project
       - notify:R2
+    trigger: automation:A14
     doc_automation: A14
   # F12/A13：项目暂停（R2 发起，R1 审批），进入敏感状态需审批
   - code: pause_project
@@ -94,6 +98,7 @@ transitions:
     guard: not_frozen
     actions:
       - notify:initiator
+    trigger: form:F12
     doc_form: F12
     doc_automation: A13
   # F12/A13：项目终止（R2 发起，R1 审批），终态且敏感
@@ -104,6 +109,7 @@ transitions:
     guard: not_frozen
     actions:
       - notify:initiator
+    trigger: form:F12
     doc_form: F12
     doc_automation: A13
   # F18：恢复/重开（R1 管理员审批）；文档语义为回原状态或设计中，草稿统一回 designing
@@ -113,6 +119,7 @@ transitions:
     requires_approval: true
     actions:
       - notify:initiator
+    trigger: form:F18
     doc_form: F18
     doc_automation: A13
   # F18/A13：归档解冻并重开已完成项目（F18 归档解冻/重开/更正，J14 交付冻结/解冻用 F18 + 审计）
@@ -125,5 +132,6 @@ transitions:
       - unfreeze:mold_project
       - record:unfreeze_record
       - notify:initiator
+    trigger: form:F18
     doc_form: F18
     doc_automation: A13

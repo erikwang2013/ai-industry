@@ -1,0 +1,474 @@
+# 看板依据 docs/industry-packs/07-设计行业包.md §8（DB1-DB10）与 §13 J 场景。
+# - 全部看板查询走 Query DSL（QueryDsl/DashboardQueryService），仅引用 pack 内真实实体/字段/枚举值，
+#   聚合别名避免与 group_by 字段同名；drilldown 路由指向管理端列表页。
+# - 各看板 roles 与 roles.yaml permissions.dashboards 双向一致。
+# - shortcut: DB2 人员负荷、DB7 外包与 DB9 毛利/工时仅基于包内实体统计；文档涉及的 B15 工作日历与
+#   B17 客户/供应商主数据聚合待底座开放只读查询接口后扩展。
+dashboards:
+  - code: DB1
+    name: 项目全流程总览
+    roles: [R1, R2, R3, R4, R5, R12, R14]
+    layout: {columns: 2}
+    widgets:
+      - key: project_total
+        type: stat
+        title: 项目总数
+        query:
+          entity: design_project
+          aggregates: [{fn: count, field: null, as: project_count}]
+      - key: project_status
+        type: bar
+        title: 项目状态分布
+        query:
+          entity: design_project
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: project_count}]
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /dsgn/projects
+          params: {status: "$status"}
+      - key: active_projects
+        type: stat
+        title: 在制项目数
+        query:
+          entity: design_project
+          filters: [{field: status, op: not_in, value: [completed, terminated, paused]}]
+          aggregates: [{fn: count, field: null, as: active_projects}]
+      - key: overdue_tasks
+        type: bar
+        title: 超时任务分布
+        query:
+          entity: design_task
+          filters: [{field: overdue_status, op: eq, value: overdue}]
+          group_by: [task_type]
+          aggregates: [{fn: count, field: null, as: overdue_tasks}]
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+        drilldown:
+          route: /dsgn/design-tasks
+          params: {overdue_status: "overdue"}
+
+  - code: DB2
+    name: 设计任务与人员负荷
+    roles: [R1, R3, R4, R5, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: task_total
+        type: stat
+        title: 有效任务数
+        query:
+          entity: design_task
+          filters: [{field: record_status, op: eq, value: active}]
+          aggregates: [{fn: count, field: null, as: task_count}]
+      - key: unassigned_tasks
+        type: stat
+        title: 待分配任务数
+        query:
+          entity: design_task
+          filters: [{field: assignee_id, op: is_null, value: true}]
+          aggregates: [{fn: count, field: null, as: unassigned_tasks}]
+      - key: overdue_by_assignee
+        type: bar
+        title: 设计师超时任务
+        query:
+          entity: design_task
+          filters: [{field: overdue_status, op: eq, value: overdue}]
+          group_by: [assignee_id]
+          aggregates: [{fn: count, field: null, as: overdue_tasks}]
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+      - key: tasks_by_priority
+        type: pie
+        title: 任务优先级分布
+        query:
+          entity: design_task
+          group_by: [priority]
+          aggregates: [{fn: count, field: null, as: task_count}]
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: workload_by_assignee
+        type: table
+        title: 设计师在制任务与工时
+        query:
+          entity: design_task
+          filters: [{field: record_status, op: eq, value: active}]
+          group_by: [assignee_id]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+            - {fn: sum, field: estimated_mandays, as: planned_mandays}
+          order_by: [[planned_mandays, desc]]
+          limit: 20
+
+  - code: DB3
+    name: 评审与修改轮次
+    roles: [R1, R2, R3, R4, R13]
+    layout: {columns: 2}
+    widgets:
+      - key: pending_reviews
+        type: stat
+        title: 待评审记录数
+        query:
+          entity: review_record
+          filters: [{field: conclusion, op: eq, value: pending}]
+          aggregates: [{fn: count, field: null, as: review_count}]
+      - key: review_by_conclusion
+        type: pie
+        title: 评审结论分布
+        query:
+          entity: review_record
+          group_by: [conclusion]
+          aggregates: [{fn: count, field: null, as: review_count}]
+          order_by: [[review_count, desc]]
+          limit: 20
+      - key: over_round_projects
+        type: stat
+        title: 超合同轮次记录数
+        query:
+          entity: revision_round
+          filters: [{field: is_over_contract, op: eq, value: true}]
+          aggregates: [{fn: count, field: null, as: over_round_count}]
+      - key: round_by_type
+        type: bar
+        title: 修改轮次类型分布
+        query:
+          entity: revision_round
+          group_by: [round_type]
+          aggregates: [{fn: count, field: null, as: round_count}]
+          order_by: [[round_count, desc]]
+          limit: 20
+      - key: rework_tasks
+        type: stat
+        title: 返工任务数
+        query:
+          entity: design_task
+          filters: [{field: is_rework, op: eq, value: true}]
+          aggregates: [{fn: count, field: null, as: rework_count}]
+
+  - code: DB4
+    name: 交付与源文件移交
+    roles: [R1, R3, R4, R6, R8, R10]
+    layout: {columns: 2}
+    widgets:
+      - key: pending_delivery
+        type: stat
+        title: 源文件未移交数
+        query:
+          entity: delivery_acceptance
+          filters: [{field: source_handover_status, op: eq, value: not_handed_over}]
+          aggregates: [{fn: count, field: null, as: delivery_count}]
+      - key: acceptance_pending
+        type: stat
+        title: 待客户验收数
+        query:
+          entity: delivery_acceptance
+          filters: [{field: client_acceptance_status, op: eq, value: pending}]
+          aggregates: [{fn: count, field: null, as: acceptance_pending}]
+      - key: acceptance_status
+        type: pie
+        title: 客户验收状态分布
+        query:
+          entity: delivery_acceptance
+          group_by: [client_acceptance_status]
+          aggregates: [{fn: count, field: null, as: delivery_count}]
+          order_by: [[delivery_count, desc]]
+          limit: 20
+      - key: required_deliverables
+        type: bar
+        title: 必交交付物状态分布
+        query:
+          entity: deliverable_item
+          filters: [{field: is_required, op: eq, value: true}]
+          group_by: [delivery_status]
+          aggregates: [{fn: count, field: null, as: deliverable_count}]
+          order_by: [[deliverable_count, desc]]
+          limit: 20
+      - key: acceptance_issues
+        type: stat
+        title: 验收问题记录数
+        query:
+          entity: delivery_acceptance
+          filters: [{field: client_acceptance_status, op: in, value: [failed, conditionally_passed]}]
+          aggregates: [{fn: count, field: null, as: issue_count}]
+
+  - code: DB5
+    name: 合同与回款
+    roles: [R1, R2, R9, R12, R14]
+    layout: {columns: 2}
+    widgets:
+      - key: contract_total
+        type: stat
+        title: 合同总数与金额
+        query:
+          entity: design_contract
+          aggregates:
+            - {fn: count, field: null, as: contract_count}
+            - {fn: sum, field: amount, as: contract_amount}
+      - key: contract_status
+        type: bar
+        title: 合同状态分布
+        query:
+          entity: design_contract
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: contract_count}]
+          order_by: [[contract_count, desc]]
+          limit: 10
+      - key: receivable_by_status
+        type: bar
+        title: 回款节点状态分布
+        query:
+          entity: payment_milestone
+          group_by: [status]
+          aggregates:
+            - {fn: count, field: null, as: milestone_count}
+            - {fn: sum, field: receivable_amount, as: receivable_total}
+          order_by: [[receivable_total, desc]]
+          limit: 20
+      - key: overdue_receivable
+        type: stat
+        title: 逾期回款节点
+        query:
+          entity: payment_milestone
+          filters: [{field: status, op: eq, value: overdue}]
+          aggregates:
+            - {fn: count, field: null, as: overdue_count}
+            - {fn: sum, field: receivable_amount, as: overdue_amount}
+      - key: prepayment_not_received
+        type: stat
+        title: 预付款未到账节点
+        query:
+          entity: payment_milestone
+          filters:
+            - {field: milestone_type, op: eq, value: prepayment}
+            - {field: status, op: in, value: [not_due, overdue, pending_confirm]}
+          aggregates: [{fn: count, field: null, as: pending_prepayment}]
+
+  - code: DB6
+    name: 商机与报价转化
+    roles: [R1, R2, R3]
+    layout: {columns: 2}
+    widgets:
+      - key: lead_total
+        type: stat
+        title: 线索总数
+        query:
+          entity: design_lead
+          aggregates: [{fn: count, field: null, as: lead_count}]
+      - key: lead_stage
+        type: bar
+        title: 商机漏斗
+        query:
+          entity: design_lead
+          group_by: [opportunity_stage]
+          aggregates: [{fn: count, field: null, as: lead_count}]
+          order_by: [[lead_count, desc]]
+          limit: 10
+      - key: lost_reasons
+        type: pie
+        title: 输单原因分布
+        query:
+          entity: design_lead
+          filters: [{field: opportunity_stage, op: eq, value: lost}]
+          group_by: [lost_reason]
+          aggregates: [{fn: count, field: null, as: lead_count}]
+          order_by: [[lead_count, desc]]
+          limit: 10
+      - key: lead_sources
+        type: pie
+        title: 需求来源分布
+        query:
+          entity: design_lead
+          group_by: [source]
+          aggregates: [{fn: count, field: null, as: lead_count}]
+          order_by: [[lead_count, desc]]
+          limit: 10
+      - key: quote_approval
+        type: stat
+        title: 待审批报价数
+        query:
+          entity: design_lead
+          filters: [{field: quote_status, op: eq, value: submitted}]
+          aggregates: [{fn: count, field: null, as: quote_count}]
+
+  - code: DB7
+    name: 外包风险
+    roles: [R1, R4, R8]
+    layout: {columns: 2}
+    widgets:
+      - key: outsourcing_total
+        type: stat
+        title: 外包任务总数
+        query:
+          entity: outsourcing_task
+          aggregates: [{fn: count, field: null, as: outsourcing_count}]
+      - key: outsourcing_acceptance
+        type: pie
+        title: 外包验收结果分布
+        query:
+          entity: outsourcing_task
+          group_by: [acceptance_result]
+          aggregates: [{fn: count, field: null, as: outsourcing_count}]
+          order_by: [[outsourcing_count, desc]]
+          limit: 10
+      - key: outsourcing_overdue
+        type: stat
+        title: 待验收/返工外包数
+        query:
+          entity: outsourcing_task
+          filters: [{field: acceptance_result, op: in, value: [pending, rework]}]
+          aggregates: [{fn: count, field: null, as: pending_count}]
+      - key: outsourcing_by_type
+        type: bar
+        title: 外包类型分布
+        query:
+          entity: outsourcing_task
+          group_by: [outsourcing_type]
+          aggregates: [{fn: count, field: null, as: outsourcing_count}]
+          order_by: [[outsourcing_count, desc]]
+          limit: 10
+
+  - code: DB8
+    name: 范围变更与加急
+    roles: [R1, R2, R3, R4, R9]
+    layout: {columns: 2}
+    widgets:
+      - key: change_total
+        type: stat
+        title: 变更单总数
+        query:
+          entity: scope_change
+          aggregates: [{fn: count, field: null, as: change_count}]
+      - key: change_type_dist
+        type: bar
+        title: 变更类型分布
+        query:
+          entity: scope_change
+          group_by: [change_type]
+          aggregates: [{fn: count, field: null, as: change_count}]
+          order_by: [[change_count, desc]]
+          limit: 20
+      - key: change_amount
+        type: stat
+        title: 已通过变更金额影响
+        query:
+          entity: scope_change
+          filters: [{field: approval_status, op: eq, value: approved}]
+          aggregates:
+            - {fn: count, field: null, as: approved_count}
+            - {fn: sum, field: amount_impact, as: impact_total}
+      - key: urgent_tasks
+        type: stat
+        title: 加急任务数
+        query:
+          entity: design_task
+          filters: [{field: priority, op: eq, value: urgent}]
+          aggregates: [{fn: count, field: null, as: urgent_count}]
+      - key: pending_changes
+        type: stat
+        title: 待审批变更数
+        query:
+          entity: scope_change
+          filters: [{field: approval_status, op: eq, value: pending}]
+          aggregates: [{fn: count, field: null, as: pending_change_count}]
+
+  - code: DB9
+    name: 项目复盘与毛利
+    roles: [R1, R2, R3, R4, R9, R13, R14]
+    layout: {columns: 2}
+    widgets:
+      - key: review_total
+        type: stat
+        title: 复盘总数与平均毛利率
+        query:
+          entity: project_review
+          aggregates:
+            - {fn: count, field: null, as: review_count}
+            - {fn: avg, field: gross_margin, as: avg_gross_margin}
+            - {fn: avg, field: satisfaction_score, as: avg_satisfaction}
+      - key: margin_by_project
+        type: bar
+        title: 项目毛利率对比
+        query:
+          entity: project_review
+          group_by: [project_id]
+          aggregates: [{fn: avg, field: gross_margin, as: avg_margin}]
+          order_by: [[avg_margin, asc]]
+          limit: 10
+      - key: hours_variance
+        type: table
+        title: 计划与实际工时对比
+        query:
+          entity: project_review
+          group_by: [project_id]
+          aggregates:
+            - {fn: sum, field: planned_hours, as: planned_total}
+            - {fn: sum, field: actual_hours, as: actual_total}
+          order_by: [[planned_total, desc]]
+          limit: 10
+      - key: revision_stats
+        type: table
+        title: 各类型任务实际工时
+        query:
+          entity: design_task
+          group_by: [task_type]
+          aggregates:
+            - {fn: count, field: null, as: task_count}
+            - {fn: sum, field: actual_mandays, as: mandays_total}
+          order_by: [[mandays_total, desc]]
+          limit: 10
+      - key: satisfaction_dist
+        type: bar
+        title: 客户满意度分布
+        query:
+          entity: project_review
+          group_by: [satisfaction_score]
+          aggregates: [{fn: count, field: null, as: review_count}]
+          order_by: [[satisfaction_score, asc]]
+          limit: 10
+
+  - code: DB10
+    name: 售后修改
+    roles: [R1, R2, R4, R6, R13]
+    layout: {columns: 2}
+    widgets:
+      - key: after_sale_total
+        type: stat
+        title: 售后单总数
+        query:
+          entity: after_sale_request
+          aggregates: [{fn: count, field: null, as: after_sale_count}]
+      - key: after_sale_status
+        type: bar
+        title: 售后处理状态分布
+        query:
+          entity: after_sale_request
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: after_sale_count}]
+          order_by: [[after_sale_count, desc]]
+          limit: 10
+      - key: warranty_ratio
+        type: pie
+        title: 质保内售后占比
+        query:
+          entity: after_sale_request
+          group_by: [in_warranty]
+          aggregates: [{fn: count, field: null, as: after_sale_count}]
+          order_by: [[after_sale_count, desc]]
+          limit: 10
+      - key: charged_count
+        type: stat
+        title: 收费售后数
+        query:
+          entity: after_sale_request
+          filters: [{field: is_charged, op: eq, value: true}]
+          aggregates: [{fn: count, field: null, as: charged_count}]
+      - key: processing_overdue
+        type: table
+        title: 处理中售后按设计师
+        query:
+          entity: after_sale_request
+          filters: [{field: status, op: in, value: [pending_accept, processing, pending_client_confirm]}]
+          group_by: [assigned_designer_id]
+          aggregates: [{fn: count, field: null, as: after_sale_count}]
+          order_by: [[after_sale_count, desc]]
+          limit: 10

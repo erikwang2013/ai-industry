@@ -1,0 +1,714 @@
+# 表单依据 docs/industry-packs/04-充电器行业包.md §6（F1-F32）。
+# - 字段仅引用 entities.yaml 声明的实体字段；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；submit 默认权限为 form:<code>:submit，由角色 forms 列表授权。
+# - on_success 声明表单成功后关联的文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+# - shortcut: F23/F24/F27/F28/F29/F30/F31/F32 在文档中由底座 B14/B19/B10/B16/归档/账号能力承载，
+#   包内无对应实体，按最接近的包内实体声明占位，仅开放给文档指定角色；真实 UI/服务语义待底座能力接入后替换。
+forms:
+  - code: F1
+    name: 客户订单登记
+    entity: sales_order
+    mode: create
+    title_field: order_no
+    roles: [R1, R2]
+    sections:
+      - title: 订单信息
+        fields: [order_no, customer_id, customer_po_no, order_date, delivery_date]
+      - title: 产品与金额
+        fields: [product_model, product_type, quantity, unit_price, cost_price, amount, status, sales_owner_id, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A1
+    submit_api: POST /api/v1/chgr/forms/F1
+  - code: F2
+    name: 规格评审表单与会签卡片
+    entity: spec_review
+    mode: create
+    title_field: review_no
+    roles: [R1, R3, R4, R5, R14]
+    sections:
+      - title: 评审基础
+        fields: [review_no, batch_id, order_id, input_voltage_range, input_frequency, output_voltage, output_current, rated_power]
+      - title: 规格与合规
+        fields: [output_interface, fast_charge_protocol, energy_efficiency_grade, safety_standards, certificate_id, enclosure_flame_rating, key_component_scheme]
+      - title: 会签与结论
+        fields: [signers, review_conclusion, rectification_conditions, review_date, attachments, ai_risk_summary]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A2
+      - code: sign
+        type: action
+        permission: review.sign
+      - code: conclude
+        type: update
+        permission: review.conclude
+        on_success: automation:A3
+    submit_api: POST /api/v1/chgr/forms/F2
+  - code: F3
+    name: BOM 编制与版本管理
+    entity: charger_bom
+    mode: create
+    title_field: bom_version
+    roles: [R3, R5, R14]
+    sections:
+      - title: 版本与型号
+        fields: [bom_version, batch_id, product_model, version_status, effective_time]
+      - title: 物料明细
+        fields: [material_code, material_name, material_category, safety_key_part, spec_model, unit_usage, loss_rate, supplier_id, substitute_material]
+      - title: 审批附件
+        fields: [prepared_by_id, reviewed_by_id, approved_by_id, attachments]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A5
+      - code: approve
+        type: update
+        permission: bom.approve
+        on_success: automation:A5
+    submit_api: POST /api/v1/chgr/forms/F3
+  - code: F4
+    name: 采购拆单视图
+    entity: purchase_order
+    mode: update
+    title_field: po_no
+    roles: [R5, R6]
+    sections:
+      - title: 拆单信息
+        fields: [po_no, batch_id, order_id, material_category, bom_id, material_code, buyer_id, supplier_id]
+      - title: 数量交期
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, received_qty, supplier_delivery_confirm, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A6
+      - code: assign_buyer
+        type: update
+        permission: purchase.assign
+      - code: split
+        type: action
+        permission: purchase.split
+        on_success: automation:A6
+    submit_api: POST /api/v1/chgr/forms/F4
+  - code: F5
+    name: 采购下单与我的采购
+    entity: purchase_order
+    mode: update
+    title_field: po_no
+    roles: [R5, R6]
+    sections:
+      - title: 采购单信息
+        fields: [po_no, batch_id, order_id, material_category, bom_id, material_code, buyer_id, supplier_id]
+      - title: 数量交期
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, received_qty, supplier_delivery_confirm, attachments]
+    actions:
+      - code: submit
+        type: update
+    submit_api: POST /api/v1/chgr/forms/F5
+  - code: F6
+    name: 收货与扫码上架
+    entity: material_lot
+    mode: create
+    title_field: material_lot_no
+    roles: [R7, R8]
+    sections:
+      - title: 来料批次
+        fields: [material_lot_no, material_code, material_name, safety_key_part, supplier_id, purchase_order_id, iqc_record_id]
+      - title: 数量与效期
+        fields: [arrival_date, arrival_qty, used_qty, balance_qty, supplier_produce_date, expiry_date, inspection_status]
+      - title: 隔离与备注
+        fields: [quarantine_reason, quarantine_time, used_batch_list, remark]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A8
+      - code: receive
+        type: update
+        permission: warehouse.receive
+    submit_api: POST /api/v1/chgr/forms/F6
+  - code: F7
+    name: IQC 来料检验
+    entity: iqc_inspection
+    mode: create
+    title_field: iqc_no
+    roles: [R7, R14]
+    sections:
+      - title: 检验基础
+        fields: [iqc_no, purchase_order_id, material_lot_id, material_lot_no, material_code, arrival_qty, sample_qty, inspection_standard, inspection_items]
+      - title: 检验结果
+        fields: [inspection_result, defect_qty, defect_rate, defect_desc, disposal, inspector_id, inspection_date]
+      - title: 附件与复检
+        fields: [attachments, recheck_record]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A9
+      - code: concede
+        type: action
+        permission: iqc.concession
+        on_success: automation:A9
+      - code: quarantine
+        type: action
+        permission: iqc.quarantine
+    submit_api: POST /api/v1/chgr/forms/F7
+  - code: F8
+    name: 排产与批次下达
+    entity: charger_batch
+    mode: update
+    title_field: batch_no
+    roles: [R9]
+    sections:
+      - title: 批次信息
+        fields: [batch_no, order_id, customer_id, product_model, product_type, planned_qty, completed_qty, shipped_qty]
+      - title: 排产信息
+        fields: [status, current_process_id, production_line_id, batch_owner_id, trace_code, remark]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A10
+      - code: schedule
+        type: update
+        permission: production.schedule
+        on_success: automation:A10
+      - code: release
+        type: update
+        permission: production.release
+        on_success: automation:A10
+    submit_api: POST /api/v1/chgr/forms/F8
+  - code: F9
+    name: 工序任务卡片
+    entity: production_task
+    mode: update
+    title_field: task_no
+    roles: [R9, R10]
+    sections:
+      - title: 任务信息
+        fields: [task_no, batch_id, process_id, production_line_id, plan_qty, completed_qty, defect_qty, owner_id]
+      - title: 计划与实际
+        fields: [plan_start, plan_finish, actual_start, actual_finish, status]
+      - title: 异常与外协
+        fields: [timeout_status, timeout_reason, is_outsourced, outsourcing_order_id, remark]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A11
+      - code: start
+        type: update
+        permission: task.start
+      - code: complete
+        type: update
+        permission: task.complete
+        on_success: automation:A11
+      - code: report
+        type: update
+        permission: task.report
+    submit_api: POST /api/v1/chgr/forms/F9
+  - code: F10
+    name: 批次领料与扫码投料
+    entity: batch_material_usage
+    mode: create
+    title_field: usage_no
+    roles: [R8, R10]
+    sections:
+      - title: 领料信息
+        fields: [usage_no, batch_id, material_lot_id, material_lot_no, material_code, used_qty, returned_qty, used_at]
+      - title: 工序与人员
+        fields: [process_id, production_task_id, picker_id, feeder_id]
+      - title: 扫码校验
+        fields: [scan_check_result, safety_key_part, remark]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A12
+      - code: return_material
+        type: update
+        permission: material.return
+    submit_api: POST /api/v1/chgr/forms/F10
+  - code: F11
+    name: 老化入炉与出炉
+    entity: aging_test_record
+    mode: create
+    title_field: aging_no
+    roles: [R9, R11]
+    sections:
+      - title: 入炉信息
+        fields: [aging_no, batch_id, aging_room_id, rack_channel_no, equipment_id, test_qty, sample_qty]
+      - title: 条件与确认
+        fields: [plan_duration, set_temperature, load_condition, tester_id, oven_confirm_by_id, attachments, exception_note]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A13
+      - code: load
+        type: update
+        permission: aging.load
+        on_success: automation:A13
+      - code: unload
+        type: update
+        permission: aging.unload
+    submit_api: POST /api/v1/chgr/forms/F11
+  - code: F12
+    name: 老化测试记录
+    entity: aging_test_record
+    mode: update
+    title_field: aging_no
+    roles: [R11]
+    sections:
+      - title: 测试基础
+        fields: [aging_no, batch_id, aging_room_id, rack_channel_no, equipment_id, test_qty, sample_qty]
+      - title: 过程数据
+        fields: [start_time, end_time, plan_duration, set_temperature, actual_temperature_range, load_condition, humidity]
+      - title: 结果与返工
+        fields: [defect_qty, test_result, tester_id, oven_confirm_by_id, attachments, rework_id, exception_note]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A14
+      - code: record_result
+        type: update
+        permission: aging.record_result
+        on_success: automation:A14
+    submit_api: POST /api/v1/chgr/forms/F12
+  - code: F13
+    name: 安规测试记录
+    entity: safety_test_record
+    mode: create
+    title_field: safety_test_no
+    roles: [R12, R14]
+    sections:
+      - title: 测试基础
+        fields: [safety_test_no, batch_id, test_type, equipment_id, calibration_valid_until, test_condition, standard_limit]
+      - title: 测量与判定
+        fields: [measured_min, measured_max, measured_avg, test_qty, defect_qty, result, tester_id, test_time]
+      - title: 报告附件
+        fields: [attachments, retest_ref_id, remark]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A16
+      - code: record_result
+        type: update
+        permission: safety.record_result
+        on_success: automation:A16
+      - code: isolate
+        type: action
+        permission: safety.isolate
+    submit_api: POST /api/v1/chgr/forms/F13
+  - code: F14
+    name: 测试设备校准点检
+    entity: production_resource
+    mode: update
+    title_field: resource_code
+    roles: [R12, R16]
+    sections:
+      - title: 设备与校准
+        fields: [resource_code, resource_type, workshop, capacity, status, calibration_valid_until, next_calibration_date, daily_available_hours, owner_id]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A15
+      - code: check
+        type: action
+        permission: calibration.check
+        on_success: automation:A15
+    submit_api: POST /api/v1/chgr/forms/F14
+  - code: F15
+    name: QC 抽检
+    entity: qc_inspection
+    mode: create
+    title_field: qc_no
+    roles: [R13, R14]
+    sections:
+      - title: 抽检基础
+        fields: [qc_no, batch_id, stage, inspection_standard, batch_qty, sample_qty, major_defects, minor_defects, ac_re_basis]
+      - title: 结果与处置
+        fields: [result, defect_desc, disposal, disposal_approver_id, approval_record_id, inspector_id, inspection_date, attachments, rework_id]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A17
+      - code: approve_disposal
+        type: update
+        permission: qc.approve
+      - code: create_rework
+        type: action
+        permission: qc.rework
+        on_success: automation:A18
+    submit_api: POST /api/v1/chgr/forms/F15
+  - code: F16
+    name: 外协发出与接回
+    entity: outsourcing_record
+    mode: create
+    title_field: outsourcing_no
+    roles: [R9, R15]
+    sections:
+      - title: 外协基础
+        fields: [outsourcing_no, batch_id, outsourcing_type, supplier_id, content, out_qty, sent_date, plan_finish]
+      - title: 接回与异常
+        fields: [actual_return_date, return_qty, return_qc_result, exception_desc, owner_id, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A20
+      - code: confirm_return
+        type: update
+        permission: outsourcing.return
+        on_success: automation:A20
+      - code: cancel
+        type: action
+        permission: outsourcing.cancel
+    submit_api: POST /api/v1/chgr/forms/F16
+  - code: F17
+    name: 计划外变更申请与审批
+    entity: unplanned_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R5, R6, R8, R9, R14, R16]
+    sections:
+      - title: 变更信息
+        fields: [change_no, change_type, related_object, reason, before_value, after_value, impact_assessment]
+      - title: 审批信息
+        fields: [initiator_id, approver_id, approval_status, approval_record_id, ai_change_impact_summary, attachments, effective_time]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A22
+      - code: pause
+        type: action
+        permission: batch.pause
+      - code: terminate
+        type: action
+        permission: batch.terminate
+      - code: approve
+        type: action
+        permission: approval.approve
+        on_success: automation:A22
+      - code: reject
+        type: action
+        permission: approval.reject
+      - code: transfer
+        type: action
+        permission: approval.transfer
+      - code: withdraw
+        type: action
+        permission: approval.withdraw
+    submit_api: POST /api/v1/chgr/forms/F17
+  - code: F18
+    name: 认证证书登记与有效期维护
+    entity: certification_record
+    mode: create
+    title_field: cert_no
+    roles: [R4, R14]
+    sections:
+      - title: 证书信息
+        fields: [cert_no, cert_standard, cert_type, product_model, batch_id, issuer, issue_date, valid_until, status]
+      - title: 报告与监督
+        fields: [test_report_ref, supervision_date, cert_engineer_id, attachments, remark]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A19
+      - code: renew
+        type: action
+        permission: cert.renew
+    submit_api: POST /api/v1/chgr/forms/F18
+  - code: F19
+    name: 包装出货
+    entity: packing_shipment
+    mode: create
+    title_field: shipment_no
+    roles: [R2, R8, R14]
+    sections:
+      - title: 出货基础
+        fields: [shipment_no, batch_id, ship_qty, packing_method, accessory_check, box_qty, pack_qty, carton_mark, trace_label_no]
+      - title: 物流与放行
+        fields: [ship_date, logistics_no, customer_id, sign_status, sign_time, shipment_qc_id, cert_docs_snapshot, release_approver_id, attachments]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A21
+      - code: confirm_sign
+        type: update
+        permission: delivery.confirm
+      - code: release
+        type: update
+        permission: shipment.release
+        on_success: automation:A21
+    submit_api: POST /api/v1/chgr/forms/F19
+  - code: F20
+    name: 返工处理
+    entity: rework_record
+    mode: create
+    title_field: rework_no
+    roles: [R9, R13, R14]
+    sections:
+      - title: 返工基础
+        fields: [rework_no, batch_id, rework_source, reason, rework_qty, content]
+      - title: 执行与复测
+        fields: [start_time, end_time, operator_id, retest_items, retest_result, scrap_qty, responsibility_initial, approver_id, status, rework_hours, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A18
+      - code: record_retest
+        type: update
+        permission: rework.retest
+        on_success: automation:A18
+      - code: approve_scrap
+        type: action
+        permission: rework.approve
+      - code: close
+        type: action
+        permission: rework.close
+    submit_api: POST /api/v1/chgr/forms/F20
+  - code: F21
+    name: 客诉登记与召回处置
+    entity: complaint_recall
+    mode: create
+    title_field: complaint_no
+    roles: [R1, R2, R14]
+    sections:
+      - title: 客诉信息
+        fields: [complaint_no, batch_id, shipment_id, customer_id, complaint_type, severity, description, affected_qty, scope, trace_list]
+      - title: 处置与关闭
+        fields: [recall_status, disposal, responsibility_ref_id, ai_complaint_trace_summary, close_confirm_by_id, close_time, attachments]
+    validations:
+      - field: trace_list
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A25
+      - code: decide_recall
+        type: update
+        permission: recall.decide
+      - code: close
+        type: action
+        permission: complaint.close
+    submit_api: POST /api/v1/chgr/forms/F21
+  - code: F22
+    name: 责任判定确认
+    entity: responsibility_record
+    mode: create
+    title_field: related_object
+    roles: [R1, R14]
+    sections:
+      - title: 判定信息
+        fields: [related_object, responsibility_type, responsible_party, responsible_party_detail, judgment_basis, attachments]
+      - title: 确认与复核
+        fields: [judge_id, confirm_status, confirm_time, reviewer_id]
+    actions:
+      - code: submit
+        type: create
+      - code: confirm
+        type: update
+        permission: responsibility.confirm
+    submit_api: POST /api/v1/chgr/forms/F22
+  - code: F23
+    name: 主数据维护页（B19 占位）
+    entity: charger_process_dict
+    mode: update
+    title_field: process_code
+    roles: [R16]
+    sections:
+      - title: 工序主数据
+        fields: [process_code, process_name, applicable_line, standard_hours, standard_uph, default_seq, predecessor_process, is_test_process, is_outsourceable, is_enabled]
+    actions:
+      - code: submit
+        type: update
+        permission: master_data.maintain
+      - code: maintain
+        type: update
+        permission: master_data.maintain
+    submit_api: POST /api/v1/chgr/forms/F23
+  - code: F24
+    name: 通知规则与模板配置页
+    entity: charger_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R16]
+    sections:
+      - title: 通知规则
+        fields: [rule_node, rule_name, recipient_roles, recipient_ids, channels, template_code, is_enabled, quiet_hours, summary_strategy, advance_days, threshold_value]
+      - title: 升级与回执
+        fields: [escalation_rule, requires_receipt, fallback_channels, channel_failure_alert, preference_link]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.configure
+      - code: configure
+        type: update
+        permission: notification.configure
+    submit_api: POST /api/v1/chgr/forms/F24
+  - code: F25
+    name: 归档解冻、重开与更正
+    entity: charger_batch
+    mode: update
+    title_field: batch_no
+    roles: [R1, R14, R16]
+    sections:
+      - title: 批次信息
+        fields: [batch_no, order_id, customer_id, product_model, product_type, planned_qty, completed_qty, shipped_qty, status]
+      - title: 冻结与更正
+        fields: [is_frozen, unfreeze_record, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: batch.correct
+      - code: unfreeze
+        type: action
+        permission: batch.unfreeze
+      - code: reopen
+        type: action
+        permission: batch.reopen
+      - code: resume
+        type: action
+        permission: batch.resume
+    submit_api: POST /api/v1/chgr/forms/F25
+  - code: F26
+    name: 初始化导入工具（平台导入占位）
+    entity: charger_batch
+    mode: create
+    title_field: batch_no
+    roles: [R16]
+    sections:
+      - title: 导入批次
+        fields: [batch_no, order_id, customer_id, product_model, product_type, planned_qty, status, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: import.execute
+      - code: batch_import
+        type: action
+        permission: import.execute
+    submit_api: POST /api/v1/chgr/forms/F26
+  - code: F27
+    name: 系统参数、编码规则与审批路由配置页（平台 B14 占位）
+    entity: charger_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R16]
+    sections:
+      - title: 参数与路由
+        fields: [rule_node, rule_name, channels, template_code, is_enabled, quiet_hours, summary_strategy, advance_days, threshold_value, escalation_rule, fallback_channels]
+    actions:
+      - code: submit
+        type: update
+        permission: config.update
+      - code: save_config
+        type: update
+        permission: config.update
+    submit_api: POST /api/v1/chgr/forms/F27
+  - code: F28
+    name: 个人通知偏好（平台 B10 占位）
+    entity: charger_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18]
+    sections:
+      - title: 通知偏好
+        fields: [rule_node, channels, is_enabled, quiet_hours, advance_days, threshold_value, summary_strategy, fallback_channels]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.preference
+    submit_api: POST /api/v1/chgr/forms/F28
+  - code: F29
+    name: 数据请求与销毁处理页（平台 B16 占位）
+    entity: charger_batch
+    mode: update
+    title_field: batch_no
+    roles: [R1, R16]
+    sections:
+      - title: 数据请求
+        fields: [batch_no, order_id, customer_id, product_model, status, is_frozen, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: data_request.process
+      - code: handle
+        type: action
+        permission: data_request.handle
+      - code: destroy
+        type: action
+        permission: data_request.destroy
+    submit_api: POST /api/v1/chgr/forms/F29
+  - code: F30
+    name: 归档导出与到期清理
+    entity: charger_batch
+    mode: update
+    title_field: batch_no
+    roles: [R1, R16]
+    sections:
+      - title: 归档信息
+        fields: [batch_no, order_id, customer_id, product_model, status, is_frozen, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: archive.manage
+      - code: export
+        type: action
+        permission: archive.export
+      - code: cleanup
+        type: action
+        permission: archive.cleanup
+    submit_api: POST /api/v1/chgr/forms/F30
+  - code: F31
+    name: 站内消息中心（平台 B9 占位）
+    entity: charger_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18]
+    sections:
+      - title: 消息与规则
+        fields: [rule_node, rule_name, channels, template_code, is_enabled, requires_receipt, fallback_channels, channel_failure_alert]
+    actions:
+      - code: mark_read
+        type: action
+        permission: notification.mark_read
+      - code: mark_all_read
+        type: action
+        permission: notification.mark_all_read
+    submit_api: GET /api/v1/chgr/forms/F31
+  - code: F32
+    name: 个人中心与账号安全（平台账号占位）
+    entity: production_resource
+    mode: update
+    title_field: resource_code
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17, R18]
+    sections:
+      - title: 账号信息
+        fields: [resource_code, resource_type, workshop, capacity, status, owner_id]
+    actions:
+      - code: submit
+        type: update
+        permission: account.profile
+      - code: logout_all
+        type: action
+        permission: account.logout_all
+      - code: reset_password
+        type: action
+        permission: account.reset_password
+    submit_api: POST /api/v1/chgr/forms/F32

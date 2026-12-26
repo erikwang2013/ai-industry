@@ -1,0 +1,21 @@
+forms:
+  - code: F11
+    name: 文本订单表单
+    entity: text_order
+    mode: full
+    roles: [R11, R12]
+    sections:
+      - title: 基本信息
+        fields: [order_no, name, status, priority, customer_ref, due_date, ai_summary]
+      - title: 其他
+        fields: [amount, remark]
+    validations:
+      - field: due_date
+        rule: required
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A11
+      - code: save
+        type: update
+    submit_api: POST /api/v1/text-orders

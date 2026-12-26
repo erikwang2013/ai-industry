@@ -1,0 +1,46 @@
+# 设计行业包（DSGN）依据 docs/industry-packs/07-设计行业包.md。
+# 表数量为包内实建表 17 张（D1-D15/D25/D26）；D16-D24 映射底座 B 表，见 entities.yaml 末尾 base_table_mappings。
+pack_id: DSGN
+name: 设计行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 面向品牌/平面/工业/空间/UI 设计机构的全流程协同：线索、报价、合同回款、立项需求、任务版本、评审轮次、定稿交付与源文件移交、验收结算、复盘与售后。
+main_object:
+  key: project_no
+  label: 项目号
+  entity: design_project
+counts:
+  tables: 17
+  roles: 14
+  forms: 29
+  automations: 25
+  agents: 9
+  dashboards: 10
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+capabilities_required:
+  - approval
+  - notification
+  - attachment
+  - dashboard
+  - agent
+  - import
+  - schedule
+  - archive
+  - audit
+  - dictionary
+  - coding_rule
+  - work_calendar
+  - partner_master
+  - data_request
+  - state_machine
+schema_compat: postgres16
+signature: null
