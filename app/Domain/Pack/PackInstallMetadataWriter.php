@@ -290,6 +290,12 @@ final class PackInstallMetadataWriter
                 throw new InvalidArgumentException('Install param [config] keys must be non-empty strings.');
             }
 
+            if (str_starts_with($key, 'llm.')) {
+                throw new InvalidArgumentException(
+                    "Install param [config] must not write LLM key [{$key}]; LLM provider keys are managed through LLM config and pack-params."
+                );
+            }
+
             $this->configs->set(
                 $tenantId,
                 ConfigService::SCOPE_TENANT,
