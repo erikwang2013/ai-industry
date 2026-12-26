@@ -252,8 +252,8 @@
         <button class="tab" type="button" role="tab" id="tab-consistency" aria-selected="false" aria-controls="diagram-consistency" data-diagram="diagram-consistency" tabindex="-1">Transaction consistency</button>
       </div>
       <div class="diagram-panel is-active" id="diagram-arch" role="tabpanel" aria-labelledby="tab-arch">
-        <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="Architecture" width="980" height="700"></div>
-        <p class="diagram-caption">PC admin and mobile H5/PWA enter the Laravel + Filament service layer through HTTPS / Nginx. The common core hosts the metamodel, pack engine, state machine, RBAC, audit, notification, approval, Agent tool gateway and dashboard queries. Data lands in PostgreSQL 16 core / tenant schemas plus file storage, driven by Queue Worker and Laravel Schedule.</p>
+        <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="Architecture" width="980" height="1080"></div>
+        <p class="diagram-caption">PC admin and mobile H5/PWA enter the Laravel 13 middleware chain (rate limiting, optional signature/payload encryption, Sanctum auth, tenant, RBAC) through HTTPS / Nginx. The common core hosts the metamodel, pack engine, state machine, RBAC, audit, approval and dashboard queries, and connects to domestic and international LLMs through the multi-provider LLM gateway (21 providers, OpenAI-compatible / Anthropic / Gemini protocols, admin-configurable base URL and encrypted API keys). Data lands in PostgreSQL 16 core / tenant schemas plus file storage, driven by Queue Worker and Laravel Schedule.</p>
       </div>
       <div class="diagram-panel" id="diagram-pack" role="tabpanel" aria-labelledby="tab-pack">
         <div class="diagram-frame"><img src="../assets/img/en/diagrams/pack-engine.svg" alt="Pack engine" width="980" height="700" loading="lazy"></div>

@@ -252,8 +252,8 @@
         <button class="tab" type="button" role="tab" id="tab-consistency" aria-selected="false" aria-controls="diagram-consistency" data-diagram="diagram-consistency" tabindex="-1">事务一致性</button>
       </div>
       <div class="diagram-panel is-active" id="diagram-arch" role="tabpanel" aria-labelledby="tab-arch">
-        <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="项目架构" width="980" height="700"></div>
-        <p class="diagram-caption">PC 管理端与移动 H5/PWA 经 HTTPS / Nginx 进入 Laravel + Filament 服务层；通用底座承载元模型、行业包引擎、状态机、权限、审计、通知、审批、Agent 工具网关与看板查询；数据落 PostgreSQL 16 的 core / tenant schema 与附件存储，后台由 Queue Worker 与 Laravel Schedule 驱动。</p>
+        <div class="diagram-frame"><img src="assets/img/zh/diagrams/architecture.svg" alt="项目架构" width="980" height="1080"></div>
+        <p class="diagram-caption">PC 管理端与移动 H5/PWA 经 HTTPS / Nginx 进入 Laravel 13 中间件链（限流、可选签名/报文加解密、Sanctum 认证、租户、RBAC）；通用底座承载元模型、行业包引擎、状态机、权限、审计、审批与看板查询，并以多厂商 LLM 网关（21 家服务商、OpenAI 兼容 / Anthropic / Gemini 协议、管理端配置接口地址与加密密钥）对接国内外大模型；数据落 PostgreSQL 16 的 core / tenant schema 与附件存储，后台由 Queue Worker 与 Laravel Schedule 驱动。</p>
       </div>
       <div class="diagram-panel" id="diagram-pack" role="tabpanel" aria-labelledby="tab-pack">
         <div class="diagram-frame"><img src="assets/img/zh/diagrams/pack-engine.svg" alt="行业包引擎" width="980" height="700" loading="lazy"></div>
