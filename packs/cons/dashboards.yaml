@@ -1,0 +1,918 @@
+# 看板依据 docs/industry-packs/03-3C行业包.md §8（DB1-DB10）。
+# - 查询使用统一只读聚合 DSL（entity/group_by/aggregates/filters/order_by/limit），禁止 SQL；
+#   进入租户后由 QueryDsl 按实体 schema 校验并以参数绑定执行，数据范围受当前用户 DataScope 约束。
+# - roles 与 roles.yaml 的 permissions.dashboards 双向一致；操作类角色（R7/R8/R10/R14）按文档职责仅开放必要看板，
+#   只读观察者 R16 可见 DB1/DB2/DB10，R17 可见 DB3/DB4/DB6/DB7/DB9。
+# - drilldown.params 使用 "$字段/别名" 占位由前端看板路由解析。
+dashboards:
+- code: DB1
+  name: 工单全流程总进度
+  roles:
+  - R1
+  - R2
+  - R3
+  - R4
+  - R5
+  - R9
+  - R12
+  - R13
+  - R15
+  - R16
+  layout:
+    columns: 2
+  widgets:
+  - key: work_order_total
+    type: stat
+    title: 工单总数
+    query:
+      entity: work_order
+      aggregates:
+      - fn: count
+        field: null
+        as: work_order_count
+  - key: work_order_status
+    type: bar
+    title: 工单状态分布
+    query:
+      entity: work_order
+      group_by:
+      - status
+      aggregates:
+      - fn: count
+        field: null
+        as: work_order_count
+      order_by:
+      - - work_order_count
+        - desc
+      limit: 20
+    drilldown:
+      route: /cons/work-orders
+      params:
+        status: $status
+  - key: work_order_type
+    type: pie
+    title: 工单类型分布
+    query:
+      entity: work_order
+      group_by:
+      - work_order_type
+      aggregates:
+      - fn: count
+        field: null
+        as: work_order_count
+      order_by:
+      - - work_order_count
+        - desc
+      limit: 20
+  - key: npi_stage
+    type: bar
+    title: NPI 阶段分布
+    query:
+      entity: work_order
+      filters:
+      - field: work_order_type
+        op: eq
+        value: npi_trial
+      group_by:
+      - npi_stage
+      aggregates:
+      - fn: count
+        field: null
+        as: work_order_count
+      order_by:
+      - - work_order_count
+        - desc
+      limit: 20
+  - key: task_total
+    type: stat
+    title: 生产任务总数
+    query:
+      entity: production_task
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+  - key: production_exception
+    type: bar
+    title: 生产异常工序分布
+    query:
+      entity: production_task
+      filters:
+      - field: has_exception
+        op: eq
+        value: true
+      group_by:
+      - process_type
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+      order_by:
+      - - task_count
+        - desc
+      limit: 20
+- code: DB2
+  name: NPI 试产进度与关口
+  roles:
+  - R1
+  - R2
+  - R3
+  - R11
+  - R12
+  - R15
+  - R16
+  layout:
+    columns: 2
+  widgets:
+  - key: npi_total
+    type: stat
+    title: 试产任务总数
+    query:
+      entity: npi_trial
+      aggregates:
+      - fn: count
+        field: null
+        as: trial_count
+  - key: trial_gate
+    type: bar
+    title: 关口评审结果分布
+    query:
+      entity: npi_trial
+      group_by:
+      - gate_review_result
+      aggregates:
+      - fn: count
+        field: null
+        as: trial_count
+      order_by:
+      - - trial_count
+        - desc
+      limit: 20
+  - key: trial_stage
+    type: pie
+    title: 试产阶段分布
+    query:
+      entity: npi_trial
+      group_by:
+      - stage
+      aggregates:
+      - fn: count
+        field: null
+        as: trial_count
+      order_by:
+      - - trial_count
+        - desc
+      limit: 20
+  - key: issue_close_rate
+    type: stat
+    title: 平均问题关闭率
+    query:
+      entity: npi_trial
+      aggregates:
+      - fn: avg
+        field: issue_close_rate
+        as: avg_close_rate
+  - key: npi_orders
+    type: bar
+    title: NPI 工单状态分布
+    query:
+      entity: work_order
+      filters:
+      - field: work_order_type
+        op: eq
+        value: npi_trial
+      group_by:
+      - status
+      aggregates:
+      - fn: count
+        field: null
+        as: order_count
+      order_by:
+      - - order_count
+        - desc
+      limit: 20
+- code: DB3
+  name: 采购与齐套
+  roles:
+  - R1
+  - R2
+  - R5
+  - R6
+  - R7
+  - R9
+  - R15
+  - R17
+  layout:
+    columns: 2
+  widgets:
+  - key: purchase_total
+    type: stat
+    title: 采购单总数
+    query:
+      entity: purchase_order
+      aggregates:
+      - fn: count
+        field: null
+        as: order_count
+  - key: purchase_arrival
+    type: bar
+    title: 采购到货状态分布
+    query:
+      entity: purchase_order
+      group_by:
+      - arrival_status
+      aggregates:
+      - fn: count
+        field: null
+        as: order_count
+      order_by:
+      - - order_count
+        - asc
+      limit: 20
+  - key: purchase_category
+    type: pie
+    title: 采购分类分布
+    query:
+      entity: purchase_order
+      group_by:
+      - purchase_category
+      aggregates:
+      - fn: count
+        field: null
+        as: order_count
+      order_by:
+      - - order_count
+        - desc
+      limit: 20
+  - key: purchase_pending
+    type: bar
+    title: 未齐套采购按分类
+    query:
+      entity: purchase_order
+      filters:
+      - field: arrival_status
+        op: in
+        value:
+        - not_arrived
+        - partial_arrived
+      group_by:
+      - purchase_category
+      aggregates:
+      - fn: count
+        field: null
+        as: pending_count
+      order_by:
+      - - pending_count
+        - desc
+      limit: 20
+  - key: purchase_urgent
+    type: stat
+    title: 加急采购单数
+    query:
+      entity: purchase_order
+      filters:
+      - field: is_urgent
+        op: eq
+        value: true
+      aggregates:
+      - fn: count
+        field: null
+        as: urgent_count
+  - key: incoming_result
+    type: pie
+    title: 来料检验结果分布
+    query:
+      entity: incoming_inspection
+      group_by:
+      - inspection_result
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+- code: DB4
+  name: IQC 来料质量
+  roles:
+  - R1
+  - R5
+  - R8
+  - R12
+  - R15
+  - R17
+  layout:
+    columns: 2
+  widgets:
+  - key: iqc_result
+    type: bar
+    title: IQC 检验结果分布
+    query:
+      entity: incoming_inspection
+      group_by:
+      - inspection_result
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+  - key: iqc_nonconformance
+    type: pie
+    title: 不合格处理方式分布
+    query:
+      entity: incoming_inspection
+      group_by:
+      - nonconformance_action
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+  - key: iqc_defect_category
+    type: bar
+    title: 缺陷类别分布
+    query:
+      entity: defect_code_dict
+      group_by:
+      - defect_category
+      aggregates:
+      - fn: count
+        field: null
+        as: defect_count
+      order_by:
+      - - defect_count
+        - asc
+      limit: 20
+  - key: iqc_defect_severity
+    type: pie
+    title: 缺陷严重度分布
+    query:
+      entity: defect_code_dict
+      group_by:
+      - severity
+      aggregates:
+      - fn: count
+        field: null
+        as: defect_count
+      order_by:
+      - - defect_count
+        - asc
+      limit: 20
+  - key: iqc_sampling_total
+    type: stat
+    title: 抽样总数
+    query:
+      entity: incoming_inspection
+      aggregates:
+      - fn: sum
+        field: sampling_qty
+        as: total_sampling_qty
+  - key: iqc_defective_total
+    type: stat
+    title: 来料不良总数
+    query:
+      entity: incoming_inspection
+      aggregates:
+      - fn: sum
+        field: defective_qty
+        as: total_defective_qty
+- code: DB5
+  name: 生产进度与良率
+  roles:
+  - R1
+  - R2
+  - R9
+  - R10
+  - R11
+  - R12
+  - R15
+  layout:
+    columns: 2
+  widgets:
+  - key: task_total
+    type: stat
+    title: 生产任务总数
+    query:
+      entity: production_task
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+  - key: task_process
+    type: bar
+    title: 工序类型分布
+    query:
+      entity: production_task
+      group_by:
+      - process_type
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+      order_by:
+      - - task_count
+        - desc
+      limit: 20
+  - key: task_first_article
+    type: bar
+    title: 首件状态分布
+    query:
+      entity: production_task
+      group_by:
+      - first_article_status
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+      order_by:
+      - - task_count
+        - desc
+      limit: 20
+  - key: task_exception
+    type: stat
+    title: 异常任务数
+    query:
+      entity: production_task
+      filters:
+      - field: has_exception
+        op: eq
+        value: true
+      aggregates:
+      - fn: count
+        field: null
+        as: exception_count
+  - key: task_avg_fpy
+    type: stat
+    title: 平均直通率
+    query:
+      entity: production_task
+      aggregates:
+      - fn: avg
+        field: fpy
+        as: avg_fpy
+  - key: task_line
+    type: bar
+    title: 产线任务分布
+    query:
+      entity: production_task
+      group_by:
+      - line_id
+      aggregates:
+      - fn: count
+        field: null
+        as: task_count
+      order_by:
+      - - task_count
+        - desc
+      limit: 20
+- code: DB6
+  name: 过程与成品质量
+  roles:
+  - R1
+  - R9
+  - R11
+  - R12
+  - R15
+  - R17
+  layout:
+    columns: 2
+  widgets:
+  - key: inspection_total
+    type: stat
+    title: 检验记录总数
+    query:
+      entity: ipqc_fqc_record
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+  - key: inspection_type
+    type: pie
+    title: 检验类型分布
+    query:
+      entity: ipqc_fqc_record
+      group_by:
+      - inspection_type
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+  - key: inspection_judgment
+    type: bar
+    title: 检验判定分布
+    query:
+      entity: ipqc_fqc_record
+      group_by:
+      - judgment
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+  - key: inspection_defect
+    type: bar
+    title: 不合格缺陷分布
+    query:
+      entity: ipqc_fqc_record
+      filters:
+      - field: judgment
+        op: in
+        value:
+        - failed
+        - rework
+      group_by:
+      - defect_code_id
+      aggregates:
+      - fn: count
+        field: null
+        as: inspection_count
+      order_by:
+      - - inspection_count
+        - desc
+      limit: 20
+  - key: inspection_sampling_sum
+    type: stat
+    title: 检验抽样总数
+    query:
+      entity: ipqc_fqc_record
+      aggregates:
+      - fn: sum
+        field: sampling_qty
+        as: total_sampling_qty
+  - key: inspection_defective_sum
+    type: stat
+    title: 检验不良总数
+    query:
+      entity: ipqc_fqc_record
+      aggregates:
+      - fn: sum
+        field: defective_qty
+        as: total_defective_qty
+- code: DB7
+  name: 老化与可靠性
+  roles:
+  - R1
+  - R9
+  - R12
+  - R15
+  - R17
+  layout:
+    columns: 2
+  widgets:
+  - key: reliability_total
+    type: stat
+    title: 可靠性测试总数
+    query:
+      entity: reliability_test
+      aggregates:
+      - fn: count
+        field: null
+        as: test_count
+  - key: reliability_result
+    type: bar
+    title: 测试结果分布
+    query:
+      entity: reliability_test
+      group_by:
+      - result
+      aggregates:
+      - fn: count
+        field: null
+        as: test_count
+      order_by:
+      - - test_count
+        - asc
+      limit: 20
+  - key: reliability_type
+    type: pie
+    title: 测试类型分布
+    query:
+      entity: reliability_test
+      group_by:
+      - test_type
+      aggregates:
+      - fn: count
+        field: null
+        as: test_count
+      order_by:
+      - - test_count
+        - desc
+      limit: 20
+  - key: reliability_failed
+    type: stat
+    title: 失败测试数
+    query:
+      entity: reliability_test
+      filters:
+      - field: result
+        op: eq
+        value: failed
+      aggregates:
+      - fn: count
+        field: null
+        as: failed_count
+  - key: reliability_samples
+    type: stat
+    title: 测试样本总数
+    query:
+      entity: reliability_test
+      aggregates:
+      - fn: sum
+        field: sample_qty
+        as: total_sample_qty
+- code: DB8
+  name: ECN 变更
+  roles:
+  - R1
+  - R2
+  - R3
+  - R4
+  - R9
+  - R11
+  - R12
+  - R15
+  layout:
+    columns: 2
+  widgets:
+  - key: ecn_total
+    type: stat
+    title: ECN 总数
+    query:
+      entity: ecn_change
+      aggregates:
+      - fn: count
+        field: null
+        as: ecn_count
+  - key: ecn_approval
+    type: bar
+    title: ECN 审批状态分布
+    query:
+      entity: ecn_change
+      group_by:
+      - approval_status
+      aggregates:
+      - fn: count
+        field: null
+        as: ecn_count
+      order_by:
+      - - ecn_count
+        - desc
+      limit: 20
+  - key: ecn_change_type
+    type: pie
+    title: ECN 变更类型分布
+    query:
+      entity: ecn_change
+      group_by:
+      - change_type
+      aggregates:
+      - fn: count
+        field: null
+        as: ecn_count
+      order_by:
+      - - ecn_count
+        - desc
+      limit: 20
+  - key: ecn_execution
+    type: bar
+    title: ECN 执行方式分布
+    query:
+      entity: ecn_change
+      group_by:
+      - execution_mode
+      aggregates:
+      - fn: count
+        field: null
+        as: ecn_count
+      order_by:
+      - - ecn_count
+        - desc
+      limit: 20
+  - key: ecn_product
+    type: bar
+    title: ECN 产品分布
+    query:
+      entity: ecn_change
+      group_by:
+      - product_id
+      aggregates:
+      - fn: count
+        field: null
+        as: ecn_count
+      order_by:
+      - - ecn_count
+        - desc
+      limit: 20
+- code: DB9
+  name: 外协风险
+  roles:
+  - R1
+  - R2
+  - R5
+  - R8
+  - R12
+  - R14
+  - R15
+  - R17
+  layout:
+    columns: 2
+  widgets:
+  - key: outsourcing_total
+    type: stat
+    title: 外协记录总数
+    query:
+      entity: outsourcing_record
+      aggregates:
+      - fn: count
+        field: null
+        as: outsourcing_count
+  - key: outsourcing_type
+    type: pie
+    title: 外协类型分布
+    query:
+      entity: outsourcing_record
+      group_by:
+      - outsourcing_type
+      aggregates:
+      - fn: count
+        field: null
+        as: outsourcing_count
+      order_by:
+      - - outsourcing_count
+        - desc
+      limit: 20
+  - key: outsourcing_result
+    type: bar
+    title: 回厂检验结果分布
+    query:
+      entity: outsourcing_record
+      group_by:
+      - return_inspection_result
+      aggregates:
+      - fn: count
+        field: null
+        as: outsourcing_count
+      order_by:
+      - - outsourcing_count
+        - desc
+      limit: 20
+  - key: outsourcing_issued_sum
+    type: stat
+    title: 外协发出总数
+    query:
+      entity: outsourcing_record
+      aggregates:
+      - fn: sum
+        field: issued_qty
+        as: total_issued_qty
+  - key: outsourcing_returned_sum
+    type: stat
+    title: 外协收回总数
+    query:
+      entity: outsourcing_record
+      aggregates:
+      - fn: sum
+        field: returned_qty
+        as: total_returned_qty
+  - key: responsibility_type
+    type: bar
+    title: 责任类型分布
+    query:
+      entity: cons_responsibility_record
+      group_by:
+      - responsibility_type
+      aggregates:
+      - fn: count
+        field: null
+        as: record_count
+      order_by:
+      - - record_count
+        - desc
+      limit: 20
+  - key: responsibility_status
+    type: pie
+    title: 责任判定状态分布
+    query:
+      entity: cons_responsibility_record
+      group_by:
+      - confirm_status
+      aggregates:
+      - fn: count
+        field: null
+        as: record_count
+      order_by:
+      - - record_count
+        - desc
+      limit: 20
+- code: DB10
+  name: 出货交付与 RMA
+  roles:
+  - R1
+  - R2
+  - R4
+  - R9
+  - R12
+  - R13
+  - R15
+  - R16
+  layout:
+    columns: 2
+  widgets:
+  - key: shipment_total
+    type: stat
+    title: 出货单总数
+    query:
+      entity: shipment_record
+      aggregates:
+      - fn: count
+        field: null
+        as: shipment_count
+  - key: shipment_sign
+    type: bar
+    title: 出货签收状态分布
+    query:
+      entity: shipment_record
+      group_by:
+      - sign_status
+      aggregates:
+      - fn: count
+        field: null
+        as: shipment_count
+      order_by:
+      - - shipment_count
+        - desc
+      limit: 20
+  - key: shipment_logistics
+    type: pie
+    title: 物流方式分布
+    query:
+      entity: shipment_record
+      group_by:
+      - logistics_method
+      aggregates:
+      - fn: count
+        field: null
+        as: shipment_count
+      order_by:
+      - - shipment_count
+        - desc
+      limit: 20
+  - key: rma_status
+    type: bar
+    title: RMA 状态分布
+    query:
+      entity: rma_repair
+      group_by:
+      - rma_status
+      aggregates:
+      - fn: count
+        field: null
+        as: rma_count
+      order_by:
+      - - rma_count
+        - desc
+      limit: 20
+  - key: rma_judgment
+    type: pie
+    title: RMA 判定分布
+    query:
+      entity: rma_repair
+      group_by:
+      - judgment
+      aggregates:
+      - fn: count
+        field: null
+        as: rma_count
+      order_by:
+      - - rma_count
+        - desc
+      limit: 20
+  - key: sn_status
+    type: bar
+    title: SN 状态分布
+    query:
+      entity: sn_master
+      group_by:
+      - sn_status
+      aggregates:
+      - fn: count
+        field: null
+        as: sn_count
+      order_by:
+      - - sn_count
+        - desc
+      limit: 20

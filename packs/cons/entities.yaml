@@ -1,0 +1,2248 @@
+# 实体依据 docs/industry-packs/03-3C行业包.md §3（D1-D35）。
+# - 包内表共 25 张：D1-D18 核心业务表 + D20-D26 包内支撑表（code 保留文档 D 编号）。
+# - D19/D27/D28/D29/D30/D31/D32/D33/D34/D35 由底座 B 表承载，不重复建表，映射见文件末尾 base_table_mappings。
+# - 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+#   此处不重复声明；记录状态（有效/取消/作废）枚举值见 CONS.record_status。
+# - 单列唯一使用字段 unique: true，复合唯一使用 unique_keys（避免生成重复约束）。
+# - shortcut: D14 防呆（同 SN 同工序不可重复过站）以 [sn_id, process_id, bom_version_id] 唯一键近似，
+#   返工/返修重过站需携带 is_rework 并由服务层放行，升级时改为条件唯一索引/服务层校验。
+# - shortcut: D3 同产品仅允许一个生效 BOM 版本无法用静态唯一约束表达，由服务层与 A4/F4 保证。
+entities:
+- key: work_order
+  table_name: work_order
+  label: 工单主表
+  code: D1
+  fields:
+  - key: work_order_no
+    label: 工单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: work_order_no
+  - key: work_order_type
+    label: 工单类型
+    type: enum
+    required: true
+    dictionary: CONS.work_order_type
+  - key: npi_stage
+    label: NPI 阶段
+    type: enum
+    required: true
+    dictionary: CONS.npi_stage
+  - key: customer_id
+    label: 客户
+    type: reference
+    ref: core_partner_master
+    required: true
+  - key: customer_order_no
+    label: 客户订单号
+    type: string
+    length: 64
+  - key: product_id
+    label: 产品
+    type: reference
+    ref: product_master
+    required: true
+  - key: customer_part_no
+    label: 客户料号
+    type: string
+    length: 64
+  - key: plan_qty
+    label: 计划数量
+    type: integer
+  - key: input_qty
+    label: 投入数量
+    type: integer
+  - key: good_qty
+    label: 良品数量
+    type: integer
+  - key: ng_qty
+    label: 不良数量
+    type: integer
+  - key: shipped_qty
+    label: 已出货数量
+    type: integer
+  - key: status
+    label: 当前状态
+    type: enum
+    required: true
+    dictionary: CONS.work_order_status
+  - key: plan_start
+    label: 计划开工
+    type: date
+  - key: plan_finish
+    label: 计划完工
+    type: date
+  - key: actual_start
+    label: 实际开工
+    type: datetime
+  - key: actual_finish
+    label: 实际完工
+    type: datetime
+  - key: pmc_owner_id
+    label: 计划负责人
+    type: reference
+    ref: sys_user
+  - key: project_manager_id
+    label: 项目经理
+    type: reference
+    ref: sys_user
+  - key: customer_manager_id
+    label: 客户经理
+    type: reference
+    ref: sys_user
+  - key: current_bom_version_id
+    label: 当前 BOM 版本
+    type: reference
+    ref: bom_version
+  - key: process_route_id
+    label: 工艺路线
+    type: reference
+    ref: cons_process_dict
+  - key: smt_program_version
+    label: SMT 程序版本
+    type: string
+    length: 64
+  - key: fixture_no
+    label: 治具编号
+    type: string
+    length: 64
+  - key: priority
+    label: 优先级
+    type: enum
+    dictionary: CONS.priority
+  - key: is_frozen
+    label: 冻结状态
+    type: boolean
+  - key: pause_reason
+    label: 暂停/终止原因
+    type: text
+  - key: rework_source_wo_no
+    label: 返工来源工单号
+    type: string
+    length: 32
+  - key: rework_count
+    label: 返工次数
+    type: integer
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: work_order_ai_summary
+    label: AI 工单摘要
+    type: text
+    ai: true
+  - key: remark
+    label: 备注
+    type: text
+  - key: fqc_released
+    label: FQC 放行标记
+    type: boolean
+  - key: aging_passed
+    label: 老化测试通过标记
+    type: boolean
+  - key: ecn_confirmed
+    label: ECN 确认标记
+    type: boolean
+  validations:
+  - rule: plan_finish_gte_plan_start
+    expr: plan_finish == null or plan_start == null or plan_finish >= plan_start
+  - rule: good_qty_lte_input_qty
+    expr: good_qty == null or input_qty == null or good_qty <= input_qty
+  - rule: ng_qty_lte_input_qty
+    expr: ng_qty == null or input_qty == null or ng_qty <= input_qty
+  indexes:
+  - name: idx_work_order_status
+    columns:
+    - status
+  - name: idx_work_order_customer_id
+    columns:
+    - customer_id
+  - name: idx_work_order_priority
+    columns:
+    - priority
+  - name: idx_work_order_customer_order_no
+    columns:
+    - customer_order_no
+  - name: idx_work_order_product_id
+    columns:
+    - product_id
+  business_keys:
+  - work_order_no
+- key: npi_trial
+  table_name: npi_trial
+  label: NPI 试产记录表
+  code: D2
+  fields:
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: stage
+    label: 试产阶段
+    type: enum
+    required: true
+    dictionary: CONS.npi_stage
+  - key: trial_qty
+    label: 试产数量
+    type: integer
+  - key: plan_trial_date
+    label: 计划试产日期
+    type: date
+  - key: actual_trial_date
+    label: 实际试产日期
+    type: date
+  - key: gate_review_result
+    label: 关口评审结果
+    type: enum
+    values:
+    - passed
+    - conditional_passed
+    - rejected
+    - pending_review
+  - key: open_issues
+    label: 遗留问题清单
+    type: text
+  - key: issue_close_rate
+    label: 问题关闭率
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: reviewer_id
+    label: 评审人
+    type: reference
+    ref: sys_user
+  - key: reviewed_at
+    label: 评审时间
+    type: datetime
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: npi_ai_summary
+    label: AI 试产摘要
+    type: text
+    ai: true
+  indexes:
+  - name: idx_npi_trial_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_npi_trial_stage
+    columns:
+    - stage
+  unique_keys:
+  - columns:
+    - work_order_id
+    - stage
+  business_keys:
+  - work_order_id
+  - stage
+- key: bom_version
+  table_name: bom_version
+  label: BOM 版本表
+  code: D3
+  fields:
+  - key: product_id
+    label: 产品
+    type: reference
+    ref: product_master
+    required: true
+  - key: version_no
+    label: BOM 版本号
+    type: string
+    length: 32
+    required: true
+  - key: version_status
+    label: 版本状态
+    type: enum
+    required: true
+    values:
+    - draft
+    - pending_approval
+    - effective
+    - obsolete
+    - frozen
+  - key: effective_date
+    label: 生效日期
+    type: date
+  - key: expire_date
+    label: 失效日期
+    type: date
+  - key: source_ecn_id
+    label: 来源 ECN
+    type: reference
+    ref: ecn_change
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: key_material_summary
+    label: 关键物料说明
+    type: text
+  - key: substitute_rule
+    label: 替代料规则
+    type: text
+  - key: approval_record_id
+    label: 审批记录
+    type: reference
+    ref: core_approval_record
+  - key: creator_id
+    label: 创建人
+    type: reference
+    ref: sys_user
+  validations:
+  - rule: expire_gte_effective
+    expr: expire_date == null or effective_date == null or expire_date >= effective_date
+  indexes:
+  - name: idx_bom_version_product_id
+    columns:
+    - product_id
+  - name: idx_bom_version_version_status
+    columns:
+    - version_status
+  unique_keys:
+  - columns:
+    - product_id
+    - version_no
+  business_keys:
+  - product_id
+  - version_no
+- key: bom_item
+  table_name: bom_item
+  label: BOM 明细表
+  code: D4
+  fields:
+  - key: bom_version_id
+    label: BOM 版本
+    type: reference
+    ref: bom_version
+    required: true
+  - key: material_id
+    label: 物料
+    type: reference
+    ref: material_master
+    required: true
+  - key: position_no
+    label: 位号
+    type: string
+    length: 128
+  - key: unit_qty
+    label: 单位用量
+    type: decimal
+    precision: 12
+    scale: 4
+    required: true
+  - key: loss_rate
+    label: 损耗率
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: substitute_material_code
+    label: 替代料编码
+    type: string
+    length: 64
+  - key: material_category
+    label: 物料分类
+    type: enum
+    dictionary: CONS.purchase_category
+  - key: is_key_material
+    label: 关键物料
+    type: boolean
+  - key: is_long_lead
+    label: 长交期物料
+    type: boolean
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  - key: process_id
+    label: 工序
+    type: reference
+    ref: cons_process_dict
+  validations:
+  - rule: unit_qty_gt_zero
+    expr: unit_qty > 0
+  - rule: loss_rate_range
+    expr: loss_rate == null or loss_rate >= 0 and loss_rate <= 20
+  indexes:
+  - name: idx_bom_item_bom_version_id
+    columns:
+    - bom_version_id
+  - name: idx_bom_item_material_id
+    columns:
+    - material_id
+  unique_keys:
+  - columns:
+    - bom_version_id
+    - material_id
+    - position_no
+- key: purchase_order
+  table_name: purchase_order
+  label: 采购单表
+  code: D5
+  fields:
+  - key: purchase_order_no
+    label: 采购单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: purchase_order_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: purchase_category
+    label: 采购分类
+    type: enum
+    dictionary: CONS.purchase_category
+  - key: material_id
+    label: 物料
+    type: reference
+    ref: material_master
+  - key: supplier_id
+    label: 供应商
+    type: reference
+    ref: core_partner_master
+  - key: buyer_id
+    label: 采购员
+    type: reference
+    ref: sys_user
+  - key: order_qty
+    label: 采购数量
+    type: decimal
+    precision: 14
+    scale: 3
+    required: true
+  - key: unit
+    label: 单位
+    type: string
+    length: 16
+  - key: arrived_qty
+    label: 已到货数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: returned_qty
+    label: 退货数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: order_date
+    label: 下单日期
+    type: date
+  - key: plan_delivery_date
+    label: 计划交期
+    type: date
+  - key: arrival_status
+    label: 到货状态
+    type: enum
+    dictionary: CONS.arrival_status
+  - key: is_urgent
+    label: 加急标记
+    type: boolean
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: plan_delivery_gte_order
+    expr: plan_delivery_date == null or order_date == null or plan_delivery_date >= order_date
+  - rule: arrived_lte_order_qty
+    expr: arrived_qty == null or arrived_qty <= order_qty
+  - rule: returned_lte_order_qty
+    expr: returned_qty == null or returned_qty <= order_qty
+  indexes:
+  - name: idx_purchase_order_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_purchase_order_plan_delivery_date
+    columns:
+    - plan_delivery_date
+  - name: idx_purchase_order_arrival_status
+    columns:
+    - arrival_status
+  - name: idx_purchase_order_buyer_id
+    columns:
+    - buyer_id
+  business_keys:
+  - purchase_order_no
+- key: incoming_inspection
+  table_name: incoming_inspection
+  label: 来料检验单表
+  code: D6
+  fields:
+  - key: inspection_no
+    label: 检验单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: iqc_inspection_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+  - key: purchase_order_id
+    label: 采购单
+    type: reference
+    ref: purchase_order
+  - key: material_id
+    label: 物料
+    type: reference
+    ref: material_master
+  - key: lot_no
+    label: 批次号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: lot_no
+  - key: supplier_lot_no
+    label: 供应商批次号
+    type: string
+    length: 64
+  - key: delivery_qty
+    label: 送货数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: sampling_qty
+    label: 抽样数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: qualified_qty
+    label: 合格数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: defective_qty
+    label: 不合格数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: stocked_qty
+    label: 入库数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: aql_standard_id
+    label: AQL 标准
+    type: reference
+    ref: aql_standard
+  - key: inspection_items
+    label: 检验项目
+    type: text
+  - key: inspection_result
+    label: 检验结果
+    type: enum
+    dictionary: CONS.inspection_result
+  - key: defect_code_id
+    label: 缺陷代码
+    type: reference
+    ref: defect_code_dict
+  - key: nonconformance_action
+    label: 不合格处理方式
+    type: enum
+    dictionary: CONS.nonconformance_action
+  - key: disposition_approval_id
+    label: 不合格审批记录
+    type: reference
+    ref: core_approval_record
+  - key: inspector_id
+    label: 检验员
+    type: reference
+    ref: sys_user
+  - key: inspection_date
+    label: 检验日期
+    type: date
+  - key: msl_level
+    label: MSL 湿敏等级
+    type: string
+    length: 16
+  - key: baking_record
+    label: 烘烤记录
+    type: text
+  - key: is_stocked
+    label: 是否入库
+    type: boolean
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: sampling_lte_delivery
+    expr: sampling_qty == null or delivery_qty == null or sampling_qty <= delivery_qty
+  - rule: qualified_lte_sampling
+    expr: qualified_qty == null or sampling_qty == null or qualified_qty <= sampling_qty
+  - rule: defective_lte_sampling
+    expr: defective_qty == null or sampling_qty == null or defective_qty <= sampling_qty
+  indexes:
+  - name: idx_incoming_inspection_lot_no
+    columns:
+    - lot_no
+  - name: idx_incoming_inspection_inspection_result
+    columns:
+    - inspection_result
+  - name: idx_incoming_inspection_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_incoming_inspection_purchase_order_id
+    columns:
+    - purchase_order_id
+  business_keys:
+  - inspection_no
+- key: production_task
+  table_name: production_task
+  label: 生产任务表
+  code: D7
+  fields:
+  - key: task_no
+    label: 任务单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: task_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: process_id
+    label: 工序
+    type: reference
+    ref: cons_process_dict
+  - key: process_type
+    label: 工序类型
+    type: enum
+    dictionary: CONS.process_type
+  - key: line_id
+    label: 产线
+    type: reference
+    ref: production_line
+  - key: shift
+    label: 班次
+    type: enum
+    values:
+    - day
+    - night
+  - key: plan_qty
+    label: 计划数量
+    type: integer
+  - key: input_qty
+    label: 投入数量
+    type: integer
+  - key: output_qty
+    label: 产出数量
+    type: integer
+  - key: good_qty
+    label: 良品数量
+    type: integer
+  - key: ng_qty
+    label: 不良数量
+    type: integer
+  - key: fpy
+    label: 直通率
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: plan_start
+    label: 计划开始
+    type: date
+  - key: plan_finish
+    label: 计划完成
+    type: date
+  - key: actual_start
+    label: 实际开始
+    type: datetime
+  - key: actual_finish
+    label: 实际完成
+    type: datetime
+  - key: first_article_status
+    label: 首件状态
+    type: enum
+    values:
+    - not_submitted
+    - pending_confirm
+    - confirmed
+    - rejected
+  - key: first_article_confirmer_id
+    label: 首件确认人
+    type: reference
+    ref: sys_user
+  - key: first_article_confirmed_at
+    label: 首件确认时间
+    type: datetime
+  - key: operator_id
+    label: 操作员
+    type: reference
+    ref: sys_user
+  - key: team_leader_id
+    label: 班组长
+    type: reference
+    ref: sys_user
+  - key: smt_program_version
+    label: SMT 程序版本
+    type: string
+    length: 64
+  - key: solder_paste
+    label: 锡膏型号
+    type: string
+    length: 64
+  - key: reflow_profile
+    label: 回流焊温度曲线
+    type: string
+    length: 128
+  - key: fixture_no
+    label: 治具编号
+    type: string
+    length: 64
+  - key: has_exception
+    label: 异常标记
+    type: boolean
+  - key: exception_note
+    label: 异常说明
+    type: text
+  validations:
+  - rule: plan_finish_gte_plan_start
+    expr: plan_finish == null or plan_start == null or plan_finish >= plan_start
+  - rule: output_lte_input
+    expr: output_qty == null or input_qty == null or output_qty <= input_qty
+  indexes:
+  - name: idx_production_task_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_production_task_line_id
+    columns:
+    - line_id
+  - name: idx_production_task_operator_id
+    columns:
+    - operator_id
+  - name: idx_production_task_shift
+    columns:
+    - shift
+  - name: idx_production_task_first_article_status
+    columns:
+    - first_article_status
+  business_keys:
+  - task_no
+- key: ipqc_fqc_record
+  table_name: ipqc_fqc_record
+  label: IPQC/FQC 记录表
+  code: D8
+  fields:
+  - key: inspection_no
+    label: 检验记录号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: quality_inspection_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: production_task_id
+    label: 生产任务
+    type: reference
+    ref: production_task
+  - key: inspection_type
+    label: 检验类型
+    type: enum
+    required: true
+    dictionary: CONS.inspection_type
+  - key: aql_standard_id
+    label: AQL 标准
+    type: reference
+    ref: aql_standard
+  - key: inspection_items
+    label: 检验项目
+    type: text
+  - key: sampling_qty
+    label: 抽样数量
+    type: integer
+  - key: defective_qty
+    label: 不良数量
+    type: integer
+  - key: defect_rate
+    label: 不良率
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: defect_code_id
+    label: 缺陷代码
+    type: reference
+    ref: defect_code_dict
+  - key: judgment
+    label: 判定结果
+    type: enum
+    values:
+    - passed
+    - failed
+    - rework
+    - concession
+    - quarantine
+  - key: ncr_no
+    label: NCR 编号
+    type: string
+    length: 32
+  - key: disposition_note
+    label: 处置说明
+    type: text
+  - key: inspector_id
+    label: 检验员
+    type: reference
+    ref: sys_user
+  - key: inspected_at
+    label: 检验时间
+    type: datetime
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: defective_lte_sampling
+    expr: defective_qty == null or sampling_qty == null or defective_qty <= sampling_qty
+  indexes:
+  - name: idx_ipqc_fqc_record_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_ipqc_fqc_record_inspection_type
+    columns:
+    - inspection_type
+  - name: idx_ipqc_fqc_record_judgment
+    columns:
+    - judgment
+  - name: idx_ipqc_fqc_record_inspected_at
+    columns:
+    - inspected_at
+  business_keys:
+  - inspection_no
+- key: reliability_test
+  table_name: reliability_test
+  label: 老化/可靠性测试记录表
+  code: D9
+  fields:
+  - key: test_no
+    label: 测试单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: reliability_test_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: production_task_id
+    label: 生产任务
+    type: reference
+    ref: production_task
+  - key: test_type
+    label: 测试类型
+    type: enum
+    dictionary: CONS.reliability_test_type
+  - key: sample_qty
+    label: 样本数量
+    type: integer
+  - key: failed_qty
+    label: 失败数量
+    type: integer
+  - key: retest_count
+    label: 复测次数
+    type: integer
+  - key: sample_sn_list
+    label: 样本 SN 清单
+    type: text
+  - key: test_condition
+    label: 测试条件
+    type: text
+  - key: started_at
+    label: 开始时间
+    type: datetime
+  - key: finished_at
+    label: 结束时间
+    type: datetime
+  - key: result
+    label: 测试结果
+    type: enum
+    values:
+    - passed
+    - failed
+    - retest
+    - pending
+  - key: failure_phenomenon
+    label: 失效现象
+    type: text
+  - key: defect_code_id
+    label: 缺陷代码
+    type: reference
+    ref: defect_code_dict
+  - key: disposition
+    label: 处置措施
+    type: text
+  - key: tester_id
+    label: 测试员
+    type: reference
+    ref: sys_user
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: finished_gte_started
+    expr: finished_at == null or started_at == null or finished_at >= started_at
+  indexes:
+  - name: idx_reliability_test_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_reliability_test_result
+    columns:
+    - result
+  - name: idx_reliability_test_test_type
+    columns:
+    - test_type
+  business_keys:
+  - test_no
+- key: ecn_change
+  table_name: ecn_change
+  label: ECN 变更单表
+  code: D10
+  fields:
+  - key: ecn_no
+    label: ECN 编号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: ecn_no
+  - key: product_id
+    label: 产品
+    type: reference
+    ref: product_master
+    required: true
+  - key: work_order_scope
+    label: 适用工单范围
+    type: text
+  - key: current_bom_version_id
+    label: 当前 BOM 版本
+    type: reference
+    ref: bom_version
+  - key: change_type
+    label: 变更类型
+    type: enum
+    required: true
+    dictionary: CONS.ecn_change_type
+  - key: change_reason
+    label: 变更原因
+    type: text
+  - key: before_value
+    label: 变更前内容
+    type: text
+  - key: after_value
+    label: 变更后内容
+    type: text
+  - key: impact_scope
+    label: 影响范围
+    type: text
+  - key: affected_sn_lot
+    label: 受影响 SN/批次
+    type: text
+  - key: impact_assessment
+    label: 影响评估
+    type: text
+  - key: initiator_id
+    label: 发起人
+    type: reference
+    ref: sys_user
+  - key: approval_status
+    label: 审批状态
+    type: enum
+    required: true
+    values:
+    - draft
+    - pending_approval
+    - approved
+    - rejected
+    - effective
+    - cancelled
+  - key: approval_record_id
+    label: 审批记录
+    type: reference
+    ref: core_approval_record
+  - key: execution_mode
+    label: 执行方式
+    type: enum
+    dictionary: CONS.execution_mode
+  - key: exec_confirmer_id
+    label: 执行确认人
+    type: reference
+    ref: sys_user
+  - key: exec_confirmed_at
+    label: 执行确认时间
+    type: datetime
+  - key: effective_at
+    label: 生效时间
+    type: datetime
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: ecn_ai_summary
+    label: AI ECN 摘要
+    type: text
+    ai: true
+  indexes:
+  - name: idx_ecn_change_product_id
+    columns:
+    - product_id
+  - name: idx_ecn_change_approval_status
+    columns:
+    - approval_status
+  - name: idx_ecn_change_change_type
+    columns:
+    - change_type
+  business_keys:
+  - ecn_no
+- key: outsourcing_record
+  table_name: outsourcing_record
+  label: 外协记录表
+  code: D11
+  fields:
+  - key: outsourcing_no
+    label: 外协单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: outsourcing_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: outsourcing_type
+    label: 外协类型
+    type: enum
+    dictionary: CONS.outsourcing_type
+  - key: supplier_id
+    label: 外协供应商
+    type: reference
+    ref: core_partner_master
+  - key: process_id
+    label: 工序
+    type: reference
+    ref: cons_process_dict
+  - key: content
+    label: 外协内容
+    type: text
+  - key: issued_qty
+    label: 发出数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: returned_qty
+    label: 收回数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: defective_return_qty
+    label: 不良退回数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: defective_qty
+    label: 不良数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: reconciliation_qty
+    label: 对账数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: issued_lot_no
+    label: 发出批次号
+    type: string
+    length: 32
+  - key: issued_date
+    label: 发出日期
+    type: date
+  - key: plan_return_date
+    label: 计划回厂日期
+    type: date
+  - key: actual_return_date
+    label: 实际回厂日期
+    type: date
+  - key: return_inspection_no
+    label: 回厂检验单号
+    type: string
+    length: 32
+  - key: return_inspection_result
+    label: 回厂检验结果
+    type: enum
+    values:
+    - passed
+    - partial_passed
+    - failed
+    - pending
+  - key: owner_id
+    label: 外协负责人
+    type: reference
+    ref: sys_user
+  - key: exception_note
+    label: 异常说明
+    type: text
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: returned_lte_issued
+    expr: returned_qty == null or issued_qty == null or returned_qty <= issued_qty
+  - rule: actual_return_gte_issued
+    expr: actual_return_date == null or issued_date == null or actual_return_date >= issued_date
+  indexes:
+  - name: idx_outsourcing_record_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_outsourcing_record_plan_return_date
+    columns:
+    - plan_return_date
+  - name: idx_outsourcing_record_supplier_id
+    columns:
+    - supplier_id
+  - name: idx_outsourcing_record_owner_id
+    columns:
+    - owner_id
+  business_keys:
+  - outsourcing_no
+- key: shipment_record
+  table_name: shipment_record
+  label: 出货记录表
+  code: D12
+  fields:
+  - key: shipment_no
+    label: 出货单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: shipment_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: customer_id
+    label: 客户
+    type: reference
+    ref: core_partner_master
+  - key: shipped_qty
+    label: 出货数量
+    type: decimal
+    precision: 14
+    scale: 3
+  - key: box_count
+    label: 箱数
+    type: integer
+  - key: packaging_spec
+    label: 包装规格
+    type: string
+    length: 128
+  - key: sn_range
+    label: SN 区间
+    type: string
+    length: 128
+  - key: sn_list
+    label: SN 清单
+    type: text
+  - key: ship_date
+    label: 出货日期
+    type: date
+  - key: logistics_method
+    label: 物流方式
+    type: string
+    length: 64
+  - key: tracking_no
+    label: 物流单号
+    type: string
+    length: 64
+  - key: sign_status
+    label: 签收状态
+    type: enum
+    values:
+    - pending_sign
+    - signed
+    - partial_signed
+    - rejected
+  - key: signed_at
+    label: 签收时间
+    type: datetime
+  - key: signer
+    label: 签收人
+    type: string
+    length: 64
+  - key: fqc_released
+    label: FQC 放行标记
+    type: boolean
+  - key: aging_passed
+    label: 老化测试通过标记
+    type: boolean
+  - key: ecn_confirmed
+    label: ECN 确认标记
+    type: boolean
+  - key: close_confirmer_id
+    label: 关闭确认人
+    type: reference
+    ref: sys_user
+  - key: closed_at
+    label: 关闭时间
+    type: datetime
+  - key: attachments
+    label: 附件
+    type: attachment
+  validations:
+  - rule: shipped_qty_gt_zero
+    expr: shipped_qty == null or shipped_qty > 0
+  indexes:
+  - name: idx_shipment_record_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_shipment_record_ship_date
+    columns:
+    - ship_date
+  - name: idx_shipment_record_sign_status
+    columns:
+    - sign_status
+  business_keys:
+  - shipment_no
+- key: sn_master
+  table_name: sn_master
+  label: SN 主表
+  code: D13
+  fields:
+  - key: sn
+    label: 序列号
+    type: string
+    length: 64
+    required: true
+    unique: true
+    coding_rule: sn_no
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+    required: true
+  - key: product_id
+    label: 产品
+    type: reference
+    ref: product_master
+  - key: current_bom_version_id
+    label: 当前 BOM 版本
+    type: reference
+    ref: bom_version
+  - key: current_process_id
+    label: 当前工序
+    type: reference
+    ref: cons_process_dict
+  - key: sn_status
+    label: SN 状态
+    type: enum
+    required: true
+    dictionary: CONS.sn_status
+  - key: key_material_batch_summary
+    label: 关键物料批次摘要
+    type: text
+  - key: last_station_at
+    label: 最近过站时间
+    type: datetime
+  - key: line_id
+    label: 产线
+    type: reference
+    ref: production_line
+  - key: shipment_id
+    label: 出货记录
+    type: reference
+    ref: shipment_record
+  - key: rework_count
+    label: 返修次数
+    type: integer
+  - key: is_quarantined
+    label: 隔离标记
+    type: boolean
+  indexes:
+  - name: idx_sn_master_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_sn_master_sn_status
+    columns:
+    - sn_status
+  - name: idx_sn_master_shipment_id
+    columns:
+    - shipment_id
+  business_keys:
+  - sn
+- key: sn_station_log
+  table_name: sn_station_log
+  label: SN 过站记录表
+  code: D14
+  fields:
+  - key: station_log_no
+    label: 过站记录号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: station_log_no
+  - key: sn_id
+    label: SN
+    type: reference
+    ref: sn_master
+    required: true
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+  - key: production_task_id
+    label: 生产任务
+    type: reference
+    ref: production_task
+    required: true
+  - key: process_id
+    label: 工序
+    type: reference
+    ref: cons_process_dict
+  - key: line_id
+    label: 产线
+    type: reference
+    ref: production_line
+  - key: operator_id
+    label: 操作员
+    type: reference
+    ref: sys_user
+  - key: station_at
+    label: 过站时间
+    type: datetime
+  - key: bom_version_id
+    label: BOM 版本
+    type: reference
+    ref: bom_version
+  - key: program_version
+    label: 程序版本
+    type: string
+    length: 64
+  - key: equipment_no
+    label: 设备编号
+    type: string
+    length: 64
+  - key: station_test_result
+    label: 工位测试结果
+    type: enum
+    values:
+    - passed
+    - failed
+    - skipped
+  - key: key_material_batch
+    label: 关键物料批次
+    type: string
+    length: 128
+  - key: is_rework
+    label: 返工标记
+    type: boolean
+  - key: station_status
+    label: 记录状态
+    type: enum
+    values:
+    - active
+    - voided
+  - key: defect_rate
+    label: 工位不良率
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: exception_note
+    label: 异常说明
+    type: text
+  indexes:
+  - name: idx_sn_station_log_sn_id
+    columns:
+    - sn_id
+  - name: idx_sn_station_log_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_sn_station_log_process_id
+    columns:
+    - process_id
+  - name: idx_sn_station_log_station_at
+    columns:
+    - station_at
+  unique_keys:
+  - columns:
+    - sn_id
+    - process_id
+    - bom_version_id
+  business_keys:
+  - station_log_no
+- key: rma_repair
+  table_name: rma_repair
+  label: RMA 返修单表
+  code: D15
+  fields:
+  - key: rma_no
+    label: RMA 单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: rma_no
+  - key: work_order_id
+    label: 来源工单
+    type: reference
+    ref: work_order
+  - key: sn_id
+    label: SN
+    type: reference
+    ref: sn_master
+    required: true
+  - key: customer_id
+    label: 客户
+    type: reference
+    ref: core_partner_master
+  - key: customer_complaint_no
+    label: 客户投诉单号
+    type: string
+    length: 64
+  - key: fault_desc
+    label: 故障描述
+    type: text
+  - key: fault_code_id
+    label: 故障代码
+    type: reference
+    ref: defect_code_dict
+  - key: received_date
+    label: 接收日期
+    type: date
+  - key: judgment
+    label: 返修判定
+    type: enum
+    dictionary: CONS.rma_judgment
+  - key: responsibility_id
+    label: 责任判定记录
+    type: reference
+    ref: cons_responsibility_record
+  - key: repair_action
+    label: 维修措施
+    type: text
+  - key: replacement_material_id
+    label: 换料物料
+    type: reference
+    ref: material_master
+  - key: replacement_lot_no
+    label: 换料批次号
+    type: string
+    length: 32
+  - key: repair_hours
+    label: 维修工时
+    type: decimal
+    precision: 8
+    scale: 2
+  - key: retest_result
+    label: 复测结果
+    type: enum
+    values:
+    - passed
+    - failed
+    - pending
+  - key: return_date
+    label: 返还日期
+    type: date
+  - key: rma_status
+    label: RMA 状态
+    type: enum
+    dictionary: CONS.rma_status
+  - key: is_chargeable
+    label: 是否收费
+    type: boolean
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: rma_ai_summary
+    label: AI RMA 摘要
+    type: text
+    ai: true
+  indexes:
+  - name: idx_rma_repair_sn_id
+    columns:
+    - sn_id
+  - name: idx_rma_repair_rma_status
+    columns:
+    - rma_status
+  - name: idx_rma_repair_judgment
+    columns:
+    - judgment
+  business_keys:
+  - rma_no
+- key: unplanned_change
+  table_name: unplanned_change
+  label: 计划外变更记录表
+  code: D16
+  fields:
+  - key: change_no
+    label: 变更单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: unplanned_change_no
+  - key: change_type
+    label: 变更类型
+    type: enum
+    required: true
+    dictionary: CONS.unplanned_change_type
+  - key: target_ref
+    label: 变更对象引用
+    type: string
+    length: 128
+  - key: work_order_id
+    label: 工单
+    type: reference
+    ref: work_order
+  - key: before_value
+    label: 变更前内容
+    type: text
+  - key: after_value
+    label: 变更后内容
+    type: text
+  - key: reason
+    label: 变更原因
+    type: text
+  - key: impact_assessment
+    label: 影响评估
+    type: text
+  - key: initiator_id
+    label: 发起人
+    type: reference
+    ref: sys_user
+  - key: approver_id
+    label: 审批人
+    type: reference
+    ref: sys_user
+  - key: approval_status
+    label: 审批状态
+    type: enum
+    values:
+    - draft
+    - pending_approval
+    - approved
+    - rejected
+    - effective
+    - cancelled
+  - key: approval_record_id
+    label: 审批记录
+    type: reference
+    ref: core_approval_record
+  - key: effective_at
+    label: 生效时间
+    type: datetime
+  - key: attachments
+    label: 附件
+    type: attachment
+  indexes:
+  - name: idx_unplanned_change_work_order_id
+    columns:
+    - work_order_id
+  - name: idx_unplanned_change_change_type
+    columns:
+    - change_type
+  - name: idx_unplanned_change_approval_status
+    columns:
+    - approval_status
+  business_keys:
+  - change_no
+- key: material_master
+  table_name: material_master
+  label: 物料主数据表
+  code: D17
+  fields:
+  - key: material_code
+    label: 物料编码
+    type: string
+    length: 64
+    required: true
+    unique: true
+  - key: material_name
+    label: 物料名称
+    type: string
+    length: 128
+    required: true
+  - key: spec
+    label: 规格型号
+    type: string
+    length: 128
+  - key: material_category
+    label: 物料分类
+    type: enum
+    dictionary: CONS.purchase_category
+  - key: unit
+    label: 单位
+    type: string
+    length: 16
+  - key: is_key_material
+    label: 关键物料
+    type: boolean
+  - key: is_long_lead
+    label: 长交期物料
+    type: boolean
+  - key: rohs_flag
+    label: RoHS 标识
+    type: boolean
+  - key: reach_flag
+    label: REACH 标识
+    type: boolean
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  - key: standard_lead_days
+    label: 标准交期天数
+    type: integer
+  - key: mpq
+    label: 最小包装量
+    type: integer
+  - key: substitute_code
+    label: 替代料编码
+    type: string
+    length: 64
+  - key: default_supplier_id
+    label: 默认供应商
+    type: reference
+    ref: core_partner_master
+  - key: msl_level
+    label: MSL 等级
+    type: string
+    length: 16
+  - key: esd_level
+    label: ESD 等级
+    type: string
+    length: 16
+  indexes:
+  - name: idx_material_master_material_category
+    columns:
+    - material_category
+  - name: idx_material_master_is_enabled
+    columns:
+    - is_enabled
+  business_keys:
+  - material_code
+- key: product_master
+  table_name: product_master
+  label: 产品主数据表
+  code: D18
+  fields:
+  - key: product_code
+    label: 产品编码
+    type: string
+    length: 64
+    required: true
+    unique: true
+  - key: product_name
+    label: 产品名称
+    type: string
+    length: 128
+    required: true
+  - key: customer_id
+    label: 客户
+    type: reference
+    ref: core_partner_master
+  - key: category
+    label: 产品品类
+    type: enum
+    values:
+    - tws_earphone
+    - smart_band
+    - bluetooth_speaker
+    - accessory
+  - key: lifecycle
+    label: 生命周期阶段
+    type: enum
+    values:
+    - trial
+    - mass_production
+    - eol
+  - key: default_bom_version_id
+    label: 默认 BOM 版本
+    type: reference
+    ref: bom_version
+  - key: default_process_route_id
+    label: 默认工艺路线
+    type: reference
+    ref: cons_process_dict
+  - key: customer_special_requirement
+    label: 客户特殊要求
+    type: text
+  - key: certification_requirement
+    label: 认证要求
+    type: text
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  indexes:
+  - name: idx_product_master_lifecycle
+    columns:
+    - lifecycle
+  - name: idx_product_master_customer_id
+    columns:
+    - customer_id
+  business_keys:
+  - product_code
+- key: cons_process_dict
+  table_name: cons_process_dict
+  label: 3C 工序字典表
+  code: D20
+  fields:
+  - key: process_code
+    label: 工序编码
+    type: string
+    length: 32
+    required: true
+    unique: true
+  - key: process_name
+    label: 工序名称
+    type: string
+    length: 64
+    required: true
+  - key: process_type
+    label: 工序类型
+    type: enum
+    required: true
+    dictionary: CONS.process_type
+  - key: standard_work_seconds
+    label: 标准工时秒
+    type: decimal
+    precision: 10
+    scale: 2
+  - key: default_seq
+    label: 默认顺序
+    type: integer
+  - key: applicable_line_type
+    label: 适用产线类型
+    type: string
+    length: 64
+  - key: inspection_point
+    label: 检验点
+    type: enum
+    values:
+    - first_article
+    - ipqc
+    - fqc
+    - none
+  - key: is_key_process
+    label: 关键工序
+    type: boolean
+  - key: is_outsource
+    label: 可外协
+    type: boolean
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  - key: param_template
+    label: 工艺参数模板
+    type: text
+  indexes:
+  - name: idx_cons_process_dict_process_type
+    columns:
+    - process_type
+  - name: idx_cons_process_dict_is_enabled
+    columns:
+    - is_enabled
+  business_keys:
+  - process_code
+- key: production_line
+  table_name: production_line
+  label: 产线/设备表
+  code: D21
+  fields:
+  - key: line_code
+    label: 产线编码
+    type: string
+    length: 32
+    required: true
+    unique: true
+  - key: line_name
+    label: 产线名称
+    type: string
+    length: 64
+    required: true
+  - key: line_type
+    label: 产线类型
+    type: enum
+    values:
+    - smt
+    - dip
+    - assembly
+    - testing
+    - aging
+    - packaging
+  - key: department
+    label: 所属部门
+    type: string
+    length: 64
+  - key: daily_available_hours
+    label: 每日可用工时
+    type: decimal
+    precision: 5
+    scale: 2
+  - key: workstation_count
+    label: 工位数
+    type: integer
+  - key: equipment_no
+    label: 设备编号
+    type: string
+    length: 64
+  - key: current_status
+    label: 当前状态
+    type: enum
+    values:
+    - available
+    - maintenance
+    - disabled
+  - key: maintenance_status
+    label: 保养状态
+    type: string
+    length: 64
+  indexes:
+  - name: idx_production_line_line_type
+    columns:
+    - line_type
+  - name: idx_production_line_current_status
+    columns:
+    - current_status
+  business_keys:
+  - line_code
+- key: defect_code_dict
+  table_name: defect_code_dict
+  label: 缺陷代码字典表
+  code: D22
+  fields:
+  - key: defect_code
+    label: 缺陷代码
+    type: string
+    length: 32
+    required: true
+    unique: true
+  - key: defect_name
+    label: 缺陷名称
+    type: string
+    length: 64
+    required: true
+  - key: defect_category
+    label: 缺陷类别
+    type: enum
+    dictionary: CONS.defect_category
+  - key: severity
+    label: 严重度
+    type: enum
+    dictionary: CONS.defect_severity
+  - key: responsibility_owner
+    label: 责任归属
+    type: enum
+    values:
+    - supplier
+    - process
+    - design
+    - transport
+    - customer
+    - pending
+  - key: possible_cause
+    label: 可能原因
+    type: text
+  - key: improvement_suggestion
+    label: 改善建议
+    type: text
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  indexes:
+  - name: idx_defect_code_dict_defect_category
+    columns:
+    - defect_category
+  - name: idx_defect_code_dict_severity
+    columns:
+    - severity
+  business_keys:
+  - defect_code
+- key: aql_standard
+  table_name: aql_standard
+  label: AQL 抽样标准表
+  code: D23
+  fields:
+  - key: inspection_category
+    label: 检验类别
+    type: enum
+    required: true
+    values:
+    - iqc
+    - ipqc
+    - fqc
+    - oqc
+  - key: material_product_category
+    label: 物料/产品类别
+    type: string
+    length: 64
+  - key: batch_min
+    label: 批量下限
+    type: integer
+  - key: batch_max
+    label: 批量上限
+    type: integer
+  - key: inspection_level
+    label: 检验水平
+    type: string
+    length: 64
+  - key: aql_value
+    label: AQL 值
+    type: decimal
+    precision: 6
+    scale: 3
+  - key: sample_qty
+    label: 抽样数量
+    type: integer
+  - key: accept_no
+    label: 合格判定数
+    type: integer
+  - key: reject_no
+    label: 不合格判定数
+    type: integer
+  - key: inspection_items
+    label: 检验项目
+    type: text
+  - key: standard_document
+    label: 标准文件
+    type: string
+    length: 128
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  validations:
+  - rule: reject_gt_accept
+    expr: accept_no == null or reject_no == null or reject_no > accept_no
+  - rule: batch_max_gte_min
+    expr: batch_min == null or batch_max == null or batch_max >= batch_min
+  indexes:
+  - name: idx_aql_standard_inspection_category
+    columns:
+    - inspection_category
+  - name: idx_aql_standard_batch_min
+    columns:
+    - batch_min
+  business_keys:
+  - inspection_category
+  - material_product_category
+  - batch_min
+- key: cons_notification_rule
+  table_name: cons_notification_rule
+  label: 3C 通知规则表
+  code: D24
+  fields:
+  - key: rule_node
+    label: 通知节点
+    type: string
+    length: 100
+    required: true
+    unique: true
+  - key: recipient_roles
+    label: 接收角色
+    type: string
+    length: 128
+  - key: recipient_users
+    label: 接收用户
+    type: string
+    length: 128
+  - key: channel
+    label: 通知通道
+    type: string
+    length: 32
+  - key: is_enabled
+    label: 启用状态
+    type: boolean
+  - key: template_code
+    label: 消息模板
+    type: string
+    length: 64
+  - key: quiet_hours
+    label: 免打扰时段
+    type: string
+    length: 64
+  - key: summary_strategy
+    label: 汇总策略
+    type: enum
+    values:
+    - realtime
+    - daily_0830
+    - hourly
+    - none
+  - key: advance_days
+    label: 提前天数
+    type: integer
+  - key: escalation_hours
+    label: 升级小时
+    type: integer
+  - key: threshold_value
+    label: 阈值
+    type: decimal
+    precision: 12
+    scale: 3
+  - key: threshold_unit
+    label: 阈值单位
+    type: string
+    length: 32
+  - key: escalation_target
+    label: 升级对象
+    type: string
+    length: 64
+  - key: requires_receipt
+    label: 需回执
+    type: boolean
+  - key: channel_alert_enabled
+    label: 通道告警开关
+    type: boolean
+  - key: fallback_channel
+    label: 降级通道
+    type: string
+    length: 32
+  validations:
+  - rule: advance_days_gte_zero
+    expr: advance_days == null or advance_days >= 0
+  - rule: escalation_hours_gte_zero
+    expr: escalation_hours == null or escalation_hours >= 0
+  indexes:
+  - name: idx_cons_notification_rule_is_enabled
+    columns:
+    - is_enabled
+  - name: idx_cons_notification_rule_rule_node
+    columns:
+    - rule_node
+  business_keys:
+  - rule_node
+- key: cons_delivery_change
+  table_name: cons_delivery_change
+  label: 交期变更记录表
+  code: D25
+  fields:
+  - key: change_no
+    label: 变更单号
+    type: string
+    length: 32
+    required: true
+    unique: true
+    coding_rule: delivery_change_no
+  - key: business_type
+    label: 业务类型
+    type: enum
+    required: true
+    values:
+    - purchase_order
+    - outsourcing_record
+    - work_order_shipment
+  - key: business_id
+    label: 业务 ID
+    type: integer
+  - key: original_plan_date
+    label: 原计划日期
+    type: date
+    required: true
+  - key: new_plan_date
+    label: 新计划日期
+    type: date
+    required: true
+  - key: delay_reason
+    label: 延期原因
+    type: text
+    required: true
+  - key: applicant_id
+    label: 申请人
+    type: reference
+    ref: sys_user
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: approval_status
+    label: 审批状态
+    type: enum
+    values:
+    - draft
+    - pending_approval
+    - approved
+    - rejected
+    - effective
+    - cancelled
+  - key: approval_record_id
+    label: 审批记录
+    type: reference
+    ref: core_approval_record
+  - key: impact_assessment
+    label: 影响评估
+    type: text
+  - key: effective_at
+    label: 生效时间
+    type: datetime
+  validations:
+  - rule: new_plan_date_differs
+    expr: new_plan_date != original_plan_date
+  indexes:
+  - name: idx_cons_delivery_change_business_type_business_id
+    columns:
+    - business_type
+    - business_id
+  - name: idx_cons_delivery_change_approval_status
+    columns:
+    - approval_status
+  business_keys:
+  - change_no
+- key: cons_responsibility_record
+  table_name: cons_responsibility_record
+  label: 责任判定记录表
+  code: D26
+  fields:
+  - key: target_type
+    label: 判定对象类型
+    type: enum
+    required: true
+    values:
+    - work_order
+    - sn
+    - lot
+    - incoming_inspection
+    - ncr
+    - rma
+    - ecn
+    - customer_complaint
+  - key: target_ref
+    label: 判定对象引用
+    type: string
+    length: 128
+    required: true
+  - key: responsibility_type
+    label: 责任类型
+    type: enum
+    dictionary: CONS.responsibility_type
+  - key: responsible_party_type
+    label: 责任方类型
+    type: enum
+    dictionary: CONS.responsible_party_type
+  - key: judgment_basis
+    label: 判定依据
+    type: text
+  - key: attachments
+    label: 附件
+    type: attachment
+  - key: judge_id
+    label: 判定人
+    type: reference
+    ref: sys_user
+  - key: confirm_status
+    label: 确认状态
+    type: enum
+    values:
+    - pending
+    - confirmed
+    - rejected
+  - key: confirmed_at
+    label: 确认时间
+    type: datetime
+  - key: claim_suggestion
+    label: 索赔建议金额
+    type: decimal
+    precision: 12
+    scale: 2
+  indexes:
+  - name: idx_cons_responsibility_record_target_type_target_ref
+    columns:
+    - target_type
+    - target_ref
+  - name: idx_cons_responsibility_record_confirm_status
+    columns:
+    - confirm_status
+base_table_mappings:
+- code: D19
+  name: 供应商/客户主数据
+  base_table: core.partner_master
+  pack_extensions:
+  - 3C 供应商分类（IC/PCB/结构件/包材/辅料/电子料/外协）
+  - 客户特殊要求
+  - 质量评级/交付评级
+  note: 承载于底座 B17；编码、类型、名称、类别、联系人、联系方式、启用状态由 B17 承载；包内引用 ref 写作 core_partner_master。
+- code: D27
+  name: 操作日志表
+  base_table: core.operation_log
+  pack_extensions:
+  - 工单号/SN/业务单号
+  - 平台标识（钉钉/企业微信/飞书/自建）
+  - 操作来源（人工/自动化/AI Agent）
+  - 变更前值/变更后值
+  note: 承载于底座 B12；仅追加，敏感查询/下载/导出/打印同样记录；包内不建表（A24 以 manual 触发占位）。
+- code: D28
+  name: 审批记录表
+  base_table: core.approval_record
+  pack_extensions:
+  - 业务类型/业务单号
+  - 审批节点
+  - 原审批人
+  - 转交/撤回记录
+  note: 承载于底座 B11；关联 D10/D16/D25/来料特采/返工等；包内不建表。
+- code: D29
+  name: 通知发件箱与发送记录
+  base_table: core.notification_outbox
+  pack_extensions:
+  - 工单号/规则节点
+  - 去重键
+  - 降级通道
+  - 回执/已读状态
+  note: 承载于底座 B9；规则 ID、去重键、接收人、通道/降级通道、模板、内容摘要、状态、重试/错误、计划/发送/送达时间、回执、已读状态由 B9 承载。
+- code: D30
+  name: Agent 运行与报告
+  base_table: core.agent_run
+  pack_extensions:
+  - Agent 编码 G1-G9
+  - 报告类型
+  - 业务对象引用
+  note: 承载于底座 B13；Agent 编码、触发方式/来源、模型、输入摘要、输出 JSON、报告类型、状态、错误、token 用量、人工反馈、起止时间由 B13 承载。
+- code: D31
+  name: 用户通知偏好
+  base_table: core.notification_preference
+  pack_extensions:
+  - 规则节点订阅
+  - 免打扰时段
+  - 降级通道
+  note: 承载于底座 B10；用户、规则/节点、是否订阅、免打扰时段、首选/降级通道、必达类开关限制由 B10 承载。
+- code: D32
+  name: 系统参数与编码规则
+  base_table: core.sys_config
+  pack_extensions:
+  - CONS 编码规则（B14）
+  - AQL/抽检阈值默认（B19 字典）
+  - 审批路由规则
+  - 通知默认参数
+  - 留存期限
+  note: 承载于底座 B14/B19；参数键/值/说明/版本/更新时间、编码规则、审批路由规则、阈值默认、留存期限、通知默认、枚举字典由底座承载。
+- code: D33
+  name: 工作日历/班次表
+  base_table: core.work_calendar
+  pack_extensions:
+  - 产线班次（白班/夜班）
+  - 每日可用工时
+  - 节假日/调休
+  note: 承载于底座 B15；日期、是否工作日/节假日、班次、起止时间、每日可用工时、部门/设备例外由 B15 承载。
+- code: D34
+  name: 数据请求与销毁记录
+  base_table: core.data_request
+  pack_extensions:
+  - 业务对象类型/引用
+  - 处理步骤
+  - 删除证明附件
+  note: 承载于底座 B16；类型、对象、申请人、处理步骤、审批人、完成时间、删除证明附件、结果由 B16 承载（F26/A26 占位）。
+- code: D35
+  name: 租户行业包覆盖配置
+  base_table: core.tenant_pack_override
+  pack_extensions:
+  - CONS 参数覆盖
+  - 字典项覆盖
+  - 编码规则覆盖
+  note: 承载于底座 B20；租户级覆盖配置的键、值、作用域由 B20 承载，安装/启用包时校验签名。

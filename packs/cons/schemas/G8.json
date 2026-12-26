@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cons/G8.schema.json",
+  "title": "G8 Shipment Traceability Agent Output",
+  "type": "object",
+  "required": [
+    "agent_code",
+    "citations",
+    "delivery_risks",
+    "generated_at",
+    "notifications",
+    "report_type",
+    "schema_version",
+    "shipment_readiness",
+    "summary",
+    "trace_gaps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "agent_code": {
+      "const": "G8"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "report_type": {
+      "enum": [
+        "shipment_readiness",
+        "trace_gap",
+        "delivery_risk"
+      ]
+    },
+    "shipment_readiness": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/summaryItem"
+      }
+    },
+    "trace_gaps": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/riskItem"
+      }
+    },
+    "delivery_risks": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/riskItem"
+      }
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "citations": {
+      "$ref": "#/$defs/citations"
+    },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/notification"
+      }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "entity",
+          "record_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entity": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "record_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "record_no": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "summaryItem": {
+      "type": "object",
+      "required": [
+        "entity",
+        "ref_no",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ref_no": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    },
+    "riskItem": {
+      "type": "object",
+      "required": [
+        "entity",
+        "ref_no",
+        "risk_level",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "ref_no": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "risk_level": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": [
+        "rule_node",
+        "template",
+        "recipients"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "template": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "user",
+                      "role",
+                      "partner"
+                    ]
+                  },
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

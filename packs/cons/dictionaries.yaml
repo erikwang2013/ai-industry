@@ -1,0 +1,322 @@
+# 字典依据 docs/industry-packs/03-3C行业包.md §2/§3（23 个 CONS.* 命名空间字典）。
+# 字段引用字典 key（如 CONS.work_order_status）与字典条目一一对应；主状态字段 work_order.status 由 states.yaml 状态机约束。
+dictionaries:
+- code: CONS.work_order_type
+  name: 工单类型
+  items:
+  - code: npi_trial
+    label: NPI 试产
+  - code: mass_production
+    label: 量产
+  - code: rework
+    label: 返工
+- code: CONS.work_order_status
+  name: 工单主状态
+  items:
+  - code: pending_initiation
+    label: 待立项
+  - code: pending_material
+    label: 待备料
+  - code: material_preparing
+    label: 备料中
+  - code: pending_production
+    label: 待生产
+  - code: in_production
+    label: 生产中
+  - code: pending_shipment
+    label: 待出货
+  - code: shipped
+    label: 已出货
+  - code: completed
+    label: 已完成
+  - code: reworking
+    label: 返工中
+  - code: paused
+    label: 已暂停
+  - code: terminated
+    label: 已终止
+- code: CONS.npi_stage
+  name: NPI 阶段
+  items:
+  - code: evt
+    label: EVT
+  - code: dvt
+    label: DVT
+  - code: pvt
+    label: PVT
+  - code: mp
+    label: MP
+- code: CONS.priority
+  name: 优先级
+  items:
+  - code: normal
+    label: 普通
+  - code: urgent
+    label: 加急
+  - code: rush
+    label: 插单
+- code: CONS.purchase_category
+  name: 采购分类
+  items:
+  - code: ic
+    label: IC
+  - code: pcb
+    label: PCB
+  - code: structural
+    label: 结构件
+  - code: packaging
+    label: 包材
+  - code: auxiliary
+    label: 辅料
+  - code: electronic
+    label: 电子料
+- code: CONS.arrival_status
+  name: 到货状态
+  items:
+  - code: not_arrived
+    label: 未到
+  - code: partial_arrived
+    label: 部分到货
+  - code: fully_arrived
+    label: 已到齐
+  - code: over_delivered
+    label: 超交
+- code: CONS.inspection_result
+  name: 检验结果
+  items:
+  - code: passed
+    label: 合格
+  - code: failed
+    label: 不合格
+  - code: concession
+    label: 让步接收
+  - code: pending
+    label: 待检
+- code: CONS.nonconformance_action
+  name: 不合格处理
+  items:
+  - code: return
+    label: 退货
+  - code: concession
+    label: 特采
+  - code: sort
+    label: 挑选
+  - code: rework
+    label: 返工
+  - code: scrap
+    label: 报废
+  - code: pending
+    label: 待定
+- code: CONS.defect_category
+  name: 缺陷类别
+  items:
+  - code: incoming
+    label: 来料
+  - code: process
+    label: 制程
+  - code: test
+    label: 测试
+  - code: appearance
+    label: 外观
+  - code: function
+    label: 功能
+  - code: packaging
+    label: 包装
+- code: CONS.defect_severity
+  name: 缺陷严重度
+  items:
+  - code: fatal
+    label: 致命
+  - code: major
+    label: 严重
+  - code: minor
+    label: 轻微
+- code: CONS.process_type
+  name: 工序类型
+  items:
+  - code: smt
+    label: SMT
+  - code: plugin
+    label: 插件
+  - code: dip
+    label: DIP
+  - code: assembly
+    label: 组装
+  - code: testing
+    label: 测试
+  - code: aging
+    label: 老化
+  - code: packaging
+    label: 包装
+  - code: outsourcing
+    label: 外协
+- code: CONS.inspection_type
+  name: 质检类型
+  items:
+  - code: first_article
+    label: 首件
+  - code: ipqc
+    label: 巡检 IPQC
+  - code: fqc
+    label: 成品 FQC
+  - code: oqc
+    label: 出货 OQC
+- code: CONS.reliability_test_type
+  name: 老化/可靠性测试类型
+  items:
+  - code: aging
+    label: 老化
+  - code: thermal
+    label: 高低温
+  - code: drop
+    label: 跌落
+  - code: vibration
+    label: 振动
+  - code: esd
+    label: ESD
+  - code: salt_spray
+    label: 盐雾
+  - code: airtight
+    label: 气密
+  - code: function
+    label: 功能
+- code: CONS.outsourcing_type
+  name: 外协类型
+  items:
+  - code: smt
+    label: 贴片
+  - code: injection
+    label: 注塑
+  - code: spraying
+    label: 喷涂
+  - code: assembly
+    label: 组装
+  - code: other
+    label: 其他
+- code: CONS.ecn_change_type
+  name: ECN 变更类型
+  items:
+  - code: design
+    label: 设计变更
+  - code: material_substitute
+    label: 物料替代
+  - code: process
+    label: 工艺变更
+  - code: program
+    label: 程序变更
+  - code: inspection_standard
+    label: 检验标准变更
+  - code: customer
+    label: 客户变更
+  - code: urgent
+    label: 紧急变更
+- code: CONS.unplanned_change_type
+  name: 计划外变更类型
+  items:
+  - code: work_order_pause
+    label: 工单暂停
+  - code: work_order_terminate
+    label: 工单终止
+  - code: plan_reschedule
+    label: 计划改期
+  - code: order_cancel
+    label: 订单取消
+  - code: rework_instruction
+    label: 返工指令
+  - code: outsourcing_to_self
+    label: 外协转自产
+  - code: correction
+    label: 更正
+- code: CONS.execution_mode
+  name: 执行方式
+  items:
+  - code: immediate
+    label: 立即切换
+  - code: natural
+    label: 自然切换
+  - code: rework
+    label: 返工切换
+  - code: quarantine
+    label: 隔离
+- code: CONS.rma_judgment
+  name: RMA 判定
+  items:
+  - code: repair
+    label: 维修
+  - code: replace
+    label: 换机
+  - code: scrap
+    label: 报废
+  - code: misjudged
+    label: 误判
+- code: CONS.rma_status
+  name: RMA 状态
+  items:
+  - code: pending_receive
+    label: 待接收
+  - code: testing
+    label: 检测中
+  - code: repairing
+    label: 维修中
+  - code: retesting
+    label: 复测中
+  - code: pending_return
+    label: 待返还
+  - code: completed
+    label: 已完成
+  - code: cancelled
+    label: 已取消
+- code: CONS.sn_status
+  name: SN 状态
+  items:
+  - code: wip
+    label: 在制
+  - code: good
+    label: 良品
+  - code: defective
+    label: 不良
+  - code: repairing
+    label: 返修中
+  - code: scrapped
+    label: 报废
+  - code: shipped
+    label: 已出货
+  - code: returned
+    label: 已退回
+- code: CONS.responsibility_type
+  name: 责任类型
+  items:
+  - code: incoming
+    label: 来料
+  - code: process
+    label: 制程
+  - code: design
+    label: 设计
+  - code: equipment
+    label: 设备
+  - code: transport
+    label: 运输
+  - code: customer
+    label: 客户
+  - code: other
+    label: 其他
+- code: CONS.responsible_party_type
+  name: 责任方
+  items:
+  - code: supplier
+    label: 供应商
+  - code: department
+    label: 部门
+  - code: person
+    label: 个人
+  - code: customer
+    label: 客户
+- code: CONS.record_status
+  name: 记录状态
+  items:
+  - code: active
+    label: 有效
+  - code: cancelled
+    label: 取消
+  - code: voided
+    label: 作废

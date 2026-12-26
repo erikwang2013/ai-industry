@@ -1,0 +1,50 @@
+# 3C行业包 CONS 清单依据 docs/industry-packs/03-3C行业包.md。
+# 目录名使用小写 cons；主对象为工单 work_order 的 work_order_no。
+# counts 仅统计包级实体/角色/表单/自动化/Agent/看板：包内建表 25 张
+# （D1-D18、D20-D26；D19、D27-D35 通过 base_table_mappings 复用底座表，不建表不计入 tables）。
+# shortcut: 文档 D1-D35 中的 10 张底座表以 base_table_mappings 声明，若平台后续要求映射计入 counts 需同步调整。
+pack_id: CONS
+name: 3C行业包
+version: 1.0.0
+core_version: '>=1.0.0 <2.0.0'
+description: 3C 电子制造（NPI 试产、工单、BOM/ECN、采购齐套、IQC/IPQC/FQC、老化可靠性、外协、SN 追溯、出货、RMA/客诉）行业包。
+main_object:
+  key: work_order_no
+  label: 工单号
+  entity: work_order
+counts:
+  tables: 25
+  roles: 17
+  forms: 30
+  automations: 26
+  agents: 9
+  dashboards: 10
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+  poka_yoke: poka_yoke.yaml
+capabilities_required:
+- approval
+- notification
+- attachment
+- dashboard
+- agent
+- import
+- schedule
+- archive
+- audit
+- dictionary
+- coding_rule
+- work_calendar
+- partner_master
+- data_request
+- state_machine
+schema_compat: postgres16
+signature: null
