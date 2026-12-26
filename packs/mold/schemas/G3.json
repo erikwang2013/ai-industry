@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "mold/G3.schema.json",
+  "title": "G3 Purchase Kit Agent Output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent_code",
+    "generated_at",
+    "report_type",
+    "kit_risks",
+    "due_reminders",
+    "shortage_summary",
+    "supplier_suggestions",
+    "citations",
+    "notifications"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "agent_code": { "const": "G3" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "report_type": { "enum": ["daily"] },
+    "kit_risks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/kitRisk" }
+    },
+    "due_reminders": {
+      "type": "array",
+      "maxItems": 100,
+      "items": { "$ref": "#/$defs/dueReminder" }
+    },
+    "shortage_summary": { "type": "string", "maxLength": 4000 },
+    "supplier_suggestions": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/$defs/supplierSuggestion" }
+    },
+    "citations": { "$ref": "#/$defs/citations" },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/notification" }
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["entity", "record_id"],
+        "additionalProperties": false,
+        "properties": {
+          "entity": { "type": "string", "maxLength": 64 },
+          "record_id": { "type": "integer", "minimum": 1 },
+          "mold_no": { "type": "string", "maxLength": 32 },
+          "field": { "type": "string", "maxLength": 64 },
+          "note": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "kitRisk": {
+      "type": "object",
+      "required": ["project_id", "mold_no", "missing_categories", "risk_level", "reason"],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": { "type": "integer", "minimum": 1 },
+        "mold_no": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "missing_categories": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "maxLength": 64 }
+        },
+        "risk_level": { "enum": ["high", "medium", "low"] },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "dueReminder": {
+      "type": "object",
+      "required": ["purchase_order_id", "order_no", "project_id", "plan_delivery_date", "days_left", "arrival_status"],
+      "additionalProperties": false,
+      "properties": {
+        "purchase_order_id": { "type": "integer", "minimum": 1 },
+        "order_no": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "project_id": { "type": "integer", "minimum": 1 },
+        "plan_delivery_date": { "type": "string", "format": "date" },
+        "days_left": { "type": "integer" },
+        "arrival_status": { "type": "string", "maxLength": 64 }
+      }
+    },
+    "supplierSuggestion": {
+      "type": "object",
+      "required": ["purchase_category", "suggestion", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "purchase_category": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "supplier_id": { "type": ["integer", "null"], "minimum": 1 },
+        "suggestion": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 1000 }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": ["rule_node", "template", "recipients"],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": { "type": "string", "maxLength": 100 },
+        "template": { "type": "string", "maxLength": 64 },
+        "recipients": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "oneOf": [
+              { "type": "integer", "minimum": 1 },
+              {
+                "type": "object",
+                "required": ["type", "id"],
+                "additionalProperties": false,
+                "properties": {
+                  "type": { "enum": ["user", "role", "partner"] },
+                  "id": { "type": "integer", "minimum": 1 }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

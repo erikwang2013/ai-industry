@@ -29,7 +29,7 @@ class MoldPackDraftTest extends TestCase
         $this->assertSame('MOLD', $payload['pack_id'] ?? null);
         $this->assertSame('1.0.0', $payload['version'] ?? null);
         $this->assertSame(
-            ['tables' => 16, 'roles' => 0, 'forms' => 0, 'automations' => 0, 'agents' => 0, 'dashboards' => 0],
+            ['tables' => 16, 'roles' => 14, 'forms' => 26, 'automations' => 22, 'agents' => 8, 'dashboards' => 9],
             $payload['counts'] ?? null,
         );
         $this->assertSame([], $payload['errors'] ?? null);
@@ -54,24 +54,37 @@ class MoldPackDraftTest extends TestCase
         $this->assertSame('postgres16', $manifest->schemaCompat);
         $this->assertNull($manifest->signature);
 
-        $counts = ['tables' => 16, 'roles' => 0, 'forms' => 0, 'automations' => 0, 'agents' => 0, 'dashboards' => 0];
+        $counts = ['tables' => 16, 'roles' => 14, 'forms' => 26, 'automations' => 22, 'agents' => 8, 'dashboards' => 9];
         $this->assertSame($counts, $manifest->counts);
         $this->assertSame($counts, $manifest->declaredCounts);
 
         $this->assertSame([
+            'agents' => 'agents.yaml',
+            'automations' => 'automations.yaml',
             'coding_rules' => 'coding_rules.yaml',
+            'dashboards' => 'dashboards.yaml',
             'dictionaries' => 'dictionaries.yaml',
             'entities' => 'entities.yaml',
+            'forms' => 'forms.yaml',
+            'roles' => 'roles.yaml',
             'states' => 'states.yaml',
         ], $manifest->entrypoints);
         $this->assertSame([
+            'agent',
             'approval',
+            'archive',
             'attachment',
+            'audit',
             'coding_rule',
+            'dashboard',
+            'data_request',
             'dictionary',
+            'import',
             'notification',
             'partner_master',
+            'schedule',
             'state_machine',
+            'work_calendar',
         ], $manifest->capabilitiesRequired);
 
         $this->assertSame(realpath($this->packPath()), $manifest->directory);
@@ -84,11 +97,11 @@ class MoldPackDraftTest extends TestCase
         $this->assertCount(5, $manifest->codingRules());
         $this->assertCount(8, $this->statesByCode($manifest));
         $this->assertCount(9, $this->transitionsByCode($manifest));
-        $this->assertSame([], $manifest->roles());
-        $this->assertSame([], $manifest->forms());
-        $this->assertSame([], $manifest->automations());
-        $this->assertSame([], $manifest->agents());
-        $this->assertSame([], $manifest->dashboards());
+        $this->assertCount(14, $manifest->roles());
+        $this->assertCount(26, $manifest->forms());
+        $this->assertCount(22, $manifest->automations());
+        $this->assertCount(8, $manifest->agents());
+        $this->assertCount(9, $manifest->dashboards());
         $this->assertSame([], $manifest->pokaYoke());
         $this->assertSame([], $manifest->migrations);
 

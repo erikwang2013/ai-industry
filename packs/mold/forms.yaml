@@ -1,0 +1,533 @@
+# 表单依据 docs/industry-packs/01-模具行业包.md §6（F1-F26）。
+# - 字段仅引用 entities.yaml 声明的实体字段；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；submit 默认权限为 form:<code>:submit，由角色 forms 列表授权。
+# - on_success 声明表单成功后关联的文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+# - 标记“平台占位”的表单在文档中由底座 B 能力承载（包内无对应实体），按最接近的包内实体声明占位，
+#   仅开放给文档指定角色，真实 UI/服务语义待底座能力接入后替换。
+forms:
+  - code: F1
+    name: 模具项目立项
+    entity: mold_project
+    mode: create
+    title_field: mold_no
+    roles: [R1, R2]
+    sections:
+      - title: 基础信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id]
+      - title: 计划与状态
+        fields: [status, plan_start, plan_finish, remark]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A1
+    submit_api: POST /api/v1/mold/forms/F1
+  - code: F2
+    name: 设计任务
+    entity: design_task
+    mode: create
+    title_field: task_type
+    roles: [R1, R2, R3, R4, R13]
+    sections:
+      - title: 基础信息
+        fields: [project_id, task_type, assignee_id, plan_start, plan_finish]
+      - title: 执行信息
+        fields: [actual_start, actual_finish, attachments, overdue_reason]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A2
+      - code: assign
+        type: update
+        permission: design_task.assign
+      - code: start
+        type: update
+        permission: design_task.start
+        on_success: automation:A3
+      - code: complete
+        type: update
+        permission: design_task.complete
+        on_success: automation:A3
+      - code: report_overdue
+        type: update
+        permission: design_task.report_overdue
+    submit_api: POST /api/v1/mold/forms/F2
+  - code: F3
+    name: 定料单上传
+    entity: design_task
+    mode: update
+    title_field: task_type
+    roles: [R3, R4, R13]
+    sections:
+      - title: 基础信息
+        fields: [project_id, task_type, assignee_id, plan_start, plan_finish]
+      - title: 定料附件
+        fields: [actual_start, actual_finish, attachments, overdue_reason]
+    validations:
+      - field: attachments
+        rule: has_attachment
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A4
+    submit_api: POST /api/v1/mold/forms/F3
+  - code: F4
+    name: 采购拆单
+    entity: purchase_order
+    mode: create
+    title_field: order_no
+    roles: [R5, R12]
+    sections:
+      - title: 基础信息
+        fields: [order_no, project_id, purchase_category, buyer_id, supplier_id, contact_info]
+      - title: 数量与交期
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A5
+      - code: assign_buyer
+        type: update
+        permission: purchase.assign
+    submit_api: POST /api/v1/mold/forms/F4
+  - code: F5
+    name: 采购下单
+    entity: purchase_order
+    mode: update
+    title_field: order_no
+    roles: [R5, R6]
+    sections:
+      - title: 基础信息
+        fields: [order_no, project_id, purchase_category, buyer_id, supplier_id, contact_info]
+      - title: 数量与交期
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, attachments]
+    actions:
+      - code: submit
+        type: update
+    submit_api: POST /api/v1/mold/forms/F5
+  - code: F6
+    name: 仓库收货
+    entity: warehouse_receipt
+    mode: create
+    title_field: batch_no
+    roles: [R7, R14, R12]
+    sections:
+      - title: 收货信息
+        fields: [project_id, purchase_order_id, batch_no, received_quantity, arrived_at, receiver_id]
+      - title: 质检与齐套
+        fields: [quality_result, nonconformance_action, attachments, is_kitted]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A7
+      - code: confirm_receipt
+        type: update
+        permission: inventory.receive
+    submit_api: POST /api/v1/mold/forms/F6
+  - code: F7
+    name: 产能评估与生产决策
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R8]
+    sections:
+      - title: 项目信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status]
+      - title: 生产决策
+        fields: [production_mode, production_decided_by, production_decided_at, assembly_confirmed_at, assembly_confirmer_id, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: production.decide
+        on_success: automation:A16
+    submit_api: POST /api/v1/mold/forms/F7
+  - code: F8
+    name: 编程任务
+    entity: programming_task
+    mode: create
+    title_field: programmer_id
+    roles: [R1, R8, R9, R10]
+    sections:
+      - title: 任务信息
+        fields: [project_id, programmer_id, plan_start, plan_finish, actual_start, actual_finish, overdue_reason]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A9
+      - code: assign
+        type: update
+        permission: programming.assign
+      - code: start
+        type: update
+        permission: programming.start
+      - code: complete
+        type: update
+        permission: programming.complete
+      - code: report_overdue
+        type: update
+        permission: programming.report_overdue
+    submit_api: POST /api/v1/mold/forms/F8
+  - code: F9
+    name: 生产排程
+    entity: production_schedule
+    mode: update
+    title_field: schedule_status
+    roles: [R8, R12]
+    sections:
+      - title: 排程信息
+        fields: [project_id, part_id, equipment_id, process_id, plan_start, plan_finish, planned_hours, schedule_status]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A10
+      - code: check_conflict
+        type: action
+        permission: production.schedule
+    submit_api: POST /api/v1/mold/forms/F9
+  - code: F10
+    name: 工时记录
+    entity: work_time_record
+    mode: create
+    title_field: start_time
+    roles: [R8, R11, R12]
+    sections:
+      - title: 上机信息
+        fields: [project_id, part_id, equipment_id, operator_id, start_time, end_time]
+      - title: 工时与异常
+        fields: [actual_hours, is_backfilled, exception_note]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A11
+      - code: clock_in
+        type: action
+        permission: production.clock_in
+      - code: clock_out
+        type: action
+        permission: production.clock_out
+      - code: backfill
+        type: action
+        permission: production.backfill
+    submit_api: POST /api/v1/mold/forms/F10
+  - code: F11
+    name: 外发记录
+    entity: outsourcing_record
+    mode: update
+    title_field: outsourcing_no
+    roles: [R8, R12]
+    sections:
+      - title: 外发信息
+        fields: [outsourcing_no, project_id, content, supplier_id, sent_date, plan_finish, owner_id]
+      - title: 回厂与质检
+        fields: [actual_return_date, quality_result, exception_note, attachments]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A12
+      - code: update_return
+        type: update
+        permission: outsourcing.update
+    submit_api: POST /api/v1/mold/forms/F11
+  - code: F12
+    name: 计划外变更与项目暂停终止
+    entity: unplanned_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R5, R6, R8]
+    sections:
+      - title: 变更信息
+        fields: [change_no, change_type, reason, description]
+      - title: 变更对象
+        fields: [target_type, target_id, project_id, initiator_id, before_value, after_value]
+      - title: 审批信息
+        fields: [approver_id, approval_status, responsibility_record_id, attachments]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A13
+      - code: pause
+        type: action
+        permission: project.pause
+      - code: terminate
+        type: action
+        permission: project.terminate
+      - code: approve
+        type: action
+        permission: approval.approve
+      - code: reject
+        type: action
+        permission: approval.reject
+      - code: transfer
+        type: action
+        permission: approval.transfer
+      - code: withdraw
+        type: action
+        permission: approval.withdraw
+    submit_api: POST /api/v1/mold/forms/F12
+  - code: F13
+    name: 交付验收
+    entity: delivery_acceptance
+    mode: update
+    title_field: delivery_date
+    roles: [R1, R2, R8]
+    sections:
+      - title: 验收信息
+        fields: [project_id, delivery_date, customer_acceptance_status, issues, attachments, close_confirmed_by, closed_at]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A14
+      - code: confirm
+        type: action
+        permission: delivery.confirm
+    submit_api: POST /api/v1/mold/forms/F13
+  - code: F14
+    name: 装配完成确认
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R8, R12]
+    sections:
+      - title: 项目信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status]
+      - title: 装配确认
+        fields: [assembly_confirmed_at, assembly_confirmer_id, production_mode, remark]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A17
+      - code: confirm_assembly
+        type: action
+        permission: production.assembly_confirm
+    submit_api: POST /api/v1/mold/forms/F14
+  - code: F15
+    name: 责任判定
+    entity: mold_responsibility_record
+    mode: update
+    title_field: target_id
+    roles: [R1, R8]
+    sections:
+      - title: 判定信息
+        fields: [project_id, target_type, target_id, responsibility_type, responsible_party_type, responsible_party_id, basis]
+      - title: 确认信息
+        fields: [attachments, judge_id, confirmation_status, confirmed_at]
+    actions:
+      - code: submit
+        type: update
+        on_success: automation:A19
+      - code: confirm
+        type: action
+        permission: responsibility.confirm
+    submit_api: POST /api/v1/mold/forms/F15
+  - code: F16
+    name: 零件 BOM 维护（基础主数据占位）
+    entity: mold_part_bom
+    mode: update
+    title_field: part_no
+    roles: [R12]
+    sections:
+      - title: 零件信息
+        fields: [project_id, part_no, part_name, material, quantity, process_route, design_task_id]
+    actions:
+      - code: submit
+        type: update
+        permission: master_data.maintain
+      - code: maintain
+        type: update
+        permission: master_data.maintain
+    submit_api: POST /api/v1/mold/forms/F16
+  - code: F17
+    name: 通知规则与模板配置（B8 占位）
+    entity: mold_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R12]
+    sections:
+      - title: 规则信息
+        fields: [rule_node, recipient_roles, recipient_ids, template_code, is_enabled]
+      - title: 触达与升级
+        fields: [channels, quiet_hours, summary_strategy, advance_days, threshold_value, escalation_rule, requires_receipt, fallback_channels, channel_failure_alert]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.configure
+      - code: configure
+        type: update
+        permission: notification.configure
+    submit_api: POST /api/v1/mold/forms/F17
+  - code: F18
+    name: 归档解冻重开与更正
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R1, R2, R12]
+    sections:
+      - title: 项目信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status]
+      - title: 冻结与记录
+        fields: [is_frozen, unfreeze_record, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: project.correct
+      - code: reopen
+        type: action
+        permission: project.reopen
+      - code: resume
+        type: action
+        permission: project.resume
+      - code: unfreeze
+        type: action
+        permission: project.unfreeze
+    submit_api: POST /api/v1/mold/forms/F18
+  - code: F19
+    name: 系统初始化与导入（平台导入占位）
+    entity: mold_project
+    mode: create
+    title_field: mold_no
+    roles: [R12]
+    sections:
+      - title: 导入信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status, remark]
+    actions:
+      - code: submit
+        type: import
+        permission: import.execute
+    submit_api: POST /api/v1/mold/forms/F19
+  - code: F20
+    name: 交期变更审批
+    entity: mold_delivery_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R5, R6, R8, R12]
+    sections:
+      - title: 变更信息
+        fields: [change_no, business_type, business_id, applicant_id]
+      - title: 交期与原因
+        fields: [original_plan_date, new_plan_date, delay_reason, impact_assessment, attachments]
+      - title: 审批信息
+        fields: [approval_status, effective_at]
+    actions:
+      - code: submit
+        type: create
+        on_success: automation:A20
+      - code: approve
+        type: action
+        permission: approval.approve
+      - code: reject
+        type: action
+        permission: approval.reject
+      - code: transfer
+        type: action
+        permission: approval.transfer
+      - code: withdraw
+        type: action
+        permission: approval.withdraw
+    submit_api: POST /api/v1/mold/forms/F20
+  - code: F21
+    name: 系统参数配置（平台 B14 占位）
+    entity: mold_process_dict
+    mode: update
+    title_field: process_code
+    roles: [R12]
+    sections:
+      - title: 工序参数
+        fields: [process_code, process_name, equipment_type, standard_hours, default_sequence, is_enabled]
+    actions:
+      - code: submit
+        type: update
+        permission: config.update
+      - code: save_config
+        type: update
+        permission: config.update
+    submit_api: POST /api/v1/mold/forms/F21
+  - code: F22
+    name: 个人通知偏好（平台 B10 占位）
+    entity: mold_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14]
+    sections:
+      - title: 通知偏好
+        fields: [rule_node, channels, is_enabled, quiet_hours, advance_days, threshold_value, summary_strategy, fallback_channels]
+    actions:
+      - code: submit
+        type: update
+        permission: notification.preference
+    submit_api: POST /api/v1/mold/forms/F22
+  - code: F23
+    name: 数据请求与销毁（平台 B16 占位）
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R1, R12]
+    sections:
+      - title: 数据请求
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: data_request.process
+      - code: handle
+        type: action
+        permission: data_request.handle
+      - code: destroy
+        type: action
+        permission: data_request.destroy
+    submit_api: POST /api/v1/mold/forms/F23
+  - code: F24
+    name: 归档导出与清理（平台归档占位）
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R1, R12]
+    sections:
+      - title: 归档信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status, is_frozen, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: archive.manage
+      - code: export
+        type: action
+        permission: archive.export
+      - code: cleanup
+        type: action
+        permission: archive.cleanup
+    submit_api: POST /api/v1/mold/forms/F24
+  - code: F25
+    name: 站内消息中心（平台 B9 占位）
+    entity: mold_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14]
+    sections:
+      - title: 消息与规则
+        fields: [rule_node, channels, is_enabled, template_code, quiet_hours, summary_strategy, advance_days, threshold_value, requires_receipt, fallback_channels, channel_failure_alert]
+    actions:
+      - code: mark_read
+        type: action
+        permission: notification.mark_read
+      - code: mark_all_read
+        type: action
+        permission: notification.mark_all_read
+    submit_api: GET /api/v1/mold/forms/F25
+  - code: F26
+    name: 个人中心与账号安全（平台账号占位）
+    entity: mold_project
+    mode: update
+    title_field: mold_no
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12]
+    sections:
+      - title: 账号信息
+        fields: [mold_no, customer_id, contract_no, mold_type, pm_id, plan_start, plan_finish, status, remark]
+    actions:
+      - code: submit
+        type: update
+        permission: account.profile
+      - code: logout_all
+        type: action
+        permission: account.logout_all
+      - code: reset_password
+        type: action
+        permission: account.reset_password
+    submit_api: POST /api/v1/mold/forms/F26
