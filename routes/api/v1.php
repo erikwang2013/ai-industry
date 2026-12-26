@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\ArchiveAdminController;
+use App\Http\Controllers\Api\V1\Admin\AuditExportController;
 use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
 use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
 use App\Http\Controllers\Api\V1\Admin\FeatureFlagAdminController;
+use App\Http\Controllers\Api\V1\Admin\OpsHealthAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackOverrideAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackSwitchAdminController;
@@ -45,6 +47,10 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout-all', [AuthController::class, 'logoutAll'])->middleware('tenant')->name('api.auth.logout-all');
     Route::get('/me', [AuthController::class, 'me'])->middleware('tenant')->name('api.me');
     Route::put('/me/password', [AuthController::class, 'changePassword'])->middleware('tenant')->name('api.me.password');
+    Route::get('/me/mfa', [AuthController::class, 'mfaStatus'])->middleware('tenant')->name('api.me.mfa');
+    Route::post('/me/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware('tenant')->name('api.me.mfa.setup');
+    Route::post('/me/mfa/enable', [AuthController::class, 'mfaEnable'])->middleware('tenant')->name('api.me.mfa.enable');
+    Route::post('/me/mfa/disable', [AuthController::class, 'mfaDisable'])->middleware('tenant')->name('api.me.mfa.disable');
 
     Route::get('/admin/llm/providers', [LlmAdminController::class, 'providers'])->middleware('tenant')->name('api.admin.llm.providers');
     Route::get('/admin/llm/config', [LlmAdminController::class, 'config'])->middleware('tenant')->name('api.admin.llm.config');
@@ -160,6 +166,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/admin/archives/{archive}/cleanup', [ArchiveAdminController::class, 'cleanup'])->middleware(['tenant', 'feature:archive'])->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.cleanup');
     Route::get('/admin/features', [FeatureFlagAdminController::class, 'index'])->middleware('tenant')->name('api.admin.features.index');
     Route::put('/admin/features/{key}', [FeatureFlagAdminController::class, 'update'])->middleware('tenant')->where('key', '[a-z][a-z0-9_]*')->name('api.admin.features.update');
+    Route::get('/admin/ops/health', [OpsHealthAdminController::class, 'health'])->middleware('tenant')->name('api.admin.ops.health');
+    Route::get('/admin/audit/export', [AuditExportController::class, 'export'])->middleware('tenant')->name('api.admin.audit.export');
 
     // H5/PC business API (design 03 §3.1-§3.6): meta, dynamic entities, forms, attachments, approvals.
     Route::get('/meta/manifest', [MetaController::class, 'manifest'])->middleware('tenant')->name('api.meta.manifest');

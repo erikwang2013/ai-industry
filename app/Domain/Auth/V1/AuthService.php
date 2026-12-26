@@ -24,12 +24,13 @@ class AuthService
     public function __construct(
         private readonly OperationLogger $logger,
         private readonly PasswordPolicy $policy,
+        private readonly MfaService $mfa,
     ) {}
 
     /**
      * @return array{token: string, expires_at: string, must_change_password: bool, user: array<string, mixed>}
      */
-    public function login(?string $tenantCode, string $username, string $password, ?string $ip = null, ?string $terminal = null): array
+    public function login(?string $tenantCode, string $username, string $password, ?string $ip = null, ?string $terminal = null, ?string $mfaCode = null): array
     {
         $terminal ??= 'api';
         $tenantCode = $tenantCode !== null ? trim($tenantCode) : null;
@@ -107,9 +108,11 @@ class AuthService
             $this->handleFailedPassword($user, $tenant, $username, $ip, $terminal);
         }
 
+        $mfaMethod = $this->mfa->assertLoginCode($user, $mfaCode, $ip, $terminal);
+
         $expiresAt = now()->addMinutes($this->tokenExpiryMinutes());
 
-        $result = DB::transaction(function () use ($user, $tenant, $ip, $terminal, $expiresAt): array {
+        $result = DB::transaction(function () use ($user, $tenant, $ip, $terminal, $expiresAt, $mfaMethod): array {
             $user->failed_attempts = 0;
             $user->locked_until = null;
             $user->last_login_at = now();
@@ -126,6 +129,7 @@ class AuthService
                     'username' => $user->username,
                     'tenant_code' => $tenant->tenant_code,
                     'terminal' => $terminal,
+                    'mfa_method' => $mfaMethod,
                 ],
                 overrides: $this->userAuditOverrides($user, $ip, $terminal),
             );
@@ -414,6 +418,7 @@ class AuthService
             'timezone' => $tenant?->timezone,
             'locale' => $tenant?->locale,
             'must_change_password' => (bool) $user->must_change_password,
+            'mfa_enabled' => (bool) $user->mfa_enabled,
             'roles' => $user->roles->map(static fn (SysRole $role): array => [
                 'id' => $role->id,
                 'role_code' => $role->role_code,

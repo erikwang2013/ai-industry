@@ -4,6 +4,7 @@ namespace App\Domain\Auth\Admin;
 
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Auth\V1\AuthException;
+use App\Domain\Auth\V1\MfaService;
 use App\Models\SysTenant;
 use App\Models\SysUser;
 use Illuminate\Support\Facades\DB;
@@ -18,12 +19,15 @@ final class AdminLoginService
     // B12 terminal check allows pc/h5/service/api; admin panel is a browser terminal.
     public const TERMINAL = 'pc';
 
-    public function __construct(private readonly OperationLogger $logger) {}
+    public function __construct(
+        private readonly OperationLogger $logger,
+        private readonly MfaService $mfa,
+    ) {}
 
     /**
      * @throws AuthException
      */
-    public function attempt(?string $tenantCode, string $username, string $password, ?string $ip = null): SysUser
+    public function attempt(?string $tenantCode, string $username, string $password, ?string $ip = null, ?string $mfaCode = null): SysUser
     {
         $terminal = self::TERMINAL;
         $tenantCode = $tenantCode !== null ? trim($tenantCode) : '';
@@ -97,7 +101,9 @@ final class AdminLoginService
             $this->handleFailedPassword($user, $tenant, $username, $ip, $terminal);
         }
 
-        DB::transaction(function () use ($user, $tenant, $ip, $terminal): void {
+        $mfaMethod = $this->mfa->assertLoginCode($user, $mfaCode, $ip, $terminal);
+
+        DB::transaction(function () use ($user, $tenant, $ip, $terminal, $mfaMethod): void {
             $user->failed_attempts = 0;
             $user->locked_until = null;
             $user->last_login_at = now();
@@ -112,6 +118,7 @@ final class AdminLoginService
                     'username' => $user->username,
                     'tenant_code' => $tenant->tenant_code,
                     'terminal' => $terminal,
+                    'mfa_method' => $mfaMethod,
                 ],
                 overrides: $this->userOverrides($user, $ip, $terminal),
             );

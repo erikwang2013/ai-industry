@@ -43,6 +43,7 @@ export interface LoginInput {
     tenant_code?: string;
     username: string;
     password: string;
+    mfa_code?: string;
 }
 
 export const authState = reactive<{
@@ -94,6 +95,8 @@ export const auth = {
         };
         const tenantCode = input.tenant_code?.trim();
         if (tenantCode) payload.tenant_code = tenantCode;
+        const mfaCode = input.mfa_code?.trim();
+        if (mfaCode) payload.mfa_code = mfaCode;
 
         const data = await api.post<Partial<LoginResult>>('/auth/login', payload, {
             skipAuth: true,

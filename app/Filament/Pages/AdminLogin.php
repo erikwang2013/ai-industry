@@ -29,6 +29,7 @@ class AdminLogin extends Login
             'tenant_code' => '',
             'username' => '',
             'password' => '',
+            'mfa_code' => '',
         ];
     }
 
@@ -56,6 +57,7 @@ class AdminLogin extends Login
             'data.tenant_code' => ['nullable', 'string', 'max:32'],
             'data.username' => ['required', 'string', 'max:64'],
             'data.password' => ['required', 'string', 'max:128'],
+            'data.mfa_code' => ['nullable', 'string', 'max:32'],
         ]);
 
         $tenantCode = is_string($this->data['tenant_code'] ?? null) ? trim($this->data['tenant_code']) : '';
@@ -66,11 +68,14 @@ class AdminLogin extends Login
                 (string) ($this->data['username'] ?? ''),
                 (string) ($this->data['password'] ?? ''),
                 request()->ip(),
+                is_string($this->data['mfa_code'] ?? null) && trim($this->data['mfa_code']) !== '' ? trim($this->data['mfa_code']) : null,
             );
         } catch (AuthException $exception) {
-            $field = $exception->errorCode === 'TENANT_REQUIRED' || str_starts_with($exception->errorCode, 'TENANT_')
-                ? 'data.tenant_code'
-                : 'data.username';
+            $field = match (true) {
+                $exception->errorCode === 'TENANT_REQUIRED' || str_starts_with($exception->errorCode, 'TENANT_') => 'data.tenant_code',
+                in_array($exception->errorCode, ['MFA_REQUIRED', 'MFA_INVALID_CODE', 'MFA_LOCKED'], true) => 'data.mfa_code',
+                default => 'data.username',
+            };
 
             throw ValidationException::withMessages([$field => $exception->getMessage()]);
         }
@@ -82,6 +87,7 @@ class AdminLogin extends Login
         Filament::auth()->login($user, false);
         session()->regenerate();
         $this->data['password'] = '';
+        $this->data['mfa_code'] = '';
 
         return app(LoginResponse::class);
     }

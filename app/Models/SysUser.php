@@ -32,15 +32,20 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Carbon|null $last_login_at
  * @property string|null $last_login_ip
  * @property string $status
+ * @property bool $mfa_enabled
+ * @property string|null $mfa_secret
+ * @property array<mixed>|null $mfa_recovery_codes
+ * @property Carbon|null $mfa_confirmed_at
+ * @property int|null $mfa_last_used_step
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
 #[Fillable([
     'tenant_id', 'org_id', 'username', 'name', 'mobile', 'email', 'platform_accounts',
     'password_hash', 'must_change_password', 'failed_attempts', 'locked_until', 'last_login_at',
-    'last_login_ip', 'status',
+    'last_login_ip', 'status', 'mfa_enabled', 'mfa_secret', 'mfa_recovery_codes', 'mfa_confirmed_at', 'mfa_last_used_step',
 ])]
-#[Hidden(['password_hash'])]
+#[Hidden(['password_hash', 'mfa_secret', 'mfa_recovery_codes'])]
 class SysUser extends Model implements Authenticatable, FilamentUser
 {
     use AuthenticatableTrait, HasApiTokens;
@@ -76,6 +81,11 @@ class SysUser extends Model implements Authenticatable, FilamentUser
         return [
             'platform_accounts' => 'array',
             'must_change_password' => 'boolean',
+            'mfa_enabled' => 'boolean',
+            'mfa_secret' => 'encrypted',
+            'mfa_recovery_codes' => 'array',
+            'mfa_confirmed_at' => 'datetime',
+            'mfa_last_used_step' => 'integer',
             'failed_attempts' => 'integer',
             'locked_until' => 'datetime',
             'last_login_at' => 'datetime',
