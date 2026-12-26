@@ -31,6 +31,28 @@ class PackInstallException extends RuntimeException
 
     public const IDEMPOTENCY_KEY_INVALID = 'IDEMPOTENCY_KEY_INVALID';
 
+    public const PACK_UPGRADE_NOT_ALLOWED = 'PACK_UPGRADE_NOT_ALLOWED';
+
+    public const PACK_UPGRADE_FAILED = 'PACK_UPGRADE_FAILED';
+
+    public const PACK_OVERRIDE_NOT_FOUND = 'PACK_OVERRIDE_NOT_FOUND';
+
+    public const PACK_OVERRIDE_FORBIDDEN = 'PACK_OVERRIDE_FORBIDDEN';
+
+    public const PACK_OVERRIDE_CONFLICT = 'PACK_OVERRIDE_CONFLICT';
+
+    public const PACK_SNAPSHOT_NOT_FOUND = 'PACK_SNAPSHOT_NOT_FOUND';
+
+    public const PACK_SNAPSHOT_INVALID = 'PACK_SNAPSHOT_INVALID';
+
+    public const PACK_SNAPSHOT_CHECKSUM_MISMATCH = 'PACK_SNAPSHOT_CHECKSUM_MISMATCH';
+
+    public const PACK_ROLLBACK_NOT_ALLOWED = 'PACK_ROLLBACK_NOT_ALLOWED';
+
+    public const PACK_ROLLBACK_FAILED = 'PACK_ROLLBACK_FAILED';
+
+    public const PACK_LOCK_TIMEOUT = 'PACK_LOCK_TIMEOUT';
+
     private const HTTP_STATUS = [
         self::PACK_NOT_FOUND => 404,
         self::PACK_INCOMPATIBLE => 422,
@@ -41,6 +63,17 @@ class PackInstallException extends RuntimeException
         self::IDEMPOTENCY_IN_PROGRESS => 409,
         self::IDEMPOTENCY_CONFLICT => 409,
         self::IDEMPOTENCY_KEY_INVALID => 422,
+        self::PACK_UPGRADE_NOT_ALLOWED => 422,
+        self::PACK_UPGRADE_FAILED => 500,
+        self::PACK_OVERRIDE_NOT_FOUND => 404,
+        self::PACK_OVERRIDE_FORBIDDEN => 422,
+        self::PACK_OVERRIDE_CONFLICT => 409,
+        self::PACK_SNAPSHOT_NOT_FOUND => 404,
+        self::PACK_SNAPSHOT_INVALID => 422,
+        self::PACK_SNAPSHOT_CHECKSUM_MISMATCH => 409,
+        self::PACK_ROLLBACK_NOT_ALLOWED => 409,
+        self::PACK_ROLLBACK_FAILED => 500,
+        self::PACK_LOCK_TIMEOUT => 409,
     ];
 
     public readonly int $httpStatus;
