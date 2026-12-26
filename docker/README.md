@@ -12,14 +12,16 @@ No Redis: sessions, cache and queues use PostgreSQL.
 | `app` | `docker/Dockerfile` (php:8.5-fpm-alpine) | Laravel php-fpm; runs `php artisan migrate --force` on start | internal `:9000` |
 | `worker` | same image | `php artisan queue:work --sleep=3 --tries=3 --max-time=3600` | - |
 | `scheduler` | same image | `php artisan schedule:work` | - |
-| `postgres` | `postgres:16-alpine` | Database (`core,public` search path) | - |
+| `postgres` | `postgres:16-alpine` | Database (`core,public` search path, WAL archive mode) | - |
+| `backup` | `docker/backup/Dockerfile` (postgres:16-alpine + `scripts/ops`) | Encrypted backup loop (`backup.sh`), optional `pg_basebackup`; reads WAL archive read-only | - |
 | `oss` | built from `erikwang2013/oss` (Dockerfile in upstream repo root) | S3 API + `/health/live` | `127.0.0.1:${OSS_PORT:-9000}` |
 | `minio` (optional) | replace `oss` service with `minio/minio` when MinIO is preferred | S3 API | same port contract |
 
-Named volumes: `postgres-data`, `attachments` (mounted at
-`/var/www/html/storage/app/attachments` on app/worker/scheduler), `oss-data`, `oss-staging`,
-`oss-secrets`. All services join the `app` bridge network. Healthchecks cover postgres, app,
-oss and nginx (end-to-end `/healthz`).
+Named volumes: `postgres-data`, `postgres-wal-archive` (mounted at `/wal-archive` on postgres
+and read-only on backup), `backup-data` (mounted at `/backups` on backup), `attachments`
+(mounted at `/var/www/html/storage/app/attachments` on app/worker/scheduler), `oss-data`,
+`oss-staging`, `oss-secrets`. All services join the `app` bridge network. Healthchecks cover
+postgres, app, oss and nginx (end-to-end `/healthz`).
 
 ## Quick start (local / dev)
 
@@ -112,3 +114,29 @@ network access to build images. The `oss` service compiles a Rust workspace on f
   access) and access control at a reverse proxy in front of `nginx` for production. Rotate the
   generated OSS admin password / access keys and set strong DB credentials before exposing the
   host.
+- **Backups and PITR**: set `BACKUP_PASSPHRASE` in `.env` (required; keep it outside
+  `backup-data`, e.g. a secret manager). The `backup` service runs `backup.sh` every
+  `BACKUP_INTERVAL_SECONDS` (default 86400; `BACKUP_ON_START=1` runs immediately) and writes
+  UTC-stamped encrypted batches (`full`, per-schema `core`/`tenant_*`/`archive_*`, `globals`,
+  optional `pg_basebackup`) to the `backup-data` volume at `/backups`, verified by
+  `backup-verify.sh` (`BACKUP_VERIFY_AFTER=1`). Old batches are pruned after a successful,
+  verified backup (retention `BACKUP_RETENTION_DAYS`, minimum `BACKUP_MIN_KEEP`).
+  `postgres` runs with `wal_level=replica`, `archive_mode=on`, `archive_timeout=60` and an
+  idempotent `archive_command` writing WAL segments to the `postgres-wal-archive` volume
+  (`/wal-archive`); `docker/postgres/entrypoint.sh` fixes the named-volume ownership before
+  handing off to the official entrypoint. Useful commands:
+
+  ```bash
+  docker compose exec backup backup.sh                  # run a backup now
+  docker compose exec backup backup-verify.sh --latest  # verify newest batch
+  docker compose exec backup restore-drill.sh --latest  # restore into a temp DB and sanity check
+  docker compose exec backup ls -la /backups
+  ```
+
+  The same-host WAL archive volume is only a baseline for single-host PITR: copy batches off the
+  host (`BACKUP_OFFSITE_DIR` or `BACKUP_OFFSITE_COMMAND`, preferably to versioned/object-locked
+  storage) and, for production, stream WAL to external object storage with pgBackRest or WAL-G
+  (or `archive_command`/`archive_library` to S3). `BACKUP_BASEBACKUP=1` requires a PostgreSQL
+  role allowed to open replication connections. Full backup, restore, single-schema recovery,
+  PITR replay, retention and drill procedures are documented in
+  [`docs/ops/backup-restore.md`](../docs/ops/backup-restore.md).
