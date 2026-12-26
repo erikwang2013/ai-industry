@@ -1,0 +1,408 @@
+# 表单依据 docs/industry-packs/05-照明灯具行业包.md §5（F1-F30）。
+# - 字段仅引用 entities.yaml 声明的实体字段；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；submit 默认权限为 form:<code>:submit，由角色 forms 列表授权。
+# - actions[].roles 与 roles.yaml 的 permissions.forms 双向一致（契约测试校验）；on_success 对应 A# 自动化。
+# - 标记“平台占位”的表单（F19-F30）在文档中由底座 B 能力/通用页面承载（无独立业务实体），按最接近包内实体占位，
+#   仅开放给文档指定角色，真实 UI/服务语义待底座能力接入后替换。
+# - shortcut: F17 返工任务文档要求生成返工单号（rework_no 编码规则）并新增返工工单；当前以工作单更新 + rework_count 近似。
+forms:
+  - code: F1
+    name: 客户订单登记
+    entity: lighting_order
+    mode: create
+    title_field: order_no
+    roles: [R1, R2]
+    sections:
+      - {title: 订单基础信息, fields: [order_no, customer_id, contract_no, order_type, fixture_category, product_model]}
+      - {title: 数量交期与跟进, fields: [quantity, required_delivery_date, sales_followup_id, project_address, install_contact, remark]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A1}
+    submit_api: POST /api/v1/light/forms/F1
+  - code: F2
+    name: 选型与设计任务分配
+    entity: lighting_design_task
+    mode: create
+    title_field: task_type
+    roles: [R1, R2, R3]
+    sections:
+      - {title: 任务基础, fields: [order_id, task_type, assignee_id]}
+      - {title: 计划与输出, fields: [plan_start, plan_finish, actual_start, actual_finish, design_conclusion, attachments]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A2}
+      - {code: assign, type: update, permission: design_task.assign}
+      - {code: start, type: update, permission: design_task.start}
+      - {code: complete, type: update, permission: design_task.complete, on_success: automation:A3}
+    submit_api: POST /api/v1/light/forms/F2
+  - code: F3
+    name: 设计输出上传
+    entity: lighting_design_task
+    mode: update
+    title_field: task_type
+    roles: [R3, R4]
+    sections:
+      - {title: 任务信息, fields: [order_id, task_type, assignee_id, plan_start, plan_finish]}
+      - {title: 设计输出, fields: [actual_finish, attachments, design_conclusion]}
+    validations:
+      - {field: attachments, rule: has_attachment}
+    actions:
+      - {code: submit, type: update, on_success: automation:A3}
+    submit_api: POST /api/v1/light/forms/F3
+  - code: F4
+    name: 产品配置/BOM 确认
+    entity: lighting_bom
+    mode: update
+    title_field: material_code
+    roles: [R1, R2, R3, R5]
+    sections:
+      - {title: 物料与规格, fields: [order_id, bom_version, material_code, material_name, material_category, spec_model]}
+      - {title: 光学与电气参数, fields: [cct_k, cri, luminous_flux_lm, cct_bin, brightness_bin, voltage_bin, power_w, input_voltage, output_current, pf, dimming_mode]}
+      - {title: 用量与锁版, fields: [quantity, unit, loss_rate, substitute_material, lock_status, remark]}
+    actions:
+      - {code: submit, type: update, permission: bom.lock, on_success: automation:A4}
+      - {code: save_draft, type: update, permission: bom.edit}
+    submit_api: POST /api/v1/light/forms/F4
+  - code: F5
+    name: 采购拆单
+    entity: lighting_purchase_order
+    mode: create
+    title_field: order_no
+    roles: [R1, R2, R5]
+    sections:
+      - {title: 采购基础信息, fields: [order_no, order_id, purchase_category, buyer_id, supplier_id]}
+      - {title: 物料与数量, fields: [material_code, quantity, unit, attachments]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A5}
+      - {code: assign_buyer, type: update, permission: purchase.assign}
+    submit_api: POST /api/v1/light/forms/F5
+  - code: F6
+    name: 采购下单
+    entity: lighting_purchase_order
+    mode: update
+    title_field: order_no
+    roles: [R5, R6]
+    sections:
+      - {title: 采购基础信息, fields: [order_no, order_id, purchase_category, buyer_id, supplier_id]}
+      - {title: 数量交期与到货, fields: [material_code, quantity, unit, order_date, plan_delivery_date, arrival_status, attachments]}
+    actions:
+      - {code: submit, type: update}
+    submit_api: POST /api/v1/light/forms/F6
+  - code: F7
+    name: 仓库收货
+    entity: lighting_receipt
+    mode: create
+    title_field: purchase_order_id
+    roles: [R7, R8]
+    sections:
+      - {title: 收货信息, fields: [order_id, purchase_order_id, actual_qty, arrived_at, delivery_note, receiver_id]}
+      - {title: 齐套与质检关联, fields: [iqc_result_id, kit_status]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A7}
+      - {code: confirm_receipt, type: update, permission: inventory.receive}
+    submit_api: POST /api/v1/light/forms/F7
+  - code: F8
+    name: IQC 来料检验
+    entity: lighting_iqc
+    mode: create
+    title_field: material_code
+    roles: [R7]
+    sections:
+      - {title: 来料与批次, fields: [order_id, purchase_order_id, receipt_batch_id, material_category, material_code, material_batch_no, reel_no]}
+      - {title: 抽样与实测参数, fields: [arrival_qty, sample_qty, inspection_standard, cct_k, cri_ra, luminous_flux_lm, vf_v, cct_bin, brightness_bin, voltage_bin, input_power, output_voltage_current, pf]}
+      - {title: 检验结论, fields: [inspection_result, nonconformance_handling, inspector_id, inspected_at, attachments]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A8}
+      - {code: approve_concession, type: update, permission: iqc.approve}
+    submit_api: POST /api/v1/light/forms/F8
+  - code: F9
+    name: 生产工单排产与下发
+    entity: lighting_work_order
+    mode: create
+    title_field: work_order_no
+    roles: [R1, R9, R10]
+    sections:
+      - {title: 工单基础信息, fields: [work_order_no, order_id, product_model, plan_qty, production_line, process_route_id]}
+      - {title: 排产与领料, fields: [production_status, plan_start, plan_finish, material_issue_status, line_lead_id, remark]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A10}
+      - {code: issue, type: update, permission: work_order.issue}
+      - {code: assign, type: update, permission: work_order.assign}
+    submit_api: POST /api/v1/light/forms/F9
+  - code: F10
+    name: 工序报工
+    entity: lighting_process_record
+    mode: create
+    title_field: process_id
+    roles: [R10, R11]
+    sections:
+      - {title: 工位与工序, fields: [work_order_id, process_id, operator_id, equipment_id]}
+      - {title: 报工与异常, fields: [start_time, end_time, completed_qty, defect_qty, defect_reason, is_backfill, anomaly_note, anomaly_photos]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A11}
+      - {code: report, type: update, permission: process.report}
+      - {code: backfill, type: update, permission: process.backfill}
+    submit_api: POST /api/v1/light/forms/F10
+  - code: F11
+    name: 老化测试
+    entity: lighting_aging_test
+    mode: create
+    title_field: test_batch
+    roles: [R10, R12]
+    sections:
+      - {title: 测试批次与设备, fields: [work_order_id, test_batch, aging_rack_id]}
+      - {title: 老化参数与结论, fields: [aging_start, aging_end, aging_temp_c, aging_voltage_v, loaded_qty, sampled_qty, anomaly_record, aging_conclusion, recorder_id]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A12}
+      - {code: start_aging, type: update, permission: aging.record}
+    submit_api: POST /api/v1/light/forms/F11
+  - code: F12
+    name: 光电测试（积分球）
+    entity: lighting_photometric_test
+    mode: create
+    title_field: test_batch
+    roles: [R10, R12]
+    sections:
+      - {title: 测试批次与设备, fields: [work_order_id, test_batch, retest_count, integrating_sphere_id, tested_at]}
+      - {title: 实测光电参数, fields: [cct_k, cri_ra, luminous_flux_lm, luminous_efficacy_lm_w, power_w, power_factor, lumen_decay_pct, sdcm]}
+      - {title: 判定与报告, fields: [judgment_result, judgment_basis, tester_id, test_report]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A13}
+      - {code: judge, type: update, permission: photometric.record}
+    submit_api: POST /api/v1/light/forms/F12
+  - code: F13
+    name: 外协记录
+    entity: lighting_outsourcing_record
+    mode: create
+    title_field: record_no
+    roles: [R9, R13]
+    sections:
+      - {title: 外协基础信息, fields: [record_no, order_id, outsourcing_type, outsourcing_content, supplier_id, owner_id]}
+      - {title: 发出回厂与质检, fields: [sent_date, sent_qty, plan_finish, actual_return_date, returned_qty, qc_result, anomaly_note, attachments]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A16}
+      - {code: update_progress, type: update, permission: outsourcing.update}
+    submit_api: POST /api/v1/light/forms/F13
+  - code: F14
+    name: 计划外变更申请与审批
+    entity: lighting_unplanned_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R3, R5, R9, R13, R14]
+    sections:
+      - {title: 变更基础信息, fields: [change_no, change_type, related_object_type, related_object_id, affected_order_id, initiator_id]}
+      - {title: 变更内容与影响, fields: [reason, description, before_value, after_value, change_ai_summary, attachments]}
+      - {title: 审批状态, fields: [approval_status, approval_record]}
+    actions:
+      - {code: submit, type: create, permission: change.apply, on_success: automation:A17}
+      - {code: approve, type: update, permission: approval.approve}
+      - {code: reject, type: update, permission: approval.reject}
+      - {code: transfer, type: update, permission: approval.transfer}
+      - {code: withdraw, type: update, permission: approval.withdraw}
+    submit_api: POST /api/v1/light/forms/F14
+  - code: F15
+    name: 包装出货
+    entity: lighting_shipment
+    mode: create
+    title_field: shipment_no
+    roles: [R2, R9, R14]
+    sections:
+      - {title: 出货基础信息, fields: [shipment_no, order_id, shipment_batch, packaging_method, shipping_mark]}
+      - {title: 装箱与物流, fields: [box_count, qty_per_box, total_qty, gross_weight, net_weight, volume, ship_date, logistics_carrier, tracking_no, shipper_id]}
+      - {title: 签收信息, fields: [sign_status, signed_at, attachments]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A14}
+      - {code: confirm_sign, type: update, permission: shipment.sign}
+    submit_api: POST /api/v1/light/forms/F15
+  - code: F16
+    name: 工程安装与验收
+    entity: lighting_installation
+    mode: create
+    title_field: install_no
+    roles: [R1, R2, R14]
+    sections:
+      - {title: 项目与安装计划, fields: [install_no, order_id, project_name, project_address, installation_unit, installation_owner_id, plan_start, plan_finish, actual_start, actual_finish]}
+      - {title: 安装与调试, fields: [install_point_count, quantity, completion_photos, commissioning_record]}
+      - {title: 验收与质保, fields: [acceptance_apply_date, acceptance_result, acceptor, customer_signature, rectification_items, rectification_status, acceptance_report, warranty_start, warranty_end]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A15}
+      - {code: update_progress, type: update, permission: installation.update}
+      - {code: accept, type: update, permission: installation.accept}
+    submit_api: POST /api/v1/light/forms/F16
+  - code: F17
+    name: 返工任务
+    entity: lighting_work_order
+    mode: update
+    title_field: work_order_no
+    roles: [R9, R10]
+    sections:
+      - {title: 工单与返工信息, fields: [work_order_no, order_id, product_model, plan_qty, production_status, rework_count, remark]}
+    actions:
+      - {code: submit, type: update, on_success: automation:A23}
+      - {code: recheck, type: update, permission: rework.close}
+    submit_api: POST /api/v1/light/forms/F17
+  - code: F18
+    name: 责任判定确认
+    entity: lighting_responsibility_record
+    mode: create
+    title_field: responsibility_type
+    roles: [R1, R9, R14]
+    sections:
+      - {title: 关联对象与责任, fields: [related_object_type, related_object_id, responsibility_type, responsible_party_type, responsible_department, responsible_person_id, responsible_supplier_id]}
+      - {title: 判定依据与确认, fields: [basis, attachments, determiner_id, confirm_status, confirmed_at]}
+    actions:
+      - {code: submit, type: create, permission: responsibility.confirm, on_success: automation:A24}
+      - {code: confirm, type: update, permission: responsibility.confirm}
+      - {code: object, type: update, permission: approval.reject}
+    submit_api: POST /api/v1/light/forms/F18
+  - code: F19
+    name: 主数据维护页
+    entity: lighting_material_master
+    mode: update
+    title_field: material_code
+    roles: [R5, R15]
+    sections:
+      - {title: 物料主数据, fields: [material_code, material_name, material_category, spec_model, key_params, brand, default_supplier_id, safety_stock, loss_rate, is_enabled]}
+    actions:
+      - {code: submit, type: update, permission: config.update}
+      - {code: sync, type: update, permission: config.update}
+    submit_api: POST /api/v1/light/forms/F19
+  - code: F20
+    name: 通知规则与模板配置页
+    entity: lighting_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R9, R15]
+    sections:
+      - {title: 通知规则节点, fields: [rule_node, recipient_roles, channel, is_enabled, template_code, quiet_hours, digest_strategy]}
+      - {title: 阈值升级与回执, fields: [advance_days, thresholds, escalation_rule, requires_receipt, fallback_channel, channel_failure_alert, personal_preference_enabled]}
+    actions:
+      - {code: submit, type: update, permission: config.update}
+      - {code: save_config, type: update, permission: config.update}
+    submit_api: POST /api/v1/light/forms/F20
+  - code: F21
+    name: 归档解冻、重开与更正
+    entity: lighting_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R15]
+    sections:
+      - {title: 订单信息, fields: [order_no, customer_id, contract_no, order_type, product_model, status, is_frozen, unfreeze_record, remark]}
+    actions:
+      - {code: submit, type: update, permission: archive.manage}
+      - {code: unfreeze, type: update, permission: archive.manage}
+      - {code: reopen, type: update, permission: archive.manage}
+      - {code: correct, type: update, permission: archive.manage}
+    submit_api: POST /api/v1/light/forms/F21
+  - code: F22
+    name: 初始化导入工具
+    entity: lighting_order
+    mode: create
+    title_field: order_no
+    roles: [R1, R15]
+    sections:
+      - {title: 导入订单字段, fields: [order_no, customer_id, contract_no, order_type, product_model, quantity, required_delivery_date, status, sales_followup_id, remark]}
+    actions:
+      - {code: submit, type: import, permission: import.execute}
+    submit_api: POST /api/v1/light/forms/F22
+  - code: F23
+    name: 交期变更申请与审批
+    entity: lighting_delivery_change
+    mode: create
+    title_field: change_no
+    roles: [R1, R2, R5, R6, R9, R13, R14]
+    sections:
+      - {title: 变更对象与日期, fields: [change_no, business_type, business_id, original_plan_date, new_plan_date, delay_reason, applicant_id, attachments]}
+      - {title: 审批与生效, fields: [approval_status, approval_record, impact_assessment, effective_at]}
+    actions:
+      - {code: submit, type: create, on_success: automation:A21}
+      - {code: approve, type: update, permission: approval.approve}
+      - {code: reject, type: update, permission: approval.reject}
+      - {code: transfer, type: update, permission: approval.transfer}
+      - {code: withdraw, type: update, permission: approval.withdraw}
+    submit_api: POST /api/v1/light/forms/F23
+  - code: F24
+    name: 系统参数、编码规则与审批路由配置页
+    entity: lighting_process_dict
+    mode: update
+    title_field: process_code
+    roles: [R1, R15]
+    sections:
+      - {title: 工序与参数配置, fields: [process_code, process_name, applicable_line, standard_hours, default_seq, predecessor_process, key_control_point, requires_scan, is_enabled]}
+    actions:
+      - {code: submit, type: update, permission: config.update}
+      - {code: save_config, type: update, permission: config.update}
+    submit_api: POST /api/v1/light/forms/F24
+  - code: F25
+    name: 个人通知偏好设置
+    entity: lighting_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - {title: 订阅与免打扰, fields: [rule_node, recipient_roles, channel, is_enabled, quiet_hours, digest_strategy]}
+      - {title: 提前提醒与降级通道, fields: [advance_days, thresholds, fallback_channel]}
+    actions:
+      - {code: submit, type: update, permission: notification.preference}
+    submit_api: POST /api/v1/light/forms/F25
+  - code: F26
+    name: 数据请求与销毁处理页
+    entity: lighting_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R15]
+    sections:
+      - {title: 数据请求关联订单, fields: [order_no, customer_id, contract_no, order_type, product_model, status, remark]}
+    actions:
+      - {code: submit, type: update, permission: data_request.process}
+      - {code: handle, type: update, permission: data_request.handle}
+      - {code: destroy, type: update, permission: data_request.destroy}
+    submit_api: POST /api/v1/light/forms/F26
+  - code: F27
+    name: 归档导出与到期清理
+    entity: lighting_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R15]
+    sections:
+      - {title: 归档订单信息, fields: [order_no, customer_id, contract_no, order_type, product_model, status, is_frozen, remark]}
+    actions:
+      - {code: submit, type: update, permission: archive.manage}
+      - {code: export, type: update, permission: archive.export}
+      - {code: cleanup, type: update, permission: archive.cleanup}
+    submit_api: POST /api/v1/light/forms/F27
+  - code: F28
+    name: 站内消息中心
+    entity: lighting_notification_rule
+    mode: update
+    title_field: rule_node
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - {title: 消息与通道状态, fields: [rule_node, channel, is_enabled, template_code, requires_receipt, fallback_channel, channel_failure_alert]}
+    actions:
+      - {code: mark_read, type: update, permission: notification.mark_read}
+      - {code: mark_all_read, type: update, permission: notification.mark_all_read}
+    submit_api: GET /api/v1/light/forms/F28
+  - code: F29
+    name: 个人中心与账号安全
+    entity: lighting_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14, R15, R16, R17]
+    sections:
+      - {title: 账号关联信息, fields: [order_no, customer_id, contract_no, order_type, product_model, status, remark]}
+    actions:
+      - {code: submit, type: update, permission: account.profile}
+      - {code: logout_all, type: update, permission: account.logout_all}
+      - {code: reset_password, type: update, permission: account.reset_password}
+    submit_api: POST /api/v1/light/forms/F29
+  - code: F30
+    name: 检测/生产设备与校准管理页
+    entity: lighting_equipment
+    mode: update
+    title_field: equipment_no
+    roles: [R7, R9, R12, R15]
+    sections:
+      - {title: 设备与校准信息, fields: [equipment_no, equipment_type, department_line, calibration_date, calibration_valid_until, calibration_cert, status, daily_check_record]}
+    actions:
+      - {code: submit, type: update, permission: equipment.manage}
+      - {code: record_check, type: update, permission: equipment.manage}
+    submit_api: POST /api/v1/light/forms/F30

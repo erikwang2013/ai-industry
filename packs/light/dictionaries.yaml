@@ -1,0 +1,292 @@
+# 字典依据 docs/industry-packs/05-照明灯具行业包.md §9.2（枚举与主数据字典）。
+# 字典编码统一 LIGHT.<name>；取值可通过 B14/B19 维护启停，已引用值不可删除/改码。
+# 文档中文取值映射为稳定英文 code，label 保留中文业务语义。
+dictionaries:
+  - code: LIGHT.order_status
+    name: 订单主状态
+    items:
+      - {code: designing, label: 设计中}
+      - {code: purchasing, label: 采购中}
+      - {code: pending_production, label: 待生产}
+      - {code: in_production, label: 生产中}
+      - {code: aging_testing, label: 老化测试中}
+      - {code: pending_packaging, label: 待包装出货}
+      - {code: pending_installation_acceptance, label: 待安装验收}
+      - {code: shipped, label: 已出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+      - {code: reworking, label: 返工中}
+  - code: LIGHT.order_type
+    name: 订单类型
+    items:
+      - {code: standard_config, label: 标准品配置}
+      - {code: custom_engineering, label: 定制工程}
+      - {code: engineering_project, label: 工程项目}
+  - code: LIGHT.fixture_category
+    name: 灯具品类
+    items:
+      - {code: commercial, label: 商业照明}
+      - {code: outdoor, label: 户外照明}
+      - {code: home, label: 家居灯饰}
+      - {code: industrial, label: 工业照明}
+      - {code: emergency, label: 应急照明}
+  - code: LIGHT.material_category
+    name: 物料类别
+    items:
+      - {code: led_chip, label: LED 灯珠}
+      - {code: driver, label: 驱动电源}
+      - {code: heatsink, label: 散热器}
+      - {code: lens, label: 透镜}
+      - {code: lampshade, label: 灯罩}
+      - {code: reflector, label: 反光杯}
+      - {code: pcb, label: PCB}
+      - {code: hardware, label: 五金件}
+      - {code: wire, label: 线材}
+      - {code: packaging, label: 包材}
+      - {code: glue, label: 胶水}
+      - {code: screw, label: 螺钉}
+      - {code: smart_module, label: 智能模块}
+  - code: LIGHT.design_task_type
+    name: 设计任务类型
+    items:
+      - {code: optical, label: 光学设计}
+      - {code: structural, label: 结构设计}
+      - {code: power_driver, label: 电源驱动选型}
+      - {code: thermal, label: 散热设计}
+      - {code: configuration, label: 配置选型}
+      - {code: packaging, label: 包装设计}
+      - {code: certification, label: 认证资料}
+  - code: LIGHT.purchase_category
+    name: 采购分类
+    items:
+      - {code: led_chip, label: 灯珠}
+      - {code: driver, label: 驱动电源}
+      - {code: heatsink, label: 散热器}
+      - {code: lens, label: 透镜}
+      - {code: lampshade, label: 灯罩}
+      - {code: hardware, label: 五金}
+      - {code: packaging, label: 包材}
+      - {code: other, label: 其他}
+  - code: LIGHT.arrival_status
+    name: 到货状态
+    items:
+      - {code: not_arrived, label: 未到}
+      - {code: partial, label: 部分到货}
+      - {code: complete, label: 已到齐}
+  - code: LIGHT.quality_result
+    name: 质检结果
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: concession, label: 让步接收}
+      - {code: pending, label: 待检}
+  - code: LIGHT.nonconformance_handling
+    name: 不合格处置
+    items:
+      - {code: return, label: 退货}
+      - {code: replace, label: 换货}
+      - {code: concession, label: 让步接收}
+      - {code: special_accept, label: 特采}
+      - {code: rework, label: 返工}
+  - code: LIGHT.inspection_standard
+    name: 检验标准
+    items:
+      - {code: gbt2828_aql065, label: 国标 GB/T 2828.1 AQL 0.65}
+      - {code: enterprise_standard, label: 企业标准}
+      - {code: customer_standard, label: 客户标准}
+  - code: LIGHT.bom_lock_status
+    name: BOM 锁版状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: locked, label: 已锁版}
+  - code: LIGHT.work_order_status
+    name: 工单生产状态
+    items:
+      - {code: pending, label: 待生产}
+      - {code: in_production, label: 生产中}
+      - {code: aging, label: 老化中}
+      - {code: testing, label: 测试中}
+      - {code: pending_packaging, label: 待包装}
+      - {code: completed, label: 已完工}
+      - {code: paused, label: 已暂停}
+      - {code: cancelled, label: 已取消}
+  - code: LIGHT.material_issue_status
+    name: 领料状态
+    items:
+      - {code: not_issued, label: 未领}
+      - {code: partial, label: 部分领料}
+      - {code: complete, label: 已齐套}
+  - code: LIGHT.aging_conclusion
+    name: 老化结论
+    items:
+      - {code: normal, label: 正常}
+      - {code: abnormal, label: 异常}
+  - code: LIGHT.photometric_result
+    name: 光电测试判定
+    items:
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: retest, label: 复测}
+  - code: LIGHT.outsourcing_type
+    name: 外协类型
+    items:
+      - {code: die_casting, label: 压铸}
+      - {code: injection_molding, label: 注塑}
+      - {code: spraying, label: 喷涂}
+      - {code: anodizing, label: 氧化}
+      - {code: hardware_machining, label: 五金加工}
+      - {code: electroplating, label: 电镀}
+      - {code: pcba_smt, label: PCBA 贴片}
+  - code: LIGHT.sign_status
+    name: 签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: partial, label: 部分签收}
+      - {code: abnormal, label: 异常}
+  - code: LIGHT.acceptance_result
+    name: 工程验收结果
+    items:
+      - {code: pending_apply, label: 待申请}
+      - {code: pending_acceptance, label: 待验收}
+      - {code: qualified, label: 合格}
+      - {code: unqualified, label: 不合格}
+      - {code: rectifying, label: 整改中}
+  - code: LIGHT.change_type
+    name: 计划外变更类型
+    items:
+      - {code: design_change, label: 设计变更}
+      - {code: material_substitute, label: 物料替代}
+      - {code: quantity_change, label: 数量变更}
+      - {code: delivery_change, label: 交期变更}
+      - {code: config_change, label: 配置变更}
+      - {code: order_pause, label: 订单暂停}
+      - {code: order_terminate, label: 订单终止}
+      - {code: rework, label: 返工}
+      - {code: cancel, label: 取消}
+      - {code: void, label: 作废}
+      - {code: correction, label: 更正}
+  - code: LIGHT.related_object_type
+    name: 变更关联对象类型
+    items:
+      - {code: order, label: 订单}
+      - {code: work_order, label: 工单}
+      - {code: bom_line, label: BOM 行}
+      - {code: purchase_order, label: 采购单}
+      - {code: outsourcing_record, label: 外协记录}
+  - code: LIGHT.responsibility_object_type
+    name: 责任判定关联对象类型
+    items:
+      - {code: order, label: 订单}
+      - {code: work_order, label: 工单}
+      - {code: test, label: 测试}
+      - {code: outsourcing, label: 外协}
+      - {code: installation, label: 安装}
+      - {code: change, label: 变更}
+  - code: LIGHT.responsibility_type
+    name: 责任类型
+    items:
+      - {code: design, label: 设计}
+      - {code: incoming, label: 来料}
+      - {code: production, label: 生产}
+      - {code: process, label: 工艺}
+      - {code: outsourcing, label: 外协}
+      - {code: transport, label: 运输}
+      - {code: installation, label: 安装}
+      - {code: other, label: 其他}
+  - code: LIGHT.responsible_party_type
+    name: 责任方类型
+    items:
+      - {code: department, label: 部门}
+      - {code: person, label: 个人}
+      - {code: supplier, label: 供应商}
+  - code: LIGHT.approval_status
+    name: 审批状态
+    items:
+      - {code: pending, label: 待审批}
+      - {code: approved, label: 已同意}
+      - {code: rejected, label: 已驳回}
+      - {code: withdrawn, label: 已撤回}
+  - code: LIGHT.equipment_type
+    name: 设备类型
+    items:
+      - {code: integrating_sphere, label: 积分球}
+      - {code: aging_rack, label: 老化架}
+      - {code: lux_meter, label: 照度计}
+      - {code: reflow_soldering, label: 回流焊}
+      - {code: smt_machine, label: SMT 贴片机}
+      - {code: dispensing_machine, label: 点胶机}
+      - {code: screw_machine, label: 打螺丝机}
+      - {code: light_test_station, label: 点亮测试台}
+  - code: LIGHT.equipment_status
+    name: 设备状态
+    items:
+      - {code: available, label: 可用}
+      - {code: disabled, label: 停用}
+      - {code: repairing, label: 维修}
+      - {code: calibration_expired, label: 校准过期}
+  - code: LIGHT.delivery_change_business_type
+    name: 交期变更业务类型
+    items:
+      - {code: purchase_order, label: 采购单}
+      - {code: outsourcing_record, label: 外协记录}
+      - {code: order_delivery, label: 订单交付}
+      - {code: engineering_installation, label: 工程安装}
+  - code: LIGHT.confirm_status
+    name: 责任判定确认状态
+    items:
+      - {code: pending, label: 待确认}
+      - {code: confirmed, label: 已确认}
+      - {code: objected, label: 有异议}
+  - code: LIGHT.kit_status
+    name: 齐套状态
+    items:
+      - {code: pending, label: 未齐套}
+      - {code: partial, label: 部分齐套}
+      - {code: complete, label: 已齐套}
+  - code: LIGHT.record_status
+    name: 记录状态（逻辑删除）
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 取消}
+      - {code: voided, label: 作废}
+  # 文档 §3 D20 示例 12 道工序（主数据种子由 F22 初始化导入）
+  - code: LIGHT.process_code
+    name: 工序编码
+    items:
+      - {code: op05, label: OP05 首件确认}
+      - {code: op10, label: OP10 贴片 SMT}
+      - {code: op20, label: OP20 回流焊}
+      - {code: op30, label: OP30 灯板初测/点亮}
+      - {code: op40, label: OP40 焊接/插件}
+      - {code: op50, label: OP50 组装}
+      - {code: op60, label: OP60 点胶/灌胶}
+      - {code: op70, label: OP70 紧固/打螺丝/锁扣}
+      - {code: op80, label: OP80 老化}
+      - {code: op90, label: OP90 光电测试（积分球）}
+      - {code: op100, label: OP100 包装/贴标/装箱}
+      - {code: op110, label: OP110 返工/返修}
+  # LED BIN 示例字典，可由 B19 维护扩充
+  - code: LIGHT.led_cct_bin
+    name: LED 色温 BIN
+    items:
+      - {code: cct_2700k, label: 2700K}
+      - {code: cct_3000k, label: 3000K}
+      - {code: cct_4000k, label: 4000K}
+      - {code: cct_5000k, label: 5000K}
+      - {code: cct_6500k, label: 6500K}
+  - code: LIGHT.led_brightness_bin
+    name: LED 亮度 BIN
+    items:
+      - {code: l1, label: L1}
+      - {code: l2, label: L2}
+      - {code: l3, label: L3}
+      - {code: l4, label: L4}
+      - {code: l5, label: L5}
+  - code: LIGHT.led_voltage_bin
+    name: LED 电压 BIN
+    items:
+      - {code: v1, label: V1}
+      - {code: v2, label: V2}
+      - {code: v3, label: V3}

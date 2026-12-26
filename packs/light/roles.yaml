@@ -1,0 +1,331 @@
+# 角色依据 docs/industry-packs/05-照明灯具行业包.md §4（R1-R17，15 个主角色 + 2 个只读扩展）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - shortcut: 文档“动态授权”（R10 线长 line_lead_id、R13 外协负责人 owner_id、R14 安装负责人 installation_owner_id）
+#   当前以 owner_or_org/self 数据范围近似，未启用 dynamic_rules；精确到记录的动态规则待服务层按业务字段补充。
+# - shortcut: R17 工程监理/客户代表“不可见成本与供应商价格”依赖底座字段级脱敏（FieldMasker）配置，
+#   当前以 observer 只读角色 + 最小实体集合近似，字段级遮罩待服务层按实体配置补充。
+# - R16/R17 为 observer 只读扩展：仅读/导出与个人通知类权限，无写表单动作授权。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_order: [read, export, transition, approve]
+        lighting_design_task: [read, export]
+        lighting_bom: [read, export, approve]
+        lighting_purchase_order: [read, export, approve]
+        lighting_iqc: [read, export]
+        lighting_receipt: [read, export]
+        lighting_work_order: [read, export]
+        lighting_process_record: [read, export]
+        lighting_aging_test: [read, export]
+        lighting_photometric_test: [read, export]
+        lighting_outsourcing_record: [read, export, approve]
+        lighting_shipment: [read, export]
+        lighting_installation: [read, export, approve]
+        lighting_unplanned_change: [read, export, approve, transition]
+        lighting_notification_rule: [read, export]
+        lighting_process_dict: [read, export]
+        lighting_material_master: [read, export]
+        lighting_equipment: [read, export]
+        lighting_delivery_change: [read, export, approve]
+        lighting_responsibility_record: [read, export, approve]
+      forms: [F1, F2, F4, F5, F9, F14, F16, F18, F20, F21, F22, F23, F24, F25, F26, F27, F28, F29]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, archive.cleanup, archive.export, archive.manage, config.update, data_request.destroy, data_request.handle, data_request.process, import.execute, design_task.assign, design_task.start, design_task.complete, bom.edit, bom.lock, purchase.assign, iqc.approve, work_order.issue, work_order.assign, installation.update, installation.accept, responsibility.confirm, equipment.manage, change.apply]
+  - code: R2
+    name: 销售跟单员
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: sales_followup_id}
+    permissions:
+      entities:
+        lighting_order: [read, create, update, transition, export]
+        lighting_design_task: [read, create, update, export]
+        lighting_bom: [read]
+        lighting_purchase_order: [read]
+        lighting_iqc: [read]
+        lighting_receipt: [read]
+        lighting_work_order: [read]
+        lighting_aging_test: [read]
+        lighting_photometric_test: [read]
+        lighting_shipment: [read, create, update, export]
+        lighting_installation: [read, export]
+        lighting_unplanned_change: [read, create]
+        lighting_delivery_change: [read, create]
+        lighting_responsibility_record: [read]
+      forms: [F1, F2, F4, F5, F14, F15, F16, F23, F25, F28, F29]
+      dashboards: [DB1, DB2, DB3, DB5, DB6, DB8, DB9, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, shipment.sign, change.apply]
+  - code: R3
+    name: 设计/选型主管
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_design_task: [read, create, update, assign, transition, export]
+        lighting_bom: [read, create, update, export]
+        lighting_order: [read, update, export]
+        lighting_material_master: [read]
+        lighting_process_dict: [read]
+        lighting_unplanned_change: [read, create]
+      forms: [F2, F3, F4, F14, F25, F28, F29]
+      dashboards: [DB1, DB2]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, design_task.assign, design_task.start, design_task.complete, bom.edit, bom.lock, change.apply]
+  - code: R4
+    name: 光学/结构工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        lighting_design_task: [read, update, transition, export]
+        lighting_order: [read]
+        lighting_bom: [read]
+        lighting_material_master: [read]
+      forms: [F3, F25, F28, F29]
+      dashboards: [DB2]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, design_task.start, design_task.complete]
+  - code: R5
+    name: 采购经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_purchase_order: [read, create, update, assign, approve, export]
+        lighting_receipt: [read, export]
+        lighting_iqc: [read, export]
+        lighting_bom: [read, export, approve]
+        lighting_order: [read, export]
+        lighting_material_master: [read, create, update, export]
+        lighting_delivery_change: [read, create, update, approve, export]
+        lighting_outsourcing_record: [read, export]
+        lighting_unplanned_change: [read, create]
+      forms: [F4, F5, F6, F14, F19, F23, F25, F28, F29]
+      dashboards: [DB1, DB3, DB4, DB7]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, bom.edit, bom.lock, purchase.assign, change.apply, config.update]
+  - code: R6
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: buyer_id}
+    permissions:
+      entities:
+        lighting_purchase_order: [read, create, update]
+        lighting_receipt: [read]
+        lighting_delivery_change: [read, create]
+        lighting_material_master: [read]
+      forms: [F6, F23, F25, F28, F29]
+      dashboards: []
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, change.apply]
+  - code: R7
+    name: IQC 质检员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_iqc: [read, create, update, transition, export]
+        lighting_receipt: [read, update]
+        lighting_purchase_order: [read]
+        lighting_material_master: [read]
+        lighting_equipment: [read]
+      forms: [F7, F8, F25, F28, F29, F30]
+      dashboards: [DB4]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, inventory.receive, iqc.approve, equipment.manage]
+  - code: R8
+    name: 仓库员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_receipt: [read, create, update, export]
+        lighting_purchase_order: [read]
+        lighting_iqc: [read]
+        lighting_order: [read]
+        lighting_shipment: [read, update]
+      forms: [F7, F25, F28, F29]
+      dashboards: [DB8]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, inventory.receive, shipment.sign]
+  - code: R9
+    name: 生产计划/生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_order: [read, update, transition, assign, approve, export]
+        lighting_bom: [read, export]
+        lighting_purchase_order: [read]
+        lighting_receipt: [read]
+        lighting_iqc: [read]
+        lighting_work_order: [read, create, update, assign, transition, approve, export]
+        lighting_process_record: [read, create, update, export]
+        lighting_aging_test: [read, create, update, export]
+        lighting_photometric_test: [read, create, update, export]
+        lighting_outsourcing_record: [read, create, update, approve, export]
+        lighting_shipment: [read, update, export]
+        lighting_installation: [read, update, export]
+        lighting_unplanned_change: [read, create, update, approve, export]
+        lighting_delivery_change: [read, create, update, approve, export]
+        lighting_notification_rule: [read]
+        lighting_process_dict: [read, create, update, export]
+        lighting_material_master: [read]
+        lighting_equipment: [read, export]
+        lighting_responsibility_record: [read, create, update, approve, export]
+      forms: [F9, F13, F14, F15, F17, F18, F20, F23, F25, F28, F29, F30]
+      dashboards: [DB1, DB3, DB4, DB5, DB6, DB7, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, work_order.issue, work_order.assign, process.report, process.backfill, outsourcing.update, rework.close, responsibility.confirm, equipment.manage, change.apply, shipment.sign, installation.update, installation.accept, config.update]
+  - code: R10
+    name: 产线线长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: line_lead_id}
+    permissions:
+      entities:
+        lighting_work_order: [read, update, transition, export]
+        lighting_process_record: [read, create, update, export]
+        lighting_aging_test: [read, create, update, export]
+        lighting_photometric_test: [read, create, update, export]
+        lighting_process_dict: [read]
+        lighting_equipment: [read]
+      forms: [F9, F10, F11, F12, F17, F25, F28, F29]
+      dashboards: [DB5, DB6]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, process.report, process.backfill, aging.record, photometric.record, rework.close]
+  - code: R11
+    name: 生产操作工
+    archetype: operator
+    entries: [h5]
+    data_scope: {type: self, owner_field: operator_id}
+    permissions:
+      entities:
+        lighting_work_order: [read]
+        lighting_process_record: [read, create, update]
+      forms: [F10, F25, F28, F29]
+      dashboards: []
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, process.report, process.backfill]
+  - code: R12
+    name: 老化/光电测试员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_work_order: [read]
+        lighting_process_record: [read]
+        lighting_aging_test: [read, create, update, transition, export]
+        lighting_photometric_test: [read, create, update, transition, export]
+        lighting_equipment: [read, update, export]
+      forms: [F11, F12, F25, F28, F29, F30]
+      dashboards: [DB1, DB5, DB6, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, aging.record, photometric.record, equipment.manage]
+  - code: R13
+    name: 外协负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: owner_id}
+    permissions:
+      entities:
+        lighting_outsourcing_record: [read, create, update, transition, export]
+        lighting_order: [read]
+        lighting_delivery_change: [read, create]
+        lighting_purchase_order: [read]
+        lighting_unplanned_change: [read, create]
+      forms: [F13, F14, F23, F25, F28, F29]
+      dashboards: [DB3, DB7]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, outsourcing.update, change.apply]
+  - code: R14
+    name: 工程安装负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: installation_owner_id}
+    permissions:
+      entities:
+        lighting_installation: [read, create, update, transition, export]
+        lighting_shipment: [read, create, update, export]
+        lighting_order: [read]
+        lighting_delivery_change: [read, create]
+        lighting_unplanned_change: [read, create]
+        lighting_responsibility_record: [read, create, update]
+      forms: [F14, F15, F16, F18, F23, F25, F28, F29]
+      dashboards: [DB8, DB9]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, approval.approve, approval.reject, approval.transfer, approval.withdraw, shipment.sign, installation.update, installation.accept, responsibility.confirm, change.apply]
+  - code: R15
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_order: [read, update, transition, export]
+        lighting_design_task: [read, export]
+        lighting_bom: [read, export]
+        lighting_purchase_order: [read, export]
+        lighting_iqc: [read, export]
+        lighting_receipt: [read, export]
+        lighting_work_order: [read, export]
+        lighting_process_record: [read, export]
+        lighting_aging_test: [read, export]
+        lighting_photometric_test: [read, export]
+        lighting_outsourcing_record: [read, export]
+        lighting_shipment: [read, export]
+        lighting_installation: [read, export]
+        lighting_unplanned_change: [read, export]
+        lighting_notification_rule: [read, create, update, export]
+        lighting_process_dict: [read, create, update, export]
+        lighting_material_master: [read, create, update, export]
+        lighting_equipment: [read, create, update, export]
+        lighting_delivery_change: [read, export]
+        lighting_responsibility_record: [read, export]
+      forms: [F19, F20, F21, F22, F24, F25, F26, F27, F28, F29, F30]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference, archive.manage, archive.export, archive.cleanup, config.update, data_request.process, data_request.handle, data_request.destroy, import.execute, equipment.manage]
+  - code: R16
+    name: 品质经理（只读扩展）
+    archetype: observer
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        lighting_order: [read, export]
+        lighting_design_task: [read, export]
+        lighting_bom: [read, export]
+        lighting_purchase_order: [read, export]
+        lighting_iqc: [read, export]
+        lighting_receipt: [read, export]
+        lighting_work_order: [read, export]
+        lighting_process_record: [read, export]
+        lighting_aging_test: [read, export]
+        lighting_photometric_test: [read, export]
+        lighting_outsourcing_record: [read, export]
+        lighting_shipment: [read, export]
+        lighting_installation: [read, export]
+        lighting_unplanned_change: [read, export]
+        lighting_notification_rule: [read]
+        lighting_process_dict: [read, export]
+        lighting_material_master: [read, export]
+        lighting_equipment: [read, export]
+        lighting_delivery_change: [read, export]
+        lighting_responsibility_record: [read, export]
+      forms: [F25, F28, F29]
+      dashboards: [DB4, DB6, DB10]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference]
+  - code: R17
+    name: 工程监理/客户代表（只读扩展）
+    archetype: observer
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: installation_owner_id}
+    permissions:
+      entities:
+        lighting_order: [read]
+        lighting_installation: [read]
+        lighting_shipment: [read]
+      forms: [F25, F28, F29]
+      dashboards: [DB9]
+      actions: [account.logout_all, account.profile, account.reset_password, notification.mark_all_read, notification.mark_read, notification.preference]
