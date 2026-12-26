@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('automation:scan')->everyTenMinutes()->withoutOverlapping();
 Schedule::command('maintenance:partitions --ensure --months=2')->daily();
 Schedule::command('maintenance:storage-report --json')->daily();
+Schedule::command('notifications:dispatch')->everyMinute()->withoutOverlapping();
+Schedule::command('notifications:recover-leases')->everyMinute()->withoutOverlapping();
+Schedule::command('notifications:digest')->dailyAt('08:30')->withoutOverlapping();
+Schedule::command('notifications:scan-escalations')->everyFiveMinutes()->withoutOverlapping();
