@@ -14,13 +14,20 @@ use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
 use App\Http\Controllers\Api\V1\Agent\AgentController;
 use App\Http\Controllers\Api\V1\Agent\AgentRunController;
 use App\Http\Controllers\Api\V1\Agent\QaController;
+use App\Http\Controllers\Api\V1\Approval\ApprovalController;
 use App\Http\Controllers\Api\V1\Archive\ArchiveController;
+use App\Http\Controllers\Api\V1\Attachment\AttachmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DataRequest\DataRequestController;
+use App\Http\Controllers\Api\V1\Entity\EntityController;
+use App\Http\Controllers\Api\V1\Entity\EntityExportController;
+use App\Http\Controllers\Api\V1\Form\FormController;
 use App\Http\Controllers\Api\V1\Import\ImportController;
 use App\Http\Controllers\Api\V1\Llm\LlmAdminController;
 use App\Http\Controllers\Api\V1\Llm\LlmChatController;
+use App\Http\Controllers\Api\V1\Meta\LookupController;
+use App\Http\Controllers\Api\V1\Meta\MetaController;
 use App\Http\Controllers\Api\V1\Notification\AdminNotificationTemplateController;
 use App\Http\Controllers\Api\V1\Notification\NotificationController;
 use App\Http\Controllers\Api\V1\Notification\NotificationPreferenceController;
@@ -153,4 +160,36 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/admin/archives/{archive}/cleanup', [ArchiveAdminController::class, 'cleanup'])->middleware(['tenant', 'feature:archive'])->where('archive', '[A-Za-z0-9_]+')->name('api.admin.archives.cleanup');
     Route::get('/admin/features', [FeatureFlagAdminController::class, 'index'])->middleware('tenant')->name('api.admin.features.index');
     Route::put('/admin/features/{key}', [FeatureFlagAdminController::class, 'update'])->middleware('tenant')->where('key', '[a-z][a-z0-9_]*')->name('api.admin.features.update');
+
+    // H5/PC business API (design 03 §3.1-§3.6): meta, dynamic entities, forms, attachments, approvals.
+    Route::get('/meta/manifest', [MetaController::class, 'manifest'])->middleware('tenant')->name('api.meta.manifest');
+    Route::get('/meta/forms/{form_code}', [MetaController::class, 'form'])->middleware('tenant')->name('api.meta.forms.show');
+    Route::get('/meta/entities/{entity}', [MetaController::class, 'entity'])->middleware('tenant')->name('api.meta.entities.show');
+    Route::get('/meta/dictionaries/{dict_code}', [MetaController::class, 'dictionary'])->middleware('tenant')->name('api.meta.dictionaries.show');
+    Route::get('/meta/work-calendar', [MetaController::class, 'workCalendar'])->middleware('tenant')->name('api.meta.work-calendar');
+    Route::get('/lookup/{entity}', [LookupController::class, 'show'])->middleware('tenant')->name('api.lookup.show');
+
+    Route::get('/entities/{entity}/export', [EntityExportController::class, 'export'])->middleware('tenant')->name('api.entities.export');
+    Route::get('/entities/{entity}', [EntityController::class, 'index'])->middleware('tenant')->name('api.entities.index');
+    Route::post('/entities/{entity}', [EntityController::class, 'store'])->middleware('tenant')->name('api.entities.store');
+    Route::get('/entities/{entity}/{id}', [EntityController::class, 'show'])->middleware('tenant')->whereNumber('id')->name('api.entities.show');
+    Route::match(['patch', 'put'], '/entities/{entity}/{id}', [EntityController::class, 'update'])->middleware('tenant')->whereNumber('id')->name('api.entities.update');
+    Route::post('/entities/{entity}/{id}/actions/{action}', [EntityController::class, 'action'])->middleware('tenant')->whereNumber('id')->name('api.entities.actions');
+
+    Route::post('/forms/{form_code}/submit', [FormController::class, 'submit'])->middleware('tenant')->name('api.forms.submit');
+
+    Route::post('/attachments/presign', [AttachmentController::class, 'presign'])->middleware('tenant')->name('api.attachments.presign');
+    Route::post('/attachments/complete', [AttachmentController::class, 'complete'])->middleware('tenant')->name('api.attachments.complete');
+    Route::post('/attachments', [AttachmentController::class, 'store'])->middleware('tenant')->name('api.attachments.store');
+    Route::get('/attachments/{id}/download', [AttachmentController::class, 'download'])->middleware('tenant')->whereNumber('id')->name('api.attachments.download');
+    Route::post('/attachments/{id}/preview-url', [AttachmentController::class, 'previewUrl'])->middleware('tenant')->whereNumber('id')->name('api.attachments.preview-url');
+    Route::delete('/attachments/{id}', [AttachmentController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.attachments.destroy');
+
+    Route::get('/approvals/inbox', [ApprovalController::class, 'inbox'])->middleware('tenant')->name('api.approvals.inbox');
+    Route::get('/approvals/outbox', [ApprovalController::class, 'outbox'])->middleware('tenant')->name('api.approvals.outbox');
+    Route::post('/approvals/{businessType}/{businessId}/approve', [ApprovalController::class, 'approve'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.approve');
+    Route::post('/approvals/{businessType}/{businessId}/reject', [ApprovalController::class, 'reject'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.reject');
+    Route::post('/approvals/{businessType}/{businessId}/transfer', [ApprovalController::class, 'transfer'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.transfer');
+    Route::post('/approvals/{businessType}/{businessId}/withdraw', [ApprovalController::class, 'withdraw'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.withdraw');
+    Route::get('/approvals/{businessType}/{businessId}', [ApprovalController::class, 'show'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.show');
 });

@@ -70,6 +70,62 @@ final class RecordIdempotency
     }
 
     /**
+     * Returns the stored response for a completed request without executing
+     * work, or null when the key is unused, expired or previously failed.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function replay(int $tenantId, string $operation, ?string $idempotencyKey, string $requestHash): ?array
+    {
+        if ($idempotencyKey === null || $idempotencyKey === '') {
+            return null;
+        }
+
+        $row = JobRunState::query()
+            ->where('tenant_id', $tenantId)
+            ->where('idempotency_key', $this->storageKey($operation, $idempotencyKey))
+            ->first();
+
+        if (! $row instanceof JobRunState) {
+            return null;
+        }
+
+        if ($row->expires_at !== null && ! $row->expires_at->isFuture()) {
+            return null;
+        }
+
+        $hashMatches = $row->request_hash === null || $row->request_hash === $requestHash;
+
+        if (in_array($row->status, ['pending', 'running', 'skipped'], true)) {
+            throw new RecordException('IDEMPOTENCY_IN_PROGRESS', 409, 'A request with this idempotency key is still in progress.');
+        }
+
+        if ($row->status === 'failed') {
+            if (! $hashMatches) {
+                throw new RecordException('IDEMPOTENCY_MISMATCH', 422, 'Idempotency key was already used with a different request.');
+            }
+
+            return null;
+        }
+
+        if ($row->status !== 'succeeded') {
+            throw new RecordException('IDEMPOTENCY_STATE_INVALID', 409, "Unsupported idempotency status [{$row->status}].");
+        }
+
+        if (! $hashMatches) {
+            throw new RecordException('IDEMPOTENCY_MISMATCH', 422, 'Idempotency key was already used with a different request.');
+        }
+
+        $response = $row->response_json;
+
+        if (! is_array($response)) {
+            throw new RecordException('IDEMPOTENCY_STATE_INVALID', 409, 'Stored idempotency response is invalid.');
+        }
+
+        return $response;
+    }
+
+    /**
      * @param  callable(): array<string, mixed>  $work
      * @return array<string, mixed>
      */
