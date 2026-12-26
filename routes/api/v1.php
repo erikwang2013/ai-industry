@@ -4,9 +4,13 @@ use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
 use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
+use App\Http\Controllers\Api\V1\Archive\ArchiveController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DataRequest\DataRequestController;
+use App\Http\Controllers\Api\V1\Import\ImportController;
 use App\Http\Controllers\Api\V1\Llm\LlmAdminController;
 use App\Http\Controllers\Api\V1\Llm\LlmChatController;
+use App\Http\Controllers\Api\V1\Retention\RetentionController;
 use Illuminate\Support\Facades\Route;
 
 // API v1 routes; mounted under /api/v1 by routes/api.php.
@@ -45,4 +49,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/admin/work-calendar', [WorkCalendarAdminController::class, 'index'])->middleware('tenant')->name('api.admin.work-calendar.index');
     Route::post('/admin/work-calendar', [WorkCalendarAdminController::class, 'store'])->middleware('tenant')->name('api.admin.work-calendar.store');
     Route::delete('/admin/work-calendar/{id}', [WorkCalendarAdminController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.admin.work-calendar.destroy');
+
+    Route::get('/import/template', [ImportController::class, 'template'])->middleware('tenant')->name('api.import.template');
+    Route::post('/import/preview', [ImportController::class, 'preview'])->middleware('tenant')->name('api.import.preview');
+    Route::post('/import/commit', [ImportController::class, 'commit'])->middleware('tenant')->name('api.import.commit');
+
+    Route::get('/data-requests', [DataRequestController::class, 'index'])->middleware('tenant')->name('api.data-requests.index');
+    Route::post('/data-requests', [DataRequestController::class, 'store'])->middleware('tenant')->name('api.data-requests.store');
+    Route::get('/data-requests/{id}', [DataRequestController::class, 'show'])->middleware('tenant')->name('api.data-requests.show');
+    Route::post('/data-requests/{id}/process', [DataRequestController::class, 'process'])->middleware('tenant')->name('api.data-requests.process');
+
+    Route::post('/admin/archives/export', [ArchiveController::class, 'export'])->middleware('tenant')->name('api.admin.archives.export');
+    Route::get('/admin/retention/summary', [RetentionController::class, 'summary'])->middleware('tenant')->name('api.admin.retention.summary');
 });
