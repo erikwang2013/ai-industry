@@ -1,0 +1,562 @@
+# 角色依据 docs/industry-packs/04-充电器行业包.md §4（R1-R18）。
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作（review.sign、qc.approve 等）以 <group>.<action> 授予 permissions.actions，表单动作显式 permission 均在此有授权。
+# - 数据范围：R1/R3/R4/R5/R7/R8/R9/R11/R12/R13/R14/R16/R17/R18 为 all；R2 按 sales_owner_id、R6 按 buyer_id、
+#   R10 按 owner_id、R15 按 owner_id 限定。
+# - shortcut: R10“本人任务/本产线”与 R15“本人负责外协”以 self/owner_or_org + 业务负责人字段近似，
+#   未启用 dynamic_rules；按产线/记录动态授权待服务层补充。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, export, approve, transition]
+        sales_order: [read, export, approve]
+        spec_review: [read, export, approve]
+        charger_bom: [read, export]
+        purchase_order: [read, export]
+        iqc_inspection: [read, export]
+        material_lot: [read, export]
+        production_task: [read, export]
+        batch_material_usage: [read, export]
+        aging_test_record: [read, export]
+        safety_test_record: [read, export]
+        qc_inspection: [read, export]
+        outsourcing_record: [read, export]
+        packing_shipment: [read, export]
+        unplanned_change: [read, export, approve, transition]
+        certification_record: [read, export, approve]
+        rework_record: [read, export, approve]
+        complaint_recall: [read, export, approve, transition]
+        charger_notification_rule: [read, export]
+        charger_process_dict: [read, export]
+        production_resource: [read, export]
+        responsibility_record: [read, export, approve]
+      forms: [F1, F2, F17, F21, F22, F24, F25, F27, F28, F29, F30, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - batch.correct
+        - batch.pause
+        - batch.reopen
+        - batch.resume
+        - batch.terminate
+        - batch.unfreeze
+        - complaint.close
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - delivery.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - recall.decide
+        - responsibility.confirm
+        - review.conclude
+        - rework.close
+  - code: R2
+    name: 销售/跟单
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: sales_owner_id}
+    permissions:
+      entities:
+        sales_order: [read, create, update, export]
+        charger_batch: [read, transition]
+        spec_review: [read]
+        packing_shipment: [read, update]
+        complaint_recall: [read, create]
+        certification_record: [read]
+      forms: [F1, F17, F19, F21, F28, F31, F32]
+      dashboards: [DB1, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - batch.pause
+        - batch.terminate
+        - complaint.close
+        - delivery.confirm
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R3
+    name: 研发/硬件工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        spec_review: [read, create, update, export]
+        charger_bom: [read, create, update, export]
+        certification_record: [read]
+        charger_batch: [read]
+        unplanned_change: [read]
+      forms: [F2, F3, F28, F31, F32]
+      dashboards: [DB1, DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - bom.approve
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - review.conclude
+        - review.sign
+  - code: R4
+    name: 认证工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        certification_record: [read, create, update, export]
+        spec_review: [read, update]
+        charger_batch: [read]
+        packing_shipment: [read]
+        charger_bom: [read]
+      forms: [F2, F18, F28, F31, F32]
+      dashboards: [DB2, DB7, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - cert.renew
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - review.conclude
+        - review.sign
+  - code: R5
+    name: 采购经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        purchase_order: [read, create, update, export, assign]
+        charger_bom: [read, update]
+        material_lot: [read]
+        iqc_inspection: [read]
+        unplanned_change: [read, create]
+        charger_batch: [read]
+      forms: [F2, F3, F4, F5, F17, F28, F31, F32]
+      dashboards: [DB1, DB3, DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - purchase.assign
+        - purchase.split
+        - review.conclude
+  - code: R6
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: buyer_id}
+    permissions:
+      entities:
+        purchase_order: [read, create, update, export]
+        material_lot: [read]
+        iqc_inspection: [read]
+        unplanned_change: [read, create]
+      forms: [F4, F5, F17, F28, F31, F32]
+      dashboards: [DB3]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R7
+    name: IQC 检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        iqc_inspection: [read, create, update, export]
+        material_lot: [read, update]
+        purchase_order: [read]
+      forms: [F6, F7, F28, F31, F32]
+      dashboards: [DB3, DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - iqc.quarantine
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R8
+    name: 仓库员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        material_lot: [read, create, update, export]
+        batch_material_usage: [read, create, update]
+        packing_shipment: [read, create, update, export]
+        purchase_order: [read]
+        iqc_inspection: [read]
+        charger_batch: [read]
+      forms: [F6, F10, F17, F19, F28, F31, F32]
+      dashboards: [DB1, DB3, DB4, DB5, DB10]
+      actions:
+        - account.logout_all
+        - account.profile
+        - delivery.confirm
+        - material.return
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - shipment.release
+        - warehouse.receive
+  - code: R9
+    name: 生产经理/计划
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, update, transition, export]
+        production_task: [read, create, update, assign, transition, export]
+        production_resource: [read]
+        aging_test_record: [read]
+        safety_test_record: [read]
+        qc_inspection: [read]
+        outsourcing_record: [read, create, update, export]
+        rework_record: [read, create, update, export]
+        unplanned_change: [read, create]
+        charger_process_dict: [read]
+      forms: [F8, F9, F11, F16, F17, F20, F28, F31, F32]
+      dashboards: [DB1, DB5, DB6, DB8, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - batch.pause
+        - batch.terminate
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - production.release
+        - production.schedule
+        - task.complete
+        - task.report
+        - task.start
+  - code: R10
+    name: 产线组长/操作员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        production_task: [read, update, export]
+        batch_material_usage: [read, create, update]
+        charger_batch: [read]
+        charger_process_dict: [read]
+      forms: [F9, F10, F28, F31, F32]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - material.return
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - task.complete
+        - task.report
+        - task.start
+  - code: R11
+    name: 老化测试员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        aging_test_record: [read, create, update, export]
+        production_resource: [read]
+        charger_batch: [read]
+        rework_record: [read]
+      forms: [F11, F12, F28, F31, F32]
+      dashboards: [DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - aging.load
+        - aging.record_result
+        - aging.unload
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R12
+    name: 安规测试员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        safety_test_record: [read, create, update, export]
+        production_resource: [read, update]
+        charger_batch: [read]
+        rework_record: [read]
+      forms: [F13, F14, F28, F31, F32]
+      dashboards: [DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - calibration.check
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - safety.isolate
+        - safety.record_result
+  - code: R13
+    name: QC 检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        qc_inspection: [read, create, update, export]
+        rework_record: [read, create, update]
+        charger_batch: [read]
+        aging_test_record: [read]
+        safety_test_record: [read]
+      forms: [F15, F20, F28, F31, F32]
+      dashboards: [DB8]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - qc.rework
+        - rework.retest
+  - code: R14
+    name: 品质经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, update, approve, transition, export]
+        spec_review: [read, update, approve]
+        charger_bom: [read, update, approve]
+        iqc_inspection: [read, update, approve, export]
+        material_lot: [read, update, export]
+        safety_test_record: [read, update, approve, export]
+        aging_test_record: [read, export]
+        qc_inspection: [read, create, update, approve, export]
+        rework_record: [read, create, update, approve, export]
+        complaint_recall: [read, create, update, approve, export]
+        responsibility_record: [read, create, update, approve, export]
+        certification_record: [read, update, approve]
+        packing_shipment: [read, update, approve]
+        unplanned_change: [read, update, approve]
+        production_resource: [read, update]
+        charger_process_dict: [read]
+        charger_notification_rule: [read]
+        outsourcing_record: [read]
+      forms: [F2, F3, F7, F13, F15, F17, F18, F19, F20, F21, F22, F25, F28, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - batch.correct
+        - batch.pause
+        - batch.terminate
+        - cert.renew
+        - complaint.close
+        - iqc.concession
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - qc.approve
+        - qc.rework
+        - recall.decide
+        - responsibility.confirm
+        - review.conclude
+        - review.sign
+        - rework.approve
+        - rework.close
+        - rework.retest
+        - safety.isolate
+        - safety.record_result
+        - shipment.release
+  - code: R15
+    name: 外协管理员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: owner_id}
+    permissions:
+      entities:
+        outsourcing_record: [read, create, update, export]
+        production_task: [read]
+        charger_batch: [read]
+        material_lot: [read]
+      forms: [F16, F28, F31, F32]
+      dashboards: [DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+        - outsourcing.cancel
+        - outsourcing.return
+  - code: R16
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, create, update, delete, export, import, transition, approve]
+        sales_order: [read, create, update, delete, export, import]
+        spec_review: [read, create, update, delete, export, import, approve]
+        charger_bom: [read, create, update, delete, export, import, approve]
+        purchase_order: [read, create, update, delete, export, import]
+        iqc_inspection: [read, create, update, delete, export, import, approve]
+        material_lot: [read, create, update, delete, export, import]
+        production_task: [read, create, update, delete, export, import]
+        batch_material_usage: [read, create, update, delete, export, import]
+        aging_test_record: [read, create, update, delete, export, import]
+        safety_test_record: [read, create, update, delete, export, import, approve]
+        qc_inspection: [read, create, update, delete, export, import, approve]
+        outsourcing_record: [read, create, update, delete, export, import]
+        packing_shipment: [read, create, update, delete, export, import, approve]
+        unplanned_change: [read, create, update, delete, export, import, approve, transition]
+        certification_record: [read, create, update, delete, export, import, approve]
+        rework_record: [read, create, update, delete, export, import, approve]
+        complaint_recall: [read, create, update, delete, export, import, approve, transition]
+        charger_notification_rule: [read, create, update, delete, export, import]
+        charger_process_dict: [read, create, update, delete, export, import]
+        production_resource: [read, create, update, delete, export, import]
+        responsibility_record: [read, create, update, delete, export, import, approve]
+      forms: [F14, F17, F23, F24, F25, F26, F27, F28, F29, F30, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - account.reset_password
+        - approval.approve
+        - approval.reject
+        - approval.transfer
+        - approval.withdraw
+        - archive.cleanup
+        - archive.export
+        - archive.manage
+        - batch.correct
+        - batch.pause
+        - batch.reopen
+        - batch.resume
+        - batch.terminate
+        - batch.unfreeze
+        - config.update
+        - data_request.destroy
+        - data_request.handle
+        - data_request.process
+        - import.execute
+        - master_data.maintain
+        - notification.configure
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R17
+    name: 品质总监
+    archetype: observer
+    entries: [pc, h5]
+    is_readonly: true
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, export]
+        sales_order: [read, export]
+        spec_review: [read, export]
+        charger_bom: [read, export]
+        purchase_order: [read, export]
+        iqc_inspection: [read, export]
+        material_lot: [read, export]
+        production_task: [read, export]
+        batch_material_usage: [read, export]
+        aging_test_record: [read, export]
+        safety_test_record: [read, export]
+        qc_inspection: [read, export]
+        outsourcing_record: [read, export]
+        packing_shipment: [read, export]
+        unplanned_change: [read, export]
+        certification_record: [read, export]
+        rework_record: [read, export]
+        complaint_recall: [read, export]
+        charger_notification_rule: [read]
+        charger_process_dict: [read]
+        production_resource: [read]
+        responsibility_record: [read, export]
+      forms: [F28, F31, F32]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7, DB8, DB9, DB10, DB11]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference
+  - code: R18
+    name: 计划主管
+    archetype: observer
+    entries: [pc, h5]
+    is_readonly: true
+    data_scope: {type: all}
+    permissions:
+      entities:
+        charger_batch: [read, export]
+        sales_order: [read]
+        spec_review: [read]
+        charger_bom: [read]
+        purchase_order: [read, export]
+        material_lot: [read]
+        production_task: [read, export]
+        batch_material_usage: [read]
+        aging_test_record: [read]
+        safety_test_record: [read]
+        qc_inspection: [read]
+        outsourcing_record: [read]
+        packing_shipment: [read]
+        charger_process_dict: [read]
+        production_resource: [read, export]
+        unplanned_change: [read]
+      forms: [F28, F31, F32]
+      dashboards: [DB1, DB5, DB6, DB9]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.mark_all_read
+        - notification.mark_read
+        - notification.preference

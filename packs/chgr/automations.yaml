@@ -1,0 +1,488 @@
+# 自动化依据 docs/industry-packs/04-充电器行业包.md §6（A1-A27）。
+# - 触发器仅使用引擎支持的事件/定时/手工类型；事件名与 RecordService 事件 <entity>.<created|updated> 对齐。
+# - 动作仅使用运行时支持的 notify/create_task/update_record/transition/invoke_agent（不含 sql/create_record）。
+# - shortcut: 跨表业务（拆单生成采购单、齐套累计回写、审批分支迁移、IQC 让步审批、安规不合格隔离/QC 让步报废、
+#   返工回原测试节点、通知 24h/48h 升级、数据请求到期）受声明式引擎能力限制，以通知/状态迁移/任务创建近似，
+#   并在对应规则注释标明服务层待补项。
+automations:
+  - code: A1
+    name: 客户订单登记
+    trigger:
+      type: event
+      event: sales_order.created
+    actions:
+      - type: create_task
+        entity: charger_batch
+        data:
+          order_id: "${record.id}"
+          customer_id: "${record.customer_id}"
+          product_model: "${record.product_model}"
+          planned_qty: "${record.quantity}"
+          status: pending_review
+      - type: update_record
+        entity: sales_order
+        id: "${record.id}"
+        data:
+          status: pending_review
+      - type: notify
+        rule_node: A1.order_created
+        recipients: [R3, R4]
+    idempotency: "order_created:${record.id}"
+    # shortcut: 批次号编码规则生成（产线分段）与订单/批次双向绑定由服务层实现，当前以订单字段创建待评审批次。
+  - code: A2
+    name: 规格评审发起
+    trigger:
+      type: event
+      event: spec_review.created
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: submit_review
+      - type: notify
+        rule_node: A2.review_started
+        recipients: [R3, R4, R14]
+    idempotency: "review_started:${record.batch_id}"
+  - code: A3
+    name: 规格评审通过
+    trigger:
+      type: event
+      event: spec_review.updated
+    conditions:
+      - "review_conclusion in ('approved', 'conditional')"
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: approve_review
+      - type: create_task
+        entity: charger_bom
+        data:
+          batch_id: "${record.batch_id}"
+          product_model: "${record.review_no}"
+          material_code: TBD
+          material_name: BOM待编制
+          bom_version: V1.0
+          version_status: draft
+      - type: notify
+        rule_node: A3.review_approved
+        recipients: [R2, R5]
+    idempotency: "review_approved:${record.id}"
+    # shortcut: 有条件通过的整改条件闭环与 BOM 任务分配由服务层按整改项生成，当前仅创建 BOM 草稿任务并通知。
+  - code: A4
+    name: 规格评审驳回
+    trigger:
+      type: event
+      event: spec_review.updated
+    conditions:
+      - "review_conclusion == 'rejected'"
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: reject_review
+      - type: notify
+        rule_node: A4.review_rejected
+        recipients: [R2, R3]
+    idempotency: "review_rejected:${record.id}"
+  - code: A5
+    name: BOM 生效
+    trigger:
+      type: event
+      event: charger_bom.updated
+    conditions:
+      - "version_status == 'effective'"
+    actions:
+      - type: notify
+        rule_node: A5.bom_effective
+        recipients: [R5]
+    idempotency: "bom_effective:${record.id}"
+    # shortcut: 版本锁定与旧版本自动作废由服务层/版本校验实现，当前仅通知采购经理。
+  - code: A6
+    name: 采购拆单
+    trigger:
+      type: event
+      event: charger_bom.updated
+    conditions:
+      - "version_status == 'effective'"
+    actions:
+      - type: create_task
+        entity: purchase_order
+        data:
+          batch_id: "${record.batch_id}"
+          bom_id: "${record.id}"
+          material_code: "${record.material_code}"
+          material_category: "${record.material_category}"
+          supplier_id: "${record.supplier_id}"
+          quantity: "${record.unit_usage}"
+          arrival_status: not_arrived
+      - type: notify
+        rule_node: A6.purchase_split
+        recipients: [R5, R6]
+    idempotency: "purchase_split:${record.id}"
+    # shortcut: 按物料类别拆分多张采购单、指派采购员与汇总需求数量由服务层实现，当前按 BOM 行创建单张草稿采购单。
+  - code: A7
+    name: 采购交期跟踪
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan: purchase_due
+    thresholds:
+      purchase_remind_days: 3
+    conditions:
+      - "arrival_status != 'fully_arrived'"
+    actions:
+      - type: notify
+        rule_node: A7.purchase_due
+        recipients: [R6, R8, R5, R9]
+    idempotency: "${now}"
+    # shortcut: 3 天前提醒/超期升级与供应商交期确认回写由扫描服务+通知策略实现，当前每日对未到齐采购单提醒。
+  - code: A8
+    name: 仓库收货绑定
+    trigger:
+      type: event
+      event: material_lot.created
+    actions:
+      - type: update_record
+        entity: material_lot
+        id: "${record.id}"
+        data:
+          inspection_status: pending
+      - type: create_task
+        entity: iqc_inspection
+        data:
+          purchase_order_id: "${record.purchase_order_id}"
+          material_lot_id: "${record.id}"
+          material_lot_no: "${record.material_lot_no}"
+          material_code: "${record.material_code}"
+          arrival_qty: "${record.arrival_qty}"
+          inspection_result: pending
+      - type: notify
+        rule_node: A8.receipt_bound
+        recipients: [R7]
+    idempotency: "receipt_bound:${record.id}"
+    # shortcut: 采购单到货状态（未到/部分到货/已到齐）与累计已收数量回写由服务层实现。
+  - code: A9
+    name: IQC 判定
+    trigger:
+      type: event
+      event: iqc_inspection.updated
+    conditions:
+      - "inspection_result in ('qualified', 'unqualified', 'concession')"
+    actions:
+      - type: update_record
+        entity: material_lot
+        id: "${record.material_lot_id}"
+        data:
+          inspection_status: "${record.inspection_result}"
+      - type: update_record
+        entity: purchase_order
+        id: "${record.purchase_order_id}"
+        data:
+          arrival_status: partially_arrived
+      - type: notify
+        rule_node: A9.iqc_result
+        recipients: [R8, R9, R6, R14]
+    idempotency: "iqc_result:${record.id}"
+    # shortcut: 让步接收审批路由、隔离库存冻结与采购到货状态精确汇总由服务层实现，当前按判定结果回写批次状态并通知。
+  - code: A10
+    name: 批次下达与排产
+    trigger:
+      type: event
+      event: charger_batch.updated
+    conditions:
+      - "status == 'pending_production'"
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.id}"
+        action: release_production
+      - type: create_task
+        entity: production_task
+        data:
+          batch_id: "${record.id}"
+          process_id: "${record.current_process_id}"
+          production_line_id: "${record.production_line_id}"
+          plan_qty: "${record.planned_qty}"
+          status: pending
+          owner_id: "${record.batch_owner_id}"
+      - type: notify
+        rule_node: A10.batch_released
+        recipients: [R10, R9]
+    idempotency: "batch_released:${record.id}"
+    # shortcut: 按 D24 工序路线批量生成 OP-01..OP-15 工序任务与产线/设备产能排程由服务层实现。
+  - code: A11
+    name: 工序报工与不良监控
+    trigger:
+      type: event
+      event: production_task.updated
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: start_aging
+      - type: notify
+        rule_node: A11.task_completed
+        recipients: [R9, R14, R11]
+    idempotency: "task_completed:${record.id}"
+    # shortcut: 不良率 >2% 阈值告警与全部工序完成判定由扫描/服务层计算，当前在工序完成时通知并尝试进入待老化。
+  - code: A12
+    name: 扫码投料校验
+    trigger:
+      type: event
+      event: batch_material_usage.created
+    conditions:
+      - "scan_check_result == 'blocked'"
+    actions:
+      - type: notify
+        rule_node: A12.scan_blocked
+        recipients: [R10, R9]
+    idempotency: "scan_blocked:${record.id}"
+    # shortcut: 累计用量 ≤ 来料数量、单批 ≤ BOM 用量×(1+损耗率)、过期/隔离批次拦截由服务层在创建前校验。
+  - code: A13
+    name: 老化入炉容量校验
+    trigger:
+      type: event
+      event: aging_test_record.created
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: enter_aging
+      - type: notify
+        rule_node: A13.aging_loaded
+        recipients: [R11, R9]
+    idempotency: "aging_loaded:${record.batch_id}"
+    # shortcut: 老化房容量占满校验（AGING-01 120 / AGING-02 240）与温控就绪检查由服务层/资源表实现。
+  - code: A14
+    name: 老化结果
+    trigger:
+      type: event
+      event: aging_test_record.updated
+    conditions:
+      - "test_result in ('qualified', 'unqualified')"
+    actions:
+      - type: notify
+        rule_node: A14.aging_result
+        recipients: [R11, R9, R14, R12]
+    idempotency: "aging_result:${record.id}"
+    # shortcut: 合格→待安规 / 不合格→返工的分支迁移与 45℃/4h 时长≥计划-10% 判定由服务层/F12 执行，
+    # 状态机迁移 aging_pass/aging_fail 以本自动化编号作为 doc_automation 声明。
+  - code: A15
+    name: 设备校准校验
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: production_resource
+        time_field: calibration_valid_until
+        filters:
+          status: normal
+        advance_days_expr: threshold.calibration_warn_days
+        overdue_only: false
+    thresholds:
+      calibration_warn_days: 30
+    actions:
+      - type: notify
+        rule_node: A15.calibration_due
+        recipients: [R12, R4, R16]
+    idempotency: "${now}"
+    # shortcut: 到期自动停用设备与测试前校准有效性拦截由服务层/状态机守卫实现，当前提前 30 天提醒。
+  - code: A16
+    name: 安规测试结果
+    trigger:
+      type: event
+      event: safety_test_record.updated
+    conditions:
+      - "result in ('qualified', 'unqualified', 'not_applicable')"
+    actions:
+      - type: notify
+        rule_node: A16.safety_result
+        recipients: [R14, R17, R1, R9, R13]
+    idempotency: "safety_result:${record.id}"
+    # shortcut: 致命不合格批次隔离与合格→待 QC / 不合格→返工分支迁移由服务层/F13 执行；
+    # 状态机迁移 safety_pass/safety_fail 以本自动化编号作为 doc_automation 声明。
+  - code: A17
+    name: QC 抽检结果
+    trigger:
+      type: event
+      event: qc_inspection.updated
+    conditions:
+      - "result in ('qualified', 'unqualified', 'concession')"
+    actions:
+      - type: notify
+        rule_node: A17.qc_result_chgr
+        recipients: [R9, R14, R8]
+    idempotency: "qc_result:${record.id}"
+    # shortcut: 合格→待出货 / 不合格→返工 / 让步报废审批路由由服务层/F15 执行；
+    # 状态机迁移 qc_pass/qc_fail 以本自动化编号作为 doc_automation 声明。
+  - code: A18
+    name: 返工完成与复测
+    trigger:
+      type: event
+      event: rework_record.updated
+    conditions:
+      - "retest_result == 'qualified'"
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: rework_retest_pass
+      - type: notify
+        rule_node: A18.rework_retest_passed
+        recipients: [R9, R13, R14]
+    idempotency: "rework_retest_passed:${record.id}"
+    # shortcut: 按返工来源回到原测试节点（老化/安规/QC）与部分报废/关闭分支由服务层实现，当前统一进入待 QC。
+  - code: A19
+    name: 认证有效期巡检
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: certification_record
+        time_field: valid_until
+        filters:
+          status: valid
+        advance_days_expr: threshold.cert_expiry_warn_days
+        overdue_only: false
+    thresholds:
+      cert_expiry_warn_days: 60
+      cert_expiry_urgent_days: 30
+    actions:
+      - type: notify
+        rule_node: A19.cert_expiry
+        recipients: [R4, R2, R14, R8, R9]
+    idempotency: "${now}"
+    # shortcut: 60/30 天分级提醒与证书自动置为临期/过期由通知策略/服务层实现，当前每日扫描有效证书。
+  - code: A20
+    name: 外协跟踪
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: outsourcing_record
+        time_field: plan_finish
+        filters:
+          actual_return_date: null
+        advance_days_expr: threshold.outsourcing_remind_days
+        overdue_only: false
+    thresholds:
+      outsourcing_remind_days: 3
+    actions:
+      - type: notify
+        rule_node: A20.outsourcing_due
+        recipients: [R15, R9, R14]
+    idempotency: "${now}"
+    # shortcut: 超期升级与接回质检结果回写由扫描服务/F16 实现，当前扫描未接回且临近交期的外协记录。
+  - code: A21
+    name: 包装出货放行
+    trigger:
+      type: event
+      event: packing_shipment.created
+    actions:
+      - type: transition
+        entity: charger_batch
+        id: "${record.batch_id}"
+        action: release_shipment
+      - type: notify
+        rule_node: A21.shipment_released
+        recipients: [R2, R8, R14]
+    idempotency: "shipment_released:${record.id}"
+    # shortcut: 出货数量≤完工数量校验、认证文件快照与客户签收→完成/冻结由服务层/F19 执行；
+    # 状态机迁移 confirm_receipt 以本自动化编号作为 doc_automation 声明。
+  - code: A22
+    name: 变更审批通过
+    trigger:
+      type: event
+      event: unplanned_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: update_record
+        entity: unplanned_change
+        id: "${record.id}"
+        data:
+          effective_time: "${now_datetime}"
+      - type: notify
+        rule_node: A22.change_approved
+        recipients: [R2, R9, R14]
+    idempotency: "change_approved:${record.id}"
+    # shortcut: 按 change_type 执行暂停/终止/规格重评审/物料替代/交期调整/返工指令由服务层路由，
+    # 当前仅记录生效时间并通知；状态机迁移 pause_batch/terminate_batch/resume_batch/reopen_batch 以本编号声明。
+  - code: A23
+    name: 通知升级与催办
+    trigger:
+      type: schedule
+      cron: "0 * * * *"
+      scan:
+        entity: unplanned_change
+        time_field: created_at
+        filters:
+          approval_status: pending
+        overdue_only: true
+    thresholds:
+      escalation_remind_hours: 24
+      escalation_urgent_hours: 48
+    conditions:
+      - "approval_status == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A23.notification_escalation
+        recipients: [R16, R1]
+    idempotency: "${now}"
+    # shortcut: 24h 提醒/48h 升级提交接收人角色与通知策略由服务层计算，当前每小时对超时未审批变更提醒。
+  - code: A24
+    name: 通用写操作审计
+    trigger:
+      type: manual
+    actions:
+      - type: notify
+        rule_node: A24.write_audit
+        recipients: [R16, R1]
+    idempotency: "manual_write_audit"
+    # shortcut: 通用写操作审计由底座 B12 OperationLogger 全量记录，引擎无手工触发入口，
+    # 本规则仅作为人工复核占位；审计查询由平台审计中心提供。
+  - code: A25
+    name: 客诉与召回追溯
+    trigger:
+      type: event
+      event: complaint_recall.created
+    actions:
+      - type: invoke_agent
+        agent: G8
+      - type: notify
+        rule_node: A25.complaint_created
+        recipients: [R14, R17, R1, R2]
+    idempotency: "complaint_created:${record.id}"
+    # shortcut: 按批次正反向追溯清单生成召回范围与安全事件升级由 G8/服务层补充，当前触发追溯 Agent 并通知。
+  - code: A26
+    name: 归档到期清理
+    trigger:
+      type: schedule
+      cron: "0 2 * * *"
+      scan:
+        entity: charger_batch
+        time_field: updated_at
+        filters:
+          status: completed
+        overdue_only: true
+    actions:
+      - type: notify
+        rule_node: A26.archive_cleanup
+        recipients: [R16]
+    idempotency: "${now}"
+    # shortcut: 归档策略判定、导出与清理（B14/F30）由底座归档服务实现，当前仅提醒系统管理员。
+  - code: A27
+    name: 数据请求与删除到期提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+    actions:
+      - type: notify
+        rule_node: A27.data_request_reminder
+        recipients: [R16]
+    idempotency: "${now}"
+    # shortcut: 包内无数据请求实体（由底座 B16 data_request 承载），本规则作为 B16 到期提醒占位；
+    # 真实扫描/删除到期处理待底座 B16 接入。

@@ -1,0 +1,103 @@
+# 编码规则依据 docs/industry-packs/04-充电器行业包.md §9.1（B14，pack 作用域）。
+# - 批次号文档形态为 CH+YYMM+2 位产线码+4~6 位流水；当前编码规则声明不含产线分段，
+#   产线/客户/供应商前缀+流水由 B14/F27 初始化导入后按企业规则覆盖。
+# - 其余单据为前缀+日期+流水，按日重置序列；证书编号使用外部编号不回写编码规则。
+# shortcut: batch_no 不含 2 位产线分段，需按产线隔离序列或规则覆盖时升级编码规则引擎；
+# 当前由 B14/F27 配置覆盖默认前缀/日期/位数。
+coding_rules:
+  - key: batch_no
+    prefix: "CH"
+    date_format: "ym"
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: order_no
+    prefix: "SO"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: review_no
+    prefix: "SR"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: po_no
+    prefix: "PO"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: "OS"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: aging_no
+    prefix: "AG"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: safety_no
+    prefix: "ST"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: iqc_no
+    prefix: "IQC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: qc_no
+    prefix: "QC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: shipment_no
+    prefix: "SH"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: rework_no
+    prefix: "RW"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: complaint_no
+    prefix: "CC"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: change_no
+    prefix: "CG"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: material_lot_no
+    prefix: "LOT"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: task_no
+    prefix: "WT"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject
+  - key: usage_no
+    prefix: "MU"
+    date_format: "ymd"
+    sequence_length: 4
+    reset_period: day
+    dedupe: reject

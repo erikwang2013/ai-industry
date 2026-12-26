@@ -1,0 +1,276 @@
+# Agent 依据 docs/industry-packs/04-充电器行业包.md §7（G1-G9）。
+# - 读写仅经统一工具网关：read 声明可读实体；write_tools 仅使用底座白名单工具
+#   （update_ai_impact_summary / create_outbox_notification），update_ai_impact_summary 通过 field 参数写指定 ai: true 字段；
+#   write_fields 仅指向 entities.yaml 中 ai: true 的字段（D1 ai_batch_summary、D2 ai_order_summary、
+#   D3 ai_risk_summary、D15 ai_change_impact_summary、D18 ai_complaint_trace_summary）。
+# - 文档写白名单名称与运行时工具名映射：G1/G2/G8 的批次/评审/客诉摘要均使用白名单工具 update_ai_impact_summary
+#   并显式传 field（charger_batch.ai_batch_summary / spec_review.ai_risk_summary / complaint_recall.ai_complaint_trace_summary）；
+#   G9 使用 update_ai_impact_summary 显式写 D15 ai_change_impact_summary（作为批次复盘影响摘要）。
+# - 业务状态、审批、召回/责任判定、数量与日期一律无写工具，仅输出建议，由 human_gate 人工确认。
+# - 输出 schema 见 schemas/G#.json，提示词见 prompts/G#.md；schema 校验失败至多重试 2 次，仍失败跳过写回并告警。
+agents:
+  - code: G1
+    name: 批次总控 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: qa
+    read:
+      - charger_batch
+      - sales_order
+      - spec_review
+      - purchase_order
+      - production_task
+      - aging_test_record
+      - safety_test_record
+      - qc_inspection
+      - packing_shipment
+      - certification_record
+    output_schema: schemas/G1.json
+    prompt: prompts/G1.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R9, R14]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - charger_batch.ai_batch_summary
+    human_gate:
+      - human_confirm_approval
+      - human_review_summary
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G2
+    name: 规格评审与合规 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "30 8 * * *"
+      - type: event
+        event: spec_review.created
+    read:
+      - spec_review
+      - certification_record
+      - charger_bom
+      - charger_batch
+    output_schema: schemas/G2.json
+    prompt: prompts/G2.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R3, R4, R14]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - spec_review.ai_risk_summary
+    human_gate:
+      - human_confirm_spec_review
+      - human_review_risk_summary
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G3
+    name: 采购齐套 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - charger_bom
+      - purchase_order
+      - material_lot
+      - iqc_inspection
+      - charger_batch
+      - unplanned_change
+      - production_task
+    output_schema: schemas/G3.json
+    prompt: prompts/G3.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R5, R6, R8, R14]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_purchase_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G4
+    name: 来料质量 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - iqc_inspection
+      - material_lot
+      - purchase_order
+      - complaint_recall
+      - charger_batch
+    output_schema: schemas/G4.json
+    prompt: prompts/G4.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R5, R7, R8, R14]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_iqc_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G5
+    name: 产能与老化负荷 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: charger_batch.updated
+    read:
+      - production_resource
+      - production_task
+      - aging_test_record
+      - charger_process_dict
+      - outsourcing_record
+      - charger_batch
+    output_schema: schemas/G5.json
+    prompt: prompts/G5.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R9, R11, R12, R18]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_capacity_action
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G6
+    name: 安规与质量 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+      - type: event
+        event: safety_test_record.updated
+    read:
+      - safety_test_record
+      - aging_test_record
+      - qc_inspection
+      - rework_record
+      - production_resource
+      - charger_batch
+    output_schema: schemas/G6.json
+    prompt: prompts/G6.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R12, R13, R14, R17]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_safety_action
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G7
+    name: 认证放行 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 8 * * *"
+    read:
+      - certification_record
+      - charger_batch
+      - packing_shipment
+      - spec_review
+      - qc_inspection
+    output_schema: schemas/G7.json
+    prompt: prompts/G7.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R4, R8, R14]
+    write_tools:
+      - create_outbox_notification
+    write_fields: []
+    human_gate:
+      - human_confirm_cert_release
+    limits:
+      max_tool_rounds: 8
+      timeout_seconds: 60
+      max_tokens: 2048
+  - code: G8
+    name: 客诉追溯 Agent
+    enabled: true
+    triggers:
+      - type: event
+        event: complaint_recall.created
+    read:
+      - complaint_recall
+      - charger_batch
+      - material_lot
+      - batch_material_usage
+      - packing_shipment
+      - aging_test_record
+      - safety_test_record
+      - qc_inspection
+      - rework_record
+    output_schema: schemas/G8.json
+    prompt: prompts/G8.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R14, R17]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - complaint_recall.ai_complaint_trace_summary
+    human_gate:
+      - human_confirm_recall_decision
+      - human_review_trace_summary
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
+  - code: G9
+    name: 批次复盘 Agent
+    enabled: true
+    triggers:
+      - type: schedule
+        cron: "0 9 * * 1"
+      - type: event
+        event: charger_batch.updated
+    read:
+      - charger_batch
+      - production_task
+      - aging_test_record
+      - safety_test_record
+      - qc_inspection
+      - packing_shipment
+      - unplanned_change
+      - rework_record
+      - responsibility_record
+      - complaint_recall
+    output_schema: schemas/G9.json
+    prompt: prompts/G9.md
+    prompt_version: "1.0.0"
+    qa_roles: [R1, R2, R9, R14]
+    write_tools:
+      - update_ai_impact_summary
+      - create_outbox_notification
+    write_fields:
+      - unplanned_change.ai_change_impact_summary
+    human_gate:
+      - human_confirm_review_report
+      - human_confirm_responsibility
+    limits:
+      max_tool_rounds: 10
+      timeout_seconds: 60
+      max_tokens: 2560
