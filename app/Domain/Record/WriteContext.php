@@ -28,6 +28,20 @@ final class WriteContext
         return new self((int) $user->tenant_id, 'human', (int) $user->id, $user);
     }
 
+    /**
+     * Trusted backend write on behalf of an already-authorized human actor:
+     * skips per-entity RBAC (the caller enforces a dedicated admin permission)
+     * while keeping human actor attribution and tenant scope in audit/events.
+     */
+    public static function onBehalfOf(SysUser $user): self
+    {
+        if ((int) $user->tenant_id <= 0 || (int) $user->id <= 0) {
+            throw new InvalidArgumentException('User must belong to a tenant.');
+        }
+
+        return new self((int) $user->tenant_id, 'human', (int) $user->id, null);
+    }
+
     public static function system(int $tenantId, string $actorType = 'system', ?int $actorId = null): self
     {
         if (! in_array($actorType, self::ACTOR_TYPES, true) || $actorType === 'human') {
