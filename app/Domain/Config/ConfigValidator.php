@@ -6,7 +6,7 @@ use JsonException;
 
 /**
  * Structural validation for B14 config values, keyed by category prefix:
- * coding.*, approval.route.*, threshold.*, attachment.*, retention.*, notification.*.
+ * coding.*, approval.route.*, threshold.*, attachment.*, retention.*, notification.*, llm.*.
  */
 final class ConfigValidator
 {
@@ -74,9 +74,15 @@ final class ConfigValidator
             return;
         }
 
+        if (str_starts_with($key, 'llm.')) {
+            (new LlmConfigValidator)->validate($key, $value);
+
+            return;
+        }
+
         $this->fail(
             $key,
-            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification.',
+            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification., llm.',
         );
     }
 
