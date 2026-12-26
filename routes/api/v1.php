@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\V1\Admin\PackAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
+use App\Http\Controllers\Api\V1\Agent\AgentController;
+use App\Http\Controllers\Api\V1\Agent\AgentRunController;
+use App\Http\Controllers\Api\V1\Agent\QaController;
 use App\Http\Controllers\Api\V1\Archive\ArchiveController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -94,4 +97,19 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/admin/tenants/{id}/pack-install', [PackAdminController::class, 'install'])->middleware('tenant')->name('api.admin.tenants.pack-install');
     Route::get('/admin/pack-operations/{opId}', [PackAdminController::class, 'operation'])->middleware('tenant')->name('api.admin.pack-operations.show');
     Route::get('/admin/pack-operations/{opId}/health', [PackAdminController::class, 'health'])->middleware('tenant')->name('api.admin.pack-operations.health');
+
+    Route::post('/qa/ask', [QaController::class, 'ask'])->middleware('tenant')->name('api.qa.ask');
+    Route::post('/qa/feedback', [QaController::class, 'feedback'])->middleware('tenant')->name('api.qa.feedback');
+
+    $agentCode = '[A-Za-z0-9][A-Za-z0-9_.-]{0,31}';
+    Route::get('/agents', [AgentController::class, 'index'])->middleware('tenant')->name('api.agents.index');
+    Route::patch('/agents/{code}', [AgentController::class, 'update'])->middleware('tenant')->where('code', $agentCode)->name('api.agents.update');
+    Route::post('/agents/{code}/run', [AgentController::class, 'run'])->middleware('tenant')->where('code', $agentCode)->name('api.agents.run');
+    Route::get('/agents/{code}/versions', [AgentController::class, 'versions'])->middleware('tenant')->where('code', $agentCode)->name('api.agents.versions');
+    Route::post('/agents/{code}/versions/activate', [AgentController::class, 'activateVersion'])->middleware('tenant')->where('code', $agentCode)->name('api.agents.versions.activate');
+    Route::post('/agents/{code}/versions/rollback', [AgentController::class, 'rollbackVersion'])->middleware('tenant')->where('code', $agentCode)->name('api.agents.versions.rollback');
+
+    Route::get('/agent-runs', [AgentRunController::class, 'index'])->middleware('tenant')->name('api.agent-runs.index');
+    Route::get('/agent-runs/{id}', [AgentRunController::class, 'show'])->middleware('tenant')->whereNumber('id')->name('api.agent-runs.show');
+    Route::post('/agent-runs/{id}/feedback', [AgentRunController::class, 'feedback'])->middleware('tenant')->whereNumber('id')->name('api.agent-runs.feedback');
 });
