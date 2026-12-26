@@ -53,6 +53,28 @@ class PackInstallException extends RuntimeException
 
     public const PACK_LOCK_TIMEOUT = 'PACK_LOCK_TIMEOUT';
 
+    public const PACK_SWITCH_NOT_ALLOWED = 'PACK_SWITCH_NOT_ALLOWED';
+
+    public const PACK_SWITCH_APPROVAL_REQUIRED = 'PACK_SWITCH_APPROVAL_REQUIRED';
+
+    public const PACK_SWITCH_FAILED = 'PACK_SWITCH_FAILED';
+
+    public const PACK_MAPPING_INVALID = 'PACK_MAPPING_INVALID';
+
+    public const PACK_ARCHIVE_NOT_FOUND = 'PACK_ARCHIVE_NOT_FOUND';
+
+    public const PACK_ARCHIVE_NOT_DUE = 'PACK_ARCHIVE_NOT_DUE';
+
+    public const PACK_ARCHIVE_QUERY_INVALID = 'PACK_ARCHIVE_QUERY_INVALID';
+
+    public const PACK_ARCHIVE_EXPORT_FAILED = 'PACK_ARCHIVE_EXPORT_FAILED';
+
+    public const PACK_CLEANUP_APPROVAL_REQUIRED = 'PACK_CLEANUP_APPROVAL_REQUIRED';
+
+    public const PACK_CLEANUP_DUAL_REVIEW_REQUIRED = 'PACK_CLEANUP_DUAL_REVIEW_REQUIRED';
+
+    public const PACK_CLEANUP_FAILED = 'PACK_CLEANUP_FAILED';
+
     private const HTTP_STATUS = [
         self::PACK_NOT_FOUND => 404,
         self::PACK_INCOMPATIBLE => 422,
@@ -74,6 +96,17 @@ class PackInstallException extends RuntimeException
         self::PACK_ROLLBACK_NOT_ALLOWED => 409,
         self::PACK_ROLLBACK_FAILED => 500,
         self::PACK_LOCK_TIMEOUT => 409,
+        self::PACK_SWITCH_NOT_ALLOWED => 409,
+        self::PACK_SWITCH_APPROVAL_REQUIRED => 403,
+        self::PACK_SWITCH_FAILED => 500,
+        self::PACK_MAPPING_INVALID => 422,
+        self::PACK_ARCHIVE_NOT_FOUND => 404,
+        self::PACK_ARCHIVE_NOT_DUE => 409,
+        self::PACK_ARCHIVE_QUERY_INVALID => 422,
+        self::PACK_ARCHIVE_EXPORT_FAILED => 500,
+        self::PACK_CLEANUP_APPROVAL_REQUIRED => 409,
+        self::PACK_CLEANUP_DUAL_REVIEW_REQUIRED => 409,
+        self::PACK_CLEANUP_FAILED => 500,
     ];
 
     public readonly int $httpStatus;

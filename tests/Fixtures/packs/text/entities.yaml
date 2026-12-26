@@ -1,0 +1,54 @@
+entities:
+  - key: text_order
+    table_name: text_order
+    code: D11
+    fields:
+      - key: order_no
+        type: string
+        length: 32
+        required: true
+        unique: true
+        coding_rule: order_no
+      - key: name
+        type: string
+        length: 64
+        required: true
+      - key: status
+        type: enum
+        dictionary: TEXT.order_status
+        required: true
+      - key: priority
+        type: enum
+        values: [low, normal, high]
+      - key: customer_ref
+        type: reference
+        ref: sys_user
+      - key: amount
+        type: decimal
+        precision: 12
+        scale: 2
+      - key: due_date
+        type: date
+      - key: remark
+        type: text
+      - key: attachments
+        type: attachment
+      - key: extra
+        type: json
+      - key: summary
+        type: computed
+      - key: ai_summary
+        type: text
+        ai: true
+        audit_read: true
+    validations:
+      - rule: amount_non_negative
+        expr: "amount >= 0"
+    indexes:
+      - name: idx_text_order_status_due
+        columns: [status, due_date]
+      - columns: [order_no]
+        unique: true
+    unique_keys:
+      - columns: [order_no]
+    business_keys: [order_no]

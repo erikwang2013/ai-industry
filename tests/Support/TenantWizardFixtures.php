@@ -32,8 +32,8 @@ trait TenantWizardFixtures
         foreach ($this->trackedSchemaTenantIds as $tenantId) {
             $schemas = ['tenant_'.$tenantId];
             $rows = DB::select(
-                'select nspname from pg_catalog.pg_namespace where nspname like ?',
-                ['preview_'.$tenantId.'_%'],
+                'select nspname from pg_catalog.pg_namespace where nspname like ? or nspname like ?',
+                ['preview_'.$tenantId.'_%', 'archive_'.$tenantId.'_%'],
             );
 
             foreach ($rows as $row) {

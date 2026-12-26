@@ -1,0 +1,36 @@
+main_entity: text_order
+status_field: status
+initial: draft
+states:
+  - code: draft
+    label: 草稿
+    allows_edit: true
+  - code: in_progress
+    label: 处理中
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: cancelled
+    label: 已取消
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  - code: start_progress
+    from: [draft]
+    to: in_progress
+    trigger: automation:A11
+    guard: not_frozen
+    actions:
+      - notify:R11
+  - code: complete
+    from: [in_progress]
+    to: completed
+    guard: all_children_completed
+    trigger: manual
+  - code: cancel
+    from: ["*"]
+    to: cancelled
+    requires_approval: true
+    trigger: manual

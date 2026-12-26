@@ -1,0 +1,20 @@
+roles:
+  - code: R11
+    name: 订单管理员
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope:
+      type: own_dept
+    permissions:
+      entities:
+        text_order: [read, create, update, transition]
+      forms: [F11]
+      actions: [text_order.create]
+  - code: R12
+    name: 订单专员
+    archetype: operator
+    entries: [pc, h5]
+    permissions:
+      entities:
+        text_order: [read]
+      forms: [F11]
