@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Agent\AgentException;
 use App\Domain\Auth\V1\AuthException;
 use App\Domain\Llm\LlmException;
 use App\Domain\Pack\PackInstallException;
@@ -87,6 +88,20 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (AuthException $exception, Request $request): JsonResponse {
+            return ApiResponse::error(
+                $request,
+                $exception->errorCode,
+                $exception->getMessage(),
+                $exception->httpStatus,
+                $exception->errors,
+            );
+        });
+
+        $exceptions->render(function (AgentException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
             return ApiResponse::error(
                 $request,
                 $exception->errorCode,

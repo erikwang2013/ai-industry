@@ -25,7 +25,7 @@ final class PermissionName
     public const ADMIN_RESOURCES = [
         'pack', 'tenant', 'config', 'audit', 'user', 'role',
         'notification', 'data', 'import', 'export', 'archive', 'override',
-        'approval',
+        'approval', 'agent',
     ];
 
     private function __construct(
