@@ -264,3 +264,10 @@ export BACKUP_PASSPHRASE=...
 - 校验：`backup-verify.sh --latest`（需 `BACKUP_PASSPHRASE` 做解密校验）。
 - 演练：`restore-drill.sh --latest`（自动清理临时库）。
 - 恢复：`restore.sh --backup-dir <dir> --target-db <db> --confirm [--schema <schema> --force] [--with-globals]`。
+
+
+## 恢复演练报告与健康检查（v1.6.0）
+
+- `scripts/ops/restore-drill.sh --latest --report storage/app/drills/latest.json`（或导出 `DRILL_REPORT_DIR=...` 自动写入带时间戳的报告）输出结构化 JSON 报告。
+- 建议每周执行一次恢复演练并保留报告；`ops:health-report` / `/metrics` 的 `restore_drill` 检查会读取 `OPS_DRILL_REPORT_DIR`（默认 `storage/app/drills`）最新报告，校验 `success=true` 且年龄不超过 `OPS_DRILL_MAX_AGE_HOURS`（默认 192 小时）。
+- `OPS_DRILL_REQUIRED` 默认生产为 `true`，缺失或失败会给出 warn；演练与 RPO/RTO 记录纳入发布/合规证据。

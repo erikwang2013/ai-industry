@@ -49,6 +49,7 @@ final class OpsHealthService
             'outbox' => $this->check('outbox', fn (): array => $this->outboxCheck($now)),
             'scheduler' => $this->check('scheduler', fn (): array => $this->schedulerCheck($now)),
             'backup' => $this->check('backup', fn (): array => $this->backupCheck($now)),
+            'restore_drill' => $this->check('restore_drill', fn (): array => $this->restoreDrillCheck($now)),
             'partitions' => $this->check('partitions', fn (): array => $this->partitionCheck($now)),
             'disk' => $this->check('disk', fn (): array => $this->diskCheck()),
             'attachment_scanner' => $this->check('attachment_scanner', fn (): array => $this->scannerCheck()),
@@ -290,6 +291,63 @@ final class OpsHealthService
             'status' => $age > $maxAge ? self::STATUS_WARN : self::STATUS_OK,
             'message' => $age > $maxAge ? 'Latest backup batch is older than threshold.' : 'Latest backup batch is fresh.',
             'metrics' => ['backup_age_seconds' => $age],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function restoreDrillCheck(CarbonImmutable $now): array
+    {
+        $required = (bool) config('ops.drill_required', false);
+        $dir = rtrim((string) config('ops.drill_report_dir', storage_path('app/drills')), '/');
+        $files = is_dir($dir) ? glob($dir.'/*.json') : false;
+        $latest = null;
+        $latestMtime = 0;
+
+        foreach ($files === false ? [] : $files as $file) {
+            $mtime = @filemtime($file);
+
+            if (! is_int($mtime) || $mtime <= $latestMtime) {
+                continue;
+            }
+
+            $decoded = json_decode((string) @file_get_contents($file), true);
+
+            if (! is_array($decoded)) {
+                continue;
+            }
+
+            $latest = $decoded;
+            $latestMtime = $mtime;
+        }
+
+        if ($latest === null) {
+            return [
+                'status' => $required ? self::STATUS_WARN : self::STATUS_SKIPPED,
+                'message' => $required ? 'No restore drill report found; schedule a periodic restore drill.' : 'Restore drill check not required.',
+                'metrics' => ['restore_drill_age_seconds' => -1, 'restore_drill_success' => -1],
+            ];
+        }
+
+        $success = ($latest['success'] ?? false) === true;
+        $finished = $latest['finished_at'] ?? null;
+        $finishedTs = is_string($finished) ? strtotime($finished) : false;
+        $age = max(0, $now->getTimestamp() - (is_int($finishedTs) ? $finishedTs : $latestMtime));
+        $maxAge = max(1, (int) config('ops.drill_max_age_hours', 192)) * 3600;
+
+        if (! $success) {
+            return [
+                'status' => self::STATUS_WARN,
+                'message' => 'Latest restore drill report is not successful.',
+                'metrics' => ['restore_drill_age_seconds' => $age, 'restore_drill_success' => 0],
+            ];
+        }
+
+        return [
+            'status' => $age > $maxAge ? self::STATUS_WARN : self::STATUS_OK,
+            'message' => $age > $maxAge ? 'Latest restore drill is older than threshold.' : 'Latest restore drill is fresh and successful.',
+            'metrics' => ['restore_drill_age_seconds' => $age, 'restore_drill_success' => 1],
         ];
     }
 

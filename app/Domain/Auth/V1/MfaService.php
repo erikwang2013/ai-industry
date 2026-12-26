@@ -45,7 +45,7 @@ final class MfaService
      *
      * @return array{secret: string, otpauth_uri: string, recovery_codes: list<string>}
      */
-    public function setup(SysUser $user): array
+    public function setup(SysUser $user, ?string $ip = null, string $terminal = 'api'): array
     {
         if ((bool) $user->mfa_enabled) {
             throw new AuthException('MFA_ALREADY_ENABLED', 'Multi-factor authentication is already enabled.', 409);
@@ -70,7 +70,7 @@ final class MfaService
             objectType: 'sys_user',
             objectId: (string) $user->id,
             after: ['method' => 'totp', 'recovery_codes' => count($plainCodes)],
-            overrides: $this->auditOverrides($user),
+            overrides: $this->auditOverrides($user, $ip, $terminal),
         );
 
         return [
@@ -85,7 +85,7 @@ final class MfaService
      *
      * @return array{enabled: bool, confirmed_at: string|null, recovery_codes_remaining: int}
      */
-    public function enable(SysUser $user, string $code): array
+    public function enable(SysUser $user, string $code, ?string $ip = null, string $terminal = 'api'): array
     {
         if ((bool) $user->mfa_enabled) {
             throw new AuthException('MFA_ALREADY_ENABLED', 'Multi-factor authentication is already enabled.', 409);
@@ -105,7 +105,7 @@ final class MfaService
                 objectType: 'sys_user',
                 reason: 'invalid_code',
                 objectId: (string) $user->id,
-                overrides: $this->auditOverrides($user),
+                overrides: $this->auditOverrides($user, $ip, $terminal),
             );
 
             throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 422, [
@@ -123,7 +123,7 @@ final class MfaService
             objectType: 'sys_user',
             objectId: (string) $user->id,
             after: ['mfa_enabled' => true],
-            overrides: $this->auditOverrides($user),
+            overrides: $this->auditOverrides($user, $ip, $terminal),
         );
 
         return $this->status($user);
@@ -189,13 +189,13 @@ final class MfaService
         return $method;
     }
 
-    public function disable(SysUser $user, string $password, string $code, ?string $ip = null): void
+    public function disable(SysUser $user, string $password, string $code, ?string $ip = null, string $terminal = 'api'): void
     {
         if (! (bool) $user->mfa_enabled) {
             throw new AuthException('MFA_NOT_ENABLED', 'Multi-factor authentication is not enabled.', 422);
         }
 
-        $overrides = $this->auditOverrides($user, $ip);
+        $overrides = $this->auditOverrides($user, $ip, $terminal);
 
         if (! Hash::check($password, $user->getAuthPassword())) {
             $this->logger->denied('mfa.disable', 'sys_user', 'invalid_password', (string) $user->id, overrides: $overrides);

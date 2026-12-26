@@ -46,3 +46,23 @@ php artisan maintenance:lifecycle-report --json --fail-on=warn
 ## 5. 与可观测性联动
 
 `ops:health-report` 已检查 `operation_log` 当前月/下月分区是否存在、磁盘剩余百分比与队列/发件箱积压；建议将 `maintenance:lifecycle-report --fail-on=warn` 接入每周巡检告警，详见 `docs/ops/observability.md`。
+
+
+## 6. 终态数据清理（P6-DATA-01 增量）
+
+`php artisan maintenance:prune` 提供受控的终态行清理（默认 dry-run，生产必须先 dry-run 评审）：
+
+```bash
+# 预览候选（仅统计，不删除）
+php artisan maintenance:prune --json
+
+# 仅清理某个表（需显式 --confirm）
+php artisan maintenance:prune --table notification_outbox --confirm --json
+php artisan maintenance:prune --table agent_run --confirm --json
+php artisan maintenance:prune --table job_run_state --confirm --json
+```
+
+- 仅允许 `notification_outbox`（sent/delivered/failed/cancelled）、`agent_run`（succeeded/failed/schema_failed/blocked）、`job_run_state`（succeeded/failed/skipped）的过期行；普通进行中状态永不清理。
+- 留存天数沿用 `config/ops.php` `lifecycle.tables.*.retention_days`（默认 180/365/90 天）；分批删除；`--confirm` 写 B12 `maintenance.prune` 审计。
+- 未纳入自动清理的表（operation_log、approval_record、data_request、attachment 等）继续使用分区归档/审批+双人复核流程，禁止直接 DELETE。
+- 调度默认不自动执行；业务/合规确认后可通过外部 cron 或调度策略按周/月运行，并纳入监控。

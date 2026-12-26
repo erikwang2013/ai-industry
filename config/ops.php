@@ -22,6 +22,14 @@ return [
 
     'backup_required' => (bool) env('OPS_BACKUP_REQUIRED', env('APP_ENV') === 'production'),
 
+    'drill_report_dir' => env('OPS_DRILL_REPORT_DIR', storage_path('app/drills')),
+
+    'drill_required' => (bool) env('OPS_DRILL_REQUIRED', env('APP_ENV') === 'production'),
+
+    'drill_max_age_hours' => (int) env('OPS_DRILL_MAX_AGE_HOURS', 192),
+
+    'audit_archive_dir' => env('OPS_AUDIT_ARCHIVE_DIR', storage_path('app/audit-archives')),
+
     'thresholds' => [
         'queue_backlog' => (int) env('OPS_QUEUE_BACKLOG_WARN', 500),
         'queue_oldest_seconds' => (int) env('OPS_QUEUE_OLDEST_WARN_SECONDS', 600),

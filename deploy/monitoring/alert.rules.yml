@@ -1,0 +1,74 @@
+groups:
+  - name: ai-industry
+    rules:
+      - alert: AiIndustryDown
+        expr: ai_industry_up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AI Industry overall health is critical"
+          description: "ai_industry_up has been 0 for 2 minutes; check /healthz and ops:health-report."
+
+      - alert: AiIndustryCheckDegraded
+        expr: ai_industry_check_status{check=~"queue|outbox|scheduler|backup|restore_drill|partitions|disk"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry check {{ $labels.check }} is degraded"
+          description: "Check {{ $labels.check }} has been warning/critical for 10 minutes; see docs/ops/observability.md."
+
+      - alert: AiIndustryQueueBacklog
+        expr: ai_industry_queue_pending > 500 or ai_industry_queue_oldest_seconds > 600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry queue backlog is high"
+          description: "queue_pending={{ $value }}; inspect workers and failed_jobs."
+
+      - alert: AiIndustryOutboxBacklog
+        expr: ai_industry_outbox_pending > 500 or ai_industry_outbox_oldest_seconds > 900
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry notification outbox is backed up"
+          description: "Check notifications:dispatch workers and channel health."
+
+      - alert: AiIndustryBackupStale
+        expr: ai_industry_backup_age_seconds > 129600
+        for: 30m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AI Industry backup is older than 36 hours"
+          description: "Inspect backup container/script and offsite copy; do not skip restore drills."
+
+      - alert: AiIndustryRestoreDrillStale
+        expr: ai_industry_check_status{check="restore_drill"} == 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry restore drill is missing, failed or stale"
+          description: "Run scripts/ops/restore-drill.sh and keep the JSON report in OPS_DRILL_REPORT_DIR."
+
+      - alert: AiIndustryDiskLow
+        expr: ai_industry_disk_free_percent < 10
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry storage disk free space below 10%"
+          description: "Check storage volume, backups and WAL archive growth."
+
+      - alert: AiIndustryNoopScanner
+        expr: ai_industry_attachment_scanner_noop == 1
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry attachment scanner is in noop mode"
+          description: "Set ATTACHMENT_SCANNER_DRIVER=clamav (or signature) for production uploads."

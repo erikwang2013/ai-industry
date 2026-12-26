@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\AccountSecurity;
 use App\Filament\Pages\AdminLogin;
 use App\Filament\Pages\AgentRunAdmin;
 use App\Filament\Pages\Dashboard;
@@ -64,6 +65,7 @@ class AdminPanelProvider extends PanelProvider
                 NotificationTemplateAdmin::class,
                 AgentRunAdmin::class,
                 OpsHealth::class,
+                AccountSecurity::class,
             ])
             ->middleware([
                 EnsureFeatureEnabled::class.':admin_panel',

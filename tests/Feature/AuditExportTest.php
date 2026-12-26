@@ -72,6 +72,74 @@ class AuditExportTest extends TestCase
         }
     }
 
+    public function test_audit_archive_command_writes_ndjson_and_sha256_manifest(): void
+    {
+        $tenant = $this->makeTenant(['tenant_code' => 'audit_archive_cli']);
+        $this->makeAuditLog($tenant->id, 'user.create', 'success');
+        $this->makeAuditLog($tenant->id, 'user.update', 'success');
+        $dir = sys_get_temp_dir().'/ai-industry-audit-archive-'.uniqid();
+
+        try {
+            $exit = Artisan::call('audit:archive', [
+                '--tenant' => $tenant->tenant_code,
+                '--output-dir' => $dir,
+                '--json' => true,
+            ]);
+            $this->assertSame(0, $exit);
+            $meta = json_decode(trim(Artisan::output()), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame($tenant->id, $meta['tenant_id']);
+            $this->assertSame(2, $meta['rows']);
+            $this->assertTrue($meta['uploaded'] === false);
+            $this->assertFileExists($meta['ndjson']);
+            $this->assertFileExists($meta['manifest']);
+
+            $manifest = json_decode((string) file_get_contents($meta['manifest']), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame(2, $manifest['rows']);
+            $this->assertSame(hash_file('sha256', $meta['ndjson']), $manifest['sha256']);
+            $lines = array_values(array_filter(explode("\n", trim((string) file_get_contents($meta['ndjson'])))));
+            $this->assertCount(2, $lines);
+
+            $this->assertTrue(OperationLog::query()
+                ->where('action', 'audit.archive')
+                ->where('result', 'success')
+                ->where('tenant_id', $tenant->id)
+                ->exists());
+        } finally {
+            foreach (glob($dir.'/*') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($dir);
+        }
+    }
+
+    public function test_audit_archive_command_reports_upload_failure(): void
+    {
+        $tenant = $this->makeTenant(['tenant_code' => 'audit_archive_fail']);
+        $dir = sys_get_temp_dir().'/ai-industry-audit-archive-fail-'.uniqid();
+
+        try {
+            $exit = Artisan::call('audit:archive', [
+                '--tenant' => $tenant->tenant_code,
+                '--output-dir' => $dir,
+                '--upload-command' => 'sh -c "exit 1" sh',
+                '--json' => true,
+            ]);
+            $this->assertSame(1, $exit);
+            $payload = json_decode(trim(Artisan::output()), true, 512, JSON_THROW_ON_ERROR);
+            $this->assertSame('UPLOAD_FAILED', $payload['error_code'] ?? null);
+            $this->assertTrue(OperationLog::query()
+                ->where('action', 'audit.archive')
+                ->where('result', 'error')
+                ->where('tenant_id', $tenant->id)
+                ->exists());
+        } finally {
+            foreach (glob($dir.'/*') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($dir);
+        }
+    }
+
     public function test_audit_export_command_requires_tenant_and_valid_result(): void
     {
         $this->assertSame(1, Artisan::call('audit:export'));
