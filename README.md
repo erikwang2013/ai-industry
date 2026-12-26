@@ -16,7 +16,7 @@
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
 - **状态（v1.6.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
-- **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
+- **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -369,7 +369,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：986 项自动化测试（82647 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：993 项自动化测试（82702 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
@@ -539,6 +539,8 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `OPS_HEARTBEAT_STALE_SECONDS` / `OPS_BACKUP_AGE_WARN_HOURS` / `OPS_DISK_FREE_PERCENT_WARN` | `180` / `36` / `10` | 心跳过期、备份过期与磁盘剩余百分比告警阈值；见 `docs/ops/observability.md` |
 | `ATTACHMENT_SCANNER_DRIVER` | `signature` | 附件扫描驱动：`signature` / `clamav` / `noop`（生产建议 `clamav`）；`CLAMAV_HOST` / `CLAMAV_PORT` / `CLAMAV_TIMEOUT_SECONDS` 配置 clamd |
 | `OPS_LIFECYCLE_WARN_TABLE_MB` | `1024` | 高增长表单表体积告警阈值（MB）；见 `docs/ops/data-lifecycle.md` |
+| `OPS_DRILL_REPORT_DIR` / `OPS_DRILL_REQUIRED` / `OPS_DRILL_MAX_AGE_HOURS` | `storage/app/drills` / 生产 `true` / `192` | 恢复演练 JSON 报告目录、是否要求报告新鲜成功、过期阈值（小时） |
+| `OPS_AUDIT_ARCHIVE_DIR` | `storage/app/audit-archives` | `audit:archive` 审计归档默认输出目录（NDJSON + SHA-256 manifest） |
 | `DB_PREFIX` | `erik_` | 数据库物理表前缀（`core.erik_*`、`tenant_<id>.erik_*`、Laravel 系统表 `erik_*`）；manifest `table_name` 保持逻辑名，Laravel 连接/DDL 自动加前缀；已有旧库升级执行 `php artisan migrate --force`（预检重命名 `core.erik_migrations`，兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧 core/tenant/archive 表） |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` 每主体（认证用户按 `user:<id>`，匿名按 IP）+ 每路由每分钟请求数 |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | 登录端点按 IP + 用户名 + `tenant_code` 限流 |
@@ -599,6 +601,8 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php artisan ops:heartbeat [--json]` | 写入调度心跳（每分钟调度），供健康报告与 `/metrics` 检查 |
 | `php artisan ops:health-report [--json] [--fail-on=warn\|critical\|never]` | 输出数据库/队列/发件箱/心跳/备份/分区/磁盘/扫描器健康报告与退出码 |
 | `php artisan audit:export --tenant=<id\|code> [--from=] [--to=] [--result=] [--output=]` | 导出 B12 审计日志 NDJSON（也可用管理 API `/api/v1/admin/audit/export`，权限 `admin:audit:read`） |
+| `php artisan audit:archive --tenant=<id\|code> [--output-dir=] [--upload-command=] [--json]` | 生成审计 NDJSON + SHA-256 manifest（可接 WORM/对象锁上传钩子，写 `audit.archive` 审计） |
+| `php artisan maintenance:prune [--table=notification_outbox\|agent_run\|job_run_state] [--confirm] [--json]` | 高增长表终态行清理（默认 dry-run；仅保留期外终态行，写 `maintenance.prune` 审计） |
 | `php artisan feature:list [--tenant=] [--json]` / `feature:set <key> <on\|off> --tenant=` | 查看/设置租户业务关停开关（18 项） |
 | `php artisan agents:run --tenant=<id\|code> [--agent=]` / `agent:eval` | 手动运行 Agent / 提示词与红队评测门禁 |
 | `bash scripts/security/security-check.sh` | 本地安全门禁：密钥扫描 + `composer audit --no-dev` + CycloneDX SBOM（`build/sbom.cdx.json`） |
@@ -654,7 +658,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ## 文档
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
-- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）
+- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）；`docs/ops/runbooks.md`（值班/发布回滚/故障/安全事件）、`docs/ops/performance.md`（k6 压测与容量基线）、`docs/ops/uat.md`（UAT 与上线验收）；监控/告警/仪表盘模板位于 `deploy/monitoring/`
 - `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）

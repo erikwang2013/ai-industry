@@ -1,0 +1,26 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {"type": "stat", "title": "AI Industry Up", "gridPos": {"h": 5, "w": 4, "x": 0, "y": 0}, "targets": [{"expr": "ai_industry_up", "refId": "A"}], "fieldConfig": {"defaults": {"mappings": [{"type": "value", "options": {"1": {"text": "UP", "color": "green"}, "0": {"text": "DOWN", "color": "red"}}}], "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}}},
+    {"type": "stat", "title": "Queue Pending", "gridPos": {"h": 5, "w": 5, "x": 4, "y": 0}, "targets": [{"expr": "ai_industry_queue_pending", "refId": "A"}]},
+    {"type": "stat", "title": "Outbox Pending", "gridPos": {"h": 5, "w": 5, "x": 9, "y": 0}, "targets": [{"expr": "ai_industry_outbox_pending", "refId": "A"}]},
+    {"type": "stat", "title": "Disk Free %", "gridPos": {"h": 5, "w": 5, "x": 14, "y": 0}, "targets": [{"expr": "ai_industry_disk_free_percent", "refId": "A"}]},
+    {"type": "stat", "title": "Heartbeat Age (s)", "gridPos": {"h": 5, "w": 5, "x": 19, "y": 0}, "targets": [{"expr": "ai_industry_heartbeat_age_seconds", "refId": "A"}]},
+    {"type": "timeseries", "title": "Queue / Outbox Backlog", "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5}, "targets": [{"expr": "ai_industry_queue_pending", "legendFormat": "queue", "refId": "A"}, {"expr": "ai_industry_outbox_pending", "legendFormat": "outbox", "refId": "B"}, {"expr": "ai_industry_failed_jobs_24h", "legendFormat": "failed jobs 24h", "refId": "C"}]},
+    {"type": "timeseries", "title": "Backup / Restore Drill Age (s)", "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5}, "targets": [{"expr": "ai_industry_backup_age_seconds", "legendFormat": "backup", "refId": "A"}, {"expr": "ai_industry_restore_drill_age_seconds", "legendFormat": "restore drill", "refId": "B"}]},
+    {"type": "timeseries", "title": "Check Status (1 ok / 0 warn / -1 skipped)", "gridPos": {"h": 8, "w": 24, "x": 0, "y": 13}, "targets": [{"expr": "ai_industry_check_status", "legendFormat": "{{check}}", "refId": "A"}]}
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["ai-industry", "ops"],
+  "templating": {"list": []},
+  "time": {"from": "now-6h", "to": "now"},
+  "timezone": "utc",
+  "title": "AI Industry Operations",
+  "uid": "ai-industry-ops",
+  "version": 1
+}

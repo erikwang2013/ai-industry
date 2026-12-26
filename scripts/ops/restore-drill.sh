@@ -169,6 +169,11 @@ EOF
     if [ -n "$REPORT_FILE" ]; then
         printf '%s\n' "$report" >"$REPORT_FILE"
     fi
+    if [ -n "${DRILL_REPORT_DIR:-}" ]; then
+        mkdir -p "$DRILL_REPORT_DIR"
+        drill_report_file="$DRILL_REPORT_DIR/restore-drill-$(date -u +%Y%m%dT%H%M%SZ)-$$.json"
+        printf '%s\n' "$report" >"$drill_report_file"
+    fi
     exit "$exit_code"
 }
 

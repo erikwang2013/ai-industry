@@ -42,7 +42,7 @@ class OpsHealthTest extends TestCase
         $this->assertContains($report['status'], ['ok', 'warn']);
         $this->assertTrue($report['healthy']);
         $this->assertSame(config('app.version'), $report['version']);
-        foreach (['database', 'queue', 'outbox', 'scheduler', 'backup', 'partitions', 'disk', 'attachment_scanner'] as $key) {
+        foreach (['database', 'queue', 'outbox', 'scheduler', 'backup', 'restore_drill', 'partitions', 'disk', 'attachment_scanner'] as $key) {
             $this->assertArrayHasKey($key, $report['checks']);
         }
         $this->assertSame('ok', $report['checks']['database']['status']);
@@ -143,6 +143,48 @@ class OpsHealthTest extends TestCase
         $this->actingAs($operator, 'admin')
             ->get('/admin/ops-health')
             ->assertForbidden();
+    }
+
+    public function test_restore_drill_report_freshness_and_failure_are_checked(): void
+    {
+        $dir = sys_get_temp_dir().'/ai-industry-drills-'.uniqid();
+        mkdir($dir, 0700, true);
+
+        try {
+            config([
+                'ops.drill_required' => true,
+                'ops.drill_report_dir' => $dir,
+                'ops.drill_max_age_hours' => 192,
+            ]);
+            Cache::put(OpsHealthService::HEARTBEAT_CACHE_KEY, now()->getTimestamp(), now()->addHour());
+            $service = $this->app->make(OpsHealthService::class);
+
+            $missing = $service->report();
+            $this->assertSame('warn', $missing['checks']['restore_drill']['status']);
+            $this->assertSame(-1, $missing['metrics']['restore_drill_success']);
+
+            file_put_contents($dir.'/drill-ok.json', json_encode([
+                'success' => true,
+                'finished_at' => now()->toIso8601String(),
+            ], JSON_THROW_ON_ERROR));
+            $ok = $service->report();
+            $this->assertSame('ok', $ok['checks']['restore_drill']['status']);
+            $this->assertSame(1, $ok['metrics']['restore_drill_success']);
+
+            sleep(1);
+            file_put_contents($dir.'/drill-failed.json', json_encode([
+                'success' => false,
+                'finished_at' => now()->toIso8601String(),
+            ], JSON_THROW_ON_ERROR));
+            $failed = $service->report();
+            $this->assertSame('warn', $failed['checks']['restore_drill']['status']);
+            $this->assertSame(0, $failed['metrics']['restore_drill_success']);
+        } finally {
+            foreach (glob($dir.'/*.json') ?: [] as $file) {
+                @unlink($file);
+            }
+            @rmdir($dir);
+        }
     }
 
     public function test_lifecycle_report_command_lists_high_growth_tables(): void

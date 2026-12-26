@@ -31,18 +31,20 @@
 | `OPS_OUTBOX_OLDEST_WARN_SECONDS` | `900` | 发件箱最老待发时长告警阈值（秒） |
 | `OPS_HEARTBEAT_STALE_SECONDS` | `180` | 调度心跳过期阈值（秒） |
 | `OPS_BACKUP_AGE_WARN_HOURS` | `36` | 最新备份批次过期阈值（小时） |
+| `OPS_DRILL_REPORT_DIR` | `storage/app/drills` | 恢复演练 JSON 报告目录（`restore-drill.sh` 设置 `DRILL_REPORT_DIR` 或 `--report` 写入） |
+| `OPS_DRILL_REQUIRED` / `OPS_DRILL_MAX_AGE_HOURS` | 生产 `true` / `192` | 是否要求恢复演练报告新鲜且成功，以及过期阈值（小时，默认 8 天） |
 | `OPS_DISK_FREE_PERCENT_WARN` | `10` | 存储目录剩余空间百分比告警阈值 |
 | `OPS_LIFECYCLE_WARN_TABLE_MB` | `1024` | 生命周期报告单表体积告警阈值（MB） |
 
 ## 3. 检查项与指标
 
-检查项：`database`、`queue`、`outbox`、`scheduler`、`backup`、`partitions`、`disk`、`attachment_scanner`。每项返回 `status`（`ok/warn/critical/skipped`）、`message` 与数值 `metrics`；整体 `status` 在任一 critical 时为 `critical`，否则任一 warn 为 `warn`。所有检查不发起外部网络调用（数据库、队列表、缓存、文件系统均为本地状态）。
+检查项：`database`、`queue`、`outbox`、`scheduler`、`backup`、`restore_drill`、`partitions`、`disk`、`attachment_scanner`。每项返回 `status`（`ok/warn/critical/skipped`）、`message` 与数值 `metrics`；整体 `status` 在任一 critical 时为 `critical`，否则任一 warn 为 `warn`。所有检查不发起外部网络调用（数据库、队列表、缓存、文件系统均为本地状态）。
 
 Prometheus 输出：
 
 - `ai_industry_up`：整体非 critical 为 1
 - `ai_industry_check_status{check="..."}`：ok=1、warn/critical=0、skipped=-1
-- `ai_industry_<metric>`：如 `queue_pending`、`queue_oldest_seconds`、`failed_jobs_24h`、`outbox_pending`、`outbox_oldest_seconds`、`heartbeat_age_seconds`、`backup_age_seconds`、`disk_free_percent`、`operation_log_partition_current`、`operation_log_partition_next`、`operation_log_partition_rows`、`operation_log_partition_bytes`、`attachment_scanner_noop`
+- `ai_industry_<metric>`：如 `queue_pending`、`queue_oldest_seconds`、`failed_jobs_24h`、`outbox_pending`、`outbox_oldest_seconds`、`heartbeat_age_seconds`、`backup_age_seconds`、`restore_drill_age_seconds`、`restore_drill_success`、`disk_free_percent`、`operation_log_partition_current`、`operation_log_partition_next`、`operation_log_partition_rows`、`operation_log_partition_bytes`、`attachment_scanner_noop`
 
 ## 4. 建议告警规则
 
@@ -61,6 +63,9 @@ Prometheus 输出：
   for: 10m
 - alert: AiIndustryBackupStale
   expr: ai_industry_backup_age_seconds > 129600
+  for: 30m
+- alert: AiIndustryRestoreDrillStale
+  expr: ai_industry_check_status{check="restore_drill"} == 0
   for: 30m
 - alert: AiIndustryDiskLow
   expr: ai_industry_disk_free_percent < 10

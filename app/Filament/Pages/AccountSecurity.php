@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Domain\Auth\V1\AuthException;
+use App\Domain\Auth\V1\MfaService;
+use App\Filament\Support\AdminPage;
+use Throwable;
+
+/**
+ * Self-service MFA/TOTP enrollment for the signed-in admin user. Uses the same
+ * MfaService as the API and H5 profile; secrets and recovery codes are shown
+ * once and audited without logging sensitive values.
+ */
+class AccountSecurity extends AdminPage
+{
+    protected string $view = 'filament.pages.account-security';
+
+    protected static ?string $slug = 'account-security';
+
+    protected static ?string $title = '账号安全（MFA）';
+
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
+
+    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+
+    protected static ?int $navigationSort = 8;
+
+    protected static string $requiredPermission = '';
+
+    protected static string $permissionResource = '';
+
+    public string $code = '';
+
+    public string $password = '';
+
+    /** @var array{secret: string, otpauth_uri: string, recovery_codes: list<string>}|null */
+    public ?array $setup = null;
+
+    /** @var array{enabled: bool, confirmed_at: string|null, recovery_codes_remaining: int} */
+    public array $status = ['enabled' => false, 'confirmed_at' => null, 'recovery_codes_remaining' => 0];
+
+    public function mount(MfaService $mfa): void
+    {
+        $this->status = $mfa->status($this->user());
+    }
+
+    public function startSetup(): void
+    {
+        $this->clearMessages();
+
+        try {
+            $this->setup = app(MfaService::class)->setup($this->user(), request()->ip(), 'pc');
+            $this->status = app(MfaService::class)->status($this->user());
+            $this->code = '';
+            $this->notify('已生成 MFA 密钥与恢复码，请用认证器录入后提交动态码确认。');
+        } catch (AuthException $exception) {
+            $this->fail($exception->getMessage());
+        } catch (Throwable) {
+            $this->fail('生成 MFA 配置失败。');
+        }
+    }
+
+    public function enable(): void
+    {
+        $this->clearMessages();
+
+        if (trim($this->code) === '') {
+            $this->fail('请输入认证器中的 6 位动态码。');
+
+            return;
+        }
+
+        try {
+            $this->status = app(MfaService::class)->enable($this->user(), trim($this->code), request()->ip(), 'pc');
+            $this->setup = null;
+            $this->code = '';
+            $this->notify('双因子认证已开启。');
+        } catch (AuthException $exception) {
+            $this->fail($exception->getMessage());
+        } catch (Throwable) {
+            $this->fail('开启 MFA 失败。');
+        }
+    }
+
+    public function cancelSetup(): void
+    {
+        $this->clearMessages();
+        $this->setup = null;
+        $this->code = '';
+    }
+
+    public function disable(): void
+    {
+        $this->clearMessages();
+
+        if ($this->password === '' || trim($this->code) === '') {
+            $this->fail('请输入当前密码与动态码/恢复码。');
+
+            return;
+        }
+
+        try {
+            app(MfaService::class)->disable($this->user(), $this->password, trim($this->code), request()->ip(), 'pc');
+            $this->status = app(MfaService::class)->status($this->user());
+            $this->password = '';
+            $this->code = '';
+            $this->notify('双因子认证已关闭。');
+        } catch (AuthException $exception) {
+            $this->fail($exception->getMessage());
+        } catch (Throwable) {
+            $this->fail('关闭 MFA 失败。');
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getViewData(): array
+    {
+        $this->status = app(MfaService::class)->status($this->user());
+
+        return [
+            'status' => $this->status,
+        ];
+    }
+}

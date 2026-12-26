@@ -167,7 +167,7 @@ class AuthController extends Controller
 
     public function mfaSetup(Request $request): JsonResponse
     {
-        return ApiResponse::success($request, $this->mfa->setup($this->authenticatedUser()));
+        return ApiResponse::success($request, $this->mfa->setup($this->authenticatedUser(), $request->ip(), $this->auditContext->terminal()));
     }
 
     public function mfaEnable(Request $request): JsonResponse
@@ -178,7 +178,7 @@ class AuthController extends Controller
 
         return ApiResponse::success(
             $request,
-            $this->mfa->enable($this->authenticatedUser(), (string) $input['code']),
+            $this->mfa->enable($this->authenticatedUser(), (string) $input['code'], $request->ip(), $this->auditContext->terminal()),
         );
     }
 
@@ -194,6 +194,7 @@ class AuthController extends Controller
             (string) $input['password'],
             (string) $input['code'],
             $request->ip(),
+            $this->auditContext->terminal(),
         );
 
         return ApiResponse::success($request, null);
