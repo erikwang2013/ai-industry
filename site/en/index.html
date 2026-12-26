@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Industry — Multi-industry collaboration platform (common core + industry packs)</title>
-<meta name="description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold. v1.10.0 completes the admin operations center and security-policy batch: queue/task monitor page /admin/queue-monitor (failed-job retry with queue.retry audit), tenant usage and soft quotas /admin/tenant-usage (tenant:usage CLI, B14 quota.<metric>), role/tenant forced MFA policy (admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED); plus v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), v1.8.0 security-session increment (API session management, admin MFA reset, account-security session section, tenant-level feature rollout, DAST smoke and commercial licensing contact); plus v1.7.0 Prometheus/alert rules/Grafana monitoring assets, restore-drill reports and health check, NDJSON+SHA-256 audit archive with WORM upload hook, terminal-row prune, admin MFA self-service page and runbook/performance/UAT guides; plus observability /metrics, MFA/TOTP, attachment malware scanning, audit export, lifecycle report, security gates, Agent runtime and AI Q&amp;A, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches.">
+<meta name="description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold; one-click install, multi-tenant isolation, AI assistance and complete operations governance.">
 <meta name="keywords" content="AI Industry, multi-industry platform, common core, industry packs, AI Agent, self-hosted, PHP 8.5, Laravel, Filament, PostgreSQL 16, textile, 3C, charger, lighting, furniture, design, mold">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="AI Industry — Multi-industry collaboration platform (common core + industry packs)">
-<meta property="og:description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold. v1.10.0 completes the admin operations center and security-policy batch: queue/task monitor page /admin/queue-monitor (failed-job retry with queue.retry audit), tenant usage and soft quotas /admin/tenant-usage (tenant:usage CLI, B14 quota.<metric>), role/tenant forced MFA policy (admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED); plus v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), v1.8.0 security-session increment (API session management, admin MFA reset, account-security session section, tenant-level feature rollout, DAST smoke and commercial licensing contact); plus v1.7.0 Prometheus/alert rules/Grafana monitoring assets, restore-drill reports and health check, NDJSON+SHA-256 audit archive with WORM upload hook, terminal-row prune, admin MFA self-service page and runbook/performance/UAT guides; plus observability /metrics, MFA/TOTP, attachment malware scanning, audit export, lifecycle report, security gates, Agent runtime and AI Q&amp;A, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches.">
+<meta property="og:description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold; one-click install, multi-tenant isolation, AI assistance and complete operations governance.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="AI Industry — Multi-industry collaboration platform (common core + industry packs)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Industry — Multi-industry collaboration platform (common core + industry packs)">
-<meta name="twitter:description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold. v1.10.0 completes the admin operations center and security-policy batch: queue/task monitor page /admin/queue-monitor (failed-job retry with queue.retry audit), tenant usage and soft quotas /admin/tenant-usage (tenant:usage CLI, B14 quota.<metric>), role/tenant forced MFA policy (admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED); plus v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), v1.8.0 security-session increment (API session management, admin MFA reset, account-security session section, tenant-level feature rollout, DAST smoke and commercial licensing contact); plus v1.7.0 Prometheus/alert rules/Grafana monitoring assets, restore-drill reports and health check, NDJSON+SHA-256 audit archive with WORM upload hook, terminal-row prune, admin MFA self-service page and runbook/performance/UAT guides; plus observability /metrics, MFA/TOTP, attachment malware scanning, audit export, lifecycle report, security gates, Agent runtime and AI Q&amp;A, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches.">
+<meta name="twitter:description" content="AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold; one-click install, multi-tenant isolation, AI assistance and complete operations governance.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,10 +35,10 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold. v1.10.0 completes the admin operations center and security-policy batch: queue/task monitor page /admin/queue-monitor (failed-job retry with queue.retry audit), tenant usage and soft quotas /admin/tenant-usage (tenant:usage CLI, B14 quota.<metric>), role/tenant forced MFA policy (admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED); plus v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), v1.8.0 security-session increment (API session management, admin MFA reset, account-security session section, tenant-level feature rollout, DAST smoke and commercial licensing contact); plus v1.7.0 Prometheus/alert rules/Grafana monitoring assets, restore-drill reports and health check, NDJSON+SHA-256 audit archive with WORM upload hook, terminal-row prune, admin MFA self-service page and runbook/performance/UAT guides; plus observability /metrics, MFA/TOTP, attachment malware scanning, audit export, lifecycle report, security gates, Agent runtime and AI Q&amp;A, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches.",
+  "description": "AI Industry is a self-hosted multi-industry collaboration platform built on a common core and pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs: textile, 3C, charger, lighting, furniture, design and mold; one-click install, multi-tenant isolation, AI assistance and complete operations governance.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.4.0",
+  "softwareVersion": "1.11.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -72,7 +72,6 @@
       <a href="../index.html" aria-current="page">Home</a>
       <a href="../intro.html">Overview</a>
       <a href="../features.html">Features</a>
-      <a href="../releases.html">Changelog</a>
       <a href="../install.html">Install</a>
       <a href="../usage.html">Usage</a>
       <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
@@ -96,23 +95,24 @@
             <a class="btn btn--ghost" href="../intro.html">Explore</a>
           </div>
           <ul class="badges">
-            <li class="badge badge--honey">PHP 8.5 · Laravel 13</li><li class="badge">PostgreSQL 16</li><li class="badge">Vue 3 H5 / PWA</li><li class="badge badge--cyan">7 industry packs</li><li class="badge">v1.10.0 production ready</li>
+            <li class="badge badge--honey">PHP 8.5 · Laravel 13</li><li class="badge">PostgreSQL 16</li><li class="badge">Vue 3 H5 / PWA</li><li class="badge badge--cyan">7 industry packs</li><li class="badge">v1.11.0 production ready</li>
           </ul>
-          <p class="hero-note">Current release v1.10.0 (2026-12-27): admin operations center and security-policy batch — queue/task monitor page /admin/queue-monitor (failed-job retry with queue.retry audit), tenant usage and soft quotas /admin/tenant-usage (tenant:usage CLI, quota.<metric>), role/tenant forced MFA policy (admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED); alongside the v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), API session management and admin MFA reset, feature rollout, DAST smoke, monitoring assets, restore-drill evidence, audit export/archive with WORM hook, terminal-row prune, MFA/TOTP, attachment malware scanning, security gates, Agent runtime and AI Q&amp;A, upgrade/switch/archive, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches; 1010 tests (82919 assertions) passing.</p>
+          <p class="hero-note">One-click install and Docker Compose deployment: seven built-in industry packs, 18 business kill switches, MFA/TOTP, session management, audit, observability and backup/restore, with platform admin and industry packs initialized out of the box.</p>
         </div>
         <div class="pet-stage">
           <div class="pet-stage__platform" aria-hidden="true"></div>
           <div class="pet-stage__pet">
             <img src="../assets/img/en/pet/xiaoye-onduty.svg" alt="Xiaoye, AI Industry project pet, on duty" width="512" height="512">
           </div>
-          <span class="pet-chip pet-chip--1" aria-hidden="true">B1-B20</span>
-          <span class="pet-chip pet-chip--2" aria-hidden="true">IP1-IP12</span>
-          <span class="pet-chip pet-chip--3" aria-hidden="true">INIT / SW</span>
+          <span class="pet-chip pet-chip--1" aria-hidden="true">Common core</span>
+          <span class="pet-chip pet-chip--2" aria-hidden="true">Industry packs</span>
+          <span class="pet-chip pet-chip--3" aria-hidden="true">Multi-tenant</span>
           <button class="pet-stage__hint" type="button" data-pet-next>Change mood ↻</button>
         </div>
       </div>
       <div class="stats">
-        <div class="stat"><b>7</b><span>industry packs</span></div><div class="stat"><b>209</b><span>pack tables</span></div><div class="stat"><b>1010</b><span>automated tests</span></div><div class="stat"><b>82919</b><span>assertions</span></div>
+        <div class="stat"><b>7</b><span>industry packs</span></div><div class="stat"><b>21</b><span>LLM providers</span></div><div class="stat"><b>18</b><span>kill switches</span></div><div class="stat"><b>5</b><span>notification channels</span></div>
+      </div><div class="stat"><b>209</b><span>pack tables</span></div><div class="stat"><b>1016</b><span>automated tests</span></div><div class="stat"><b>82982</b><span>assertions</span></div>
       </div>
     </div>
   </section>
@@ -125,7 +125,7 @@
         <p>AI Industry targets end-to-end collaboration across industries: capabilities shared by all industries live in the common core, while industry differences are declared as pluggable packs that combine to deliver each industry quickly.</p>
         <p>The <strong>common core</strong> owns tenants, users, RBAC, audit, notifications, approvals, the Agent tool gateway, the pack engine and dynamic form/dashboard frameworks. It is the single source shared by every industry.</p>
         <p>An <strong>industry pack</strong> declares its main object, data tables, state machines, roles, forms, automations, Agents, dashboards and poka-yoke rules as metadata. A tenant picks an industry once at onboarding; the platform creates an isolated schema and applies the full configuration automatically.</p>
-        <p>v1.10.0 adds the queue/task monitor page (backlog/failure listing/single retry with queue.retry audit), tenant usage and soft quotas (/admin/tenant-usage, tenant:usage CLI, B14 quota.<metric>) and the role/tenant forced MFA policy (MfaPolicyService, admin redirect to account security, admin API 403 MFA_SETUP_REQUIRED) on top of the v1.9.0 ops-console and fault-injection batch (admin audit log viewer, fault-injection tests, scheduled drill wrapper), while retaining production hardening, the P0 follow-up, the common core, admin, H5 and seven-pack foundation: observability and ops health, MFA/TOTP, attachment malware scanning, audit export/archive, lifecycle report and terminal-row prune, security gates, monitoring assets, restore-drill evidence, Agent runtime and AI Q&amp;A, upgrade/override/drift governance, controlled switch and archive cleanup, business HTTP APIs and 18 business kill switches. Switching industries or upgrading a pack goes through the controlled flow: preview, approval, freeze, snapshot, read-only archive, install, mapping, validation and activation, all audited. AI only detects, suggests, reminds and summarises; approvals, decisions, closure and responsibility judgments stay with people.</p>
+        <p>The platform provides auth and RBAC, MFA/TOTP and API session management, industry pack engine, dynamic forms/state machines/approvals, automation and five-channel notifications, multi-provider LLM gateway and Agent runtime, AI Q&amp;A, business APIs, import and archive, controlled switch/upgrade/drift governance, Filament admin, Vue 3 H5/PWA, 18 business kill switches, observability, backup/PITR, log partitioning and restore drills. Switching industries or upgrading packs follows controlled processes with full audit.</p>
         <p><a href="../intro.html">Read the overview</a> · <a href="../features.html">See features</a> · <a href="../install.html">Read install guide</a></p>
         <div class="pet-banner reveal">
           <img src="../assets/img/en/pet/xiaoye-selecting.svg" alt="" width="84" height="84" loading="lazy">
@@ -133,7 +133,7 @@
         </div>
       </div>
       <ul class="fact-list">
-        <li class="fact reveal"><span class="fact__icon">01</span><div><h3>Declarative packs</h3><p>Main object, D tables and R/F/A/G/DB/PY definitions are declared; no hard-coded business logic inside a pack.</p></div></li>
+        <li class="fact reveal"><span class="fact__icon">01</span><div><h3>Declarative industry packs</h3><p>Main objects, tables, state machines, roles, forms, automations, Agents, dashboards and guardrails are all declared; no hard-coded business code inside packs.</p></div></li>
         <li class="fact reveal"><span class="fact__icon">02</span><div><h3>Choose-industry onboarding</h3><p>Create tenant → pick pack → preview DDL and resources → parameters → confirm → transactional install → self-check → activate.</p></div></li>
         <li class="fact reveal"><span class="fact__icon">03</span><div><h3>Controlled switch &amp; upgrade</h3><p>Cross-pack switch requires approval, freeze, snapshot, read-only archive, mapping and validation; same-pack upgrade supports migrations and rollback.</p></div></li>
         <li class="fact reveal"><span class="fact__icon">04</span><div><h3>Audit &amp; human gates</h3><p>Operation logs are append-only; AI writes carry a source marker; approvals, decisions, closure and responsibility judgments are human-confirmed.</p></div></li>
@@ -165,53 +165,53 @@
       <div class="section-head reveal">
         <p class="eyebrow">Launch industry packs</p>
         <h2>Seven industries, one metamodel</h2>
-        <p class="lead">Each pack declares its own D tables, R roles, F forms, A automations, G Agents, DB dashboards and PY poka-yoke rules; shared support maps to B1-B20.</p>
+        <p class="lead">Each pack declares its own main objects, workflows, roles, forms, automations, Agents, dashboards and validation rules on the same common core.</p>
       </div>
       <div class="packs">
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">TEXT</span><span class="pack-card__name">Textile</span></div>
-          <p class="pack-card__key">fabric_no / order_no</p>
+          <p class="pack-card__key">Fabric / order no</p>
           <p>Sampling - purchasing - weaving - dyeing - inspection - packing - shipping - reconciliation</p>
-          <div class="chips"><code>D31 · R16 · F32 · A24 · G8 · DB9 · PY24</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">CONS</span><span class="pack-card__name">3C</span></div>
-          <p class="pack-card__key">work_order_no</p>
+          <p class="pack-card__key">Work order no</p>
           <p>NPI - BOM - purchasing - IQC - SMT/assembly - testing - shipping - ECN - traceability</p>
-          <div class="chips"><code>D35 · R17 · F30 · A26 · G9 · DB10 · PY28</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">CHGR</span><span class="pack-card__name">Charger</span></div>
-          <p class="pack-card__key">batch_no</p>
+          <p class="pack-card__key">Batch no</p>
           <p>Spec review - purchasing - incoming - assembly - burn-in/safety - shipping - certification - recall</p>
-          <div class="chips"><code>D32 · R18 · F32 · A27 · G9 · DB11 · PY26</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">LIGHT</span><span class="pack-card__name">Lighting</span></div>
-          <p class="pack-card__key">order_no</p>
+          <p class="pack-card__key">Order no</p>
           <p>Selection/design - purchasing - IQC - assembly - burn-in/optoelectric - shipping - installation</p>
-          <div class="chips"><code>D29 · R17 · F30 · A26 · G9 · DB10 · PY28</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">FURN</span><span class="pack-card__name">Furniture</span></div>
-          <p class="pack-card__key">order_no</p>
+          <p class="pack-card__key">Order no</p>
           <p>Measuring - splitting - cutting/edging/drilling - coating/assembly - packing - delivery/installation</p>
-          <div class="chips"><code>D31 · R18 · F32 · A27 · G9 · DB11 · PY28</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">DSGN</span><span class="pack-card__name">Design</span></div>
-          <p class="pack-card__key">project_no</p>
+          <p class="pack-card__key">Project no</p>
           <p>Proposal - contract - kickoff - review - delivery/acceptance - payment - retrospective</p>
-          <div class="chips"><code>D26 · R14 · F29 · A25 · G9 · DB10 · PY26</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
         <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">MOLD</span><span class="pack-card__name">Mold</span></div>
-          <p class="pack-card__key">mold_no</p>
+          <p class="pack-card__key">Mold no</p>
           <p>Design - purchasing - receiving - capacity - programming - scheduling - machining - outsourcing - changes - delivery</p>
-          <div class="chips"><code>D25 · R14 · F26 · A22 · G8 · DB9 · PY24</code></div>
+          <div class="chips"><code>End-to-end workflow</code><code>Traceability</code><code>Guardrails</code></div>
         </article>
       </div>
-      <p class="diagram-caption" style="margin-top:16px">Total across 7 packs: 209 tables · 114 roles · 211 forms · 177 automations · 61 Agents · 70 dashboards · 184 poka-yoke rules.</p>
+      <p class="diagram-caption" style="margin-top:16px">All seven packs share one metamodel and core while covering each industry end-to-end workflow.</p>
       <div class="btn-row" style="margin-top:20px"><a class="btn btn--ghost" href="../features.html">See pack scale and config details →</a></div>
     </div>
   </section>
@@ -223,26 +223,21 @@
         <h2>Tables, workflows and Agents, all on one core</h2>
         <p class="lead">Pack engine, onboarding APIs, RBAC/approval, automation, notifications, Agent runtime/Q&amp;A, dashboard API, import/archive, admin/H5, controlled switch, kill switches, observability, MFA, attachment scanning, audit archive, terminal-row prune, session management and feature rollout all live in the same core.</p>
       </div>
-      <div class="features">
-        <article class="feature reveal"><span class="feature__num">01 / PACK ENGINE</span><h3>Pack engine</h3><p>Register, version, sign and checksum; compatibility checks; dry-run preview of DDL and resources; transactional install with compensation rollback; pack:list (fixed order, MOLD last) and pack:health; B20 overrides, upgrade/rollback, drift repair/reconcile, SW1-SW10 controlled switch and archive cleanup delivered.</p><div class="chips"><code>IP1-IP12</code><code>B4/B5/B6/B20</code><code>PackInstaller</code></div></article>
-        <article class="feature reveal"><span class="feature__num">02 / ONBOARDING</span><h3>Choose-industry onboarding API</h3><p>INIT1-6/8/9 APIs and the Filament onboarding wizard delivered: create tenant → pick pack → install preview → parameters → transactional install job → operation progress/health → bootstrap report → activate; INIT7 initial import uses the CSV import API.</p><div class="chips"><code>INIT1-6/8/9</code><code>pack:list</code><code>pack:health</code></div></article>
-        <article class="feature reveal"><span class="feature__num">03 / SWITCH</span><h3>Controlled switch, upgrade &amp; archive</h3><p>Delivered: same-pack upgrade/rollback (pack:preview/upgrade/rollback), B20 overrides and drift reconcile; SW1-SW10 request → impact report → approval → freeze → snapshot/export → read-only archive → install target pack → mapping → validate &amp; activate → post-retention approval + dual-review cleanup (pack:switch/archive-status/cleanup-archives).</p><div class="chips"><code>SW1-SW10</code><code>IP7</code><code>archive_reader</code></div></article>
-        <article class="feature reveal"><span class="feature__num">04 / CORE</span><h3>Common core</h3><p>Tenants, orgs and users; RBAC + row scope + dynamic grants; B1-B20 common tables; append-only audit; admin B14/B19/B17/B15 APIs; approval center, work calendar, dictionaries and partners, data requests and retention scans.</p><div class="chips"><code>B1-B20</code><code>B14/B15/B17/B19</code><code>Policy</code></div></article>
-        <article class="feature reveal"><span class="feature__num">05 / AUTOMATION</span><h3>Automation engine</h3><p>Consumes domain events and scans pack A rules every 10 minutes via automation:scan; allowlisted actions (record create/update, transition, task, AI field, notify, approval, invoke Agent); call_webhook denied by default; recursion guard, consecutive-failure alerts and B18 idempotency.</p><div class="chips"><code>AutomationEngine</code><code>automation:scan</code><code>allowlisted actions</code></div></article>
-        <article class="feature reveal"><span class="feature__num">06 / AGENT</span><h3>AI Agent tool gateway</h3><p>Multi-provider LLM gateway (21 providers, 3 protocols); Agent runtime (constrained JSON tool calls, JSON Schema validation/repair, token cost and B13), AI Q&amp;A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate; 9 controlled tools with allowlists, field masking, DataScope and B12 audit.</p><div class="chips"><code>LLM gateway</code><code>ToolGateway</code><code>9 tools</code><code>B12</code></div></article>
-        <article class="feature reveal"><span class="feature__num">07 / DASHBOARD</span><h3>Safe query &amp; dashboard API</h3><p>Safe query DSL (entity/field/operator/aggregate allowlists, limit ≤1000, parameterised, DataScope + FieldMasker) and Dashboard API: reads installed dashboard definitions with B20 override merge, 60s SafeCache, widgets and drilldown; Filament admin and Vue 3 H5/PWA pages are wired in.</p><div class="chips"><code>Query DSL</code><code>Dashboard API</code><code>60s SafeCache</code></div></article>
-        <article class="feature reveal"><span class="feature__num">08 / DATA GOVERNANCE</span><h3>Import, data requests &amp; archive</h3><p>CSV import (template, dry-run preview, 15-minute HMAC batch token, single-transaction commit/idempotency/rollback, 5MB/5000 rows, XLSX unsupported); B16 data requests (step timeline, deletion proof/approval evidence); retention scans create to-dos without physical deletion; archive export zip/JSON + NDJSON + masking + checksum.</p><div class="chips"><code>Import</code><code>DataRequest B16</code><code>ArchiveExport</code></div></article>
-        <article class="feature reveal"><span class="feature__num">09 / MOBILE</span><h3>Mobile H5/PWA</h3><p>Vue 3 + TypeScript + Vite PWA (/h5): login/password change, metadata-driven dynamic forms and task cards, my to-dos and approvals, drafts/weak-network retry, in-app message center, scanning, photo upload, back-fill, preferences and account security.</p><div class="chips"><code>Vue 3</code><code>TypeScript</code><code>PWA</code></div></article>
-        <article class="feature reveal"><span class="feature__num">10 / NOTIFICATION</span><h3>Notification engine &amp; message center</h3><p>Five channels: inapp / WeCom / WeChat / SMTP / SMS; templates and preferences, recipient resolution; SendNotificationJob leases, retry backoff 1/5/15/60/240 minutes (max 5), fallback channels and failure-threshold alerts; notifications:* schedules plus notification/template APIs.</p><div class="chips"><code>5 channels</code><code>SendNotificationJob</code><code>notification API</code></div></article>
-        <article class="feature reveal"><span class="feature__num">11 / OPS GOVERNANCE</span><h3>Backup/PITR, partitions &amp; erik_ prefix</h3><p>docker/backup service plus four scripts/ops scripts: WAL archiving, encrypted base backup, retention policy, point-in-time restore and restore drill (standalone script tests 5 tests / 209 assertions); monthly partitions for core.erik_operation_log and storage report; DB_PREFIX=erik_ physical table prefix and legacy upgrade.</p><div class="chips"><code>PITR</code><code>monthly partitions</code><code>DB_PREFIX=erik_</code></div></article>
-        <article class="feature reveal"><span class="feature__num">12 / KILL SWITCH</span><h3>Business kill switches (18)</h3><p>Tenant B14 feature.&lt;key&gt;.enabled + global hard stop FEATURE_&lt;KEY&gt;_ENABLED covering LLM, automation, notifications, Agents, Q&amp;A, tools, dashboards, import, data requests, retention, archive, upgrade, switch, tenant init, admin panel, H5 and backup; disabled returns API 503 FEATURE_DISABLED and skips CLI/queue/events; admin API and CLI feature:list/set manage them with audit.</p><div class="chips"><code>feature:list/set</code><code>503 FEATURE_DISABLED</code><code>BACKUP_ENABLED</code></div></article>
-        <article class="feature reveal"><span class="feature__num">13 / PRODUCTION HARDENING</span><h3>Production readiness: observability, MFA and security</h3><p>Token-protected <code>GET /metrics</code> in Prometheus/JSON, <code>ops:heartbeat</code> and <code>ops:health-report</code>, admin ops-health page; MFA/TOTP (API/admin login and account-security page/H5 enrollment and recovery codes); attachment malware scanning (signature/clamav, fail closed); NDJSON audit export and archive (SHA-256 manifest/WORM hook); high-growth table lifecycle report and terminal-row prune; secret-scan/SBOM security gates.</p><div class="chips"><code>/metrics</code><code>TOTP MFA</code><code>ClamAV</code><code>audit:export</code></div></article>
-        <article class="feature reveal"><span class="feature__num">14 / OPS TOOLKIT</span><h3>Monitoring, drill evidence and runbooks</h3><p><code>deploy/monitoring/</code> ships Prometheus scrape, 8 alert rules and a Grafana dashboard; <code>restore-drill.sh</code> writes reports checked for freshness/success; <code>audit:archive</code> manifest verification; <code>maintenance:prune</code> controlled cleanup; <code>scripts/perf/k6-smoke.js</code> load script; <code>docs/ops/runbooks.md</code>, <code>performance.md</code> and <code>uat.md</code> delivered.</p><div class="chips"><code>Prometheus</code><code>restore_drill</code><code>audit:archive</code><code>k6</code></div></article>
-        <article class="feature reveal"><span class="feature__num">15 / SESSION SECURITY</span><h3>API session management and feature rollout</h3><p><code>/api/v1/me/sessions</code> lists/revokes/revokes-other devices; admins can view/revoke tenant user sessions and reset MFA (<code>mfa.admin_reset</code> audit); admin account-security page includes the session section; feature flags support tenant-level <code>rollout_percent</code> deterministic rollout (API/CLI/Validator); built-in unauthenticated DAST smoke script.</p><div class="chips"><code>/me/sessions</code><code>mfa reset</code><code>rollout_percent</code><code>DAST</code></div></article>
-        <article class="feature reveal"><span class="feature__num">16 / AUDIT &amp; QA</span><h3>Audit viewer, fault injection and scheduled drill</h3><p>Filament read-only audit log page <code>/admin/audit-logs</code> (<code>admin:audit:read</code>, tenant isolation, action/object/result filters, re-masked detail); <code>OpsFaultInjectionTest</code> covers outbox backlog, <code>failed_jobs</code> and missing/stale backups; <code>scripts/ops/scheduled-drill.sh</code> wraps periodic restore drills with reports; <code>docs/ops/{runbooks,security,backup-restore}.md</code> updated.</p><div class="chips"><code>/admin/audit-logs</code><code>fault injection</code><code>scheduled-drill</code></div></article>
-        <article class="feature reveal"><span class="feature__num">17 / OPS CENTER</span><h3>Operations center, tenant usage and forced MFA</h3><p>Queue/task monitor page <code>/admin/queue-monitor</code> (backlog/failure stats, single failed-job retry with <code>queue.retry</code> audit); tenant usage and soft quotas <code>/admin/tenant-usage</code> and <code>tenant:usage</code> (users/roles/attachments/audit/outbox/Agent runs, B14 <code>quota.&lt;metric&gt;</code> and 80% warning); role/tenant forced MFA policy (<code>MfaPolicyService</code>, admin redirect to account security, admin API 403 <code>MFA_SETUP_REQUIRED</code>).</p><div class="chips"><code>/admin/queue-monitor</code><code>/admin/tenant-usage</code><code>MFA policy</code></div></article>
+            <div class="features">
+        <article class="feature reveal"><span class="feature__num">01 / INDUSTRY PACKS</span><h3>Declarative industry packs</h3><p>Metadata defines main objects, tables, state machines, roles, forms, automations, Agents, dashboards and coding rules, with install preview, idempotent install, upgrade/rollback, tenant overrides, drift checks and controlled switching.</p><div class="chips"><code>Pack engine</code><code>Controlled switch</code><code>Read-only archive</code></div></article>
+        <article class="feature reveal"><span class="feature__num">02 / ONBOARDING</span><h3>Industry onboarding wizard</h3><p>Create a tenant, pick an industry pack, preview resources and conflicts, configure parameters and confirm installation; tables and configuration are applied in the tenant's own schema and activated after self-checks.</p><div class="chips"><code>Install preview</code><code>Transactional install</code><code>Self-check</code></div></article>
+        <article class="feature reveal"><span class="feature__num">03 / MULTI-TENANCY</span><h3>Multi-tenant isolation</h3><p>Platform and tenant data live in separate PostgreSQL schemas, with historical data archived read-only; row-level scope, field masking and API authorization are enforced in the service layer.</p><div class="chips"><code>Schema isolation</code><code>RBAC</code><code>Field masking</code></div></article>
+        <article class="feature reveal"><span class="feature__num">04 / WORKFLOW</span><h3>Dynamic forms &amp; workflows</h3><p>Metadata-driven dynamic forms, conditional visibility and validation; state machines with guards, single write entry, optimistic locking, idempotency and a general approval center.</p><div class="chips"><code>Dynamic forms</code><code>State machine</code><code>Approvals</code></div></article>
+        <article class="feature reveal"><span class="feature__num">05 / AUTOMATION</span><h3>Automation engine</h3><p>Event triggers and scheduled scans with allowlisted actions: create/update records, transitions, tasks, AI fields, notifications, approvals and Agent calls, with recursion protection and failure alerts.</p><div class="chips"><code>Event triggers</code><code>Scheduled scans</code><code>Allowlisted actions</code></div></article>
+        <article class="feature reveal"><span class="feature__num">06 / NOTIFICATION</span><h3>Five-channel notifications</h3><p>In-app, WeCom, WeChat service account, SMTP email and SMS; templates, personal preferences, recipient resolution, retries, fallback, daily digest and escalation reminders.</p><div class="chips"><code>5 channels</code><code>Templates</code><code>Retry &amp; fallback</code></div></article>
+        <article class="feature reveal"><span class="feature__num">07 / AI AGENT</span><h3>AI Agents &amp; Q&amp;A</h3><p>Multi-provider LLM gateway (21 providers, three protocols); Agent runtime, controlled tool gateway, JSON Schema validation, AI Q&amp;A with citations, prompt versioning and evaluation gates.</p><div class="chips"><code>21 providers</code><code>Controlled tools</code><code>AI Q&amp;A</code></div></article>
+        <article class="feature reveal"><span class="feature__num">08 / DASHBOARD</span><h3>Dashboards &amp; safe queries</h3><p>Packs declare dashboard metrics and queries; the query layer uses allowlists, parameters and data scope, with caching, tenant overrides and drill-down analysis.</p><div class="chips"><code>Safe query</code><code>Dashboards</code><code>Drill-down</code></div></article>
+        <article class="feature reveal"><span class="feature__num">09 / DATA</span><h3>Import, data requests &amp; archive</h3><p>CSV import templates, preview and transactional commit; data request workflows with deletion evidence; retention scans, archive export and masking checks with audit trails.</p><div class="chips"><code>CSV import</code><code>Data requests</code><code>Archive export</code></div></article>
+        <article class="feature reveal"><span class="feature__num">10 / ADMIN &amp; H5</span><h3>Admin and mobile H5/PWA</h3><p>Filament admin at <code>/admin</code> covers dynamic entities, packs, tenants, configuration and audit; Vue 3 H5/PWA at <code>/h5</code> supports approvals, dynamic forms, scan/photo capture, messages and account security.</p><div class="chips"><code>Filament</code><code>Vue 3 PWA</code><code>/admin · /h5</code></div></article>
+        <article class="feature reveal"><span class="feature__num">11 / SECURITY</span><h3>Security &amp; compliance</h3><p>RBAC, MFA/TOTP, API session management, attachment malware scanning, append-only audit logs, data export/archive, rate limiting, optional request signing and payload encryption.</p><div class="chips"><code>MFA/TOTP</code><code>Attachment scan</code><code>Audit logs</code></div></article>
+        <article class="feature reveal"><span class="feature__num">12 / OPERATIONS</span><h3>Operations &amp; observability</h3><p>Health checks, Prometheus metrics, queue/task monitor, tenant usage and quotas, business kill switches, backup/PITR, restore drills, log partitioning and audit archive.</p><div class="chips"><code>Observability</code><code>Backup/PITR</code><code>Kill switches</code></div></article>
       </div>
-      <div class="btn-row" style="margin-top:24px"><a class="btn btn--ghost" href="../features.html">See the full feature map and roadmap →</a></div>
+      <div class="btn-row" style="margin-top:24px"><a class="btn btn--ghost" href="../features.html">View features →</a></div>
     </div>
   </section>
 
@@ -265,38 +260,19 @@
       </div>
       <div class="diagram-panel" id="diagram-pack" role="tabpanel" aria-labelledby="tab-pack">
         <div class="diagram-frame"><img src="../assets/img/en/diagrams/pack-engine.svg" alt="Pack engine" width="980" height="700" loading="lazy"></div>
-        <p class="diagram-caption">Packs register and validate in B4; preview outputs DDL and resource lists; install creates tenant-schema tables transactionally and assembles roles, forms, automations, Agents and dashboards; self-check then activates the binding. Upgrade and controlled switch reuse the same snapshot, compensation and audit mechanisms.</p>
+        <p class="diagram-caption">After registration and validation, the preview reports planned tables and resources; installation creates tenant-schema tables transactionally and assembles roles, forms, automations, Agents and dashboards, then activates after self-checks. Upgrades and controlled switches reuse the same snapshot, compensation and audit flow.</p>
       </div>
       <div class="diagram-panel" id="diagram-tenant" role="tabpanel" aria-labelledby="tab-tenant">
         <div class="diagram-frame"><img src="../assets/img/en/diagrams/tenant-isolation.svg" alt="Tenant isolation" width="980" height="700" loading="lazy"></div>
-        <p class="diagram-caption">The core schema stores B1-B20 common tables and pack metadata. Each tenant gets a tenant_&lt;id&gt; schema for the active pack&#x27;s business tables. After a switch or upgrade the old schema is renamed archive_&lt;tenant_id&gt;_&lt;timestamp&gt; and granted read-only access. Since v1.4.0 physical tables carry the erik_ prefix (core.erik_* / tenant_&lt;id&gt;.erik_*), while manifests keep logical table names.</p>
+        <p class="diagram-caption">The platform schema stores common tables and pack metadata; each tenant has an isolated tenant_&lt;id&gt; schema for its active pack; previous schemas are archived read-only on switch or upgrade. Physical tables use the erik_ prefix.</p>
       </div>
       <div class="diagram-panel" id="diagram-consistency" role="tabpanel" aria-labelledby="tab-consistency">
         <div class="diagram-frame"><img src="../assets/img/en/diagrams/consistency.svg" alt="Transaction consistency" width="980" height="700" loading="lazy"></div>
-        <p class="diagram-caption">Every write command has one PostgreSQL transaction boundary: business tables, B12 audit, B9 outbox, B18 idempotency record and queue jobs commit together. External side effects run only in post-commit workers, converging through at-least-once delivery and idempotency keys.</p>
+        <p class="diagram-caption">Every write command has one PostgreSQL transaction boundary: business tables, audit log, outbox, idempotency records and queue jobs commit together. External side effects run only in post-commit workers and converge through retries and idempotency keys.</p>
       </div>
     </div>
   </section>
 
-  <section class="section" id="timeline">
-    <div class="container">
-      <div class="section-head reveal">
-        <p class="eyebrow">Roadmap</p>
-        <h2>From specification to seven packs in a 20-week path</h2>
-        <p class="lead">The task plan splits the core and seven packs into 67 tasks across 10 sprints. The core estimate is 180-250 person-days; the detailed plan is 272 person-days (255-290 with buffer).</p>
-      </div>
-      <ol class="timeline">
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P0</span><span class="tl-date">Weeks 1-3 · 16.5 pd</span></div><h3>Scope, metamodel, prototype and security baseline</h3><p>Metamodel and manifest spec v1; business scope for 7 packs; B1-B20 field dictionary; notification/scanner PoCs; security baseline.</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P1</span><span class="tl-date">Weeks 2-6 · 40 pd</span></div><h3>Platform, common core and pack engine</h3><p>Laravel skeleton, Docker Compose, auth and RBAC, B1-B20 migrations, tenant context, DDL generator, PackInstaller and audit. <strong>(Delivered in v1.2.0 — see changelog)</strong></p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P2</span><span class="tl-date">Weeks 4-9 · 58.5 pd</span></div><h3>Workflow framework and reference industry pack</h3><p>Dynamic forms, state machine, automation, notification, approval and dashboards; mold pack D1-D25 / R1-R14 / F1-F26 / A1-A22 / G1-G8 on PC + H5.</p><p><strong>Delivered in v1.2.0:</strong> dynamic forms, state machine, RecordService, approvals, work calendar and attachment service.</p><p><strong>Delivered in v1.4.0/1.5.0:</strong> automation engine, notification engine/message center, complete declarative configs for seven industry packs, Filament admin (/admin) and Vue 3 H5/PWA (/h5) UIs.</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P3</span><span class="tl-date">Weeks 7-11 · 25 pd</span></div><h3>Tool gateway, Agent runtime and Q&amp;A</h3><p>Controlled tools S1-S10, Agent runtime and 8+ Agent patterns, Schedule/queue triggers, AI Q&amp;A, prompt-injection defense and masking.</p><p><strong>Delivered in v1.3.0:</strong> the multi-provider LLM gateway and admin configuration (ProviderCatalog with 21 providers, three protocol adapters, admin API and CLI, encrypted API key storage and redacted audit).</p><p><strong>Delivered in v1.5.0:</strong> 9 controlled tools, safe query DSL, Dashboard API, Agent runtime and AI Q&amp;A, prompt/schema versioning and eval gate; admin/H5 pages are wired in and prompt-injection defenses are continuously hardened.</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P4</span><span class="tl-date">Weeks 8-12 · 28.5 pd</span></div><h3>Choose-industry onboarding and controlled switch</h3><p>INIT1-INIT9 wizard and preview; B4/B5/B6/B20; transactional install and compensation; overrides; upgrade IP7; SW1-SW10 freeze/snapshot/archive/map/validate/activate.</p><p><strong>Delivered in v1.5.0:</strong> INIT1-6/8/9 APIs and the Filament onboarding wizard, pack:list (fixed order, MOLD last)/pack:health, upgrade/rollback, override writes, drift reconcile, SW1-SW10 controlled switch and archive cleanup (pack:preview/upgrade/rollback/drift/reconcile/switch/cleanup-archives).</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P5</span><span class="tl-date">Weeks 10-15 · 80 pd</span></div><h3>Remaining six industry packs</h3><p>Textile, 3C, charger, lighting, furniture and design packs: tables, roles, forms, automations, Agents, dashboards, dictionaries, seeds and tests, plus cross-pack switch drills.</p><p><strong>v1.5.0 status:</strong> complete declarative configs and dedicated tests for all seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD) are delivered; pack:list keeps TEXT → CONS → CHGR → LIGHT → FURN → DSGN → other → MOLD (MOLD last); P6 end-to-end acceptance and cross-pack switch drills continue.</p></li>
-        <li class="tl-item reveal"><div class="tl-meta"><span class="tl-ver">P6</span><span class="tl-date">Weeks 14-20 · 24 pd</span></div><h3>Integration, trial run and security acceptance</h3><p>End-to-end trial, import drills, permission and audit inspections, backup/recovery drills, security and penetration testing, switch/rollback drills, training and launch support.</p><p><strong>Delivered through v1.10.0:</strong> observability/monitoring assets, restore-drill evidence, MFA/TOTP and account-security page, attachment malware scanning, audit export/archive and WORM hook, lifecycle report and terminal-row prune, API session management and admin MFA reset, feature rollout, DAST smoke, backup/PITR, log partitioning and erik_ prefix; end-to-end trial and independent security acceptance continue.</p></li>
-      </ol>
-      <div class="btn-row" style="margin-top:24px"><a class="btn btn--ghost" href="../releases.html">View changelog →</a><a class="btn btn--ghost" href="../features.html">View roadmap →</a></div>
-    </div>
-  </section>
 
   <section class="section section--paper" id="pet">
     <div class="container">
@@ -342,22 +318,23 @@
     <div class="container">
       <div class="section-head reveal">
         <p class="eyebrow">Quick start</p>
-        <h2>From clone to running in three steps</h2>
-        <p class="lead">Current release v1.10.0: on top of the common core, Filament admin, Vue 3 H5/PWA, seven packs and kill switches, production hardening, the P0 follow-up, the security-session increment, the ops-console batch and the admin operations center/security-policy batch are complete (queue monitor, tenant usage, forced MFA policy); the three steps below fetch the repo, start it locally and open the planning and design docs.</p>
+        <h2>One-click install or three steps</h2>
+        <p class="lead">Use one-click install or follow the steps below: clone the repository, read the documentation, start the backend and open admin and H5.</p>
+        <p class="lead"><strong>One-click install:</strong> <code>curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash</code> · <a href="../install.html#oneclick">One-click install guide →</a></p>
       </div>
       <div class="quick-grid">
         <div class="quick-card quick-card--steps reveal">
           <h3>Manual path</h3>
           <ol class="steps">
             <li><div><b>Clone the repo</b><br><code>git clone --depth 1 https://github.com/erikwang2013/ai-industry.git</code></div></li>
-            <li><div><b>Read the plan and design</b><br>The common core plan, detailed functional design <code>00~04</code>, development task plan, pack docs and <code>docs/ops</code> runbooks are all on the <code>main</code> branch.</div></li>
+            <li><div><b>Read the docs</b><br>README, install guide, usage guide and operations runbooks are all on the <code>main</code> branch.</div></li>
             <li><div><b>Run and deploy</b><br>Start locally with <code>composer install</code> + <code>php artisan migrate</code>; see the install guide for single-host Docker Compose deployment.</div></li>
           </ol>
           <div class="quick-links"><a class="btn" href="../install.html">Install guide</a><a class="btn btn--ghost" href="../usage.html">Usage guide</a></div>
         </div>
         <div class="quick-card quick-card--term reveal">
           <h3>Get the repository</h3>
-          <p>The full-stack foundation and production-readiness capabilities run today: auth and RBAC, MFA/TOTP (with admin account-security page), API session management and admin MFA reset, feature rollout, pack engine, forms/state machine/RecordService, approvals, work calendar, attachments (malware scanning), LLM gateway, automation/notifications, Agent runtime and AI Q&amp;A, business APIs, import/archive, controlled switch/upgrade/drift, Filament admin, Vue 3 H5/PWA, seven packs, 18 kill switches, /metrics and ops health, monitoring/alerting assets, restore-drill evidence, audit export/archive, lifecycle report, terminal-row prune and DAST smoke script are delivered; Docker Compose + PostgreSQL 16 + oss / MinIO deployment is covered in the install guide.</p>
+          <p>The platform includes auth and RBAC, MFA/TOTP, API session management, pack engine, dynamic forms and workflows, automation and notifications, LLM gateway and Agents, business APIs, import and archive, admin and Vue 3 H5/PWA, kill switches, observability and backup/restore; see the install guide for Docker Compose + PostgreSQL 16 + oss / MinIO deployment.</p>
           <pre class="terminal"><span class="c"># clone and start the backend service</span>
 git clone --depth 1 https://github.com/erikwang2013/ai-industry.git
 cd ai-industry
@@ -406,7 +383,6 @@ php artisan migrate --force &amp;&amp; php artisan serve</pre>
         <ul class="footer-links">
           <li><a href="../intro.html">Overview</a></li>
           <li><a href="../features.html">Features</a></li>
-          <li><a href="../releases.html">Changelog</a></li>
           <li><a href="../index.html#support">Support</a></li>
           <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
         </ul>
@@ -417,9 +393,6 @@ php artisan migrate --force &amp;&amp; php artisan serve</pre>
           <li><a href="../install.html">Install</a></li>
           <li><a href="../usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">Ops runbooks ↗</a></li>
         </ul>
       </div>
@@ -436,7 +409,7 @@ php artisan migrate --force &amp;&amp; php artisan serve</pre>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.10.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.11.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

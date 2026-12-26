@@ -23,6 +23,16 @@ and read-only on backup), `backup-data` (mounted at `/backups` on backup), `atta
 `oss-staging`, `oss-secrets`. All services join the `app` bridge network. Healthchecks cover
 postgres, app, oss and nginx (end-to-end `/healthz`).
 
+## One-click install
+
+From a checkout, run `bash install.sh`; or from anywhere on a host with Docker Engine + Compose v2:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash
+```
+
+The installer generates `.env` secrets, starts Compose, waits for `/healthz`, bootstraps the oss access key and bucket, and runs `php artisan system:bootstrap` to create the platform admin and publish the built-in packs. See the repository README and `site/install.html` for all options (`--dir`, `--port`, `--skip-storage`, `--dry-run`, ...). The manual steps below remain available for custom setups.
+
 ## Quick start (local / dev)
 
 Prerequisites: Docker Engine with Compose v2 (`docker compose config` validates the file) and

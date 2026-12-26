@@ -15,12 +15,13 @@ It adopts a **common core + industry packs** architecture:
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
 - **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
-- **Status (v1.10.0, 2026-12-27)**: P1-P5 backend and UI foundations are in place. v1.5.0 adds the Agent runtime (AgentRunner/tool loop/JSON Schema validation-repair/token cost/B13), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (`agents:run`/`agent:eval`); same-pack upgrade/snapshot/rollback, B20 tenant overrides and drift inspection/repair/reconcile; controlled switch SW1-SW10, read-only archive query and approval + dual-review cleanup; business HTTP APIs (metadata/entity CRUD/actions/export, form submit, attachments, approvals); Filament 5 admin (`/admin`); Vue 3 H5/PWA (`/h5`); complete declarative configs for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD, MOLD last); and 18 business kill switches (`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED`, API `503 FEATURE_DISABLED`/CLI/queue aware, `BACKUP_ENABLED` for backup). Previous capabilities remain. In progress: P6 integration/security acceptance, pack cross-entity service-layer actions and phase-two extensions.
+- **Status (v1.11.0, 2026-12-27)**: P1-P5 backend and UI foundations are in place. v1.5.0 adds the Agent runtime (AgentRunner/tool loop/JSON Schema validation-repair/token cost/B13), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (`agents:run`/`agent:eval`); same-pack upgrade/snapshot/rollback, B20 tenant overrides and drift inspection/repair/reconcile; controlled switch SW1-SW10, read-only archive query and approval + dual-review cleanup; business HTTP APIs (metadata/entity CRUD/actions/export, form submit, attachments, approvals); Filament 5 admin (`/admin`); Vue 3 H5/PWA (`/h5`); complete declarative configs for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD, MOLD last); and 18 business kill switches (`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED`, API `503 FEATURE_DISABLED`/CLI/queue aware, `BACKUP_ENABLED` for backup). Previous capabilities remain. In progress: P6 integration/security acceptance, pack cross-entity service-layer actions and phase-two extensions.
 - **v1.6.0 production-readiness hardening (released)**: observability and ops health (`/metrics` token-protected, `ops:heartbeat`, `ops:health-report`, `/api/v1/admin/ops/health`, Filament ops-health page); MFA/TOTP (API, admin login and account-security page, H5 login and profile enrollment/recovery/throttling); attachment malware scanning (`signature` built-in / `clamav` stream scan, fail closed with audit); NDJSON audit export (API/CLI); high-growth table lifecycle report (`maintenance:lifecycle-report`); security gate scripts (secret scan, SBOM, `scripts/security/security-check.sh`); remaining production/operations/ecosystem items are listed in `docs/开发任务规划.md`.
 - **v1.7.0 P0 follow-up batch**: `deploy/monitoring/` (Prometheus scrape, 8 alert rules, Grafana dashboard and runbook); restore-drill evidence (`restore-drill.sh` auto report dir + `ops:health-report` `restore_drill` freshness/success check); `audit:archive` (NDJSON + SHA-256 manifest + WORM upload hook); `maintenance:prune` (dry-run/confirm terminal-row pruning with audit); admin Account Security (MFA) page `/admin/account-security`; `docs/ops/{runbooks,performance,uat}.md` and `scripts/perf/k6-smoke.js`.
 - **v1.8.0 security session increment (released)**: API session management (`/me/sessions*` list/revoke/revoke-others, admin session management, `session.revoke*` audit); admin MFA reset API (`POST /api/v1/admin/users/{id}/mfa/reset`, `mfa.admin_reset` audit) and API-session section on admin Account Security; tenant-level feature rollout `feature.<key>.rollout_percent` (API/CLI/Validator, deterministic bucketing); `scripts/security/dast-smoke.sh` unauthenticated DAST smoke; commercial licensing contact `erik@erik.xyz`.
 - **v1.9.0 ops console and fault-injection batch (released)**: read-only admin audit log page `/admin/audit-logs` (`admin:audit:read`, filters/detail/tenant isolation/masking); fault-injection tests (outbox backlog, `failed_jobs`, missing/stale backup, failed restore drill); `scripts/ops/scheduled-drill.sh` periodic restore-drill wrapper; `docs/ops/runbooks.md`/`backup-restore.md`/`security.md` updated.
 - **v1.10.0 admin operations center and security-policy batch (released)**: queue/task monitor page `/admin/queue-monitor` (backlog/oldest/failure stats, queue filter, single failed-job retry with `queue.retry` audit); tenant usage and soft quotas (`TenantUsageService`, `/admin/tenant-usage`, `tenant:usage` CLI, `config/tenancy.php` and B14 `quota.<metric>` validation/80% warning); forced MFA policy (`MfaPolicyService`, B14 `security.mfa.require_all`/`required_roles`, admin panel redirects unenrolled users to account security, `/api/v1/admin/*` returns 403 `MFA_SETUP_REQUIRED`, login/`me` expose `mfa_setup_required`); `docs/ops/{observability,security}.md` and task plan updated.
+- **v1.11.0 one-click install and public static-site boundary (released)**: root `install.sh` one-click installer (checks Docker Compose, clones the repo, generates `.env` secrets and configuration, builds and starts the stack, waits for `/healthz`, bootstraps the OSS access key and bucket) and `php artisan system:bootstrap` (creates the platform tenant and `BASE_PLATFORM_ADMIN` admin, idempotently publishes the seven built-in industry packs); README and static site document one-click installation; the static site drops release logs, development task lists, development feature plans and internal design docs, keeping only public product, installation and usage information; GitHub Actions CI stays manual via `workflow_dispatch` and does not run on push/PR.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Architecture
@@ -375,7 +376,7 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 
 **In progress / planned**: P6 integration trial, security acceptance, capacity/recovery drills and phase-two extensions X1-X25; pack cross-entity service-layer actions and edge cases.
 
-**Quality gates**: 1010 automated tests (82919 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 1016 automated tests (82982 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit; GitHub Actions CI is manual-only via `workflow_dispatch`.
 
 ## Project Structure
 
@@ -448,9 +449,10 @@ ai-industry/
 ├── scripts/security/            # scan-secrets.php / generate-sbom.php / security-check.sh
 ├── config/features.php          # 18 business kill switch definitions (FEATURE_<KEY>_ENABLED + tenant B14)
 ├── scripts/obfuscate-release.php # release build: copy runtime files, strip comments/whitespace, php -l, build-manifest.json
-├── site/                        # bilingual static site (features/releases/install/usage, ...)
+├── site/                        # bilingual static site (product overview/features/one-click install/usage; no release log or internal planning)
 ├── tests/                       # Unit + Feature (PHPUnit 12)
 ├── docker/                      # Dockerfile, nginx, php, worker, scheduler, backup, oss config
+├── install.sh                   # One-click installer (Docker Compose env, startup, OSS bootstrap, platform admin and packs)
 ├── docker-compose.yml           # nginx + app + worker + scheduler + backup + postgres + oss (WAL archive volume)
 ├── composer.json / composer.lock
 ├── phpstan.neon / phpunit.xml
@@ -494,7 +496,49 @@ More industries (hardware, packaging, medical devices, apparel, etc.) can be add
 - Docker Engine + Compose v2 (recommended)
 - Object storage: [oss](https://github.com/erikwang2013/oss) or [MinIO](https://github.com/minio/minio) (S3-compatible)
 
-### Start with Docker Compose (recommended)
+### One-click install (recommended)
+
+On a Linux host with Docker Engine + Compose v2, one command fetches the repository, generates `.env`, builds and starts the stack, waits for health checks, bootstraps OSS and creates the platform administrator and built-in industry packs (the first build compiles oss, about 10 minutes):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash
+```
+
+Inside an existing checkout, run:
+
+```bash
+bash install.sh
+```
+
+What the script does:
+
+1. Checks `docker compose`, `curl` and `openssl`; clones the repository into `./ai-industry` when run outside a checkout (customize with `--repo` / `--branch` / `--dir`).
+2. Creates `.env` from `.env.example` (existing `.env` values are preserved): `APP_KEY`, `ENCRYPTION_KEY`, `DB_PASSWORD`, `OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`, `OSS_BUCKET`, `BACKUP_PASSPHRASE` and `APP_PORT`.
+3. Runs `docker compose up -d --build` for nginx, app, worker, scheduler, backup, postgres and oss, then waits for `http://127.0.0.1:8000/healthz`.
+4. Creates the S3 access key and bucket configured in `.env` through the oss admin API (`--skip-storage` skips this step).
+5. Runs `php artisan system:bootstrap`: creates the platform tenant and platform administrator and publishes the seven built-in industry packs (MOLD last); the generated initial admin password is printed once.
+
+Common options (`bash install.sh --help` lists all):
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `--dir <dir>` | current checkout or `./ai-industry` | Install directory |
+| `--port <port>` | `8000` | Host HTTP port (written to `APP_PORT`) |
+| `--repo <url>` / `--branch <branch>` | official repo / `main` | Repository and branch for remote installs |
+| `--admin-username <name>` / `--admin-password <pass>` | `admin` / generated | Initial platform admin; password must satisfy the password policy (≥10 chars with at least 3 character classes); explicitly passing it resets the existing admin password |
+| `--platform-tenant <code>` | `platform` | Platform tenant code |
+| `--skip-storage` | off | Skip automatic OSS access-key and bucket bootstrap (MinIO or pre-provisioned OSS) |
+| `--no-build` | off | Reuse existing images without rebuilding |
+| `--dry-run` | off | Print the plan only; do not change files or start containers |
+
+After installation:
+
+- Open `http://127.0.0.1:8000/`, admin `http://127.0.0.1:8000/admin`, H5/PWA `http://127.0.0.1:8000/h5`, API docs `/apidoc` and health check `/healthz`.
+- Sign in with the platform tenant code (default `platform`) and username (default `admin`) plus the initial password printed by the installer; then use the tenant initialization wizard to create business tenants and install industry packs. Keep the initial password safe and change it soon via H5/API.
+- The script is safe to rerun: it preserves `.env`, Docker volumes and the existing admin password (only an explicit `--admin-password` resets it), and pack publishing is idempotent.
+- For production, still configure an HTTPS reverse proxy, strong database/backup secrets, MinIO or external object storage and monitoring; see the manual Docker Compose steps below, `docker/README.md` and `docs/ops/`.
+
+### Manual Docker Compose start
 
 1. Prepare environment variables (never commit `.env`):
 
@@ -600,6 +644,7 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
 | `php artisan pack:list [--status=published] [--json]` | List the pack catalogue (fixed order, MOLD last) |
 | `php artisan feature:list [--tenant=] [--json]` / `feature:set <key> <on\|off> --tenant=` | List/set tenant business kill switches (18 features) |
+| `php artisan system:bootstrap [--tenant-code=platform] [--admin-username=admin] [--json]` | First-run bootstrap: platform tenant, platform admin (BASE_PLATFORM_ADMIN) and built-in industry pack publishing; idempotent |
 | `php artisan agents:run --tenant=<id\|code> [--agent=] [--trigger=manual]` / `agent:eval [--suite=]` | Run an Agent manually / prompt and red-team eval gate |
 | `php artisan pack:preview|install|upgrade|rollback|drift|reconcile|repair|switch|cleanup-archives` | Pack preview/install/upgrade/rollback, drift/reconcile/repair, controlled switch and archive cleanup |
 | `php artisan pack:health --tenant=<id\|code> [--json]` | Check installed pack schema/table/index/definition health |
@@ -626,7 +671,7 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `curl http://127.0.0.1:8000/healthz` | Liveness probe (database / queue / storage); use `ops:health-report` or `/metrics` for full health |
 | `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus operational metrics (requires `OPS_METRICS_TOKEN`; `?format=json` returns JSON) |
 
-> Current release v1.10.0: on top of the v1.9.0 ops-console and fault-injection batch it adds the queue/task monitor page `/admin/queue-monitor` (failed-job retry with `queue.retry` audit), tenant usage and soft quotas `/admin/tenant-usage` (`tenant:usage` CLI, B14 `quota.<metric>`) and the role/tenant forced MFA policy (`MfaPolicyService`, admin redirect to account security, admin API 403 `MFA_SETUP_REQUIRED`); P6 integration trial, security acceptance and pack service-layer action completion continue per the development task plan.
+> Current release v1.11.0: adds the `install.sh` one-click installer and `php artisan system:bootstrap` platform bootstrap command (creates the platform admin and publishes the seven built-in industry packs), with complete one-click installation guides in README and the static site; the static site drops release logs, development task lists, feature plans and internal design documents; GitHub Actions CI remains manual-only. The common core, Filament admin, Vue 3 H5/PWA, seven industry packs, 18 business kill switches, production hardening and ops capabilities are delivered, while P6 integration trial, security acceptance and pack service-layer action completion continue.
 
 ## Code Comments and Quality Conventions
 
@@ -669,6 +714,6 @@ php scripts/obfuscate-release.php [output-dir]   # default build/obfuscated; --h
 - Architecture / features / request lifecycle / lifecycle diagrams: `docs/diagrams/zh/` and `docs/diagrams/en/` (the embedded SVGs above)
 - Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill), `docs/ops/partitioning.md` (operation-log partitioning and storage report), `docs/ops/feature-switches.md` (business kill switches), `docs/ops/observability.md` (health/metrics/alerts), `docs/ops/security.md` (MFA/scanner/audit export/security gate) and `docs/ops/data-lifecycle.md` (high-growth table lifecycle); `docs/ops/runbooks.md` (on-call/release rollback/incident/security), `docs/ops/performance.md` (k6 load and capacity baseline), `docs/ops/uat.md` (UAT and go-live checklist); monitoring/alerting/dashboard templates live in `deploy/monitoring/`
 - `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`, `docs/industry-packs/01-模具行业包.md` (shown last): complete configuration for the seven launch industry packs
-- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
+- Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) remain repository-only and are not published to the static site; the bilingual site (`site/`) publishes only the public product overview, features, one-click installation and usage guides, maintained on `main`: <https://github.com/erikwang2013/ai-industry>
 - API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)
 - Related repository: [`../ai-industry-saas`](../ai-industry-saas) (multi-platform edition: DingTalk / WeCom / Feishu)
