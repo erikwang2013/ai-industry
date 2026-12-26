@@ -15,12 +15,13 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.10.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
+- **状态（v1.11.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
 - **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **v1.7.0 延续批次（P0 生产/安全/运维）**：`deploy/monitoring/`（Prometheus 抓取、8 条告警规则、Grafana 仪表盘与接入文档）；恢复演练证据链（`restore-drill.sh` 自动报告目录 + `ops:health-report` 的 `restore_drill` 新鲜度/成功检查）；`audit:archive`（NDJSON + SHA-256 manifest + WORM 上传钩子）；`maintenance:prune`（高增长表终态行 dry-run/确认清理与审计）；管理端「账号安全（MFA）」页 `/admin/account-security`；`docs/ops/{runbooks,performance,uat}.md`、`scripts/perf/k6-smoke.js`。
 - **v1.8.0 安全会话增量（已发布）**：API 会话管理（`/me/sessions*` 列表/撤销/撤销其他，管理端会话管理，`session.revoke*` 审计）；管理员 MFA 重置 API（`POST /api/v1/admin/users/{id}/mfa/reset`，`mfa.admin_reset` 审计）与管理端账号安全页 API 会话区；功能开关租户级灰度 `feature.<key>.rollout_percent`（API/CLI/Validator，确定性分桶）；`scripts/security/dast-smoke.sh` 未认证 DAST 冒烟脚本；商业授权联系 `erik@erik.xyz`。
 - **v1.9.0 运维管理台与故障注入批次（已发布）**：管理端审计日志只读页 `/admin/audit-logs`（`admin:audit:read`，筛选/详情/租户隔离/脱敏）；故障注入测试（发件箱积压、`failed_jobs`、备份缺失/过期、恢复演练失败）；`scripts/ops/scheduled-drill.sh` 定期恢复演练包装；`docs/ops/runbooks.md`/`backup-restore.md`/`security.md` 更新。
 - **v1.10.0 管理端运营中心与安全策略批次（已发布）**：队列与任务监控页 `/admin/queue-monitor`（积压/最久等待/失败统计、按队列筛选、失败任务单条重试与 `queue.retry` 审计）；租户用量与软配额（`TenantUsageService`、`/admin/tenant-usage`、`tenant:usage` CLI、`config/tenancy.php` 与 B14 `quota.<metric>` 校验/80% 告警）；强制 MFA 策略（`MfaPolicyService`、B14 `security.mfa.require_all`/`required_roles`、管理端未绑定重定向账号安全页、`/api/v1/admin/*` 403 `MFA_SETUP_REQUIRED`、登录/`me` 返回 `mfa_setup_required`）；`docs/ops/{observability,security}.md` 与任务规划更新。
+- **v1.11.0 一键安装与静态站点公开边界（已发布）**：新增根目录 `install.sh` 一键安装脚本（自动检测 Docker Compose 环境、克隆仓库、生成 `.env` 密钥与配置、构建启动、等待 `/healthz`、初始化 OSS 访问密钥与 bucket）与 `php artisan system:bootstrap` 初始化命令（创建平台租户与 `BASE_PLATFORM_ADMIN` 管理员、幂等发布 7 个内置行业包）；README/静态站点补充一键安装教程；静态站点移除版本日志与开发任务清单/开发功能规划/内部设计文档等敏感内容，仅保留公开产品介绍、安装与使用说明；GitHub Actions CI 保持仅 `workflow_dispatch` 手动触发、不随 push/PR 自动执行。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -373,7 +374,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：1010 项自动化测试（82919 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：1016 项自动化测试（82982 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计；GitHub Actions CI 仅保留 `workflow_dispatch` 手动触发。
 
 ## 项目目录
 
@@ -446,9 +447,10 @@ ai-industry/
 ├── scripts/security/            # scan-secrets.php / generate-sbom.php / security-check.sh
 ├── config/features.php          # 18 项业务关停开关定义（FEATURE_<KEY>_ENABLED + 租户 B14）
 ├── scripts/obfuscate-release.php # 发布构建：复制运行时文件、去注释/空白、php -l、build-manifest.json
-├── site/                        # 中英双语静态站点（features/releases/install/usage 等）
+├── site/                        # 中英双语静态站点（产品介绍/功能特性/一键安装/使用说明，不含版本日志与内部规划）
 ├── tests/                       # Unit + Feature（PHPUnit 12）
 ├── docker/                      # Dockerfile、nginx、php、worker、scheduler、backup、oss 配置
+├── install.sh                   # 一键安装脚本（Docker Compose 环境准备、启动、OSS 初始化、平台管理员与行业包发布）
 ├── docker-compose.yml           # nginx + app + worker + scheduler + backup + postgres + oss（WAL 归档卷）
 ├── composer.json / composer.lock
 ├── phpstan.neon / phpunit.xml
@@ -492,7 +494,49 @@ ai-industry/
 - Docker Engine + Compose v2（推荐）
 - 对象存储：[oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容）
 
-### Docker Compose 启动（推荐）
+### 一键安装（推荐）
+
+在已安装 Docker Engine + Compose v2 的 Linux 主机上，一条命令完成获取仓库、生成 `.env`、构建启动、健康检查、OSS 初始化、平台管理员创建与内置行业包发布（首次构建会编译 oss，约 10 分钟）：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash
+```
+
+已经在仓库根目录时可直接执行：
+
+```bash
+bash install.sh
+```
+
+脚本自动完成：
+
+1. 检测 `docker compose`、`curl` 与 `openssl`；不在仓库内运行时自动克隆到 `./ai-industry`（可用 `--repo` / `--branch` / `--dir` 指定）。
+2. 从 `.env.example` 生成 `.env`（已存在时保留原配置）：写入 `APP_KEY`、`ENCRYPTION_KEY`、`DB_PASSWORD`、`OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`、`OSS_BUCKET`、`BACKUP_PASSPHRASE` 与 `APP_PORT`。
+3. 执行 `docker compose up -d --build` 启动 nginx、app、worker、scheduler、backup、postgres 与 oss，并等待 `http://127.0.0.1:8000/healthz` 就绪。
+4. 通过 oss 管理接口自动创建 `.env` 中的 S3 访问密钥与 bucket（`--skip-storage` 可跳过）。
+5. 执行 `php artisan system:bootstrap`：创建平台租户与平台管理员、发布 7 个内置行业包（MOLD 最后）；初始管理员密码仅在首次创建时打印一次。
+
+常用参数（`bash install.sh --help` 查看全部参数）：
+
+| 参数 | 默认 | 说明 |
+|------|------|------|
+| `--dir <目录>` | 当前仓库或 `./ai-industry` | 安装目录 |
+| `--port <端口>` | `8000` | 对外 HTTP 端口（写入 `APP_PORT`） |
+| `--repo <地址>` / `--branch <分支>` | 官方仓库 / `main` | 远程安装使用的仓库与分支 |
+| `--admin-username <名称>` / `--admin-password <密码>` | `admin` / 自动生成 | 初始平台管理员；密码必须满足密码策略（≥10 位且含至少 3 类字符），显式传入时会重置已有管理员密码 |
+| `--platform-tenant <编码>` | `platform` | 平台租户编码 |
+| `--skip-storage` | 关闭 | 跳过 OSS 访问密钥与 bucket 自动初始化（使用 MinIO 或已有 OSS 时） |
+| `--no-build` | 关闭 | 复用已构建镜像，不重新 build |
+| `--dry-run` | 关闭 | 仅打印执行计划，不修改文件、不启动容器 |
+
+安装完成后：
+
+- 访问首页 `http://127.0.0.1:8000/`、管理端 `http://127.0.0.1:8000/admin`、H5/PWA `http://127.0.0.1:8000/h5`、API 文档 `/apidoc`、健康检查 `/healthz`。
+- 在管理端登录页填写平台租户编码（默认 `platform`）与用户名（默认 `admin`），输入脚本输出的初始密码；登录后在「租户初始化向导」中创建业务租户并安装行业包。初始密码请妥善保存并尽快通过 H5/API 修改。
+- 脚本可安全重跑：保留已有 `.env`、Docker 数据卷与管理员密码（仅在显式传入 `--admin-password` 时重置），行业包发布幂等。
+- 生产环境仍需配置 HTTPS 反向代理、强数据库/备份口令、MinIO 或外部对象存储与监控告警，详见下文 Docker Compose 手动步骤、`docker/README.md` 与 `docs/ops/`。
+
+### Docker Compose 手动启动
 
 1. 准备环境变量（`.env` 不要提交）：
 
@@ -608,6 +652,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php artisan audit:archive --tenant=<id\|code> [--output-dir=] [--upload-command=] [--json]` | 生成审计 NDJSON + SHA-256 manifest（可接 WORM/对象锁上传钩子，写 `audit.archive` 审计） |
 | `php artisan maintenance:prune [--table=notification_outbox\|agent_run\|job_run_state] [--confirm] [--json]` | 高增长表终态行清理（默认 dry-run；仅保留期外终态行，写 `maintenance.prune` 审计） |
 | `php artisan feature:list [--tenant=] [--json]` / `feature:set <key> <on\|off> --tenant=` | 查看/设置租户业务关停开关（18 项） |
+| `php artisan system:bootstrap [--tenant-code=platform] [--admin-username=admin] [--json]` | 首次安装初始化：创建平台租户与平台管理员（BASE_PLATFORM_ADMIN）、发布 7 个内置行业包；幂等，可重跑 |
 | `php artisan agents:run --tenant=<id\|code> [--agent=]` / `agent:eval` | 手动运行 Agent / 提示词与红队评测门禁 |
 | `bash scripts/security/security-check.sh` | 本地安全门禁：密钥扫描 + `composer audit --no-dev` + CycloneDX SBOM（`build/sbom.cdx.json`） |
 | `php artisan migrate --force` | 执行迁移（含旧库 `erik_` 表前缀升级预检与表重命名） |
@@ -623,7 +668,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `curl http://127.0.0.1:8000/healthz` | 存活探针（database / queue / storage）；详细健康用 `ops:health-report` 或 `/metrics` |
 | `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus 运行指标（需 `OPS_METRICS_TOKEN`；`?format=json` 返回 JSON） |
 
-> 当前版本 v1.10.0：在 v1.9.0 运维管理台与故障注入批次基础上新增队列/任务监控页 `/admin/queue-monitor`（失败任务重试与 `queue.retry` 审计）、租户用量与软配额 `/admin/tenant-usage`（`tenant:usage` CLI、B14 `quota.<metric>`）、按角色/租户强制 MFA 策略（`MfaPolicyService`，管理端重定向账号安全页、管理 API 403 `MFA_SETUP_REQUIRED`）；通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关已落地，P6 联调试运行、安全验收与行业包跨表业务动作补全按开发任务规划继续推进。
+> 当前版本 v1.11.0：新增 `install.sh` 一键安装脚本与 `php artisan system:bootstrap` 平台初始化命令（创建平台管理员、发布 7 个内置行业包），README 与静态站点提供完整一键安装教程；静态站点已移除版本日志、开发任务清单、开发功能规划与内部设计文档等敏感内容；GitHub Actions CI 保持手工触发。通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、18 项业务关停开关、生产就绪与运维管理能力均已落地，P6 联调试运行、安全验收与行业包跨表业务动作补全继续推进。
 
 ## 代码注释与质量约定
 
@@ -666,6 +711,6 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
 - 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）；`docs/ops/runbooks.md`（值班/发布回滚/故障/安全事件）、`docs/ops/performance.md`（k6 压测与容量基线）、`docs/ops/uat.md`（UAT 与上线验收）；监控/告警/仪表盘模板位于 `deploy/monitoring/`
 - `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
-- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
+- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）仅保存在仓库中，不发布到静态站点；中英双语静态站点（`site/`）仅展示公开产品介绍、功能特性、一键安装与使用说明，统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）
