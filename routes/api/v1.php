@@ -5,7 +5,9 @@ use Illuminate\Support\Facades\Route;
 
 // API v1 routes; mounted under /api/v1 by routes/api.php.
 
-Route::post('/auth/login', [AuthController::class, 'login'])->name('api.auth.login');
+Route::post('/auth/login', [AuthController::class, 'login'])
+    ->middleware(['throttle:login', 'throttle:login-ip'])
+    ->name('api.auth.login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('tenant')->name('api.auth.logout');

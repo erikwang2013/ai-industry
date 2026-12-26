@@ -3,6 +3,8 @@
 use App\Domain\Auth\V1\AuthException;
 use App\Domain\Tenancy\TenantContextMiddleware;
 use App\Http\Controllers\HealthController;
+use App\Http\Middleware\ApiPayloadEncryptionMiddleware;
+use App\Http\Middleware\ApiSignatureMiddleware;
 use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\DenialAuditMiddleware;
@@ -10,16 +12,27 @@ use App\Http\Middleware\RequestId;
 use App\Http\Responses\ApiResponse;
 use Erikwang2013\Security\Middleware\Laravel\SecurityMiddleware;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\Middleware\Authorize;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
+use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Foundation\Http\Middleware\HandlePrecognitiveRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -38,11 +51,32 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append([AuditContextMiddleware::class, DenialAuditMiddleware::class]);
         $middleware->web(append: [AuditIdentityMiddleware::class]);
         $middleware->api(append: [AuditIdentityMiddleware::class]);
-        $middleware->appendToPriorityList(AuthenticatesRequests::class, AuditIdentityMiddleware::class);
+        // Throttle runs before signature and signature before payload encryption; auth sorts after encryption
+        // so signed/encrypted requests are validated before authentication. AuditIdentity stays after auth.
+        $middleware->priority([
+            HandlePrecognitiveRequests::class,
+            EncryptCookies::class,
+            AddQueuedCookiesToResponse::class,
+            StartSession::class,
+            ShareErrorsFromSession::class,
+            ThrottleRequests::class,
+            ThrottleRequestsWithRedis::class,
+            ApiSignatureMiddleware::class,
+            ApiPayloadEncryptionMiddleware::class,
+            AuthenticatesRequests::class,
+            AuditIdentityMiddleware::class,
+            AuthenticatesSessions::class,
+            SubstituteBindings::class,
+            Authorize::class,
+        ]);
         // Tenant-scoped routes opt in with the "tenant" alias so anonymous/public API routes stay DB-free.
         // No priority entry: auth middleware still sorts ahead of it via AuthenticatesRequests, while
         // upstream route middleware listed before "tenant" (e.g. platform-admin gate) keeps its order.
-        $middleware->alias(['tenant' => TenantContextMiddleware::class]);
+        $middleware->alias([
+            'tenant' => TenantContextMiddleware::class,
+            'api-signature' => ApiSignatureMiddleware::class,
+            'api-encrypt' => ApiPayloadEncryptionMiddleware::class,
+        ]);
         $middleware->trimStrings(['old_password', 'new_password']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -76,12 +110,28 @@ return Application::configure(basePath: dirname(__DIR__))
             return ApiResponse::error($request, 'UNAUTHENTICATED', 'Unauthenticated.', 401);
         });
 
-        // Exception responses bypass middleware post-processing; still attach the resolved request ID.
-        $exceptions->respond(function (Response $response): Response {
+        $exceptions->render(function (TooManyRequestsHttpException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            $response = ApiResponse::error($request, 'RATE_LIMITED', 'Too Many Requests.', 429);
+            $response->headers->add($exception->getHeaders());
+
+            return $response;
+        });
+
+        // Exception responses bypass middleware post-processing; attach the request ID and encrypt
+        // them for encrypted API requests. The encryption marker header prevents double encryption.
+        $exceptions->respond(function (Response $response, Throwable $e, Request $request): Response {
             $requestId = Context::get(RequestId::ATTRIBUTE);
 
             if (is_string($requestId) && ! $response->headers->has(RequestId::HEADER)) {
                 $response->headers->set(RequestId::HEADER, $requestId);
+            }
+
+            if ($request->is('api/*')) {
+                return ApiPayloadEncryptionMiddleware::maybeEncryptResponse($request, $response);
             }
 
             return $response;
