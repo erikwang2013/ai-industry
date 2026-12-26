@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>版本日志 · AI Industry — 文档基线与站点版本</title>
-<meta name="description" content="AI Industry 版本日志：v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta name="description" content="AI Industry 版本日志：v1.10.0（2026-12-27）管理端运营中心与安全策略批次——队列/任务监控页 /admin/queue-monitor、租户用量与软配额 /admin/tenant-usage、按角色/租户强制 MFA 策略；v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta name="keywords" content="AI Industry 版本日志, 更新记录, 发布说明, 通用底座, 行业包, 详细功能设计, 一致性设计">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="版本日志 · AI Industry — 文档基线与站点版本">
-<meta property="og:description" content="AI Industry 版本日志：v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta property="og:description" content="AI Industry 版本日志：v1.10.0（2026-12-27）管理端运营中心与安全策略批次——队列/任务监控页 /admin/queue-monitor、租户用量与软配额 /admin/tenant-usage、按角色/租户强制 MFA 策略；v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/releases.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="版本日志 · AI Industry — 文档基线与站点版本">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="版本日志 · AI Industry — 文档基线与站点版本">
-<meta name="twitter:description" content="AI Industry 版本日志：v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta name="twitter:description" content="AI Industry 版本日志：v1.10.0（2026-12-27）管理端运营中心与安全策略批次——队列/任务监控页 /admin/queue-monitor、租户用量与软配额 /admin/tenant-usage、按角色/租户强制 MFA 策略；v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,10 +35,10 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 版本日志：v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。",
+  "description": "AI Industry 版本日志：v1.10.0（2026-12-27）管理端运营中心与安全策略批次——队列/任务监控页 /admin/queue-monitor、租户用量与软配额 /admin/tenant-usage、按角色/租户强制 MFA 策略；v1.9.0（2026-12-27）运维管理台与故障注入批次——管理端审计日志只读页 /admin/audit-logs、故障注入测试、定期恢复演练包装脚本；v1.8.0（2026-12-27）安全会话增量——API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度、未认证 DAST 冒烟与商业授权联系方式；v1.7.0（2026-12-27）P0 生产/安全/运维延续批次——监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.6.0（2026-12-27）生产就绪加固——可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁与任务规划；v1.5.0（2026-12-27）Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.9.0",
+  "softwareVersion": "1.10.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">版本日志</p>
       <h1>通用底座与行业包的持续演进</h1>
-      <p class="lead">文档版本号取自各文档头部；站点版本独立维护。当前文档基线为规划 v2.0、详细功能设计与开发任务规划 v1.0；代码最新发布 v1.9.0（2026-12-27），完成运维管理台与故障注入批次：管理端只读审计日志页 /admin/audit-logs（筛选/详情/租户隔离/脱敏）、故障注入测试（发件箱积压/failed_jobs/备份缺失与过期/恢复演练失败）、scripts/ops/scheduled-drill.sh 定期演练包装；并保留 v1.8.0 安全会话增量（API 会话管理/管理员 MFA 重置/账号安全页会话区/功能开关 rollout_percent 灰度/DAST 冒烟/商业授权联系），v1.7.0 的 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 上传钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，v1.6.0 的可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁，以及 v1.5.0 的 Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关；文档、代码与静态站点均在 <code>main</code> 分支维护。</p>
+      <p class="lead">文档版本号取自各文档头部；站点版本独立维护。当前文档基线为规划 v2.0、详细功能设计与开发任务规划 v1.0；代码最新发布 v1.10.0（2026-12-27），完成管理端运营中心与安全策略批次：队列/任务监控页 /admin/queue-monitor（积压/失败统计、失败任务单条重试与 queue.retry 审计）、租户用量与软配额 /admin/tenant-usage（tenant:usage CLI、B14 quota.<metric>、80% 告警）、按角色/租户强制 MFA 策略（MfaPolicyService、管理端重定向账号安全页、管理 API 403 MFA_SETUP_REQUIRED）；并保留 v1.9.0 运维管理台与故障注入批次（审计日志只读页、故障注入测试、定期演练包装）、v1.8.0 安全会话增量（API 会话管理/管理员 MFA 重置/账号安全页会话区/功能开关 rollout_percent 灰度/DAST 冒烟/商业授权联系），v1.7.0 的 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 上传钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，v1.6.0 的可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁，以及 v1.5.0 的 Agent 运行时与 AI 问答、行业包升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关；文档、代码与静态站点均在 <code>main</code> 分支维护。</p>
       <div class="doc-actions">
         <a class="btn" href="features.html">查看功能迭代 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="install.html">查看安装文档</a>
@@ -99,8 +99,14 @@
 </section>
 <div class="container">
   <div class="release-list">
+  <article class="release-item reveal" id="v1-10-0">
+    <div class="release-head"><span class="ver">v1.10.0</span><span class="date">2026-12-27</span><span class="latest">当前</span></div>
+    <h2 class="rel-title">管理端运营中心与强制 MFA：队列监控、租户用量与按角色安全策略</h2>
+    <p class="rel-summary">新增队列与任务监控页 <code>/admin/queue-monitor</code>（<code>admin:config:read</code>）：展示队列积压/最久等待/24h 与 7d 失败统计、按队列分布、最近 100 条失败任务（不暴露原始载荷与堆栈），支持按队列筛选与单条重试（<code>queue:retry</code>，需 <code>admin:config:write</code>，写 <code>queue.retry</code> 审计）；新增租户用量与软配额：<code>TenantUsageService</code>、<code>config/tenancy.php</code>、<code>/admin/tenant-usage</code> 与 CLI <code>tenant:usage --tenant=&lt;id|code&gt; [--json]</code> 统计用户/角色/附件数/附件体积/审计日志/通知发件箱/Agent 运行，支持 <code>TENANT_QUOTA_*</code> 默认值与 B14 <code>quota.&lt;metric&gt;</code> 覆盖（<code>ConfigValidator</code> 校验，80% 告警，只读不阻断业务）；新增按角色/租户强制 MFA 策略：<code>MfaPolicyService</code>（B14 <code>security.mfa.require_all</code> / <code>required_roles</code>，回退 <code>AUTH_MFA_REQUIRE_ALL</code>/<code>AUTH_MFA_REQUIRED_ROLES</code>），未绑定时登录/<code>/me</code> 返回 <code>mfa_setup_required</code>，管理端重定向 <code>/admin/account-security</code> 并提示，<code>/api/v1/admin/*</code> 返回 403 <code>MFA_SETUP_REQUIRED</code>，<code>/api/v1/me/mfa*</code> 保持可完成绑定；同步更新 <code>docs/ops/{observability,security}.md</code>、任务规划 §0.1.4 与 README/站点。质量门禁：PHPUnit 1010 项测试 / 82919 断言通过，PHPStan level 6 0 错误，Pint 通过，密钥扫描通过。</p>
+    <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.10.0" target="_blank" rel="noopener">查看提交 ↗</a>
+  </article>
   <article class="release-item reveal" id="v1-9-0">
-    <div class="release-head"><span class="ver">v1.9.0</span><span class="date">2026-12-27</span><span class="latest">当前</span></div>
+    <div class="release-head"><span class="ver">v1.9.0</span><span class="date">2026-12-27</span></div>
     <h2 class="rel-title">运维管理台与故障注入：管理端审计日志、故障注入测试与定期演练包装</h2>
     <p class="rel-summary">新增管理端只读审计日志页 <code>/admin/audit-logs</code>（<code>AuditLogAdmin</code>，权限 <code>admin:audit:read</code>）：展示当前租户最近 100 条 B12 日志，支持动作前缀/对象类型/结果筛选与详情 JSON 展示（再次脱敏、跨租户详情 404），导出仍走 API/CLI；新增 <code>OpsFaultInjectionTest</code>：构造通知发件箱积压与 <code>failed_jobs</code> 验证 <code>ops:health-report</code> warn 指标，构造备份缺失/新鲜/过期验证 <code>backup</code> 检查，并与 <code>restore_drill</code> 测试共同覆盖关键告警链路；新增 <code>scripts/ops/scheduled-drill.sh</code> 定期恢复演练包装脚本（默认写 <code>storage/app/drills</code>，失败非零，建议 cron <code>15 3 * * 0</code>）；同步更新 <code>docs/ops/{runbooks,backup-restore,security}.md</code>、README/任务规划与站点。质量门禁：PHPUnit 1003 项测试 / 82833 断言通过，PHPStan level 6 0 错误，Pint 通过，密钥扫描与 Shell 语法校验通过。</p>
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.9.0" target="_blank" rel="noopener">查看提交 ↗</a>
@@ -189,7 +195,7 @@
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/dc79b39" target="_blank" rel="noopener">查看提交 ↗</a>
   </article>
   </div>
-  <blockquote class="doc" style="max-width:920px"><p>版本口径：v1.0.0 是原模具专用方案；v2.0.0 起为通用底座 + 行业包；v2.0.1 补齐详细功能设计与任务规划；v2.0.2 补齐中断回滚、幂等与一致性设计；v1.2.0 落地 P1 后端与 P2 核心引擎（认证/RBAC/包引擎/配置/表单/状态机/RecordService/审批/工作日历/附件）并接入安全、加密与接口文档插件；v1.3.0 新增多厂商 LLM 网关（21 个 Provider / 三协议）与管理端配置（API/CLI、Key 加密存储与脱敏审计）；v1.4.0 补齐自动化、五通道通知、管理端配置 API、导入/数据请求/归档、工具网关与看板 API、初始化 API（INIT1-6/8/9）、备份/PITR、日志分区与 <code>erik_</code> 表前缀；v1.5.0 落地 Agent 运行时与 AI 问答、提示词/schema 版本与评测、升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.6.0 完成生产就绪加固：可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告与安全门禁；v1.7.0 完成 P0 延续批次：监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.8.0 完成安全会话增量：API 会话管理与管理员 MFA 重置、功能开关灰度、DAST 冒烟与商业授权联系方式；v1.9.0 完成运维管理台与故障注入批次：管理端审计日志只读页、故障注入测试与定期恢复演练包装。</p></blockquote>
+  <blockquote class="doc" style="max-width:920px"><p>版本口径：v1.0.0 是原模具专用方案；v2.0.0 起为通用底座 + 行业包；v2.0.1 补齐详细功能设计与任务规划；v2.0.2 补齐中断回滚、幂等与一致性设计；v1.2.0 落地 P1 后端与 P2 核心引擎（认证/RBAC/包引擎/配置/表单/状态机/RecordService/审批/工作日历/附件）并接入安全、加密与接口文档插件；v1.3.0 新增多厂商 LLM 网关（21 个 Provider / 三协议）与管理端配置（API/CLI、Key 加密存储与脱敏审计）；v1.4.0 补齐自动化、五通道通知、管理端配置 API、导入/数据请求/归档、工具网关与看板 API、初始化 API（INIT1-6/8/9）、备份/PITR、日志分区与 <code>erik_</code> 表前缀；v1.5.0 落地 Agent 运行时与 AI 问答、提示词/schema 版本与评测、升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关；v1.6.0 完成生产就绪加固：可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告与安全门禁；v1.7.0 完成 P0 延续批次：监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册；v1.8.0 完成安全会话增量：API 会话管理与管理员 MFA 重置、功能开关灰度、DAST 冒烟与商业授权联系方式；v1.9.0 完成运维管理台与故障注入批次：管理端审计日志只读页、故障注入测试与定期恢复演练包装；v1.10.0 完成管理端运营中心与安全策略批次：队列/任务监控页、租户用量与软配额、强制 MFA 策略。</p></blockquote>
 </div>
 </main>
 <footer class="site-footer" id="footer">
@@ -237,7 +243,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.9.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.10.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>
