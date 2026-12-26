@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>安装文档 · AI Industry — 本地运行、Docker Compose 与文档阅读</title>
-<meta name="description" content="AI Industry 安装文档（v1.8.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次与安全会话增量（API 会话管理、管理员 MFA 重置、功能开关灰度、DAST 冒烟）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
+<meta name="description" content="AI Industry 安装文档（v1.9.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次、安全会话增量与运维管理台批次（审计日志只读页、故障注入测试、定期演练包装）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
 <meta name="keywords" content="AI Industry 安装, 文档阅读, Docker Compose, PostgreSQL 16, oss/MinIO, PHP 8.5, Laravel">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
-<meta property="og:description" content="AI Industry 安装文档（v1.8.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次与安全会话增量（API 会话管理、管理员 MFA 重置、功能开关灰度、DAST 冒烟）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
+<meta property="og:description" content="AI Industry 安装文档（v1.9.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次、安全会话增量与运维管理台批次（审计日志只读页、故障注入测试、定期演练包装）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/install.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="安装文档 · AI Industry — 文档阅读与规划生产环境">
-<meta name="twitter:description" content="AI Industry 安装文档（v1.8.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次与安全会话增量（API 会话管理、管理员 MFA 重置、功能开关灰度、DAST 冒烟）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
+<meta name="twitter:description" content="AI Industry 安装文档（v1.9.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次、安全会话增量与运维管理台批次（审计日志只读页、故障注入测试、定期演练包装）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 安装文档（v1.8.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次与安全会话增量（API 会话管理、管理员 MFA 重置、功能开关灰度、DAST 冒烟）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。",
+  "description": "AI Industry 安装文档（v1.9.0）：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关、生产就绪加固、P0 运维延续批次、安全会话增量与运维管理台批次（审计日志只读页、故障注入测试、定期演练包装）已可运行；覆盖本地运行、erik_ 表前缀与旧库升级、Docker Compose 部署、加密密钥与安全配置、LLM 网关配置、备份/PITR 与日志分区、通知/导入/关停开关配置、接口文档入口与文档阅读。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "1.4.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">安装文档</p>
       <h1>从本地运行到 Docker Compose</h1>
-      <p class="lead">当前版本 v1.8.0：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关与运维/安全加固已可运行——认证与 RBAC、MFA/TOTP（管理端账号安全页/H5）、行业包引擎、配置 API、表单/状态机/RecordService、审批、工作日历、附件（恶意文件扫描）、LLM 网关、自动化/通知、Agent 运行时与 AI 问答、业务 HTTP API、导入/归档、升级/覆盖/漂移、受控切换、审计导出/归档与 WORM 钩子、终态清理、生命周期报告、<code>/metrics</code>/监控告警资产/演练证据、备份/PITR、日志分区、<code>erik_</code> 表前缀与 18 项业务关停开关均已落地。本页说明本地运行、旧库升级、Docker Compose 部署、关键环境变量、LLM/MFA/会话/功能灰度/安全/监控配置、演练脚本与文档位置。</p>
+      <p class="lead">当前版本 v1.9.0：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包、业务关停开关与运维/安全加固已可运行——认证与 RBAC、MFA/TOTP（管理端账号安全页/H5）、行业包引擎、配置 API、表单/状态机/RecordService、审批、工作日历、附件（恶意文件扫描）、LLM 网关、自动化/通知、Agent 运行时与 AI 问答、业务 HTTP API、导入/归档、升级/覆盖/漂移、受控切换、审计导出/归档与 WORM 钩子、终态清理、生命周期报告、<code>/metrics</code>/监控告警资产/演练证据、备份/PITR、日志分区、<code>erik_</code> 表前缀与 18 项业务关停开关均已落地。本页说明本地运行、旧库升级、Docker Compose 部署、关键环境变量、LLM/MFA/会话/功能灰度/安全/监控配置、演练脚本与文档位置。</p>
       <div class="doc-actions">
         <a class="btn" href="index.html#quickstart">回到快速开始 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="usage.html">进入使用说明</a>
@@ -98,7 +98,7 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p><strong>状态说明</strong>：v1.8.0 安全会话增量已可运行（<code>/api/v1/me/sessions*</code> 会话管理、管理员 <code>/admin/users/{id}/mfa/reset</code>、管理端账号安全页会话区、功能开关 <code>rollout_percent</code>、<code>scripts/security/dast-smoke.sh</code>）；通用底座、Filament 管理端（<code>/admin</code>）、Vue 3 H5/PWA（<code>/h5</code>）、7 个行业包、18 项业务关停开关与生产就绪加固/P0 延续批次已可运行（认证/RBAC/MFA、行业包引擎、配置/主数据 API、表单、状态机、RecordService、审批、工作日历、附件恶意文件扫描、LLM 网关、自动化/通知引擎、Agent 运行时与 AI 问答、业务 API、CSV 导入/数据请求/归档、升级/覆盖/漂移、受控切换、<code>/metrics</code> 与 <code>ops:health-report</code>、监控告警资产、<code>restore_drill</code> 检查、审计导出/归档、生命周期报告与终态清理、安全门禁、备份/PITR 与分区巡检等）；P6 联调试运行、安全验收与行业包跨表业务动作补全仍在推进。下面的本地运行与 Docker Compose 步骤适用于当前 v1.8.0。</p></blockquote>
+  <blockquote><p><strong>状态说明</strong>：v1.9.0 运维管理台批次已可运行（管理端审计日志只读页 <code>/admin/audit-logs</code>、故障注入测试与 <code>scripts/ops/scheduled-drill.sh</code> 定期恢复演练包装），并保留 v1.8.0 安全会话增量（<code>/api/v1/me/sessions*</code>、管理员 <code>/admin/users/{id}/mfa/reset</code>、账号安全页会话区、功能开关 <code>rollout_percent</code>、DAST 冒烟）；通用底座、Filament 管理端（<code>/admin</code>）、Vue 3 H5/PWA（<code>/h5</code>）、7 个行业包、18 项业务关停开关与生产就绪加固/P0 延续批次已可运行（认证/RBAC/MFA、行业包引擎、配置/主数据 API、表单、状态机、RecordService、审批、工作日历、附件恶意文件扫描、LLM 网关、自动化/通知引擎、Agent 运行时与 AI 问答、业务 API、CSV 导入/数据请求/归档、升级/覆盖/漂移、受控切换、<code>/metrics</code> 与 <code>ops:health-report</code>、监控告警资产、<code>restore_drill</code> 检查、审计导出/归档、生命周期报告与终态清理、安全门禁、备份/PITR 与分区巡检等）；P6 联调试运行、安全验收与行业包跨表业务动作补全仍在推进。下面的本地运行与 Docker Compose 步骤适用于当前 v1.9.0。</p></blockquote>
 
   <h2 id="requirements">0. 前置要求</h2>
   <table><thead><tr><th>组件</th><th>要求</th><th>说明</th></tr></thead><tbody>
@@ -172,7 +172,7 @@ php artisan llm:providers --json</code></pre>
 <li><strong>接口一览</strong>：管理端 <code>GET /api/v1/admin/llm/providers</code>（Provider 目录与协议）、<code>GET/PUT /api/v1/admin/llm/config</code>（合并更新，省略 <code>api_key</code> 保留旧 Key）、<code>POST /api/v1/admin/llm/test</code>（连通性测试）；业务对话 <code>POST /api/v1/llm/chat</code>（统一返回 <code>{provider, protocol, model, content, usage}</code>）；全部挂 <code>auth:sanctum</code> + <code>tenant</code>，错误码见 README“大模型支持与管理配置”。</li>
   </ul>
 
-  <h2 id="backup">4. 备份/PITR、日志分区、关停开关与运行配置（v1.8.0）</h2>
+  <h2 id="backup">4. 备份/PITR、日志分区、关停开关与运行配置（v1.9.0）</h2>
   <p><strong>备份与 PITR</strong>：<code>docker/backup</code> 服务循环执行 <code>scripts/ops/backup.sh</code>，配合 <code>backup-verify.sh</code>、<code>restore.sh</code>、<code>restore-drill.sh</code>；支持持续 WAL 归档、加密基线备份（<code>BACKUP_PASSPHRASE</code> 必填，未设置且未显式允许明文时脚本失败退出）、按保留策略与最小份数清理、异地副本/命令、备份后校验，以及基础备份 + WAL 回放至时间点。恢复演练在本地 PostgreSQL 验证（独立脚本测试 5 项 / 209 断言通过）。详见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>。</p>
   <pre><code># 手动备份 / 校验 / 恢复 / 演练（生产必须使用 BACKUP_PASSPHRASE）
 php scripts/ops/backup.sh
@@ -205,7 +205,7 @@ php artisan pack:reconcile
 php artisan pack:switch &lt;target-pack&gt; --tenant=demo
 php artisan pack:cleanup-archives --tenant=demo --dry-run
 
-# 运维健康、审计导出、生命周期与安全门禁（v1.8.0）
+# 运维健康、审计导出、生命周期与安全门禁（v1.9.0）
 php artisan ops:heartbeat
 php artisan ops:health-report --fail-on=critical
 php artisan audit:export --tenant=demo --output=/tmp/audit-demo.ndjson
@@ -218,11 +218,14 @@ php artisan maintenance:prune --json
 php artisan maintenance:prune --table notification_outbox --confirm --json
 
 # 未认证 DAST 冒烟（针对运行中的实例）
-BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh</code></pre>
+BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh
+
+# 定期恢复演练（建议 cron 15 3 * * 0；报告写入 DRILL_REPORT_DIR）
+bash scripts/ops/scheduled-drill.sh</code></pre>
   <h3 id="feature-switches">业务关停开关（18 项）</h3>
   <p>开关清单与生效值定义在 <code>config/features.php</code>：生效值 = 环境急停 <code>FEATURE_&lt;KEY&gt;_ENABLED</code>（默认 <code>true</code>，设为 false/0/off 仅全站急停、租户不可覆盖）AND 租户 B14 <code>feature.&lt;key&gt;.enabled</code>（默认 <code>true</code>，管理 API <code>GET/PUT /api/v1/admin/features[/{key}]</code> 或 CLI 修改，写 B12 审计）。支持租户级灰度 B14 <code>feature.&lt;key&gt;.rollout_percent</code>（0..100，默认 100，按 <code>sha256(key:tenant_id)</code> 确定性分桶；API body 可传 <code>rollout_percent</code>，CLI <code>feature:set ... --rollout=25</code>，生效顺序：环境急停 → 租户关闭 → 灰度未命中 → 生效，<code>source</code> 可为 <code>env/tenant/rollout/default</code>）。关闭后 API/H5/管理端返回 503 <code>FEATURE_DISABLED</code>，命令/队列/事件在服务层跳过；备份脚本由 <code>BACKUP_ENABLED</code> 控制。完整清单、应急流程与恢复步骤见 <code>docs/ops/feature-switches.md</code>。</p>
-  <h3 id="observability">可观测性、MFA 与附件安全扫描（v1.8.0）</h3>
-  <p>设置 <code>OPS_METRICS_TOKEN</code> 后可通过 <code>Authorization: Bearer</code> 或 <code>X-Metrics-Token</code> 访问 <code>GET /metrics</code>（Prometheus 文本；<code>?format=json</code> 返回 JSON）；管理 API <code>GET /api/v1/admin/ops/health</code>（<code>admin:config:read</code>）与 Filament <code>/admin/ops-health</code> 查看同一健康报告。调度器每分钟写入 <code>ops:heartbeat</code>，每 15 分钟运行 <code>ops:health-report --fail-on=critical</code>，每日运行 <code>maintenance:lifecycle-report --json</code>。MFA 通过 <code>GET /api/v1/me/mfa</code>、<code>POST /api/v1/me/mfa/setup|enable|disable</code> 管理，登录时提交 <code>mfa_code</code>（管理端登录与 H5 登录/个人中心已接入）。附件扫描由 <code>ATTACHMENT_SCANNER_DRIVER</code> 选择 <code>signature</code> 或 <code>clamav</code>（<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>）；扫描失败按 fail-closed 拒绝并写审计。监控告警资产模板位于 <code>deploy/monitoring/</code>（Prometheus 抓取、8 条告警规则、Grafana 仪表盘）；恢复演练报告写入 <code>OPS_DRILL_REPORT_DIR</code> 并由健康检查校验；管理端 <code>/admin/account-security</code> 可自助绑定/关闭 MFA；<code>audit:archive</code> 生成 NDJSON + SHA-256 manifest 并支持 <code>--upload-command</code> 接 WORM；<code>maintenance:prune</code> 默认 dry-run 清理终态超期行；会话管理 <code>/api/v1/me/sessions*</code>、管理员会话查询/撤销与 MFA 重置、功能开关灰度与 <code>scripts/security/dast-smoke.sh</code> 已接入；监控/安全/清理手册见 <code>docs/ops/observability.md</code>、<code>security.md</code>、<code>data-lifecycle.md</code>。</p>
+  <h3 id="observability">可观测性、MFA 与附件安全扫描（v1.9.0）</h3>
+  <p>设置 <code>OPS_METRICS_TOKEN</code> 后可通过 <code>Authorization: Bearer</code> 或 <code>X-Metrics-Token</code> 访问 <code>GET /metrics</code>（Prometheus 文本；<code>?format=json</code> 返回 JSON）；管理 API <code>GET /api/v1/admin/ops/health</code>（<code>admin:config:read</code>）与 Filament <code>/admin/ops-health</code> 查看同一健康报告。调度器每分钟写入 <code>ops:heartbeat</code>，每 15 分钟运行 <code>ops:health-report --fail-on=critical</code>，每日运行 <code>maintenance:lifecycle-report --json</code>。MFA 通过 <code>GET /api/v1/me/mfa</code>、<code>POST /api/v1/me/mfa/setup|enable|disable</code> 管理，登录时提交 <code>mfa_code</code>（管理端登录与 H5 登录/个人中心已接入）。附件扫描由 <code>ATTACHMENT_SCANNER_DRIVER</code> 选择 <code>signature</code> 或 <code>clamav</code>（<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>）；扫描失败按 fail-closed 拒绝并写审计。监控告警资产模板位于 <code>deploy/monitoring/</code>（Prometheus 抓取、8 条告警规则、Grafana 仪表盘）；恢复演练报告写入 <code>OPS_DRILL_REPORT_DIR</code> 并由健康检查校验；管理端 <code>/admin/account-security</code> 可自助绑定/关闭 MFA；<code>audit:archive</code> 生成 NDJSON + SHA-256 manifest 并支持 <code>--upload-command</code> 接 WORM；<code>maintenance:prune</code> 默认 dry-run 清理终态超期行；会话管理 <code>/api/v1/me/sessions*</code>、管理员会话查询/撤销与 MFA 重置、功能开关灰度、<code>scripts/security/dast-smoke.sh</code>、管理端审计日志只读页 <code>/admin/audit-logs</code>、故障注入测试与 <code>scripts/ops/scheduled-drill.sh</code> 已接入；监控/安全/清理手册见 <code>docs/ops/observability.md</code>、<code>security.md</code>、<code>data-lifecycle.md</code>。</p>
   <p><strong>日志分区</strong>：迁移 <code>2026_12_27_000000_partition_operation_log.php</code> 将 <code>core.erik_operation_log</code> 改为按月 RANGE 分区（<code>core.erik_operation_log_YYYY_MM</code> + default，保留主键/索引与 append-only 触发器）；<code>maintenance:partitions --archive-before=... --confirm</code> 仅做 <code>DETACH PARTITION</code> + <code>RENAME</code> 归档，绝不 <code>DROP</code>；<code>maintenance:storage-report</code> 输出 Top 表/索引体积与阈值告警。详见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>。</p>
   <table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>FEATURE_&lt;KEY&gt;_ENABLED</code></td><td><code>true</code></td><td>18 项业务关停开关的全局急停（如 <code>FEATURE_LLM_ENABLED=false</code>）；租户开关存 B14 <code>feature.&lt;key&gt;.enabled</code>，可用 <code>feature:set</code>/管理 API 修改</td></tr>
@@ -252,12 +255,12 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh</code></pre>
 <tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、实现进度与安装使用</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 通用底座完整规划：B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/02-纺织行业包.md ~ 07-设计行业包.md</code>、<code>01-模具行业包.md</code></td><td>首批 7 个行业包完整配置：流程、D 表、角色、表单、自动化、Agent、看板、编码、防呆与验收</td></tr>
-<tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>架构、租户隔离、<code>erik_</code> 表前缀、B1-B20 字段、服务与接口中断的回滚/幂等/一致性（v1.8.0 补充）</td></tr>
-<tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>manifest 规范、发布校验、预览、安装、升级、受控切换与覆盖层；v1.8.0 补充升级/覆盖层/漂移对账、SW1-SW10 切换与归档清理实现</td></tr>
-<tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC、数据范围、审批状态机、状态机引擎、自动化引擎、通知引擎与消息中心、工作日历；v1.8.0 补充管理端配置 API、导入/数据请求/留存/归档实现</td></tr>
-<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>动态表单、PC/H5 页面、REST API、安全查询 DSL、Dashboard API、Agent 运行时与工具网关；§5.7 多厂商 LLM 网关与管理端配置，v1.8.0 补充 Agent 运行时/QA/评测、业务 API 与 H5/管理端实现</td></tr>
+<tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>架构、租户隔离、<code>erik_</code> 表前缀、B1-B20 字段、服务与接口中断的回滚/幂等/一致性（v1.9.0 补充）</td></tr>
+<tr><td><code>docs/design/01-行业包引擎与选行业切换.md</code></td><td>manifest 规范、发布校验、预览、安装、升级、受控切换与覆盖层；v1.9.0 补充升级/覆盖层/漂移对账、SW1-SW10 切换与归档清理实现</td></tr>
+<tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC、数据范围、审批状态机、状态机引擎、自动化引擎、通知引擎与消息中心、工作日历；v1.9.0 补充管理端配置 API、导入/数据请求/留存/归档实现</td></tr>
+<tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>动态表单、PC/H5 页面、REST API、安全查询 DSL、Dashboard API、Agent 运行时与工具网关；§5.7 多厂商 LLM 网关与管理端配置，v1.9.0 补充 Agent 运行时/QA/评测、业务 API 与 H5/管理端实现</td></tr>
 <tr><td><code>docs/design/04-安全测试与7个行业包配置开发.md</code></td><td>安全与运维实现、测试用例、7 包配置规模与验收清单</td></tr>
-<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、Sprint 排期、角色投入、工作量、验收门禁与 v1.8.0 当前实现进度</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、Sprint 排期、角色投入、工作量、验收门禁与 v1.9.0 当前实现进度</td></tr>
 <tr><td><code>docs/ops/backup-restore.md</code></td><td>备份与 PITR：<code>docker/backup</code>、<code>scripts/ops/*</code>、WAL 归档、加密基线、保留/异地策略、时间点恢复与演练</td></tr>
 <tr><td><code>docs/ops/feature-switches.md</code></td><td>业务关停开关手册：18 项清单、生效规则、CLI/管理 API、503 语义与应急恢复</td></tr>
 <tr><td><code>docs/ops/partitioning.md</code></td><td>日志分区与存储巡检：<code>core.erik_operation_log</code> 月度分区、<code>maintenance:partitions</code>/<code>maintenance:storage-report</code> 与告警</td></tr>
@@ -290,8 +293,8 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh</code></pre>
 <tr><td>数据库</td><td>PostgreSQL 16：core（B1-B20 + 包元数据）+ tenant_&lt;id&gt;（行业包业务表）+ archive schema，物理表统一 <code>erik_</code> 前缀</td></tr>
 <tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）；表单附件 ≤20MB 默认走本地卷或对象存储</td></tr>
 <tr><td>队列/调度</td><td>database queue + Supervisor 常驻 worker；Laravel Schedule：<code>automation:scan</code>（每 10 分钟）、<code>notifications:dispatch</code>（每分钟）、<code>recover-leases</code>、<code>digest</code>（每日 08:30）、<code>scan-escalations</code>、<code>retention:scan</code>、<code>maintenance:partitions --ensure</code> 与 <code>maintenance:storage-report --json</code>（每日）</td></tr>
-<tr><td>AI</td><td>多厂商 LLM 网关（<code>App\Domain\Llm</code>，21 个 Provider / 三协议，v1.3.0）+ Agent 运行时、AI 问答、9 个受控工具、安全查询 DSL 与 Dashboard API、业务 HTTP API（v1.8.0）；Filament 管理端与 Vue 3 H5/PWA 已接入</td></tr>
-<tr><td>通知</td><td>inapp / 企业微信 / 微信 / SMTP / 短信五通道，模板/偏好/收件人解析、租约重试与降级告警、<code>notifications:*</code> 调度与 API（v1.8.0 已落地）</td></tr>
+<tr><td>AI</td><td>多厂商 LLM 网关（<code>App\Domain\Llm</code>，21 个 Provider / 三协议，v1.3.0）+ Agent 运行时、AI 问答、9 个受控工具、安全查询 DSL 与 Dashboard API、业务 HTTP API（v1.9.0）；Filament 管理端与 Vue 3 H5/PWA 已接入</td></tr>
+<tr><td>通知</td><td>inapp / 企业微信 / 微信 / SMTP / 短信五通道，模板/偏好/收件人解析、租约重试与降级告警、<code>notifications:*</code> 调度与 API（v1.9.0 已落地）</td></tr>
 <tr><td>备份/运维</td><td><code>docker/backup</code> + <code>scripts/ops/*</code>（WAL 归档、加密基线、PITR、保留/异地、校验与演练）；<code>maintenance:partitions</code>/<code>maintenance:storage-report</code> 每日调度；<code>erik_</code> 物理表前缀</td></tr>
   </tbody></table>
 
@@ -307,14 +310,14 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh</code></pre>
   </table>
 
   <h2 id="faq">8. 常见问题</h2>
-<details><summary>安装命令在哪里？</summary><p>见本页“本地运行”与“Docker Compose 部署”，以及仓库 <code>README.md</code> 与 <code>docker/README.md</code>；当前 v1.8.0 通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与业务关停开关均已可运行，P6 联调试运行与安全验收按路线图推进。</p></details>
+<details><summary>安装命令在哪里？</summary><p>见本页“本地运行”与“Docker Compose 部署”，以及仓库 <code>README.md</code> 与 <code>docker/README.md</code>；当前 v1.9.0 通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与业务关停开关均已可运行，P6 联调试运行与安全验收按路线图推进。</p></details>
 <details><summary>现在能用到什么？</summary><p>认证与账号安全（Sanctum 令牌、锁定、密码策略与历史、<code>/api/v1</code> 版本化目录）、RBAC/数据范围/字段裁剪、行业包预览/安装/升级/回滚/漂移/对账/受控切换与归档清理、B14/B19/B17/B15 管理端配置与主数据 API、动态表单校验、状态机与 Guard DSL、RecordService、通用审批与审批中心 API、工作日历与附件、LLM 网关（21 Provider / 三协议）与管理端配置、自动化引擎、通知引擎与消息中心（5 通道）、Agent 运行时与 AI 问答/评测、业务 HTTP API（元数据/实体/表单/附件/审批）、CSV 导入/数据请求/留存扫描/归档导出、Filament 管理端（<code>/admin</code>）、Vue 3 H5/PWA（<code>/h5</code>）、7 个行业包完整配置、18 项业务关停开关、安全中间件、敏感字段加密、<code>/apidoc</code>，以及备份/PITR、日志分区与 <code>erik_</code> 前缀升级。</p></details>
 <details><summary>文档从哪里读起？</summary><p>先读 <code>README.md</code>，再看 <code>docs/industry-packs/01~07</code>、<code>docs/design/00~04</code>、<code>docs/开发任务规划.md</code> 与 <code>docs/ops/</code>（备份恢复、日志分区、业务关停开关、可观测性、安全、数据生命周期）；所有文档均在 <code>main</code> 分支。</p></details>
 <details><summary>ENCRYPTION_KEY 怎么生成？</summary><p>执行 <code>php -r "echo 'base64:'.base64_encode(random_bytes(32));"</code> 生成后写入 <code>.env</code> 的 <code>ENCRYPTION_KEY</code>（或使用上面的 <code>openssl rand -base64 32</code> 命令）。该密钥用于敏感字段加密，生产环境必须独立配置且不可随意更换；随机 IV 密文无法在 SQL 中做明文等值搜索。</p></details>
 <details><summary>LLM 的 API Key 存在哪里？</summary><p>租户级 Key 经 AES-256-GCM 加密为 <code>enc:v1:</code> 密文写入 B14 <code>llm.providers</code>，加密密钥由 <code>APP_KEY</code> 派生；管理 API 仅回显掩码（<code>****</code> + 末 4 位）。更换 <code>APP_KEY</code> 会使已存 Key 无法解密（500 <code>LLM_CONFIG_INVALID</code>），轮换前请通过管理端或 CLI 重新录入。生产环境建议用管理端/CLI 保存 Key，<code>.env</code> 的 <code>LLM_*</code> 回退仅用于本地或演示。</p></details>
-<details><summary>规划中的生产环境依赖哪些组件？</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO（S3 兼容）+ queue worker / scheduler + backup；LLM Provider 网关与管理端配置（v1.3.0）、通知通道、自动化、导入归档、Agent 运行时、业务 API、Filament 管理端、Vue 3 H5/PWA 与业务关停开关已在 v1.8.0 落地；不引入 Redis。</p></details>
+<details><summary>规划中的生产环境依赖哪些组件？</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO（S3 兼容）+ queue worker / scheduler + backup；LLM Provider 网关与管理端配置（v1.3.0）、通知通道、自动化、导入归档、Agent 运行时、业务 API、Filament 管理端、Vue 3 H5/PWA 与业务关停开关已在 v1.9.0 落地；不引入 Redis。</p></details>
 <details><summary>备份、分区与 erik_ 前缀怎么用？</summary><p>见本页“数据库表前缀与旧库升级”和第 4 节：旧库升级执行 <code>php artisan migrate --force</code>（先备份）；备份由 <code>docker/backup</code> 或 <code>scripts/ops/backup.sh</code> 执行，<code>BACKUP_PASSPHRASE</code> 必填；恢复演练用 <code>scripts/ops/restore-drill.sh</code>；分区用 <code>php artisan maintenance:partitions</code> 与 <code>maintenance:storage-report</code>，操作手册在 <code>docs/ops/</code>。</p></details>
-<details><summary>可观测性、MFA 与附件扫描怎么用？</summary><p>配置 <code>OPS_METRICS_TOKEN</code> 后访问 <code>/metrics</code>（或 <code>?format=json</code>）；运行 <code>php artisan ops:health-report --json</code> 查看健康报告；MFA 通过 <code>/api/v1/me/mfa/setup</code> 绑定并在登录时提交 <code>mfa_code</code>；附件扫描设置 <code>ATTACHMENT_SCANNER_DRIVER=clamav</code> 并部署 clamd；审计日志用 <code>php artisan audit:export --tenant=&lt;id|code&gt;</code> 或管理 API 导出；详见 <code>docs/ops/observability.md</code>、<code>docs/ops/security.md</code> 与 <code>docs/ops/data-lifecycle.md</code>。监控告警模板见 <code>deploy/monitoring/</code>；审计归档用 <code>php artisan audit:archive --tenant=&lt;id|code&gt;</code>；终态清理用 <code>php artisan maintenance:prune</code>（默认 dry-run）；会话管理用 <code>/api/v1/me/sessions*</code>；功能灰度用 <code>feature:set ... --rollout=25</code>；未认证 DAST 冒烟用 <code>scripts/security/dast-smoke.sh</code>。</p></details>
+<details><summary>可观测性、MFA 与附件扫描怎么用？</summary><p>配置 <code>OPS_METRICS_TOKEN</code> 后访问 <code>/metrics</code>（或 <code>?format=json</code>）；运行 <code>php artisan ops:health-report --json</code> 查看健康报告；MFA 通过 <code>/api/v1/me/mfa/setup</code> 绑定并在登录时提交 <code>mfa_code</code>；附件扫描设置 <code>ATTACHMENT_SCANNER_DRIVER=clamav</code> 并部署 clamd；审计日志用 <code>php artisan audit:export --tenant=&lt;id|code&gt;</code> 或管理 API 导出；详见 <code>docs/ops/observability.md</code>、<code>docs/ops/security.md</code> 与 <code>docs/ops/data-lifecycle.md</code>。监控告警模板见 <code>deploy/monitoring/</code>；审计归档用 <code>php artisan audit:archive --tenant=&lt;id|code&gt;</code>；终态清理用 <code>php artisan maintenance:prune</code>（默认 dry-run）；会话管理用 <code>/api/v1/me/sessions*</code>；功能灰度用 <code>feature:set ... --rollout=25</code>；未认证 DAST 冒烟用 <code>scripts/security/dast-smoke.sh</code>；审计日志查看用 <code>/admin/audit-logs</code>；定期恢复演练用 <code>scripts/ops/scheduled-drill.sh</code>。</p></details>
 <details><summary>在哪里反馈或参与？</summary><p>在 GitHub 仓库提交 issue 或 pull request。</p></details>
 
 </article></div>
@@ -364,7 +367,7 @@ BASE_URL=http://127.0.0.1:8000 bash scripts/security/dast-smoke.sh</code></pre>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.8.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.9.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>
