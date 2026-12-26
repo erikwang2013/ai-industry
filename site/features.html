@@ -107,9 +107,12 @@
 <tr><td>通用底座配置</td><td><strong>已落地</strong></td><td>B14 ConfigService（tenant/pack 作用域、版本、生效时间、审计）与 B19 DictionaryService（引用/源保护）</td></tr>
 <tr><td>表单与流程</td><td><strong>已落地</strong></td><td>动态表单 schema 与校验引擎、状态机与 Guard DSL、RecordService 统一写入口（单事务边界、B18 幂等键、乐观锁、审计与领域事件）、通用审批框架、工作日历与阈值服务</td></tr>
 <tr><td>附件与安全</td><td><strong>已落地</strong></td><td>附件存储/预签名/短时下载/逻辑删除与审计；security-php 安全中间件与响应头；encryptable 敏感字段加密与列加宽迁移；apidoc-php <code>/apidoc</code> 接口文档</td></tr>
+<tr><td>接口安全加固</td><td><strong>已落地</strong></td><td>命名限流（<code>api</code> / <code>login</code> / <code>login-ip</code>，429 与 <code>Retry-After</code>）、HMAC-SHA256 签名与 nonce 防重放（默认关闭，401/409/500 错误码）、请求/响应报文加解密（AES-256-GCM / AES-256-CBC-HMAC / SM4-CBC / ZUC-128 / sodium-xchacha20，默认关闭，400/500 错误码）、租户终止/冻结/缺失闸门（403/423）与拒绝审计、异常响应统一补 <code>request_id</code> 并按加密请求加密</td></tr>
+<tr><td>缓存防护 SafeCache</td><td><strong>已落地</strong></td><td>Cache Aside + 每键互斥锁 + 双重检查 + 过期副本回退（<code>fail_open</code> 可配）、空值负缓存、TTL 抖动与过期副本，防击穿/穿透/雪崩；可配置 <code>CACHE_SAFE_*</code> 选项</td></tr>
+<tr><td>版权与发布保护</td><td><strong>已落地</strong></td><td><code>App\Support\Copyright</code> 以 AES-256-GCM 保存加密版权水印（非注释代码，源码与注释无明文 URL）；<code>scripts/obfuscate-release.php</code> 复制运行时文件、剥离 PHP 注释/空白、<code>php -l</code> 语法校验并输出 <code>build-manifest.json</code>；根目录 <code>NOTICE</code> 与 composer 元数据。轻量混淆，强保护可接 ionCube Loader / Swoole Compiler / YakPro-PO，Apache-2.0 仍适用</td></tr>
 <tr><td>自动化/通知/界面/切换</td><td>推进中</td><td>自动化引擎、通知引擎与消息中心、HTTP API 控制器层、Filament + Vue 3 H5、升级/受控切换/覆盖层与其余 6 个行业包</td></tr>
   </tbody></table>
-  <p>质量门禁：397 项自动化测试（8459 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计。</p>
+  <p>质量门禁：454 项自动化测试（9437 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计。</p>
 
   <h2 id="map">1. 功能地图（M0-M14）</h2>
   <p>14 个模块覆盖行业包引擎、基础平台、数据与业务 API、PC/H5 两端、自动化、Agent、通知、看板、运维安全、验收、主数据、技术保障、合规治理与行业包管理。</p>

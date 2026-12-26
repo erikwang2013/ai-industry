@@ -494,14 +494,14 @@
   "page": "功能迭代",
   "title": "当前实现进度（v1.2.0）",
   "url": "features.html#progress",
-  "text": "认证与账号安全、RBAC/数据范围/字段裁剪、行业包 DDL 与 PackInstaller（预览/安装/激活）、B14/B19 配置、动态表单、状态机 Guard DSL、RecordService 统一写入口（B18 幂等与乐观锁）、审批框架、工作日历、附件服务、security-php/encryptable/apidoc-php 已落地；397 项测试（8459 断言）、PHPStan level 6 与 Pint 门禁通过。自动化/通知引擎、HTTP API 控制器层、Filament/Vue3 界面与升级切换推进中。"
+  "text": "认证与账号安全、RBAC/数据范围/字段裁剪、行业包 DDL 与 PackInstaller（预览/安装/激活）、B14/B19 配置、动态表单、状态机 Guard DSL、RecordService 统一写入口（B18 幂等与乐观锁）、审批框架、工作日历、附件服务、API 安全加固（限流、HMAC 签名防重放、报文加解密、租户冻结/终止闸门）、SafeCache 缓存防护、security-php/encryptable/apidoc-php、代码层 AES-256-GCM 加密版权水印与发布混淆脚本已落地；454 项测试（9437 断言）、PHPStan level 6 与 Pint 门禁通过。自动化/通知引擎、HTTP API 控制器层、Filament/Vue3 界面与升级切换推进中。"
  },
  {
   "lang": "en",
   "page": "Features",
   "title": "Current implementation status (v1.2.0)",
   "url": "en/features.html#progress",
-  "text": "Delivered auth and account security, RBAC/data scope/field masking, pack DDL and PackInstaller (preview/install/activate), B14/B19 config, dynamic forms, state machine Guard DSL, RecordService unified writes (B18 idempotency and optimistic locking), approval framework, work calendar, attachment service, security-php/encryptable/apidoc-php; 397 tests (8459 assertions), PHPStan level 6 and Pint gates passing. Automation/notification engines, HTTP API controllers, Filament/Vue 3 UIs and upgrade/switch layers are in progress."
+  "text": "Delivered auth and account security, RBAC/data scope/field masking, pack DDL and PackInstaller (preview/install/activate), B14/B19 config, dynamic forms, state machine Guard DSL, RecordService unified writes (B18 idempotency and optimistic locking), approval framework, work calendar, attachment service, API hardening (rate limits, HMAC signature replay guard, payload encryption, tenant freeze/terminate gates), SafeCache cache protection, security-php/encryptable/apidoc-php, code-layer AES-256-GCM encrypted copyright watermark and release obfuscation script; 454 tests (9437 assertions), PHPStan level 6 and Pint gates passing. Automation/notification engines, HTTP API controllers, Filament/Vue 3 UIs and upgrade/switch layers are in progress."
  },
  {
   "lang": "zh",

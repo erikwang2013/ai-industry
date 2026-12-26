@@ -5,6 +5,14 @@
     "description": "AI Industry — self-hosted multi-industry collaboration platform.",
     "keywords": ["laravel", "framework"],
     "license": "Apache-2.0",
+    "homepage": "https://erik.xyz",
+    "authors": [
+        {
+            "name": "erik",
+            "email": "erik@erik.xyz",
+            "homepage": "https://erik.xyz"
+        }
+    ],
     "repositories": [
         {
             "type": "composer",

@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 910" width="980" height="910" role="img" aria-labelledby="dtitle ddesc">
+  <title id="dtitle">架构设计</title>
+  <desc id="ddesc">AI Industry 总体架构现状：客户端、Nginx、Laravel 13 中间件链、领域服务层、数据存储与安全平台组件。</desc>
+  <defs>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
+  </defs>
+  <rect width="980" height="910" fill="#FFF9EC"/>
+  <rect width="980" height="910" fill="url(#dots)"/>
+  <rect x="0" y="0" width="980" height="74" rx="0" fill="#FFF3D6"/>
+  <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">架构设计</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">模块化单体 · schema-per-tenant · API v1 中间件链 · 领域服务层 · 安全与加密组件</text>
+  <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">实线：已落地　虚线：规划</text>
+  <rect x="28" y="92" width="290" height="52" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7" stroke-dasharray="8 6"/>
+  <rect x="28" y="92" width="6" height="52" rx="3" fill="#FFC12B"/>
+  <text x="42" y="109" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">PC 管理端 Filament（规划）</text>
+  <text x="42" y="124" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">Livewire / Blade · Widgets · ECharts</text>
+  <rect x="345" y="92" width="290" height="52" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7" stroke-dasharray="8 6"/>
+  <rect x="345" y="92" width="6" height="52" rx="3" fill="#2E8FA8"/>
+  <text x="359" y="109" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">移动端 H5 / PWA（规划）</text>
+  <text x="359" y="124" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">Vue 3 + TypeScript + Vite</text>
+  <rect x="662" y="92" width="290" height="52" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="662" y="92" width="6" height="52" rx="3" fill="#2E8FA8"/>
+  <text x="676" y="109" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">API 客户端</text>
+  <text x="676" y="124" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">H5 · 第三方服务 · 系统集成</text>
+  <line x1="173.0" y1="144.0" x2="377.0" y2="165.2" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="385.0,166.0 376.6,169.7 377.5,160.7" fill="#1F6F86"/>
+  <line x1="490.0" y1="144.0" x2="490.0" y2="158.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="490.0,166.0 485.5,158.0 494.5,158.0" fill="#1F6F86"/>
+  <line x1="807.0" y1="144.0" x2="605.0" y2="165.2" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="597.0,166.0 604.5,160.7 605.4,169.6" fill="#1F6F86"/>
+  <rect x="340" y="168" width="300" height="44" rx="22" fill="#E4F2FB" stroke="#3A2A1A" stroke-width="2"/>
+  <text x="490" y="189" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="middle">HTTPS / Nginx</text>
+  <text x="490" y="204" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="middle">TLS · 反向代理</text>
+  <line x1="490.0" y1="212.0" x2="490.0" y2="222.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="490.0,230.0 485.5,222.0 494.5,222.0" fill="#1F6F86"/>
+  <rect x="28" y="232" width="924" height="258" rx="16" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="3"/>
+  <rect x="44" y="242" width="892" height="236" rx="12" fill="#FFFDF7" stroke="#F0A81E" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="490" y="266" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="15" font-weight="800" fill="#2E2114" text-anchor="middle">Laravel 13 应用（php-fpm）· API v1 + 中间件链</text>
+  <rect x="56" y="274" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="56" y="274" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="70" y="291" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">RequestId</text>
+  <text x="70" y="306" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">追踪 X-Request-Id · 响应回写</text>
+  <rect x="348" y="274" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="348" y="274" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="362" y="291" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">security-php</text>
+  <text x="362" y="306" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">WAF · 安全响应头</text>
+  <rect x="640" y="274" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="640" y="274" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="654" y="291" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">AuditContext / DenialAudit</text>
+  <text x="654" y="306" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">审计上下文 · 401/403/423 拒绝写 B12</text>
+  <line x1="332.0" y1="295.0" x2="340.0" y2="295.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="348.0,295.0 340.0,299.5 340.0,290.5" fill="#1F6F86"/>
+  <line x1="624.0" y1="295.0" x2="632.0" y2="295.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="640.0,295.0 632.0,299.5 632.0,290.5" fill="#1F6F86"/>
+  <rect x="56" y="322" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="56" y="322" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="70" y="339" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">throttle:api</text>
+  <text x="70" y="354" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">限流 api / login / login_ip · 429</text>
+  <rect x="348" y="322" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="348" y="322" width="6" height="42" rx="3" fill="#F0A81E"/>
+  <text x="362" y="339" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">api-signature（可选）</text>
+  <text x="362" y="354" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">HMAC-SHA256 + timestamp + nonce 防重放</text>
+  <rect x="640" y="322" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="640" y="322" width="6" height="42" rx="3" fill="#F0A81E"/>
+  <text x="654" y="339" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">api-encrypt（可选）</text>
+  <text x="654" y="354" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">AES-256-GCM / SM4 报文加解密</text>
+  <line x1="332.0" y1="343.0" x2="340.0" y2="343.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="348.0,343.0 340.0,347.5 340.0,338.5" fill="#1F6F86"/>
+  <line x1="624.0" y1="343.0" x2="632.0" y2="343.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="640.0,343.0 632.0,347.5 632.0,338.5" fill="#1F6F86"/>
+  <rect x="56" y="370" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="56" y="370" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="70" y="387" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">auth:sanctum</text>
+  <text x="70" y="402" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">8h 令牌认证</text>
+  <rect x="348" y="370" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="348" y="370" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="362" y="387" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">tenant</text>
+  <text x="362" y="402" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">租户上下文 · 终止 403 · 冻结写 423</text>
+  <rect x="640" y="370" width="276" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="640" y="370" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="654" y="387" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">RBAC / FieldMasker</text>
+  <text x="654" y="402" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">权限判定 · 字段裁剪 · Gate</text>
+  <line x1="332.0" y1="391.0" x2="340.0" y2="391.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="348.0,391.0 340.0,395.5 340.0,386.5" fill="#1F6F86"/>
+  <line x1="624.0" y1="391.0" x2="632.0" y2="391.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="640.0,391.0 632.0,395.5 632.0,386.5" fill="#1F6F86"/>
+  <line x1="916.0" y1="295.0" x2="928.0" y2="295.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="295.0" x2="928.0" y2="343.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="343.0" x2="924.0" y2="343.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="916.0,343.0 924.0,338.5 924.0,347.5" fill="#1F6F86"/>
+  <line x1="916.0" y1="343.0" x2="928.0" y2="343.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="343.0" x2="928.0" y2="391.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="391.0" x2="924.0" y2="391.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="916.0,391.0 924.0,386.5 924.0,395.5" fill="#1F6F86"/>
+  <rect x="56" y="418" width="424" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="56" y="418" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="70" y="435" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Controller V1</text>
+  <text x="70" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">认证接口：/api/v1/auth/* · /api/v1/me</text>
+  <rect x="496" y="418" width="420" height="42" rx="9" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.7"/>
+  <rect x="496" y="418" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="510" y="435" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="800" fill="#2E2114" text-anchor="start">Service 层</text>
+  <text x="510" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">单一事务 · B12 审计 · B18 幂等 · 领域事件</text>
+  <line x1="480.0" y1="439.0" x2="488.0" y2="439.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="496.0,439.0 488.0,443.5 488.0,434.5" fill="#1F6F86"/>
+  <line x1="916.0" y1="391.0" x2="928.0" y2="391.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="391.0" x2="928.0" y2="439.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <line x1="928.0" y1="439.0" x2="924.0" y2="439.0" stroke="#1F6F86" stroke-width="2.4" stroke-linecap="round"/>
+  <polygon points="916.0,439.0 924.0,434.5 924.0,443.5" fill="#1F6F86"/>
+  <line x1="490.0" y1="490.0" x2="490.0" y2="500.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="490.0,508.0 485.5,500.0 494.5,500.0" fill="#1F6F86"/>
+  <rect x="28" y="508" width="924" height="204" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
+  <text x="48" y="534" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">领域服务层（已落地 · 后端服务）</text>
+  <text x="932" y="534" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="end">单一写入口 · 事务边界 · B12 仅追加审计</text>
+  <rect x="44" y="548" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="44" y="548" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="58" y="564" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Auth V1 · RBAC</text>
+  <text x="58" y="579" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">令牌 · 角色 · Gate</text>
+  <rect x="270" y="548" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="270" y="548" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="284" y="564" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Pack 引擎</text>
+  <text x="284" y="579" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">DDL · 迁移 · 安装激活</text>
+  <rect x="496" y="548" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="496" y="548" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="510" y="564" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Config B14 · 字典 B19</text>
+  <text x="510" y="579" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">作用域 · 版本 · 引用保护</text>
+  <rect x="722" y="548" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="722" y="548" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="736" y="564" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Form 动态表单</text>
+  <text x="736" y="579" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">schema · 校验 · 条件可见</text>
+  <rect x="44" y="600" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="44" y="600" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="58" y="616" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Flow 状态机</text>
+  <text x="58" y="631" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">Guard DSL · 审批闸门</text>
+  <rect x="270" y="600" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="270" y="600" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="284" y="616" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">RecordService</text>
+  <text x="284" y="631" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">B18 幂等 · 乐观锁 · 事件</text>
+  <rect x="496" y="600" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="496" y="600" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="510" y="616" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Approval 审批</text>
+  <text x="510" y="631" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">路由 · 转交 · 超时 · 撤回</text>
+  <rect x="722" y="600" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="722" y="600" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="736" y="616" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Calendar 工作日历</text>
+  <text x="736" y="631" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">班次 · 超时阈值</text>
+  <rect x="44" y="652" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="44" y="652" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="58" y="668" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Attachment 附件</text>
+  <text x="58" y="683" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">白名单 · 预签名 · 短时下载</text>
+  <rect x="270" y="652" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="270" y="652" width="6" height="42" rx="3" fill="#FFC12B"/>
+  <text x="284" y="668" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">Audit B12</text>
+  <text x="284" y="683" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">仅追加 · 脱敏 · 拒绝审计</text>
+  <rect x="496" y="652" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
+  <rect x="496" y="652" width="6" height="42" rx="3" fill="#2E8FA8"/>
+  <text x="510" y="668" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="800" fill="#2E2114" text-anchor="start">SafeCache 缓存防护</text>
+  <text x="510" y="683" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">击穿 · 穿透 · 雪崩</text>
+  <line x1="228.0" y1="712.0" x2="228.0" y2="726.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="228.0,734.0 223.5,726.0 232.5,726.0" fill="#1F6F86"/>
+  <line x1="572.0" y1="712.0" x2="572.0" y2="726.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
+  <polygon points="572.0,734.0 567.5,726.0 576.5,726.0" fill="#1F6F86"/>
+  <line x1="835.0" y1="712.0" x2="835.0" y2="726.0" stroke="#F0A81E" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 4"/>
+  <polygon points="835.0,734.0 830.5,726.0 839.5,726.0" fill="#F0A81E"/>
+  <rect x="28" y="734" width="400" height="76" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="734" width="6" height="76" rx="3" fill="#2E8FA8"/>
+  <text x="48" y="758" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="800" fill="#2E2114" text-anchor="start">PostgreSQL 16</text>
+  <text x="48" y="776" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">core：B1-B20 + 行业包元数据 · tenant_&lt;id&gt; 业务表</text>
+  <text x="48" y="793" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">archive_* 只读归档 · 单一事务边界（业务+B12+B18+事件）</text>
+  <rect x="442" y="734" width="260" height="76" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="442" y="734" width="6" height="76" rx="3" fill="#FFC12B"/>
+  <text x="462" y="758" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13.5" font-weight="800" fill="#2E2114" text-anchor="start">oss / MinIO 对象存储</text>
+  <text x="462" y="776" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">S3 兼容 · 附件/设计大文件</text>
+  <text x="462" y="793" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">预签名下载 · 版本可追溯</text>
+  <rect x="718" y="734" width="234" height="76" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="718" y="734" width="6" height="76" rx="3" fill="#F0A81E"/>
+  <text x="738" y="758" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12.5" font-weight="800" fill="#2E2114" text-anchor="start">Queue / Scheduler（规划）</text>
+  <text x="738" y="776" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">database queue · 定时扫描</text>
+  <text x="738" y="793" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">通知 · Agent · 安装迁移</text>
+  <rect x="28" y="826" width="924" height="52" rx="12" fill="#FFF3D6" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="826" width="6" height="52" rx="3" fill="#F0A81E"/>
+  <text x="48" y="846" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="700" fill="#2E2114" text-anchor="start">安全与平台组件：erikwang2013/security-php · encryptable · encryption · apidoc-php（/apidoc）</text>
+  <text x="48" y="864" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">App\Support\Copyright：AES-256-GCM 加密版权水印（非注释代码）· 发布混淆构建 scripts/obfuscate-release.php</text>
+  <text x="952" y="898" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="end">© 2026 erik · https://erik.xyz</text>
+</svg>
