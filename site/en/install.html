@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install · AI Industry — Docs and planned production</title>
-<meta name="description" content="AI Industry install guide: the repository is at the P1 foundation implementation stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss/MinIO production environment.">
+<title>Install · AI Industry — Local run, Docker Compose and docs</title>
+<meta name="description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
 <meta name="keywords" content="AI Industry install, documentation, Docker Compose, PostgreSQL 16, oss/MinIO, PHP 8.5, Laravel">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Install · AI Industry — Docs and planned production">
-<meta property="og:description" content="AI Industry install guide: the repository is at the P1 foundation implementation stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss/MinIO production environment.">
+<meta property="og:description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/install.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Install · AI Industry — Docs and planned production">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Install · AI Industry — Docs and planned production">
-<meta name="twitter:description" content="AI Industry install guide: the repository is at the P1 foundation implementation stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss/MinIO production environment.">
+<meta name="twitter:description" content="AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry install guide: the repository is at the P1 foundation implementation stage. Fetch the repo, read the plan and detailed design, and review the planned Laravel + Filament + PostgreSQL 16 + oss/MinIO production environment.",
+  "description": "AI Industry install guide: the backend service layer runs today in v1.2.0; covers local run, Docker Compose deployment, encryption/security configuration, API docs entry points and reading the planning/design documents.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -87,8 +87,8 @@
   <div class="container doc-hero-inner">
     <div>
       <p class="eyebrow">Install</p>
-      <h1>Read the docs, then review the planned deployment</h1>
-      <p class="lead">This repository has entered the P1 foundation implementation stage: Laravel 13 app skeleton, B1-B20 core schema, audit, tenant isolation and pack validation are in place. This page explains how to get the documents and read the planning and detailed design, then lists the planned production deployment.</p>
+      <h1>From local run to Docker Compose</h1>
+      <p class="lead">Current release v1.2.0: the backend service layer runs today — auth and RBAC, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments and API docs are in place. This page covers local run, Docker Compose deployment, key environment variables and where the planning/design documents live.</p>
       <div class="doc-actions">
         <a class="btn" href="../index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../usage.html">Usage guide</a>
@@ -98,23 +98,44 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p><strong>Status note</strong>：The document section below works today. The planned production deployment is a design target, not a runnable command set yet.</p></blockquote>
+  <blockquote><p><strong>Status note</strong>: the backend service layer runs today (auth, pack engine, config, forms, state machine, RecordService, approvals, work calendar, attachments and API docs). Filament admin, Vue 3 H5 UIs, automation/notification engines and business HTTP API controllers are still in progress. The local and Docker Compose steps below apply to the current v1.2.0.</p></blockquote>
 
   <h2 id="requirements">0. Requirements</h2>
   <table><thead><tr><th>Component</th><th>Requirement</th><th>Notes</th></tr></thead><tbody>
-<tr><td>Git</td><td>Any modern version</td><td>Clone the repository</td></tr>
-<tr><td>Planned production</td><td>Linux 4C8G / 100GB or more, Docker Compose, HTTPS mandatory</td><td>PHP 8.5, Laravel, Filament, PostgreSQL 16, oss/MinIO, queue worker</td></tr>
+<tr><td>PHP &amp; Composer</td><td>PHP 8.5 (with <code>pdo_pgsql</code>, <code>intl</code>, <code>zip</code>, <code>mbstring</code>, <code>bcmath</code>) and Composer 2</td><td>Backend app and CLI commands</td></tr>
+<tr><td>Database</td><td>PostgreSQL 16</td><td>Default database/user <code>ai_industry</code> (<code>core,public</code> search path)</td></tr>
+<tr><td>Docker</td><td>Docker Engine + Compose v2 (recommended)</td><td>Single-host nginx / app / worker / scheduler / postgres / oss</td></tr>
+<tr><td>Object storage</td><td><a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">oss</a> or <a href="https://github.com/minio/minio" target="_blank" rel="noopener">MinIO</a> (S3-compatible)</td><td>Attachments and large files; local disk is fine for local development</td></tr>
+<tr><td>Production</td><td>Linux 4C8G / 100GB or more, HTTPS mandatory</td><td>Mobile camera scanning and security headers need a secure context</td></tr>
   </tbody></table>
 
   <h2 id="clone">1. Get the repository</h2>
-  <p>The repository contains only documents and the static site, so the clone is small:</p>
+  <p>The repository contains the Laravel 13 application, pack definitions, documents and the bilingual static site (site source under <code>site/</code>):</p>
   <pre><code>git clone https://github.com/erikwang2013/ai-industry.git
 cd ai-industry</code></pre>
 
-  <h2 id="docs">2. Read the plan and design</h2>
-  <p>Planning and detailed design documents live on the <code>dev</code> branch.</p>
+  <h2 id="local">2. Run locally</h2>
+  <pre><code>composer install
+cp .env.example .env
+php artisan key:generate
+# generate a 32-byte sensitive-field encryption key (AES-256-GCM)
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
+# prepare PostgreSQL per .env (defaults: ai_industry / ai_industry)
+php artisan migrate --force
+php artisan serve --host=127.0.0.1 --port=8000
+curl -fsS http://127.0.0.1:8000/healthz</code></pre>
+  <p>Run <code>php artisan queue:work</code> and <code>php artisan schedule:work</code> in separate terminals when needed; <code>php artisan test</code> runs the test suite (requires <code>pdo_pgsql</code>).</p>
+  <p><code>.env.example</code> provides templates for <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code> and <code>APIDOC_*</code>; <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
+  <ul>
+<li>Auth endpoints: <code>POST /api/v1/auth/login</code>, <code>POST /api/v1/auth/logout</code>, <code>POST /api/v1/auth/logout-all</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>; API code is organized by version directory (<code>routes/api/v1.php</code>, <code>App\Http\Controllers\Api\V1</code>).</li>
+<li>API docs (apidoc): served under <code>/apidoc</code> by default (e.g. <code>GET /apidoc/config</code>, <code>GET /apidoc/apiMenus?appKey=v1</code>). Production must set <code>APIDOC_AUTH_ENABLE=true</code> with a strong <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>, or block <code>/apidoc</code> at the gateway.</li>
+<li>Security middleware: security-php enables attack detection and security headers by default; configure <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_TRUSTED_PROXIES</code> and <code>SECURITY_WHITELIST_IPS</code> for production.</li>
+  </ul>
+
+  <h2 id="docs">3. Read the plan and design</h2>
+  <p>All documents, code and the static site are maintained on <code>main</code>; the site source lives in <code>site/</code>.</p>
   <table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features and phase plan</td></tr>
+<tr><td><code>README.md</code></td><td>Project description: architecture, industry packs, core features, progress and installation/usage</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>v2.0 common core plan: B1-B20, IP1-IP12, INIT1-INIT9, SW1-SW10, S1-S10, T1-T19, SEC1-SEC20 and GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/01-模具行业包.md ~ 07-设计行业包.md</code></td><td>Seven launch packs: flows, D tables, roles, forms, automations, Agents, dashboards, coding, poka-yoke and acceptance</td></tr>
 <tr><td><code>docs/design/00-总体架构与数据模型.md</code></td><td>Architecture, tenant isolation, B1-B20 fields and interruption rollback/idempotency/consistency</td></tr>
@@ -122,32 +143,34 @@ cd ai-industry</code></pre>
 <tr><td><code>docs/design/02-权限审批与流程自动化.md</code></td><td>RBAC, data scope, approval state machine, state engine, automation, notification and work calendar</td></tr>
 <tr><td><code>docs/design/03-动态表单API看板与Agent.md</code></td><td>Dynamic forms, PC/H5 pages, REST API, dashboard queries, Agent runtime and tool gateway</td></tr>
 <tr><td><code>docs/design/04-安全测试与7个行业包配置开发.md</code></td><td>Security and ops implementation, test cases, pack scales and acceptance checklist</td></tr>
-<tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort and acceptance gates</td></tr>
+<tr><td><code>docs/开发任务规划.md</code></td><td>67 tasks, dependencies, sprint schedule, staffing, effort, acceptance gates and current progress</td></tr>
+<tr><td><code>docker/README.md</code></td><td>Docker Compose services, oss initialisation, MinIO switch and backup notes</td></tr>
+<tr><td><code>site/README.md</code></td><td>Bilingual static site structure, maintenance conventions and search index</td></tr>
   </tbody></table>
 
-
-  <h2 id="production">3. Planned production deployment (not runnable yet)</h2>
-  <p>Once business code starts, the target is a single-host Docker Compose stack: nginx + php-fpm (Laravel + Filament) + queue worker + scheduler + PostgreSQL 16 + oss / MinIO. PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis.</p>
-  <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="Planned production architecture diagram" width="980" height="880" loading="lazy"></div>
+  <h2 id="production">4. Docker Compose deployment (recommended)</h2>
+  <p>Single-host Docker Compose: nginx + php-fpm (Laravel) + queue worker + scheduler + PostgreSQL 16 + oss / MinIO. PHP 8.5; database queue + Supervisor and Laravel Schedule, with no Redis; HTTPS is mandatory.</p>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/architecture.svg" alt="System architecture diagram" width="980" height="880" loading="lazy"></div>
   <ol class="steps">
 <li><div>Prepare a Linux host and HTTPS certificate (the mobile camera scanner needs a secure context); open 80/443.</div></li>
-<li><div>Start compose services and configure database, oss/MinIO, LLM provider (Anthropic / OpenAI-compatible) and notification channels (WeCom / WeChat service account / SMTP / SMS) via environment variables.</div></li>
-<li><div>Run Laravel migrations and B1-B20 seeds; create the platform admin account.</div></li>
-<li><div>Create a tenant in the Filament admin, select an industry pack, and go through INIT1-INIT9 preview, parameters, confirmation, transactional install, self-check and activation.</div></li>
-<li><div>Configure daily pg_dump (core + all tenant schemas), off-host attachment/object backups and a restore drill.</div></li>
+<li><div>Configure database, <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code>, <code>OSS_*</code> (or <code>OBJECT_STORAGE_DISK=minio</code> + <code>MINIO_*</code>) in <code>.env</code>; LLM provider and notification channels are wired with their engine phases.</div></li>
+<li><div>Run <code>docker compose up -d --build</code> (the first build compiles oss, about 10 minutes); follow <a href="https://github.com/erikwang2013/ai-industry/blob/main/docker/README.md" target="_blank" rel="noopener">docker/README.md</a> to initialise the oss admin password, S3 keys and bucket.</div></li>
+<li><div>Run <code>curl -fsS http://127.0.0.1:8000/healthz</code> to check database / queue / storage; run commands inside containers via <code>docker compose exec app php artisan ...</code>.</div></li>
+<li><div>Configure daily <code>pg_dump</code> (core + all tenant schemas), off-host attachment/object backups and periodic restore drills; the onboarding wizard (INIT) and controlled switch land in the later P4 / Filament stage.</div></li>
   </ol>
-  <table><thead><tr><th>Layer</th><th>Planned choice</th></tr></thead><tbody>
-<tr><td>Backend</td><td>PHP 8.5 + Laravel + Filament + Filament Shield + Laravel Sanctum</td></tr>
-<tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts</td></tr>
-<tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA</td></tr>
+  <table><thead><tr><th>Layer</th><th>Current implementation and plan</th></tr></thead><tbody>
+<tr><td>Backend</td><td>PHP 8.5 + Laravel 13 + Laravel Sanctum (Filament + Filament Shield wired in the UI stage)</td></tr>
+<tr><td>Security &amp; API docs</td><td>erikwang2013/security-php (middleware and headers), encryptable (sensitive-field encryption), apidoc-php (<code>/apidoc</code> API docs)</td></tr>
+<tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts (planned/in progress)</td></tr>
+<tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA (planned/in progress)</td></tr>
 <tr><td>Database</td><td>PostgreSQL 16: core (B1-B20 + pack metadata) + tenant_&lt;id&gt; (pack tables) + archive schema</td></tr>
-<tr><td>Object storage</td><td>oss or MinIO (S3-compatible); form attachments ≤20MB on a local volume</td></tr>
-<tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule scans every 10 minutes and digests at 08:30</td></tr>
-<tr><td>AI</td><td>Laravel HTTP client for LLM calls; JSON Schema validation for structured output; write allowlist and human gates</td></tr>
-<tr><td>Notification</td><td>WeCom webhook / WeChat service account / SMTP / SMS fallback; in-app to-dos do not depend on external channels</td></tr>
+<tr><td>Object storage</td><td>oss or MinIO (S3-compatible); form attachments ≤20MB on a local volume or object storage</td></tr>
+<tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule (jobs arrive with the automation/notification engines)</td></tr>
+<tr><td>AI</td><td>Laravel HTTP client for LLM calls; JSON Schema validation for structured output; write allowlist and human gates (P3)</td></tr>
+<tr><td>Notification</td><td>WeCom webhook / WeChat service account / SMTP / SMS fallback; in-app to-dos (P2 notification engine in progress)</td></tr>
   </tbody></table>
 
-  <h2 id="performance">4. Performance and response</h2>
+  <h2 id="performance">5. Performance and response</h2>
   <p>The site is built for a sub-10ms response target: all pages are pre-generated; CSS and JS are local and small; three.js loads on demand only on the home page; the search index loads only when search opens; images are local SVG/PNG with lazy loading. Local loopback measurements are shown below.</p>
   <table>
 <tr><td>Item</td><td>Approach</td></tr>
@@ -158,12 +181,14 @@ cd ai-industry</code></pre>
 <tr><td>Measured</td><td>local loopback TTFB around 0.3-0.7ms (pages, CSS, SVG and 404 all below 1ms)</td></tr>
   </table>
 
-  <h2 id="faq">5. FAQ</h2>
-<details><summary>Where are the install commands?</summary><p>The repository now includes the Laravel application skeleton, artisan commands and a Docker Compose deployment example (see README and docker/README.md); business modules land incrementally per the task plan.</p></details>
-<details><summary>When does business code start?</summary><p>After plan, detailed design and task plan reviews, delivery proceeds through phases P0-P6; task breakdown, dependencies and sprints are in docs/开发任务规划.md on the dev branch.</p></details>
-<details><summary>Where should I start reading?</summary><p>Start with README.md and docs/industry-packs/01~07; the common core plan, detailed functional design 00~04 and development task plan are on the dev branch.</p></details>
-<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Filament + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler, plus notification channels (WeCom / WeChat service account / SMTP / SMS) and an LLM provider; no Redis.</p></details>
+  <h2 id="faq">6. FAQ</h2>
+<details><summary>Where are the install commands?</summary><p>See “Run locally” and “Docker Compose deployment” above, plus <code>README.md</code> and <code>docker/README.md</code>; the backend service layer runs today, while Filament admin, Vue 3 H5 UIs and automation/notification engines continue per the roadmap.</p></details>
+<details><summary>What works today?</summary><p>Auth and account security (Sanctum tokens, lockout, password policy/history, <code>/api/v1</code> versioned routing), RBAC/data scope/field masking, pack preview/install/activate, B14/B19 config, dynamic form validation, state machine and Guard DSL, RecordService writes (idempotency keys and optimistic locking), approval framework, work calendar and attachment service, security middleware, sensitive-field encryption and <code>/apidoc</code> API docs.</p></details>
+<details><summary>Where should I start reading?</summary><p>Start with <code>README.md</code>, then <code>docs/industry-packs/01~07</code>, <code>docs/design/00~04</code> and <code>docs/开发任务规划.md</code>; all documents live on <code>main</code>.</p></details>
+<details><summary>How do I generate ENCRYPTION_KEY?</summary><p>Run <code>php -r "echo 'base64:'.base64_encode(random_bytes(32));"</code> and put it in <code>ENCRYPTION_KEY</code> in <code>.env</code> (or use the <code>openssl rand -base64 32</code> command above). It encrypts sensitive fields at rest; production must set its own key and never change it casually. Random-IV ciphertext cannot be searched by plaintext equality in SQL.</p></details>
+<details><summary>What does the planned production environment depend on?</summary><p>PHP 8.5 + Laravel + Sanctum + PostgreSQL 16 + oss / MinIO (S3-compatible) + queue worker / scheduler; Filament/Filament Shield, Vue 3 H5, notification channels and the LLM provider arrive in their phases; no Redis.</p></details>
 <details><summary>Where can I give feedback or contribute?</summary><p>Open an issue or pull request on the GitHub repository.</p></details>
+
 </article></div>
 </main>
 <footer class="site-footer" id="footer">
@@ -192,9 +217,9 @@ cd ai-industry</code></pre>
           <li><a href="../install.html">Install</a></li>
           <li><a href="../usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
         </ul>
       </div>
       <div>

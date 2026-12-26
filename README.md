@@ -8,14 +8,14 @@
 
 ## 简介
 
-本仓库为**方案 B（自建版）**的规划与设计仓库，对应多平台版 `../ai-industry-saas`（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限、Agent 工具网关全部自建，形成独立可控的业务系统。
+本仓库为**方案 B（自建版）**的代码、文档与静态站点仓库，对应多平台版 `../ai-industry-saas`（钉钉 / 企业微信 / 飞书）。自建版去除对第三方平台的依赖，将表格、卡片表单、自动化、审批、通讯录权限、Agent 工具网关全部自建，形成独立可控的业务系统。
 
 采用「**通用底座 + 行业包**」架构：
 
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
-- **文档构成**：首批 7 个行业包配置在 `main` 分支维护；通用底座规划、可开发级详细功能设计与开发任务规划在 `dev` 分支维护。
-- **状态**：已进入 P1 基础平台实现阶段（规划 v2.0）：Laravel 应用骨架、Docker Compose + oss/MinIO、B1-B20 core schema、审计、租户隔离、行业包 manifest 校验/发布 CLI 与 MOLD 草案已落地，其余模块在 `dev` 分支按开发任务规划推进。
+- **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
+- **状态（v1.2.0，2026-12-26）**：P1 基础平台已收口，P2 核心引擎已落地（后端服务层）。已完成：认证与账号安全（Sanctum 令牌、密码策略与历史、失败锁定、统一错误包络、`/api/v1` 版本化目录）、RBAC/数据范围/字段裁剪/Gate、行业包 DDL 生成与声明式迁移、PackInstaller 预览/安装/激活（advisory lock、B18 幂等、事务与补偿回滚）、B14 配置与 B19 字典、动态表单、状态机 Guard DSL、RecordService 统一写入口、通用审批框架、工作日历、附件服务；接入 erikwang2013/security-php、encryptable（敏感字段加密）、apidoc-php（`/apidoc` 接口文档）。自动化引擎、通知引擎、HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、其余行业包、升级/切换/覆盖层按开发任务规划推进。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 技术架构
@@ -52,12 +52,13 @@
 
 | 层 | 选型 |
 |----|------|
-| 后端 | PHP 8.5 + Laravel（最新稳定版）+ Filament + Filament Shield + Laravel Sanctum |
+| 后端 | PHP 8.5 + Laravel 13 + Laravel Sanctum；Filament + Filament Shield 在前端阶段接入 |
 | PC 管理端 | Filament（Livewire/Blade）+ Widgets + ECharts |
 | 移动端 | Vue 3 + TypeScript + Vite + PWA（响应式 H5，可添加到主屏） |
 | 数据库 | PostgreSQL 16（`core` schema 通用表 B1-B20 + 租户 schema 行业包业务表） |
 | 对象存储 | [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容） |
 | 认证与权限 | 会话登录（后台）/ Sanctum 令牌（H5）+ RBAC + 服务层行级数据范围 + 动态授权 |
+| 安全与接口文档 | erikwang2013/security-php（安全中间件与响应头）+ encryptable（敏感字段加密）+ apidoc-php（`/apidoc` 接口文档） |
 | 定时与队列 | Laravel Schedule + database queue + Supervisor 常驻 worker |
 | 通知 | 通道适配器：企业微信 webhook / 微信服务号模板消息 / SMTP 邮件 / 短信（降级） |
 | AI | Laravel HTTP 客户端调用 LLM（Anthropic / OpenAI 兼容，环境变量切换），JSON Schema 校验结构化输出；行业包定义 Agent/提示词/schema |
@@ -90,6 +91,20 @@
 | 看板 | Filament Widgets + ECharts 动态看板查询 |
 | 数据治理与安全 | 附件与设计文件保护（鉴权下载/水印/审计）、数据分级与脱敏、留存与销毁、备份恢复、主机与数据库加固、LLM 数据最小化、提示词注入防护 |
 | 移动端 H5/PWA | 元数据驱动动态表单/任务卡、我的待办、站内消息中心、扫码、拍照上传、补录、个人中心与账号安全 |
+
+### 当前实现进度（v1.2.0）
+
+**已落地的后端服务**
+- 认证与账号安全：登录/改密/登出/登出全部、Sanctum 8 小时令牌、密码策略（≥10 位且 3/4 类字符）与最近 3 次历史、连续失败 5 次锁定 30 分钟、B12 审计、统一错误 envelope。
+- 权限：RBAC（角色原型默认权限 + 显式配置并集）、DataScope（all/self/owner_or_org/org_tree/dynamic）、FieldMasker 字段掩码、Laravel Gate 集成与越权审计。
+- 行业包引擎：`pack:validate` / `pack:publish`、字段类型映射、确定性 DDL 生成、声明式迁移执行、`PackInstaller::preview/install/activate`（advisory lock、B18 幂等键、事务与补偿回滚、资产/定义/角色/字典/编码规则写入）。
+- 通用底座：B14 `ConfigService`（tenant/pack 作用域、版本与生效时间、审计）与 B19 `DictionaryService`（引用与来源保护）。
+- 流程引擎：动态表单 schema/校验/条件可见/动作注册、状态机与 Guard DSL（乐观锁、审批闸门、领域事件）、`RecordService` 统一写入口（单事务边界、B18 幂等重放、审计）、通用审批框架（路由、审批/驳回/转交/撤回、超时提醒）、工作日历与阈值服务、附件服务（白名单/大小/张数、预签名、短时下载、逻辑删除）。
+- 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）。
+
+**推进中**：自动化引擎、通知引擎与消息中心、业务 HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5、升级/受控切换/覆盖层（P4）、其余 6 个行业包（P5）。
+
+**质量门禁**：397 项自动化测试（8459 断言）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目宠物 · 小业（Xiaoye）
 
@@ -134,6 +149,7 @@
 ```bash
 cp .env.example .env
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
 # 在 .env 中填写 OSS_ACCESS_KEY_ID、OSS_SECRET_ACCESS_KEY
 ```
 
@@ -152,13 +168,15 @@ curl -fsS http://127.0.0.1:8000/healthz
 composer install
 cp .env.example .env
 php artisan key:generate
+# 生成敏感字段加密密钥（32 字节，AES-256-GCM）
+sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
 # 按 .env 准备 PostgreSQL 数据库（默认 ai_industry / ai_industry）
 php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz
 ```
 
-本地可另开终端运行 `php artisan queue:work` 与 `php artisan schedule:work`。
+本地可另开终端运行 `php artisan queue:work` 与 `php artisan schedule:work`。接口文档默认挂在 `/apidoc`（生产需设置 `APIDOC_AUTH_ENABLE=true` 与强 `APIDOC_PASSWORD`/`APIDOC_SECRET_KEY` 或在网关拦截）；认证接口位于 `/api/v1/auth/*` 与 `/api/v1/me`。敏感字段加密依赖 `ENCRYPTION_KEY`（32 字节，`base64:` 前缀），生产环境必须独立配置且不可随意更换。
 
 ### 常用命令
 
@@ -167,15 +185,17 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php artisan pack:validate MOLD` | 校验行业包清单与引用文件 |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.pack_registry` |
 | `php artisan test` | 运行测试套件（与 `composer test` 等价） |
+| `php artisan route:list` | 查看已注册路由（含 `/api/v1` 认证与 `/apidoc`） |
 | `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
 | `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
 
-> 当前处于 P1 基础平台阶段：应用骨架、core schema、审计、租户隔离与行业包校验/发布 CLI 已可用；管理端与业务模块按 `dev` 分支的开发任务规划逐步落地。
+> 当前版本 v1.2.0：P1 基础平台收口、P2 核心引擎落地（后端服务层）；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5 前端按开发任务规划继续推进。
 
 ## 文档
 
 - `docs/industry-packs/01-模具行业包.md` ~ `docs/industry-packs/07-设计行业包.md`：首批 7 个行业包完整配置
-- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）在 `dev` 分支维护，后续实施开发也在 `dev` 分支进行：<https://github.com/erikwang2013/ai-industry/tree/dev>
+- 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
+- 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）
 
 ## 开源许可

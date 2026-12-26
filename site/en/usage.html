@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Usage · AI Industry — choose-industry onboarding, daily use and controlled switch</title>
-<meta name="description" content="AI Industry usage guide: planned behaviour after launch, covering roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit.">
+<meta name="description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
 <meta name="keywords" content="AI Industry usage, choose-industry onboarding, pack switch, approvals, notifications, AI Agent, H5, Filament, poka-yoke">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <meta property="og:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta property="og:description" content="AI Industry usage guide: planned behaviour after launch, covering roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit.">
+<meta property="og:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/en/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Usage · AI Industry — choose-industry onboarding, daily use and controlled switch">
-<meta name="twitter:description" content="AI Industry usage guide: planned behaviour after launch, covering roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit.">
+<meta name="twitter:description" content="AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/en/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry usage guide: planned behaviour after launch, covering roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit.",
+  "description": "AI Industry usage guide: roles and entry points, choose-industry onboarding INIT1-INIT9, PC and H5 daily operations, automation and notifications, tenant overrides and upgrades, controlled switch SW1-SW10, poka-yoke and audit; describes backend services delivered in v1.2.0 and planned UI layers.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">Usage</p>
       <h1>From choosing an industry to daily collaboration</h1>
-      <p class="lead">This page describes the planned usage path after launch. The repository is in the P1 foundation implementation stage and business modules are still being built; screens, fields and actions follow the pack configuration and detailed design.</p>
+      <p class="lead">This page describes the post-launch usage path and what is available today. Current release v1.2.0: the backend service layer implements auth and RBAC, dynamic forms, state machine, RecordService, approvals, work calendar and attachments; HTTP API controllers beyond auth, Filament admin and Vue 3 H5 UIs, and automation/notification engines are still in progress. Screens, fields and actions follow the pack configuration and detailed design.</p>
       <div class="doc-actions">
         <a class="btn" href="../install.html">Read install guide <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="../features.html">View features</a>
@@ -98,7 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p>Planned behaviour: page names, steps and defaults come from the common core plan and detailed design; the actual UI lands during development.</p></blockquote>
+  <blockquote><p>Status: page names, steps and defaults come from the common core plan and detailed design. The backend service layer (auth, RBAC, pack install, form validation, state machine, RecordService, approvals, calendar, attachments) is implemented against pack definitions; UI and interactions land with the Filament / Vue 3 H5 stage.</p></blockquote>
+  <p><strong>Backend capabilities available now (v1.2.0):</strong> login/password/logout and tokens (<code>POST /api/v1/auth/login</code>, <code>GET /api/v1/me</code>, <code>PUT /api/v1/me/password</code>), RBAC/data scope/field masking, pack preview/install/activate, dynamic form validation, state machine and Guard DSL, RecordService with idempotency keys and optimistic locking, approval framework, work calendar and attachment service; API docs are served under <code>/apidoc</code> (enable auth or block it at the gateway in production).</p>
 
   <h2 id="roles">1. Roles and entry points</h2>
   <table><thead><tr><th>Archetype</th><th>Entry point and responsibilities</th></tr></thead><tbody>
@@ -156,7 +157,7 @@
 
   <h2 id="tips">6. Tips</h2>
   <ul>
-<li>Read section 2.4 of docs/design/00 on the dev branch first to understand the single transaction boundary, idempotency keys and external side-effect semantics.</li>
+<li>Read section 2.4 of docs/design/00 first to understand the single transaction boundary, idempotency keys and external side-effect semantics.</li>
 <li>Identifiers inside pack documents are local namespaces; cross-pack references use &lt;PACK&gt;.D1 (for example MOLD.D1, TEXT.D1).</li>
 <li>Switching industries does not delete old data: the old schema is archived read-only and cleaned only after retention; always review the impact report and snapshot before a switch.</li>
 <li>Agents hold no database credentials and run no SQL; every write goes through allowlisted tools and is audited.</li>
@@ -189,9 +190,9 @@
           <li><a href="../install.html">Install</a></li>
           <li><a href="../usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">Planning ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">Detailed design ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">Task plan ↗</a></li>
         </ul>
       </div>
       <div>

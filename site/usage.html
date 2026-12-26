@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用说明 · AI Industry — 选行业初始化、日常使用与受控切换</title>
-<meta name="description" content="AI Industry 使用说明：按规划描述系统上线后的使用路径，覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计。">
+<meta name="description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
 <meta name="keywords" content="AI Industry 使用说明, 选行业初始化, 行业包切换, 审批, 通知, AI Agent, H5, Filament, 防呆">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta property="og:description" content="AI Industry 使用说明：按规划描述系统上线后的使用路径，覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计。">
+<meta property="og:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/usage.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="使用说明 · AI Industry — 选行业初始化、日常使用与受控切换">
-<meta name="twitter:description" content="AI Industry 使用说明：按规划描述系统上线后的使用路径，覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计。">
+<meta name="twitter:description" content="AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 使用说明：按规划描述系统上线后的使用路径，覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计。",
+  "description": "AI Industry 使用说明：覆盖角色与入口、后台选行业 INIT1-INIT9、PC 与 H5 日常操作、自动化与通知、租户覆盖与升级、受控切换 SW1-SW10、防呆与审计；说明 v1.2.0 已落地的后端服务能力与后续界面规划。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">使用说明</p>
       <h1>从后台选行业，到日常协同</h1>
-      <p class="lead">本页按规划设计描述系统上线后的使用路径。当前仓库处于 P1 基础平台实现阶段，业务模块仍在开发；界面、字段与动作以行业包配置和详细功能设计为准。</p>
+      <p class="lead">本页描述系统上线后的使用路径与当前可用能力。当前版本 v1.2.0：后端服务层已实现认证与 RBAC、动态表单、状态机、RecordService、审批、工作日历与附件服务；HTTP API 控制器层（认证之外）、Filament 管理端与 Vue 3 H5 前端、自动化与通知引擎仍在推进，界面、字段与动作以行业包配置和详细功能设计为准。</p>
       <div class="doc-actions">
         <a class="btn" href="install.html">看安装文档 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="features.html">看功能迭代</a>
@@ -98,7 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <blockquote><p>规划行为说明：页面中的页面名、步骤与默认值来自通用底座规划与详细功能设计；实际界面在开发阶段落地。</p></blockquote>
+  <blockquote><p>状态说明：页面中的页面名、步骤与默认值来自通用底座规划与详细功能设计。后端服务层（认证、RBAC、行业包安装、表单校验、状态机、RecordService、审批、工作日历、附件）已按行业包定义落地，界面与交互在后续 Filament / Vue 3 H5 阶段落地。</p></blockquote>
+  <p><strong>当前已可用的后端能力（v1.2.0）：</strong>账号登录/改密/登出与令牌（<code>POST /api/v1/auth/login</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>）、RBAC/数据范围/字段裁剪、行业包预览/安装/激活、动态表单校验、状态机与 Guard DSL、RecordService 统一写入口（幂等键与乐观锁）、通用审批框架、工作日历与附件服务；接口文档默认挂在 <code>/apidoc</code>（生产需开启鉴权或网关拦截）。</p>
 
   <h2 id="roles">1. 角色与入口</h2>
   <table><thead><tr><th>角色原型</th><th>入口与职责</th></tr></thead><tbody>
@@ -156,7 +157,7 @@
 
   <h2 id="tips">6. 小贴士</h2>
   <ul>
-<li>先看 dev 分支 docs/design/00 的 2.4 节，理解单事务边界、幂等键与外部副作用语义。</li>
+<li>先看 docs/design/00 的 2.4 节，理解单事务边界、幂等键与外部副作用语义。</li>
 <li>行业包文档中的编号是局部命名空间；跨包引用写作 &lt;PACK&gt;.D1（如 MOLD.D1、TEXT.D1）。</li>
 <li>切换行业不会删除旧数据：旧 schema 归档只读，留存期满才清理；切换前务必确认影响报告与快照。</li>
 <li>Agent 不持有数据库凭据、不执行 SQL；任何写回都走白名单工具并留审计。</li>
@@ -189,9 +190,9 @@
           <li><a href="install.html">安装文档</a></li>
           <li><a href="usage.html">使用说明</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">项目说明 ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/tree/dev/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
-          <li><a href="https://github.com/erikwang2013/ai-industry/blob/dev/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
         </ul>
       </div>
       <div>
