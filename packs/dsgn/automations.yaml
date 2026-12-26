@@ -1,0 +1,512 @@
+# 自动化依据 docs/industry-packs/07-设计行业包.md §6（A1-A25）与 §13 J4/J5/J7/J8/J9/J12/J13/J17。
+# - 触发器仅使用引擎支持的事件/定时/手工类型；事件名与 RecordService 事件 <entity>.<created|updated> 对齐
+#   （记录更新事件经 conditions 判定业务语义，如报价提交、合同生效、评审完成）。
+# - 定时规则使用通用 scan {entity,time_field,filters,advance_days_expr,overdue_only}，阈值来自 thresholds
+#   （可由 B14 threshold.* 覆盖）；notify 的 rule_node 对应通知规则/模板节点（D15/F27 配置）。
+# - 复杂跨表业务（报价/合同分支、评审退回分支、按变更类型回写项目、尾款结算完成、审计与对账）
+#   受声明式引擎能力限制，以通知/状态迁移/记录创建近似，并在对应规则注释标明服务层待补项。
+automations:
+  - code: A1
+    name: 线索登记查重与分配
+    trigger:
+      type: event
+      event: design_lead.created
+    actions:
+      - type: notify
+        rule_node: A1.lead_created
+        recipients: [R2]
+      - type: update_record
+        entity: design_lead
+        id: "${record.id}"
+        data:
+          next_follow_date: "${now}"
+    idempotency: "lead_created:${record.id}"
+    # shortcut: 线索查重（B17 客户主数据/历史线索）与自动分配规则由服务层实现，当前仅通知商务并初始化跟进日。
+
+  - code: A2
+    name: 跟进超时与无进展扫描
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: design_lead
+        time_field: last_follow_at
+        filters:
+          opportunity_stage: communicating
+        advance_days_expr: threshold.followup_remind_days
+        overdue_only: true
+    thresholds:
+      followup_remind_days: 7
+    conditions:
+      - "opportunity_stage in ('lead', 'communicating')"
+    actions:
+      - type: notify
+        rule_node: A2.followup_remind
+        recipients: [R2, R1]
+    idempotency: "${now}"
+
+  - code: A3
+    name: 报价提交与折扣审批
+    trigger:
+      type: event
+      event: design_lead.updated
+    conditions:
+      - "quote_status == 'submitted'"
+    actions:
+      - type: notify
+        rule_node: A3.quote_approval
+        recipients: [R1, R3]
+    idempotency: "quote_submitted:${record.id}"
+    # shortcut: J10 折扣/金额审批路由（普通折扣 R3、大额或高折扣 R1）由审批路由与 F3 动作实现，当前统一通知。
+
+  - code: A4
+    name: 合同生效生成节点与立项待办
+    trigger:
+      type: event
+      event: design_contract.updated
+    conditions:
+      - "status == 'effective'"
+    actions:
+      - type: notify
+        rule_node: A4.contract_effective
+        recipients: [R4, R9]
+      - type: create_task
+        entity: design_task
+        data:
+          project_id: "${record.project_id}"
+          task_no: "LX-${record.id}"
+          name: "项目立项待办"
+          task_type: research
+          phase: requirement
+    idempotency: "contract_effective:${record.id}"
+    # shortcut: J5 预付款 50%/尾款 50% 回款节点生成与合同未关联项目时的立项补建由服务层实现，当前仅建立项待办。
+
+  - code: A5
+    name: 预付款节点提醒与到账确认
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: payment_milestone
+        time_field: due_date
+        filters:
+          status: not_due
+        advance_days_expr: threshold.prepayment_remind_days
+        overdue_only: false
+    thresholds:
+      prepayment_remind_days: 3
+      overdue_escalate_days: 7
+    conditions:
+      - "status in ('not_due', 'overdue')"
+    actions:
+      - type: notify
+        rule_node: A5.prepayment_remind
+        recipients: [R2, R9]
+    idempotency: "${now}"
+    # shortcut: 到期状态流转（not_due→pending_confirm→received/overdue）与预付款未到账升级由定时服务/F5 实现。
+
+  - code: A6
+    name: 项目立项初始化
+    trigger:
+      type: event
+      event: design_project.created
+    actions:
+      - type: notify
+        rule_node: A6.project_created
+        recipients: [R4, R7]
+      - type: create_record
+        entity: deliverable_item
+        data:
+          project_id: "${record.id}"
+          deliverable_code: "DEFAULT-001"
+          name: "交付物清单初稿"
+          type: final_draft
+          is_required: true
+          delivery_status: not_delivered
+      - type: create_task
+        entity: design_task
+        data:
+          project_id: "${record.id}"
+          task_no: "LX-${record.id}"
+          name: "需求调研与确认"
+          task_type: research
+          phase: requirement
+          assignee_id: "${record.pm_id}"
+    idempotency: "project_created:${record.id}"
+    # shortcut: J3 阶段模板按 design_service_dict.default_phase_template 展开全部任务/交付物清单由服务层实现，
+    # 当前仅初始化需求调研任务与首条交付物占位。
+
+  - code: A7
+    name: 需求确认驱动设计
+    trigger:
+      type: event
+      event: requirement_confirmation.updated
+    conditions:
+      - "status == 'confirmed'"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: requirement_confirmed
+      - type: notify
+        rule_node: A7.requirement_confirmed
+        recipients: [R3, R5]
+    idempotency: "requirement_confirmed:${record.id}"
+    # shortcut: J5 预付款门槛（到账或豁免审批）已写入状态迁移 guard；需求确认单归档与客户确认页由 F7 承载。
+
+  - code: A8
+    name: 设计任务分配
+    trigger:
+      type: event
+      event: design_task.created
+    actions:
+      - type: notify
+        rule_node: A8.task_assigned
+        recipients: [R6]
+      - type: update_record
+        entity: design_task
+        id: "${record.id}"
+        data:
+          overdue_status: normal
+    idempotency: "task_assigned:${record.id}"
+
+  - code: A9
+    name: 设计稿提交送审
+    trigger:
+      type: event
+      event: design_version.created
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: submit_internal_review
+      - type: create_record
+        entity: review_record
+        data:
+          project_id: "${record.project_id}"
+          review_no: "PR-${record.id}"
+          version_id: "${record.id}"
+          review_type: internal
+          conclusion: pending
+      - type: notify
+        rule_node: A9.internal_review_created
+        recipients: [R3, R13]
+    idempotency: "version_submitted:${record.id}"
+
+  - code: A10
+    name: 内部评审完成
+    trigger:
+      type: event
+      event: review_record.updated
+    conditions:
+      - "review_type == 'internal' and conclusion in ('passed', 'conditionally_passed', 'failed', 'needs_revision')"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: internal_review_passed
+      - type: notify
+        rule_node: A10.internal_review_result
+        recipients: [R4, R6, R2]
+    idempotency: "internal_review:${record.id}:${record.conclusion}"
+    # shortcut: 评审结论 failed/needs_revision 应迁移 internal_review_failed 并生成修改轮次，
+    # 声明式条件无法按结论分流两条迁移，由 F11 表单动作/服务层按 conclusion 处理；本规则覆盖通过分支。
+
+  - code: A11
+    name: 客户评审跟踪
+    trigger:
+      type: event
+      event: review_record.updated
+    conditions:
+      - "review_type == 'client' and conclusion in ('passed', 'conditionally_passed', 'needs_revision', 'failed')"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: client_review_passed
+      - type: notify
+        rule_node: A11.client_review_result
+        recipients: [R4, R2, R3]
+    idempotency: "client_review:${record.id}:${record.conclusion}"
+    # shortcut: 客户评审需修改分支应迁移 client_review_needs_revision 并登记修改轮次（J4 免费 3 轮），
+    # 由 F12/F13 动作/服务层按 conclusion 分流；R10 外部确认页链接 7 天有效与可撤回由服务层实现。
+
+  - code: A12
+    name: 修改轮次超限提醒
+    trigger:
+      type: event
+      event: revision_round.created
+    conditions:
+      - "round_type == 'over_contract' or is_over_contract == true"
+    actions:
+      - type: notify
+        rule_node: A12.revision_overrun
+        recipients: [R4, R3, R2]
+      - type: create_task
+        entity: design_task
+        data:
+          project_id: "${record.project_id}"
+          task_no: "BG-${record.id}"
+          name: "超轮次增补报价/范围变更待办"
+          task_type: research
+          phase: revision
+    idempotency: "revision_overrun:${record.id}"
+    # shortcut: 累计轮次超出 J4 合同免费 3 轮时自动置 is_over_contract 并生成增补报价/变更单由服务层校验。
+
+  - code: A13
+    name: 定稿确认生成交付单
+    trigger:
+      type: event
+      event: design_project.updated
+    conditions:
+      - "status == 'finalized'"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.id}"
+        action: generate_delivery
+      - type: create_record
+        entity: delivery_acceptance
+        data:
+          delivery_no: "JF-${record.id}"
+          project_id: "${record.id}"
+          delivery_type: final_draft
+          source_handover_status: not_handed_over
+          client_acceptance_status: pending
+      - type: notify
+        rule_node: A13.finalized_delivery_todo
+        recipients: [R4, R3]
+    idempotency: "finalized:${record.id}"
+
+  - code: A14
+    name: 交付提交与源文件移交
+    trigger:
+      type: event
+      event: delivery_acceptance.updated
+    conditions:
+      - "source_handover_status in ('handed_over', 'client_confirmed')"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: submit_delivery
+      - type: notify
+        rule_node: A14.delivery_submitted
+        recipients: [R4, R2, R10]
+    idempotency: "delivery_handover:${record.id}"
+    # shortcut: J9 源文件移交校验（source_hash/源文件版本/未移交不得提交验收）与 R10 外部确认链接由 F16/服务层实现；
+    # 客户链接 7 天有效、可撤回、禁止源文件下载由外部确认页服务层控制。
+
+  - code: A15
+    name: 客户验收通过转结算
+    trigger:
+      type: event
+      event: delivery_acceptance.updated
+    conditions:
+      - "client_acceptance_status == 'passed'"
+    actions:
+      - type: transition
+        entity: design_project
+        id: "${record.project_id}"
+        action: acceptance_passed
+      - type: create_task
+        entity: design_task
+        data:
+          project_id: "${record.project_id}"
+          task_no: "FP-${record.id}"
+          name: "项目复盘待办"
+          task_type: research
+          phase: delivery
+      - type: notify
+        rule_node: A15.acceptance_passed
+        recipients: [R2, R9, R4]
+    idempotency: "acceptance_passed:${record.id}"
+    # shortcut: 尾款结算完成→settlement_completed 迁移与尾款触发（final_payment_triggered）由 F18/服务层处理。
+
+  - code: A16
+    name: 外包任务到期提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: outsourcing_task
+        time_field: plan_finish
+        filters:
+          acceptance_result: pending
+        advance_days_expr: threshold.outsourcing_remind_days
+        overdue_only: false
+    thresholds:
+      outsourcing_remind_days: 3
+    conditions:
+      - "acceptance_result in ('pending', 'rework')"
+    actions:
+      - type: notify
+        rule_node: A16.outsourcing_remind
+        recipients: [R8, R4]
+    idempotency: "${now}"
+    # shortcut: J12 外包验收（合格/不合格/返工）回写与不合格升级由 F19/服务层实现。
+
+  - code: A17
+    name: 范围变更审批通过生效
+    trigger:
+      type: event
+      event: scope_change.updated
+    conditions:
+      - "approval_status == 'approved'"
+    actions:
+      - type: update_record
+        entity: scope_change
+        id: "${record.id}"
+        data:
+          effective_at: "${now_datetime}"
+      - type: notify
+        rule_node: A17.change_effective
+        recipients: [R4, R9, R3]
+    idempotency: "change_effective:${record.id}"
+    # shortcut: 按 change_type 执行增项/减项/加急/延期/范围调整/暂停/终止/重开/返工/预付款豁免的具体回写
+    # （含项目状态迁移、回款节点追加、工期顺延与复评 A17 分支）由服务层路由；本规则记录生效时间并通知。
+
+  - code: A18
+    name: 通知升级与审批催办
+    trigger:
+      type: schedule
+      cron: "*/10 * * * *"
+      scan:
+        entity: scope_change
+        time_field: created_at
+        filters:
+          approval_status: pending
+        overdue_only: true
+    conditions:
+      - "approval_status == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A18.approval_escalation
+        recipients: [R1, R12]
+    idempotency: "${now}"
+    # shortcut: J7 24h/48h 分级升级阈值由通知策略与 B10 偏好承载，当前对超时未审批变更提醒。
+
+  - code: A19
+    name: 任务超时与交付临期提醒
+    trigger:
+      type: schedule
+      cron: "*/10 * * * *"
+      scan:
+        entity: design_task
+        time_field: plan_finish
+        filters:
+          overdue_status: normal
+        overdue_only: true
+    conditions:
+      - "overdue_status != 'overdue'"
+    actions:
+      - type: notify
+        rule_node: A19.task_overdue
+        recipients: [R6, R5, R4]
+    idempotency: "${now}"
+    # shortcut: design_task.overdue_status（normal/near_due/overdue）按 B15 工作日历回写由定时服务实现，当前仅提醒。
+
+  - code: A20
+    name: 复盘触发与超期提醒
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: project_review
+        time_field: created_at
+        filters:
+          record_status: active
+        overdue_only: true
+    actions:
+      - type: notify
+        rule_node: A20.retro_remind
+        recipients: [R4, R3]
+      - type: invoke_agent
+        agent: G8
+    idempotency: "${now}"
+    # shortcut: 验收通过/完成后自动创建复盘单与超期未复盘判定由服务层实现，当前提醒并触发 G8 复盘分析。
+
+  - code: A21
+    name: 售后修改受理
+    trigger:
+      type: event
+      event: after_sale_request.created
+    actions:
+      - type: notify
+        rule_node: A21.after_sale_assigned
+        recipients: [R6, R4, R2]
+      - type: create_task
+        entity: design_task
+        data:
+          project_id: "${record.project_id}"
+          task_no: "SH-${record.id}"
+          name: "售后处理待办"
+          task_type: rework
+          phase: revision
+          is_rework: true
+    idempotency: "after_sale:${record.id}"
+    # shortcut: J13 质保 30/90 天判定、是否收费与拒绝原因校验由 F22/服务层实现；转新项目由服务层处理。
+
+  - code: A22
+    name: 归档到期清理提醒
+    trigger:
+      type: schedule
+      cron: "0 2 * * *"
+      scan:
+        entity: design_project
+        time_field: actual_delivery_date
+        filters:
+          status: completed
+        overdue_only: true
+    actions:
+      - type: notify
+        rule_node: A22.archive_cleanup
+        recipients: [R12]
+    idempotency: "${now}"
+    # shortcut: J17 留存期到期判定、归档导出与清理（B12/B16/F24）由底座归档服务实现，当前仅提醒管理员。
+
+  - code: A23
+    name: 数据请求与删除到期提醒
+    trigger:
+      type: schedule
+      cron: "30 8 * * *"
+      scan:
+        entity: design_project
+        time_field: actual_delivery_date
+        filters:
+          status: completed
+        overdue_only: true
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - type: notify
+        rule_node: A23.data_request_remind
+        recipients: [R12, R1]
+    idempotency: "${now}"
+    # shortcut: 包内无数据请求实体（由底座 B16 data_request 承载），真实到期扫描与销毁处理待底座 B16 接入。
+
+  - code: A24
+    name: 通用写操作审计摘要
+    trigger:
+      type: schedule
+      cron: "0 3 * * *"
+    actions:
+      - type: notify
+        rule_node: A24.audit_digest
+        recipients: [R12]
+    idempotency: "${now}"
+    # shortcut: 通用写操作审计由底座 B12 OperationLogger 全量记录（含敏感查询/下载/导出/打印），
+    # 审计查询与导出由平台审计中心提供；本规则仅做每日审计摘要提醒占位。
+
+  - code: A25
+    name: 每日一致性对账提醒
+    trigger:
+      type: schedule
+      cron: "0 4 * * *"
+    actions:
+      - type: notify
+        rule_node: A25.reconcile_alert
+        recipients: [R12, R4]
+    idempotency: "${now}"
+    # shortcut: 项目主表与回款节点/修改轮次/评审/交付的主数据一致性对账由服务层或 G1 复盘校验实现，
+    # 当前仅每日提醒管理员与项目经理。
