@@ -10,6 +10,7 @@ use App\Filament\Pages\EntityDetail;
 use App\Filament\Pages\EntityForm;
 use App\Filament\Pages\EntityList;
 use App\Filament\Pages\NotificationTemplateAdmin;
+use App\Filament\Pages\OpsHealth;
 use App\Filament\Pages\PackCatalog;
 use App\Filament\Pages\PartnerAdmin;
 use App\Filament\Pages\SystemConfig;
@@ -62,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
                 WorkCalendarAdmin::class,
                 NotificationTemplateAdmin::class,
                 AgentRunAdmin::class,
+                OpsHealth::class,
             ])
             ->middleware([
                 EnsureFeatureEnabled::class.':admin_panel',

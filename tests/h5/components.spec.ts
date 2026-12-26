@@ -202,4 +202,44 @@ describe('LoginView', () => {
         expect(setup.router.currentRoute.value.path).toBe('/login');
         expect(sessionStorage.getItem('h5:session')).toBeNull();
     });
+
+    it('asks for an MFA code and sends it when the account has MFA enabled', async () => {
+        const fetchMock = vi.fn()
+            .mockResolvedValueOnce(new Response(JSON.stringify({
+                code: 'MFA_REQUIRED',
+                message: 'Multi-factor authentication code is required.',
+                data: null,
+            }), { status: 401, headers: { 'Content-Type': 'application/json' } }))
+            .mockResolvedValueOnce(new Response(JSON.stringify({
+                code: 0,
+                message: 'ok',
+                data: {
+                    token: 'tok-mfa',
+                    expires_at: '2099-01-01T00:00:00Z',
+                    must_change_password: false,
+                    user: { id: 1, username: 'zhangsan', tenant_id: 2, tenant_code: 't1', must_change_password: false },
+                },
+            }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        vi.stubGlobal('fetch', fetchMock);
+        const setup = await mountLogin();
+
+        await setup.wrapper.find('#login-tenant').setValue('t1');
+        await setup.wrapper.find('#login-username').setValue('zhangsan');
+        await setup.wrapper.find('#login-password').setValue('Passw0rd!234');
+        await setup.wrapper.find('form').trigger('submit');
+        await flushPromises();
+
+        expect(setup.wrapper.text()).toContain('请输入双因子认证动态码');
+        expect(setup.router.currentRoute.value.path).toBe('/login');
+
+        await setup.wrapper.find('#login-mfa-code').setValue('123456');
+        await setup.wrapper.find('form').trigger('submit');
+        await flushPromises();
+
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+        expect(JSON.parse(String(init.body))).toMatchObject({ username: 'zhangsan', mfa_code: '123456' });
+        expect(auth.isAuthenticated.value).toBe(true);
+        expect(setup.router.currentRoute.value.path).toBe('/todos');
+    });
 });

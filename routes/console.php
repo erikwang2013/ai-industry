@@ -9,6 +9,9 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('automation:scan')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('ops:heartbeat')->everyMinute()->withoutOverlapping();
+Schedule::command('ops:health-report --fail-on=critical')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('maintenance:lifecycle-report --json')->daily()->withoutOverlapping();
 Schedule::command('maintenance:partitions --ensure --months=2')->daily();
 Schedule::command('maintenance:storage-report --json')->daily();
 Schedule::command('notifications:dispatch')->everyMinute()->withoutOverlapping();

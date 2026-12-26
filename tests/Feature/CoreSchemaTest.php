@@ -63,6 +63,11 @@ class CoreSchemaTest extends TestCase
             'status' => 'varchar(16)',
             'created_at' => 'timestamp with time zone',
             'updated_at' => 'timestamp with time zone',
+            'mfa_enabled' => 'boolean',
+            'mfa_secret' => 'text?',
+            'mfa_recovery_codes' => 'jsonb?',
+            'mfa_confirmed_at' => 'timestamp with time zone?',
+            'mfa_last_used_step' => 'bigint?',
         ],
         'sys_role' => [
             'id' => 'bigint',

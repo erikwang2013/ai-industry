@@ -15,7 +15,8 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.5.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
+- **状态（v1.6.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
+- **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -368,7 +369,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：968 项自动化测试（82474 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
+**质量门禁**：986 项自动化测试（82647 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计。
 
 ## 项目目录
 
@@ -379,6 +380,7 @@ ai-industry/
 │   ├── Domain/                  # 领域服务层（模块化单体核心）
 │   │   ├── Agent/               # Agent 运行时、工具网关（9 工具）、AI 问答与评测、提示词/schema 版本
 │   │   ├── Feature/             # FeatureFlagService / FeatureDisabledException 业务关停开关
+│   │   ├── Ops/                 # OpsHealthService / DataLifecycleService 可观测与生命周期
 │   │   ├── Archive/             # 归档只读查询、导出与审批+双人复核清理
 │   │   ├── Pack/                # 包引擎、快照/升级/回滚、覆盖层、漂移、受控切换
 │   │   ├── Api/                 # ApiPayloadCipher 报文加解密
@@ -437,6 +439,7 @@ ai-industry/
 │   ├── console.php              # 调度任务 / 控制台路由
 │   └── web.php                  # Web 路由
 ├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
+├── scripts/security/            # scan-secrets.php / generate-sbom.php / security-check.sh
 ├── config/features.php          # 18 项业务关停开关定义（FEATURE_<KEY>_ENABLED + 租户 B14）
 ├── scripts/obfuscate-release.php # 发布构建：复制运行时文件、去注释/空白、php -l、build-manifest.json
 ├── site/                        # 中英双语静态站点（features/releases/install/usage 等）
@@ -529,6 +532,13 @@ curl -fsS http://127.0.0.1:8000/healthz
 |------|--------|------|
 | `FEATURE_<KEY>_ENABLED` | `true` | 业务关停开关全局急停（如 `FEATURE_LLM_ENABLED=false` 强制关闭且租户不可覆盖）；也可通过 B14 `feature.<key>.enabled` 按租户关闭；详见 `docs/ops/feature-switches.md` |
 | `BACKUP_ENABLED` | `1` | 备份脚本/`backup` 服务开关；`0/false/off` 时跳过备份并正常退出 |
+| `OPS_METRICS_TOKEN` | 空 | `/metrics` 访问令牌（`Authorization: Bearer` 或 `X-Metrics-Token`）；为空时禁用返回 403 |
+| `OPS_HEARTBEAT_REQUIRED` / `OPS_BACKUP_REQUIRED` | `true` / 生产 `true` | 是否要求调度心跳与备份新鲜度检查 |
+| `OPS_QUEUE_BACKLOG_WARN` / `OPS_QUEUE_OLDEST_WARN_SECONDS` / `OPS_FAILED_JOBS_WARN` | `500` / `600` / `10` | 队列积压、队首等待与近 24h 失败任务告警阈值 |
+| `OPS_OUTBOX_BACKLOG_WARN` / `OPS_OUTBOX_OLDEST_WARN_SECONDS` | `500` / `900` | 通知发件箱积压与最老待发告警阈值 |
+| `OPS_HEARTBEAT_STALE_SECONDS` / `OPS_BACKUP_AGE_WARN_HOURS` / `OPS_DISK_FREE_PERCENT_WARN` | `180` / `36` / `10` | 心跳过期、备份过期与磁盘剩余百分比告警阈值；见 `docs/ops/observability.md` |
+| `ATTACHMENT_SCANNER_DRIVER` | `signature` | 附件扫描驱动：`signature` / `clamav` / `noop`（生产建议 `clamav`）；`CLAMAV_HOST` / `CLAMAV_PORT` / `CLAMAV_TIMEOUT_SECONDS` 配置 clamd |
+| `OPS_LIFECYCLE_WARN_TABLE_MB` | `1024` | 高增长表单表体积告警阈值（MB）；见 `docs/ops/data-lifecycle.md` |
 | `DB_PREFIX` | `erik_` | 数据库物理表前缀（`core.erik_*`、`tenant_<id>.erik_*`、Laravel 系统表 `erik_*`）；manifest `table_name` 保持逻辑名，Laravel 连接/DDL 自动加前缀；已有旧库升级执行 `php artisan migrate --force`（预检重命名 `core.erik_migrations`，兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧 core/tenant/archive 表） |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` 每主体（认证用户按 `user:<id>`，匿名按 IP）+ 每路由每分钟请求数 |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | 登录端点按 IP + 用户名 + `tenant_code` 限流 |
@@ -585,6 +595,13 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php scripts/ops/backup.sh` / `backup-verify.sh` / `restore.sh` / `restore-drill.sh` | 加密基线备份与 WAL 归档（PITR）、校验、时间点恢复与恢复演练（`docker/backup` 服务自动调度；见 `.env.example` 与 `docs/ops/backup-restore.md`） |
 | `php artisan maintenance:partitions [--report] [--ensure --months=2] [--archive-before=YYYY-MM --confirm]` | `core.erik_operation_log` 分区报告、幂等建未来分区、安全摘除归档（不 DROP）；每日调度 |
 | `php artisan maintenance:storage-report [--json] [--top=15] [--warn-mb=1024]` | 输出 Top 大表、索引体积与阈值告警；每日调度 |
+| `php artisan maintenance:lifecycle-report [--json] [--fail-on=warn]` | 高增长表估算行数/体积与留存建议（只读报告）；每日调度 |
+| `php artisan ops:heartbeat [--json]` | 写入调度心跳（每分钟调度），供健康报告与 `/metrics` 检查 |
+| `php artisan ops:health-report [--json] [--fail-on=warn\|critical\|never]` | 输出数据库/队列/发件箱/心跳/备份/分区/磁盘/扫描器健康报告与退出码 |
+| `php artisan audit:export --tenant=<id\|code> [--from=] [--to=] [--result=] [--output=]` | 导出 B12 审计日志 NDJSON（也可用管理 API `/api/v1/admin/audit/export`，权限 `admin:audit:read`） |
+| `php artisan feature:list [--tenant=] [--json]` / `feature:set <key> <on\|off> --tenant=` | 查看/设置租户业务关停开关（18 项） |
+| `php artisan agents:run --tenant=<id\|code> [--agent=]` / `agent:eval` | 手动运行 Agent / 提示词与红队评测门禁 |
+| `bash scripts/security/security-check.sh` | 本地安全门禁：密钥扫描 + `composer audit --no-dev` + CycloneDX SBOM（`build/sbom.cdx.json`） |
 | `php artisan migrate --force` | 执行迁移（含旧库 `erik_` 表前缀升级预检与表重命名） |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | 列出内置 LLM Provider 目录、协议与示例模型 |
@@ -595,9 +612,10 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
 | `composer validate` | 校验 `composer.json` 与 `composer.lock` 一致性 |
 | `php scripts/obfuscate-release.php [output-dir]` | 生成发布构建目录（默认 `build/obfuscated`）与 `build-manifest.json` |
-| `curl http://127.0.0.1:8000/healthz` | 健康检查（database / queue / storage） |
+| `curl http://127.0.0.1:8000/healthz` | 存活探针（database / queue / storage）；详细健康用 `ops:health-report` 或 `/metrics` |
+| `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus 运行指标（需 `OPS_METRICS_TOKEN`；`?format=json` 返回 JSON） |
 
-> 当前版本 v1.5.0：通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关已落地；P6 联调试运行、安全验收与行业包跨表业务动作补全按开发任务规划继续推进。
+> 当前版本 v1.6.0：在 v1.5.0 全栈基础上完成生产就绪加固（可观测性、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告与安全门禁）；通用底座、Filament 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关已落地，P6 联调试运行、安全验收与行业包跨表业务动作补全按开发任务规划继续推进。
 
 ## 代码注释与质量约定
 
@@ -636,7 +654,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ## 文档
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
-- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）与 `docs/ops/feature-switches.md`（业务关停开关）
+- 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）
 - `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）及中英双语静态站点（`site/`）统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）

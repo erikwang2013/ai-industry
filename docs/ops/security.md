@@ -1,0 +1,67 @@
+# 安全加固与合规运维手册
+
+本手册覆盖双因子认证（MFA）、附件恶意文件扫描、审计日志导出和本地安全门禁脚本；与 `docs/ops/backup-restore.md`、`docs/ops/feature-switches.md` 配合使用。
+
+## 1. 双因子认证（MFA / TOTP）
+
+实现：`App\Domain\Auth\V1\TotpService`、`MfaService`、`sys_user` 的 `mfa_*` 字段（`2026_12_27_010000_add_mfa_to_sys_user.php`）。标准：RFC 6238，HMAC-SHA1，6 位，30 秒周期，允许 ±1 个时间步；`mfa_secret` 经 Laravel `encrypted` cast 落库；恢复码 8 个、仅存 SHA-256 哈希、一次性使用；同一用户的 TOTP 时间步不可重放；连续 5 次错误验证码进入 5 分钟临时限流（`MFA_LOCKED`）。
+
+### API
+
+| 方法与路径 | 说明 |
+|------------|------|
+| `GET /api/v1/me/mfa` | 返回 `enabled`、`confirmed_at`、`recovery_codes_remaining` |
+| `POST /api/v1/me/mfa/setup` | 生成待确认的 base32 密钥、`otpauth://` URI 与 8 个恢复码（恢复码仅本次返回） |
+| `POST /api/v1/me/mfa/enable` | 提交 `code` 完成绑定；成功后 `me` 返回 `mfa_enabled=true` |
+| `POST /api/v1/me/mfa/disable` | 提交当前密码 `password` 与动态码/恢复码 `code` 关闭 MFA |
+
+登录：`POST /api/v1/auth/login` 在密码正确后，如用户已开启 MFA，需额外提交 `mfa_code`；缺失返回 401 `MFA_REQUIRED`，错误返回 401 `MFA_INVALID_CODE`，限流返回 423 `MFA_LOCKED`。管理端登录页与 H5 登录页均支持 `mfa_code`；H5 个人中心提供开启/关闭与恢复码展示。所有 MFA 操作写 B12 审计，不记录密钥与验证码。
+
+### 建议
+
+- 生产强制管理员（`system_admin`）开启 MFA，并在管理端补充“强制绑定/重置 MFA”入口（见开发任务 P1-SEC-06）。
+- 恢复码离线保管；密钥泄露时立即 `mfa/disable` 后重新绑定，并 `logout-all` 撤销全部会话。
+- TOTP 依赖服务器时钟，确保 NTP 同步；跨时区不影响 TOTP 时间步。
+
+## 2. 附件恶意文件扫描
+
+配置：`config/attachment.php`。
+
+| 环境变量 | 默认 | 说明 |
+|----------|------|------|
+| `ATTACHMENT_SCANNER_DRIVER` | `signature` | `signature`（内置特征扫描）、`clamav`（clamd TCP INSTREAM）或 `noop`（仅开发/测试） |
+| `CLAMAV_HOST` / `CLAMAV_PORT` | `127.0.0.1` / `3310` | clamd 地址与端口 |
+| `CLAMAV_TIMEOUT_SECONDS` | `5` | 连接与读取超时（秒） |
+
+- `signature`：拒绝 EICAR 测试特征、可执行文件头（MZ/ELF/Mach-O）与嵌入式 PHP 标签；不替代深度病毒扫描。
+- `clamav`：`zINSTREAM` 协议流式提交内容；返回 `FOUND` 拒绝，非 `OK` 或连接/超时错误按 `scanner_unavailable` 失败关闭（不落库、删除已上传对象、写 `attachment.upload` denied 审计 `scan_rejected`）。
+- 生产建议部署 clamd 并设置 `ATTACHMENT_SCANNER_DRIVER=clamav`；`ops:health-report` 会在 `noop` 模式给出 warn，`signature`/`clamav` 为 ok。
+- 附件 MIME、扩展名白名单、大小/张数、预签名校验由 `AttachmentPolicy` 继续强制执行。
+
+## 3. 审计日志导出
+
+- API：`GET /api/v1/admin/audit/export?from=&to=&action=&object_type=&object_id=&result=&limit=`（权限 `admin:audit:read`），返回 `application/x-ndjson` 流式下载；单次最多 50000 行；导出动作本身写 B12 `audit.export` 审计。
+- CLI：`php artisan audit:export --tenant=<id|code> [--from=] [--to=] [--action=] [--result=] [--limit=50000] [--output=path] [--json]`。
+- 生产建议将导出文件写入 WORM/对象锁或异地日志归档；审计表仅追加，归档分区由 `maintenance:partitions --archive-before ... --confirm` 执行，绝不 DROP。
+
+## 4. 本地安全门禁
+
+```bash
+# 密钥扫描 + composer audit + CycloneDX SBOM（输出 build/sbom.cdx.json）
+bash scripts/security/security-check.sh
+
+# 单独执行
+php scripts/security/scan-secrets.php
+php scripts/security/generate-sbom.php --output=build/sbom.cdx.json
+```
+
+扫描范围排除 `vendor/node_modules/storage/public/docs/site/tests` 与 `.env*`；如命中真实密钥请立即轮换并清理历史记录。SBOM 使用 `composer.lock`（缺失时回退 `vendor/composer/installed.json`），不访问网络。
+
+## 5. 上线前安全验收清单
+
+- [ ] 管理员账号开启 MFA，恢复码离线保存；默认密码全部修改。
+- [ ] 附件扫描驱动为 `clamav` 或已验证的等效方案；`ops:health-report` 无 scanner warn。
+- [ ] 执行 `scripts/security/security-check.sh`，`composer audit --no-dev` 无高危告警，SBOM 已归档。
+- [ ] 独立 SAST/DAST 与渗透测试（P6-SEC-04 任务），高危问题清零。
+- [ ] 审计导出/WORM 归档、备份/PITR 恢复演练与密钥轮换（KMS/Vault）流程演练通过。
+- [ ] 生产管理员账号 MFA 强制策略、SSO/OIDC（如需要）按 P1 任务完成。

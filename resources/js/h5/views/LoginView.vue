@@ -12,10 +12,11 @@ const router = useRouter();
 const tenantCode = ref('');
 const username = ref('');
 const password = ref('');
+const mfaCode = ref('');
 const showPassword = ref(false);
 const submitting = ref(false);
 const formError = ref('');
-const fieldErrors = reactive({ tenant_code: '', username: '', password: '' });
+const fieldErrors = reactive({ tenant_code: '', username: '', password: '', mfa_code: '' });
 
 const infoMessage = computed(() => {
     if (route.query.expired) return '登录已过期，请重新登录';
@@ -29,6 +30,7 @@ function clearErrors(): void {
     fieldErrors.tenant_code = '';
     fieldErrors.username = '';
     fieldErrors.password = '';
+    fieldErrors.mfa_code = '';
 }
 
 function applyLoginError(error: unknown): void {
@@ -42,7 +44,8 @@ function applyLoginError(error: unknown): void {
         fieldErrors.tenant_code = errors.tenant_code?.[0] ?? '';
         fieldErrors.username = errors.username?.[0] ?? '';
         fieldErrors.password = errors.password?.[0] ?? '';
-        if (!fieldErrors.tenant_code && !fieldErrors.username && !fieldErrors.password) {
+        fieldErrors.mfa_code = errors.mfa_code?.[0] ?? '';
+        if (!fieldErrors.tenant_code && !fieldErrors.username && !fieldErrors.password && !fieldErrors.mfa_code) {
             formError.value = errorMessage(error);
         }
         return;
@@ -53,6 +56,15 @@ function applyLoginError(error: unknown): void {
             break;
         case 'ACCOUNT_LOCKED':
             formError.value = '账号已被锁定，请稍后重试或联系管理员';
+            break;
+        case 'MFA_REQUIRED':
+            fieldErrors.mfa_code = '请输入双因子认证动态码';
+            break;
+        case 'MFA_INVALID_CODE':
+            fieldErrors.mfa_code = '双因子认证动态码或恢复码不正确';
+            break;
+        case 'MFA_LOCKED':
+            formError.value = '双因子认证尝试过于频繁，请稍后再试';
             break;
         case 'RATE_LIMITED':
             formError.value = '登录尝试过于频繁，请稍后再试';
@@ -92,6 +104,7 @@ async function onSubmit(): Promise<void> {
             tenant_code: tenantCode.value,
             username: username.value,
             password: password.value,
+            mfa_code: mfaCode.value,
         });
         const redirect = safeInternalPath(route.query.redirect) ?? '/todos';
         if (result.must_change_password) {
@@ -193,6 +206,24 @@ async function onSubmit(): Promise<void> {
                         </button>
                     </div>
                     <p v-if="fieldErrors.password" id="login-password-error" class="field-error" role="alert">{{ fieldErrors.password }}</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="login-mfa-code">双因子认证验证码（已开启时填写）</label>
+                    <input
+                        id="login-mfa-code"
+                        v-model="mfaCode"
+                        class="input"
+                        :class="{ 'has-error': Boolean(fieldErrors.mfa_code) }"
+                        type="text"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        placeholder="6 位动态码或恢复码，未开启可留空"
+                        :aria-invalid="fieldErrors.mfa_code ? 'true' : undefined"
+                        aria-describedby="login-mfa-code-error"
+                        @input="fieldErrors.mfa_code = ''"
+                    />
+                    <p v-if="fieldErrors.mfa_code" id="login-mfa-code-error" class="field-error" role="alert">{{ fieldErrors.mfa_code }}</p>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block" :disabled="submitting" style="margin-top: 6px">

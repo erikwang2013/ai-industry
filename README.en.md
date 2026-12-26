@@ -15,7 +15,8 @@ It adopts a **common core + industry packs** architecture:
 - **Common core**: tenants/users/roles and permissions, generic data tables B1-B20, audit, notifications, approvals, Agent tool gateway and runtime, industry pack engine, dynamic forms and dashboard query framework, plus **industry onboarding in the admin panel** and **controlled industry switching/upgrade**.
 - **Industry packs**: declaratively define the industry's main objects, data tables, state-machine workflows, roles, forms, automations, Agents, dashboards, dictionaries/coding rules and poka-yoke rules. A tenant selects an industry once during onboarding; the system creates tables in the tenant schema and applies all configuration automatically. Later industry switching or pack upgrades go through a controlled process.
 - **Documentation and site**: documentation (plan, detailed design, development task plan and seven pack configurations), code and the bilingual static site (`site/`) are maintained together on `main`.
-- **Status (v1.5.0, 2026-12-27)**: P1-P5 backend and UI foundations are in place. v1.5.0 adds the Agent runtime (AgentRunner/tool loop/JSON Schema validation-repair/token cost/B13), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (`agents:run`/`agent:eval`); same-pack upgrade/snapshot/rollback, B20 tenant overrides and drift inspection/repair/reconcile; controlled switch SW1-SW10, read-only archive query and approval + dual-review cleanup; business HTTP APIs (metadata/entity CRUD/actions/export, form submit, attachments, approvals); Filament 5 admin (`/admin`); Vue 3 H5/PWA (`/h5`); complete declarative configs for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD, MOLD last); and 18 business kill switches (`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED`, API `503 FEATURE_DISABLED`/CLI/queue aware, `BACKUP_ENABLED` for backup). Previous capabilities remain. In progress: P6 integration/security acceptance, pack cross-entity service-layer actions and phase-two extensions.
+- **Status (v1.6.0, 2026-12-27)**: P1-P5 backend and UI foundations are in place. v1.5.0 adds the Agent runtime (AgentRunner/tool loop/JSON Schema validation-repair/token cost/B13), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (`agents:run`/`agent:eval`); same-pack upgrade/snapshot/rollback, B20 tenant overrides and drift inspection/repair/reconcile; controlled switch SW1-SW10, read-only archive query and approval + dual-review cleanup; business HTTP APIs (metadata/entity CRUD/actions/export, form submit, attachments, approvals); Filament 5 admin (`/admin`); Vue 3 H5/PWA (`/h5`); complete declarative configs for seven packs (TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD, MOLD last); and 18 business kill switches (`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED`, API `503 FEATURE_DISABLED`/CLI/queue aware, `BACKUP_ENABLED` for backup). Previous capabilities remain. In progress: P6 integration/security acceptance, pack cross-entity service-layer actions and phase-two extensions.
+- **v1.6.0 production-readiness hardening (released)**: observability and ops health (`/metrics` token-protected, `ops:heartbeat`, `ops:health-report`, `/api/v1/admin/ops/health`, Filament ops-health page); MFA/TOTP (API, admin login, H5 login and profile enrollment/recovery/throttling); attachment malware scanning (`signature` built-in / `clamav` stream scan, fail closed with audit); NDJSON audit export (API/CLI); high-growth table lifecycle report (`maintenance:lifecycle-report`); security gate scripts (secret scan, SBOM, `scripts/security/security-check.sh`); remaining production/operations/ecosystem items are listed in `docs/开发任务规划.md`.
 - **Out of scope**: microservice decomposition, message middleware, native apps, and mini programs/SSO in phase one.
 
 ## Architecture
@@ -370,7 +371,7 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 
 **In progress / planned**: P6 integration trial, security acceptance, capacity/recovery drills and phase-two extensions X1-X25; pack cross-entity service-layer actions and edge cases.
 
-**Quality gates**: 968 automated tests (82474 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 986 automated tests (82647 assertions) pass (plus backup/restore script tests: 5 tests / 209 assertions passing on local PostgreSQL), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Structure
 
@@ -381,6 +382,7 @@ ai-industry/
 │   ├── Domain/                  # domain service layer (modular monolith core)
 │   │   ├── Agent/               # Agent runtime, tool gateway (9 tools), AI Q&A/eval, prompt/schema versioning
 │   │   ├── Feature/             # FeatureFlagService / FeatureDisabledException kill switches
+│   │   ├── Ops/                 # OpsHealthService / DataLifecycleService observability & lifecycle
 │   │   ├── Archive/             # read-only archive query, export and approval + dual-review cleanup
 │   │   ├── Pack/                # pack engine, snapshot/upgrade/rollback, overrides, drift, controlled switch
 │   │   ├── Api/                 # ApiPayloadCipher payload encryption
@@ -439,6 +441,7 @@ ai-industry/
 │   ├── console.php              # scheduled tasks / console routes
 │   └── web.php                  # web routes
 ├── scripts/ops/                 # backup.sh / backup-verify.sh / restore.sh / restore-drill.sh
+├── scripts/security/            # scan-secrets.php / generate-sbom.php / security-check.sh
 ├── config/features.php          # 18 business kill switch definitions (FEATURE_<KEY>_ENABLED + tenant B14)
 ├── scripts/obfuscate-release.php # release build: copy runtime files, strip comments/whitespace, php -l, build-manifest.json
 ├── site/                        # bilingual static site (features/releases/install/usage, ...)
@@ -531,6 +534,13 @@ All variables below have templates in `.env.example` (notification/import/data-r
 |------|--------|------|
 | `FEATURE_<KEY>_ENABLED` | `true` | Global business kill-switch hard stop (e.g. `FEATURE_LLM_ENABLED=false` cannot be overridden by a tenant); tenant B14 `feature.<key>.enabled` also supported; see `docs/ops/feature-switches.md` |
 | `BACKUP_ENABLED` | `1` | Backup script/service switch; `0/false/off` skips backup and exits cleanly |
+| `OPS_METRICS_TOKEN` | empty | `/metrics` access token (`Authorization: Bearer` or `X-Metrics-Token`); endpoint disabled (403) when empty |
+| `OPS_HEARTBEAT_REQUIRED` / `OPS_BACKUP_REQUIRED` | `true` / production `true` | Whether scheduler heartbeat and backup freshness checks are required |
+| `OPS_QUEUE_BACKLOG_WARN` / `OPS_QUEUE_OLDEST_WARN_SECONDS` / `OPS_FAILED_JOBS_WARN` | `500` / `600` / `10` | Queue backlog, oldest job wait and 24h failed-job warning thresholds |
+| `OPS_OUTBOX_BACKLOG_WARN` / `OPS_OUTBOX_OLDEST_WARN_SECONDS` | `500` / `900` | Notification outbox backlog and oldest pending thresholds |
+| `OPS_HEARTBEAT_STALE_SECONDS` / `OPS_BACKUP_AGE_WARN_HOURS` / `OPS_DISK_FREE_PERCENT_WARN` | `180` / `36` / `10` | Heartbeat staleness, backup age and free-disk-percent thresholds; see `docs/ops/observability.md` |
+| `ATTACHMENT_SCANNER_DRIVER` | `signature` | Attachment scanner driver: `signature` / `clamav` / `noop` (use `clamav` in production); `CLAMAV_HOST` / `CLAMAV_PORT` / `CLAMAV_TIMEOUT_SECONDS` configure clamd |
+| `OPS_LIFECYCLE_WARN_TABLE_MB` | `1024` | Per-table size warning threshold (MB) for lifecycle report; see `docs/ops/data-lifecycle.md` |
 | `DB_PREFIX` | `erik_` | Physical table prefix (`core.erik_*`, `tenant_<id>.erik_*`, Laravel system tables `erik_*`); manifest `table_name` stays logical and Laravel/DDL add the prefix; upgrade an existing database with `php artisan migrate --force` (precheck renames `core.erik_migrations`, compatibility migration `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` renames legacy core/tenant/archive tables) |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` requests per minute per actor (authenticated `user:<id>`, anonymous IP) and route |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | Login endpoint limit per IP + username + `tenant_code` |
@@ -590,6 +600,11 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `php scripts/ops/backup.sh` / `backup-verify.sh` / `restore.sh` / `restore-drill.sh` | Encrypted base backup with WAL archiving (PITR), verification, point-in-time restore and restore drill (`docker/backup` schedules automatically; see `.env.example` and `docs/ops/backup-restore.md`) |
 | `php artisan maintenance:partitions [--report] [--ensure --months=2] [--archive-before=YYYY-MM --confirm]` | `core.erik_operation_log` partition report, idempotent future partitions, safe detach/archive (no DROP); scheduled daily |
 | `php artisan maintenance:storage-report [--json] [--top=15] [--warn-mb=1024]` | Print top tables, index sizes and threshold warnings; scheduled daily |
+| `php artisan maintenance:lifecycle-report [--json] [--fail-on=warn]` | Estimated rows/size and retention guidance for high-growth tables (read-only); daily schedule |
+| `php artisan ops:heartbeat [--json]` | Record the scheduler heartbeat (scheduled every minute) for health report and `/metrics` |
+| `php artisan ops:health-report [--json] [--fail-on=warn\|critical\|never]` | Health report across database/queue/outbox/heartbeat/backup/partitions/disk/scanner with exit code policy |
+| `php artisan audit:export --tenant=<id\|code> [--from=] [--to=] [--result=] [--output=]` | Export B12 audit rows as NDJSON (admin API `/api/v1/admin/audit/export`, permission `admin:audit:read`) |
+| `bash scripts/security/security-check.sh` | Local security gate: secret scan + `composer audit --no-dev` + CycloneDX SBOM (`build/sbom.cdx.json`) |
 | `php artisan migrate --force` | Run migrations (including legacy `erik_` prefix upgrade precheck and table renames) |
 | `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | List built-in LLM providers, protocols and sample models |
@@ -600,9 +615,10 @@ All variables below have templates in `.env.example` (notification/import/data-r
 | `composer analyse` / `composer lint` | PHPStan static analysis and Pint style check |
 | `composer validate` | Validate `composer.json` and `composer.lock` consistency |
 | `php scripts/obfuscate-release.php [output-dir]` | Generate the release build directory (default `build/obfuscated`) and `build-manifest.json` |
-| `curl http://127.0.0.1:8000/healthz` | Health check (database / queue / storage) |
+| `curl http://127.0.0.1:8000/healthz` | Liveness probe (database / queue / storage); use `ops:health-report` or `/metrics` for full health |
+| `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus operational metrics (requires `OPS_METRICS_TOKEN`; `?format=json` returns JSON) |
 
-> Current release v1.5.0: the common core, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches are delivered; P6 integration trial, security acceptance and pack service-layer action completion continue per the development task plan.
+> Current release v1.6.0 (production hardening included): the common core, Filament admin, Vue 3 H5/PWA, seven industry packs and 18 business kill switches are delivered; P6 integration trial, security acceptance and pack service-layer action completion continue per the development task plan.
 
 ## Code Comments and Quality Conventions
 
@@ -641,7 +657,7 @@ php scripts/obfuscate-release.php [output-dir]   # default build/obfuscated; --h
 ## Documentation
 
 - Architecture / features / request lifecycle / lifecycle diagrams: `docs/diagrams/zh/` and `docs/diagrams/en/` (the embedded SVGs above)
-- Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill), `docs/ops/partitioning.md` (operation-log partitioning and storage report) and `docs/ops/feature-switches.md` (business kill switches)
+- Operations guides: `docs/ops/backup-restore.md` (backup/PITR/restore drill), `docs/ops/partitioning.md` (operation-log partitioning and storage report), `docs/ops/feature-switches.md` (business kill switches), `docs/ops/observability.md` (health/metrics/alerts), `docs/ops/security.md` (MFA/scanner/audit export/security gate) and `docs/ops/data-lifecycle.md` (high-growth table lifecycle)
 - `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`, `docs/industry-packs/01-模具行业包.md` (shown last): complete configuration for the seven launch industry packs
 - Development planning, detailed functional design and the development task plan (`docs/通用底座-项目规划与功能拆分.md`, `docs/design/`, `docs/开发任务规划.md`) plus the bilingual static site (`site/`) are maintained together on `main`: <https://github.com/erikwang2013/ai-industry>
 - API docs: open `/apidoc` while the app is running (enable auth or block it at the gateway in production)

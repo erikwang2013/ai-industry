@@ -7,6 +7,7 @@ use App\Domain\Llm\LlmException;
 use App\Domain\Pack\PackInstallException;
 use App\Domain\Tenancy\TenantContextMiddleware;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\OpsMetricsController;
 use App\Http\Middleware\ApiPayloadEncryptionMiddleware;
 use App\Http\Middleware\ApiSignatureMiddleware;
 use App\Http\Middleware\AuditContextMiddleware;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             // Stateless on purpose: no session middleware, so it still answers when PostgreSQL is down.
             Route::get('/healthz', HealthController::class);
+            Route::get('/metrics', OpsMetricsController::class);
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {

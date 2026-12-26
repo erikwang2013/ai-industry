@@ -1,0 +1,345 @@
+<?php
+
+namespace App\Domain\Auth\V1;
+
+use App\Domain\Audit\OperationLogger;
+use App\Models\SysUser;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * TOTP multi-factor authentication enrollment, login verification, replay
+ * protection, hashed single-use recovery codes and failed-attempt throttling.
+ * Secrets and codes are never written to audit logs.
+ */
+final class MfaService
+{
+    private const RECOVERY_CODES = 8;
+
+    private const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    private const MAX_FAILURES = 5;
+
+    public function __construct(
+        private readonly TotpService $totp,
+        private readonly OperationLogger $logger,
+    ) {}
+
+    /**
+     * @return array{enabled: bool, confirmed_at: string|null, recovery_codes_remaining: int}
+     */
+    public function status(SysUser $user): array
+    {
+        $codes = $user->mfa_recovery_codes;
+
+        return [
+            'enabled' => (bool) $user->mfa_enabled,
+            'confirmed_at' => $user->mfa_confirmed_at?->toIso8601String(),
+            'recovery_codes_remaining' => is_array($codes) ? count($codes) : 0,
+        ];
+    }
+
+    /**
+     * Start or restart enrollment; returns the plaintext secret and recovery
+     * codes once (only hashes are persisted).
+     *
+     * @return array{secret: string, otpauth_uri: string, recovery_codes: list<string>}
+     */
+    public function setup(SysUser $user): array
+    {
+        if ((bool) $user->mfa_enabled) {
+            throw new AuthException('MFA_ALREADY_ENABLED', 'Multi-factor authentication is already enabled.', 409);
+        }
+
+        $secret = $this->totp->generateSecret();
+        $plainCodes = [];
+
+        for ($i = 0; $i < self::RECOVERY_CODES; $i++) {
+            $plainCodes[] = $this->generateRecoveryCode();
+        }
+
+        $user->mfa_secret = $secret;
+        $user->mfa_enabled = false;
+        $user->mfa_confirmed_at = null;
+        $user->mfa_last_used_step = null;
+        $user->mfa_recovery_codes = array_map(fn (string $code): string => $this->hashRecoveryCode($code), $plainCodes);
+        $user->save();
+
+        $this->logger->log(
+            action: 'mfa.setup',
+            objectType: 'sys_user',
+            objectId: (string) $user->id,
+            after: ['method' => 'totp', 'recovery_codes' => count($plainCodes)],
+            overrides: $this->auditOverrides($user),
+        );
+
+        return [
+            'secret' => $secret,
+            'otpauth_uri' => $this->totp->otpauthUri($secret, $this->accountLabel($user)),
+            'recovery_codes' => $plainCodes,
+        ];
+    }
+
+    /**
+     * Confirm the pending secret with a valid TOTP code and enable MFA.
+     *
+     * @return array{enabled: bool, confirmed_at: string|null, recovery_codes_remaining: int}
+     */
+    public function enable(SysUser $user, string $code): array
+    {
+        if ((bool) $user->mfa_enabled) {
+            throw new AuthException('MFA_ALREADY_ENABLED', 'Multi-factor authentication is already enabled.', 409);
+        }
+
+        $secret = $user->mfa_secret;
+
+        if (! is_string($secret) || $secret === '') {
+            throw new AuthException('MFA_NOT_CONFIGURED', 'Run MFA setup before enabling.', 422);
+        }
+
+        $step = $this->totp->verify($secret, $code);
+
+        if ($step === null) {
+            $this->logger->denied(
+                action: 'mfa.enable',
+                objectType: 'sys_user',
+                reason: 'invalid_code',
+                objectId: (string) $user->id,
+                overrides: $this->auditOverrides($user),
+            );
+
+            throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 422, [
+                'code' => ['Invalid multi-factor authentication code.'],
+            ]);
+        }
+
+        $user->mfa_enabled = true;
+        $user->mfa_confirmed_at = now();
+        $user->mfa_last_used_step = null;
+        $user->save();
+
+        $this->logger->log(
+            action: 'mfa.enable',
+            objectType: 'sys_user',
+            objectId: (string) $user->id,
+            after: ['mfa_enabled' => true],
+            overrides: $this->auditOverrides($user),
+        );
+
+        return $this->status($user);
+    }
+
+    /**
+     * Verify MFA during login; returns the verification method used.
+     *
+     * @throws AuthException
+     */
+    public function assertLoginCode(SysUser $user, ?string $code, ?string $ip, string $terminal): ?string
+    {
+        if (! (bool) $user->mfa_enabled) {
+            return null;
+        }
+
+        $overrides = $this->auditOverrides($user, $ip, $terminal);
+
+        if ($code === null || trim($code) === '') {
+            $this->logger->denied(
+                action: 'login',
+                objectType: 'sys_user',
+                reason: 'mfa_required',
+                objectId: (string) $user->id,
+                overrides: $overrides,
+            );
+
+            throw new AuthException('MFA_REQUIRED', 'Multi-factor authentication code is required.', 401);
+        }
+
+        $failureKey = $this->failureKey($user);
+
+        if ((int) Cache::get($failureKey, 0) >= self::MAX_FAILURES) {
+            $this->logger->denied(
+                action: 'login',
+                objectType: 'sys_user',
+                reason: 'mfa_rate_limited',
+                objectId: (string) $user->id,
+                overrides: $overrides,
+            );
+
+            throw new AuthException('MFA_LOCKED', 'Too many invalid MFA attempts. Try again later.', 423);
+        }
+
+        $method = $this->verifyForLogin($user, $code);
+
+        if ($method === null) {
+            Cache::put($failureKey, (int) Cache::get($failureKey, 0) + 1, now()->addMinutes(5));
+
+            $this->logger->denied(
+                action: 'login',
+                objectType: 'sys_user',
+                reason: 'invalid_mfa_code',
+                objectId: (string) $user->id,
+                overrides: $overrides,
+            );
+
+            throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 401);
+        }
+
+        Cache::forget($failureKey);
+
+        return $method;
+    }
+
+    public function disable(SysUser $user, string $password, string $code, ?string $ip = null): void
+    {
+        if (! (bool) $user->mfa_enabled) {
+            throw new AuthException('MFA_NOT_ENABLED', 'Multi-factor authentication is not enabled.', 422);
+        }
+
+        $overrides = $this->auditOverrides($user, $ip);
+
+        if (! Hash::check($password, $user->getAuthPassword())) {
+            $this->logger->denied('mfa.disable', 'sys_user', 'invalid_password', (string) $user->id, overrides: $overrides);
+
+            throw new AuthException('INVALID_OLD_PASSWORD', 'The current password is incorrect.', 422, [
+                'password' => ['The current password is incorrect.'],
+            ]);
+        }
+
+        $secret = $user->mfa_secret;
+        $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
+        $validTotp = $step !== null;
+        $validRecovery = ! $validTotp && $this->consumeRecoveryCode($user, $code);
+
+        if (! $validTotp && ! $validRecovery) {
+            $this->logger->denied('mfa.disable', 'sys_user', 'invalid_mfa_code', (string) $user->id, overrides: $overrides);
+
+            throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 422, [
+                'code' => ['Invalid multi-factor authentication code.'],
+            ]);
+        }
+
+        $user->mfa_enabled = false;
+        $user->mfa_secret = null;
+        $user->mfa_recovery_codes = null;
+        $user->mfa_confirmed_at = null;
+        $user->mfa_last_used_step = null;
+        $user->save();
+
+        $this->logger->log(
+            action: 'mfa.disable',
+            objectType: 'sys_user',
+            objectId: (string) $user->id,
+            before: ['mfa_enabled' => true],
+            after: ['mfa_enabled' => false],
+            overrides: $overrides,
+        );
+    }
+
+    private function verifyForLogin(SysUser $user, string $code): ?string
+    {
+        $secret = $user->mfa_secret;
+        $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
+
+        if ($step !== null) {
+            if ($user->mfa_last_used_step !== null && $step <= (int) $user->mfa_last_used_step) {
+                return null;
+            }
+
+            $user->mfa_last_used_step = $step;
+            $user->save();
+
+            return 'totp';
+        }
+
+        return $this->consumeRecoveryCode($user, $code) ? 'recovery_code' : null;
+    }
+
+    private function consumeRecoveryCode(SysUser $user, string $code): bool
+    {
+        $normalized = $this->normalizeRecoveryCode($code);
+        $codes = $user->mfa_recovery_codes;
+
+        if ($normalized === '' || ! is_array($codes) || $codes === []) {
+            return false;
+        }
+
+        $hash = hash('sha256', $normalized);
+        $remaining = [];
+        $matched = false;
+
+        foreach ($codes as $candidate) {
+            if (! is_string($candidate)) {
+                continue;
+            }
+
+            if (! $matched && hash_equals($candidate, $hash)) {
+                $matched = true;
+
+                continue;
+            }
+
+            $remaining[] = $candidate;
+        }
+
+        if (! $matched) {
+            return false;
+        }
+
+        $user->mfa_recovery_codes = $remaining;
+        $user->save();
+
+        return true;
+    }
+
+    private function generateRecoveryCode(): string
+    {
+        $raw = '';
+        $max = strlen(self::RECOVERY_ALPHABET) - 1;
+
+        for ($i = 0; $i < 10; $i++) {
+            $raw .= self::RECOVERY_ALPHABET[random_int(0, $max)];
+        }
+
+        return substr($raw, 0, 5).'-'.substr($raw, 5, 5);
+    }
+
+    private function normalizeRecoveryCode(string $code): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code) ?? '');
+    }
+
+    private function hashRecoveryCode(string $code): string
+    {
+        return hash('sha256', $this->normalizeRecoveryCode($code));
+    }
+
+    private function accountLabel(SysUser $user): string
+    {
+        return $user->username;
+    }
+
+    private function failureKey(SysUser $user): string
+    {
+        return 'mfa:fail:'.(int) $user->id;
+    }
+
+    /**
+     * @return array{tenant_id: int, actor_type: string, actor_id: int, terminal?: string, ip?: string}
+     */
+    private function auditOverrides(SysUser $user, ?string $ip = null, string $terminal = 'api'): array
+    {
+        /** @var array{tenant_id: int, actor_type: string, actor_id: int, terminal?: string, ip?: string} $overrides */
+        $overrides = [
+            'tenant_id' => (int) $user->tenant_id,
+            'actor_type' => 'human',
+            'actor_id' => (int) $user->id,
+            'terminal' => $terminal,
+        ];
+
+        if ($ip !== null) {
+            $overrides['ip'] = $ip;
+        }
+
+        return $overrides;
+    }
+}

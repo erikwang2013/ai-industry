@@ -1,0 +1,59 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Operations Observability & Health Thresholds
+    |--------------------------------------------------------------------------
+    |
+    | /metrics requires OPS_METRICS_TOKEN to be configured (sent as
+    | Authorization: Bearer <token> or X-Metrics-Token). Thresholds feed
+    | ops:health-report and the Prometheus endpoint; warnings never block
+    | business traffic.
+    |
+    */
+
+    'metrics_token' => env('OPS_METRICS_TOKEN', ''),
+
+    'heartbeat_required' => (bool) env('OPS_HEARTBEAT_REQUIRED', true),
+
+    'backup_dir' => env('BACKUP_DIR', storage_path('app/backups')),
+
+    'backup_required' => (bool) env('OPS_BACKUP_REQUIRED', env('APP_ENV') === 'production'),
+
+    'thresholds' => [
+        'queue_backlog' => (int) env('OPS_QUEUE_BACKLOG_WARN', 500),
+        'queue_oldest_seconds' => (int) env('OPS_QUEUE_OLDEST_WARN_SECONDS', 600),
+        'failed_jobs' => (int) env('OPS_FAILED_JOBS_WARN', 10),
+        'outbox_backlog' => (int) env('OPS_OUTBOX_BACKLOG_WARN', 500),
+        'outbox_oldest_seconds' => (int) env('OPS_OUTBOX_OLDEST_WARN_SECONDS', 900),
+        'heartbeat_stale_seconds' => (int) env('OPS_HEARTBEAT_STALE_SECONDS', 180),
+        'backup_age_hours' => (int) env('OPS_BACKUP_AGE_WARN_HOURS', 36),
+        'disk_free_percent' => (float) env('OPS_DISK_FREE_PERCENT_WARN', 10.0),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | High-growth Table Lifecycle Report
+    |--------------------------------------------------------------------------
+    |
+    | Logical core tables inspected by maintenance:lifecycle-report. retention
+    | days are recommendations for archive/prune tasks, not automatic deletes.
+    |
+    */
+
+    'lifecycle' => [
+        'tables' => [
+            'operation_log' => ['label' => '审计日志 B12', 'retention_days' => 1800, 'partitioned' => true],
+            'notification_outbox' => ['label' => '通知发件箱 B9', 'retention_days' => 180, 'partitioned' => false],
+            'agent_run' => ['label' => 'Agent 运行记录 B13', 'retention_days' => 365, 'partitioned' => false],
+            'job_run_state' => ['label' => '幂等/作业状态 B18', 'retention_days' => 90, 'partitioned' => false],
+            'approval_record' => ['label' => '审批记录 B11', 'retention_days' => 1800, 'partitioned' => false],
+            'data_request' => ['label' => '数据主体请求 B16', 'retention_days' => 1825, 'partitioned' => false],
+            'attachment' => ['label' => '附件元数据 B7', 'retention_days' => 1825, 'partitioned' => false],
+        ],
+        'warn_table_mb' => (int) env('OPS_LIFECYCLE_WARN_TABLE_MB', 1024),
+    ],
+
+];

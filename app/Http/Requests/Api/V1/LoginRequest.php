@@ -20,6 +20,7 @@ class LoginRequest extends FormRequest
             'tenant_code' => 'nullable|string|max:32',
             'username' => 'required|string|max:64',
             'password' => 'required|string',
+            'mfa_code' => 'nullable|string|max:32',
         ];
     }
 }

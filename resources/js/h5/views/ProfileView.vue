@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
+import { api } from '../lib/client';
 import { queueCounts, queueRevision } from '../lib/offline';
 import { getRuntimeConfig } from '../lib/runtime';
 import { toast } from '../lib/toast';
@@ -22,6 +23,99 @@ const expiresText = computed(() => (
 const queue = computed(() => {
     void queueRevision.value;
     return queueCounts(auth.scope.value);
+});
+
+interface MfaStatus {
+    enabled: boolean;
+    confirmed_at?: string | null;
+    recovery_codes_remaining: number;
+}
+
+interface MfaSetup {
+    secret: string;
+    otpauth_uri: string;
+    recovery_codes: string[];
+}
+
+const mfa = reactive<MfaStatus>({ enabled: false, confirmed_at: null, recovery_codes_remaining: 0 });
+const mfaLoading = ref(false);
+const mfaSetup = ref<MfaSetup | null>(null);
+const mfaCode = ref('');
+const mfaPassword = ref('');
+const mfaMode = ref<'idle' | 'setup' | 'disable'>('idle');
+
+async function loadMfa(): Promise<void> {
+    try {
+        const data = await api.get<MfaStatus>('/me/mfa');
+        if (data && typeof data === 'object') {
+            Object.assign(mfa, data);
+        }
+    } catch {
+        // Non-blocking: MFA status is optional on profile render.
+    }
+}
+
+async function startMfaSetup(): Promise<void> {
+    if (mfaLoading.value) return;
+    mfaLoading.value = true;
+    try {
+        const data = await api.post<MfaSetup>('/me/mfa/setup');
+        if (!data || typeof data.secret !== 'string') throw new Error('双因子认证配置响应异常');
+        mfaSetup.value = data;
+        mfaMode.value = 'setup';
+        mfaCode.value = '';
+        toast.success('请使用认证器扫描或录入密钥');
+    } catch (err) {
+        toast.error(errorMessage(err));
+    } finally {
+        mfaLoading.value = false;
+    }
+}
+
+async function enableMfa(): Promise<void> {
+    if (mfaLoading.value) return;
+    if (mfaCode.value.trim() === '') {
+        toast.error('请输入认证器中的 6 位动态码');
+        return;
+    }
+    mfaLoading.value = true;
+    try {
+        await api.post('/me/mfa/enable', { code: mfaCode.value.trim() });
+        mfaSetup.value = null;
+        mfaCode.value = '';
+        mfaMode.value = 'idle';
+        await loadMfa();
+        toast.success('双因子认证已开启');
+    } catch (err) {
+        toast.error(errorMessage(err));
+    } finally {
+        mfaLoading.value = false;
+    }
+}
+
+async function disableMfa(): Promise<void> {
+    if (mfaLoading.value) return;
+    if (mfaPassword.value === '' || mfaCode.value.trim() === '') {
+        toast.error('请输入密码与当前动态码或恢复码');
+        return;
+    }
+    mfaLoading.value = true;
+    try {
+        await api.post('/me/mfa/disable', { password: mfaPassword.value, code: mfaCode.value.trim() });
+        mfaPassword.value = '';
+        mfaCode.value = '';
+        mfaMode.value = 'idle';
+        await loadMfa();
+        toast.success('双因子认证已关闭');
+    } catch (err) {
+        toast.error(errorMessage(err));
+    } finally {
+        mfaLoading.value = false;
+    }
+}
+
+onMounted(() => {
+    void loadMfa();
 });
 
 const refreshing = ref(false);
@@ -116,6 +210,54 @@ async function confirmLogout(): Promise<void> {
                 <dt>应用版本</dt>
                 <dd>H5 v{{ runtime.version }}</dd>
             </dl>
+        </div>
+
+        <div class="card">
+            <div class="row row-between">
+                <h2 class="card-title" style="margin: 0">双因子认证（MFA）</h2>
+                <span class="chip" :class="mfa.enabled ? 'chip-success' : 'chip-warning'">{{ mfa.enabled ? '已开启' : '未开启' }}</span>
+            </div>
+            <p class="muted small">使用 TOTP 认证器（Google Authenticator / 微软 Authenticator 等）保护账号登录；开启后登录需额外输入 6 位动态码或恢复码。</p>
+
+            <template v-if="!mfa.enabled && mfaSetup === null">
+                <button type="button" class="btn btn-secondary btn-block" :disabled="mfaLoading" @click="startMfaSetup">
+                    {{ mfaLoading ? '生成中…' : '开启双因子认证' }}
+                </button>
+            </template>
+
+            <template v-if="mfaSetup !== null">
+                <div class="kv-list" style="margin-top: 10px">
+                    <div><span class="muted small">手动录入密钥</span><div class="mono" style="word-break: break-all">{{ mfaSetup.secret }}</div></div>
+                    <div><span class="muted small">恢复码（仅显示一次，请妥善保存）</span><div class="mono" style="word-break: break-all">{{ mfaSetup.recovery_codes.join('  ') }}</div></div>
+                </div>
+                <div class="form-group" style="margin-top: 10px">
+                    <label class="form-label" for="mfa-enable-code">认证器动态码</label>
+                    <input id="mfa-enable-code" v-model="mfaCode" class="input" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 6 位动态码" />
+                </div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-primary" :disabled="mfaLoading" @click="enableMfa">{{ mfaLoading ? '验证中…' : '确认开启' }}</button>
+                    <button type="button" class="btn btn-secondary" :disabled="mfaLoading" @click="mfaSetup = null; mfaMode = 'idle'">取消</button>
+                </div>
+            </template>
+
+            <template v-if="mfa.enabled">
+                <p class="muted small">剩余恢复码：{{ mfa.recovery_codes_remaining }} 个</p>
+                <button v-if="mfaMode !== 'disable'" type="button" class="btn btn-danger-outline btn-block" @click="mfaMode = 'disable'; mfaCode = ''; mfaPassword = ''">关闭双因子认证</button>
+                <template v-if="mfaMode === 'disable'">
+                    <div class="form-group">
+                        <label class="form-label" for="mfa-disable-password">当前登录密码</label>
+                        <input id="mfa-disable-password" v-model="mfaPassword" class="input" type="password" autocomplete="current-password" placeholder="输入当前密码" />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="mfa-disable-code">动态码或恢复码</label>
+                        <input id="mfa-disable-code" v-model="mfaCode" class="input" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码或恢复码" />
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-danger" :disabled="mfaLoading" @click="disableMfa">{{ mfaLoading ? '提交中…' : '确认关闭' }}</button>
+                        <button type="button" class="btn btn-secondary" :disabled="mfaLoading" @click="mfaMode = 'idle'; mfaPassword = ''; mfaCode = ''">取消</button>
+                    </div>
+                </template>
+            </template>
         </div>
 
         <div class="section-title"><span>账号与设置</span></div>

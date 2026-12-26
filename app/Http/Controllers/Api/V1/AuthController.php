@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Audit\AuditContext;
 use App\Domain\Auth\V1\AuthService;
+use App\Domain\Auth\V1\MfaService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
@@ -21,6 +22,7 @@ class AuthController extends Controller
 {
     public function __construct(
         private readonly AuthService $auth,
+        private readonly MfaService $mfa,
         private readonly AuditContext $auditContext,
     ) {}
 
@@ -66,6 +68,7 @@ class AuthController extends Controller
             $request->string('password')->toString(),
             $request->ip(),
             $this->auditContext->terminal(),
+            $this->mfaCode($request),
         );
 
         return ApiResponse::success($request, $data);
@@ -155,6 +158,52 @@ class AuthController extends Controller
         );
 
         return ApiResponse::success($request, null);
+    }
+
+    public function mfaStatus(Request $request): JsonResponse
+    {
+        return ApiResponse::success($request, $this->mfa->status($this->authenticatedUser()));
+    }
+
+    public function mfaSetup(Request $request): JsonResponse
+    {
+        return ApiResponse::success($request, $this->mfa->setup($this->authenticatedUser()));
+    }
+
+    public function mfaEnable(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'code' => ['required', 'string', 'max:32'],
+        ]);
+
+        return ApiResponse::success(
+            $request,
+            $this->mfa->enable($this->authenticatedUser(), (string) $input['code']),
+        );
+    }
+
+    public function mfaDisable(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'password' => ['required', 'string', 'max:128'],
+            'code' => ['required', 'string', 'max:32'],
+        ]);
+
+        $this->mfa->disable(
+            $this->authenticatedUser(),
+            (string) $input['password'],
+            (string) $input['code'],
+            $request->ip(),
+        );
+
+        return ApiResponse::success($request, null);
+    }
+
+    private function mfaCode(Request $request): ?string
+    {
+        $value = $request->input('mfa_code');
+
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
     }
 
     private function authenticatedUser(): SysUser

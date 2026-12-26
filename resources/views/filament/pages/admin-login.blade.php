@@ -46,6 +46,22 @@
             @enderror
         </div>
 
+        <div class="adm-field">
+            <label class="adm-label" for="adm-mfa-code">MFA 验证码（已开启双因子认证时填写）</label>
+            <input
+                id="adm-mfa-code"
+                class="adm-input"
+                type="text"
+                inputmode="numeric"
+                wire:model="data.mfa_code"
+                autocomplete="one-time-code"
+                placeholder="6 位动态码或恢复码，未开启可留空"
+            >
+            @error('data.mfa_code')
+                <div class="adm-error">{{ $message }}</div>
+            @enderror
+        </div>
+
         <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" wire:loading.attr="disabled">
             <span wire:loading.remove wire:target="authenticate">登录</span>
             <span wire:loading wire:target="authenticate">登录中…</span>
