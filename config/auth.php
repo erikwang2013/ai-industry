@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\SysUser;
 use App\Models\User;
 
 return [
@@ -42,6 +43,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'sys_users',
+        ],
     ],
 
     /*
@@ -65,6 +70,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'sys_users' => [
+            'driver' => 'eloquent',
+            'model' => SysUser::class,
         ],
 
         // 'users' => [
