@@ -47,6 +47,7 @@
 ## 3. 审计日志导出
 
 - API：`GET /api/v1/admin/audit/export?from=&to=&action=&object_type=&object_id=&result=&limit=`（权限 `admin:audit:read`），返回 `application/x-ndjson` 流式下载；单次最多 50000 行；导出动作本身写 B12 `audit.export` 审计。
+- 管理端只读查看：`/admin/audit-logs`（权限 `admin:audit:read`）按动作前缀/对象类型/结果筛选当前租户日志并查看详情（敏感字段按审计脱敏显示；导出仍走 API/CLI）。
 - CLI：`php artisan audit:export --tenant=<id|code> [--from=] [--to=] [--action=] [--result=] [--limit=50000] [--output=path] [--json]`。
 - 归档命令：`php artisan audit:archive --tenant=<id|code> [--from=] [--to=] [--output-dir=storage/app/audit-archives] [--upload-command="..."] [--json]` 生成 NDJSON + SHA-256 manifest，并写 `audit.archive` 审计；`--upload-command` 会在命令末尾追加 NDJSON 路径（例如 `aws s3api put-object --bucket audit-worm --key audit/ --object-lock-mode COMPLIANCE --object-lock-retain-until-date 2030-01-01T00:00:00Z --body`，按实际工具调整参数）用于 WORM/对象锁上传；上传失败返回 `UPLOAD_FAILED` 并记录 error 审计。
 - 生产建议将导出/归档文件写入 WORM/对象锁或异地日志归档；审计表仅追加，归档分区由 `maintenance:partitions --archive-before ... --confirm` 执行，绝不 DROP。

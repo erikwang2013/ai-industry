@@ -6,12 +6,13 @@
 
 - 监控来源：`/metrics` + `deploy/monitoring/alert.rules.yml`；本地巡检：`php artisan ops:health-report --json`、`php artisan maintenance:lifecycle-report --json`、`php artisan audit:export`/归档。
 - 值班首响：5 分钟内确认告警；15 分钟内给出初步定位/缓解；P1 事故 30 分钟内同步负责人。
+- 定期恢复演练：配置 cron/调度每周运行 `bash scripts/ops/scheduled-drill.sh`（默认写入 `storage/app/drills`，`ops:health-report` 校验报告成功与新鲜度；建议至少每周一次，生产 `OPS_DRILL_REQUIRED=true`）。
 - 告警路由建议：critical（`AiIndustryDown`、`AiIndustryBackupStale`）走电话/IM；warning 走工单/群消息。
 - 事故记录：时间线、影响范围、根因、缓解动作、恢复验证、后续任务；P1 在 48 小时内完成复盘。
 
 ## 2. 发布与回滚
 
-1. 发布前门禁：`phpunit` 1000+ 通过、PHPStan 0、Pint、H5 typecheck/test/build、`scripts/security/security-check.sh` 通过；备份最新且恢复演练报告成功。
+1. 发布前门禁：`phpunit` 1003+ 通过、PHPStan 0、Pint、H5 typecheck/test/build、`scripts/security/security-check.sh` 通过；备份最新且恢复演练报告成功。
 2. 数据库迁移：先执行 `backup.sh` 生成加密批次并校验；执行 `php artisan migrate --force`；涉及 `erik_` 前缀升级参考 `docs/ops/backup-restore.md`。
 3. 应用发布：构建新镜像/目录，运行 `php artisan config:cache`（如启用）、重启 queue worker 与 scheduler；观察 `/healthz`、`/metrics` 与错误日志 30 分钟。
 4. 回滚：应用代码回退到上一个发布版本；迁移不在自动回滚范围内，先评估 SQL 影响；涉及行业包升级用 `pack:rollback` 回到快照；涉及切换用受控切换回滚/补偿流程。

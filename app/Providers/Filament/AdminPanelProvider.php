@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\AccountSecurity;
 use App\Filament\Pages\AdminLogin;
 use App\Filament\Pages\AgentRunAdmin;
+use App\Filament\Pages\AuditLogAdmin;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\DictionaryAdmin;
 use App\Filament\Pages\EntityDetail;
@@ -66,6 +67,7 @@ class AdminPanelProvider extends PanelProvider
                 AgentRunAdmin::class,
                 OpsHealth::class,
                 AccountSecurity::class,
+                AuditLogAdmin::class,
             ])
             ->middleware([
                 EnsureFeatureEnabled::class.':admin_panel',
