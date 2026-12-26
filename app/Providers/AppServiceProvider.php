@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Audit\AuditContext;
+use App\Domain\Partner\NullPartnerReferenceChecker;
+use App\Domain\Partner\PartnerReferenceChecker;
 use App\Domain\Storage\ObjectStorage;
 use App\Domain\Storage\OssObjectStorage;
 use App\Domain\Tenancy\EntityRegistry;
@@ -28,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(AuditContext::class, fn (): AuditContext => new AuditContext);
         $this->app->scoped(TenantContext::class, fn (): TenantContext => new TenantContext);
         $this->app->scoped(EntityRegistry::class, fn (): EntityRegistry => new EntityRegistry);
+        $this->app->singleton(PartnerReferenceChecker::class, NullPartnerReferenceChecker::class);
     }
 
     /**

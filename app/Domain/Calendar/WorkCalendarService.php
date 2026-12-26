@@ -2,6 +2,7 @@
 
 namespace App\Domain\Calendar;
 
+use App\Domain\Audit\OperationLogger;
 use App\Domain\Config\ConfigService;
 use App\Models\SysTenant;
 use App\Models\WorkCalendar;
@@ -9,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -29,7 +31,10 @@ class WorkCalendarService
 
     private const LOAD_CHUNK_DAYS = 366;
 
-    public function __construct(private readonly ConfigService $configs) {}
+    public function __construct(
+        private readonly ConfigService $configs,
+        private readonly OperationLogger $logger,
+    ) {}
 
     /**
      * Whether the date has any effective working shift; dates without any
@@ -218,6 +223,394 @@ class WorkCalendarService
     public function thresholdFloat(int $tenantId, string $key, ?string $packId = null, float $default = 0.0): float
     {
         return $this->thresholdNumber($tenantId, $key, $packId, $default);
+    }
+
+    /**
+     * Tenant-scoped admin listing with inclusive date range and exact
+     * dept/equipment filters.
+     *
+     * @return list<WorkCalendar>
+     *
+     * @throws WorkCalendarException
+     */
+    public function listEntries(int $tenantId, ?string $from = null, ?string $to = null, ?int $deptId = null, ?int $equipmentId = null): array
+    {
+        $this->assertTenantId($tenantId);
+
+        $fromDate = $from === null || trim($from) === '' ? null : $this->normalizeDate($from, 'from');
+        $toDate = $to === null || trim($to) === '' ? null : $this->normalizeDate($to, 'to');
+
+        if ($fromDate !== null && $toDate !== null && $fromDate > $toDate) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'from date must not be after to date.');
+        }
+
+        if ($deptId !== null && $deptId <= 0) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'dept_id must be a positive integer.');
+        }
+
+        if ($equipmentId !== null && $equipmentId <= 0) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'equipment_id must be a positive integer.');
+        }
+
+        $query = WorkCalendar::query()->where('tenant_id', $tenantId);
+
+        if ($fromDate !== null) {
+            $query->where('date', '>=', $fromDate);
+        }
+
+        if ($toDate !== null) {
+            $query->where('date', '<=', $toDate);
+        }
+
+        if ($deptId !== null) {
+            $query->where('dept_id', $deptId);
+        }
+
+        if ($equipmentId !== null) {
+            $query->where('equipment_id', $equipmentId);
+        }
+
+        return array_values($query->orderBy('date')->orderBy('shift_code')->orderBy('id')->get()->all());
+    }
+
+    /**
+     * Upsert one calendar slot keyed by (tenant, date, shift_code,
+     * coalesce(dept_id, 0), coalesce(equipment_id, 0)); omitted optional
+     * fields keep existing values on update.
+     *
+     * @param  array<mixed>  $data
+     *
+     * @throws WorkCalendarException
+     */
+    public function upsertEntry(int $tenantId, array $data): WorkCalendar
+    {
+        $this->assertTenantId($tenantId);
+
+        return DB::transaction(fn (): WorkCalendar => $this->saveEntry($tenantId, $data));
+    }
+
+    /**
+     * Upsert a batch atomically; any invalid entry rolls back the whole batch
+     * and its B12 audit rows.
+     *
+     * @param  array<mixed>  $entries
+     * @return list<WorkCalendar>
+     *
+     * @throws WorkCalendarException
+     */
+    public function upsertEntries(int $tenantId, array $entries): array
+    {
+        $this->assertTenantId($tenantId);
+
+        if ($entries === []) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'At least one calendar entry is required.');
+        }
+
+        return DB::transaction(function () use ($tenantId, $entries): array {
+            $saved = [];
+
+            foreach ($entries as $index => $entry) {
+                if (! is_array($entry)) {
+                    throw new WorkCalendarException(WorkCalendarException::INVALID, "Calendar entry [{$index}] must be an object.");
+                }
+
+                $saved[] = $this->saveEntry($tenantId, $entry);
+            }
+
+            return $saved;
+        });
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    public function deleteEntry(int $tenantId, int $id): void
+    {
+        $this->assertTenantId($tenantId);
+
+        if ($id <= 0) {
+            throw new WorkCalendarException(WorkCalendarException::NOT_FOUND, "Work calendar entry [{$id}] was not found.", 404);
+        }
+
+        DB::transaction(function () use ($tenantId, $id): void {
+            $row = WorkCalendar::query()
+                ->where('tenant_id', $tenantId)
+                ->whereKey($id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $row instanceof WorkCalendar) {
+                throw new WorkCalendarException(WorkCalendarException::NOT_FOUND, "Work calendar entry [{$id}] was not found.", 404);
+            }
+
+            $before = $this->calendarSnapshot($row);
+            $row->delete();
+
+            $this->logger->log(
+                action: 'work_calendar.delete',
+                objectType: 'work_calendar',
+                objectId: (string) $row->id,
+                before: $before,
+                after: null,
+                overrides: ['tenant_id' => $tenantId],
+            );
+        });
+    }
+
+    /**
+     * @param  array<mixed>  $data
+     *
+     * @throws WorkCalendarException
+     */
+    private function saveEntry(int $tenantId, array $data): WorkCalendar
+    {
+        $date = $this->normalizeDate($data['date'] ?? null, 'date');
+
+        if (! array_key_exists('is_workday', $data)) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'is_workday is required.');
+        }
+
+        $isWorkday = $this->normalizeBool($data['is_workday'], 'is_workday');
+        $shiftCode = $this->normalizeShiftCode($data['shift_code'] ?? null);
+        $deptId = $this->normalizeOptionalId($data['dept_id'] ?? null, 'dept_id');
+        $equipmentId = $this->normalizeOptionalId($data['equipment_id'] ?? null, 'equipment_id');
+
+        // shortcut: concurrent first-time inserts for the same slot can surface the unique-violation error from uq_work_calendar_slot; add an advisory lock if multi-writer batches race.
+        $existing = WorkCalendar::query()
+            ->where('tenant_id', $tenantId)
+            ->where('date', $date)
+            ->where('shift_code', $shiftCode)
+            ->whereRaw('coalesce(dept_id, 0) = ?', [$deptId ?? 0])
+            ->whereRaw('coalesce(equipment_id, 0) = ?', [$equipmentId ?? 0])
+            ->lockForUpdate()
+            ->first();
+
+        $start = array_key_exists('start_time', $data)
+            ? $this->normalizeTime($data['start_time'], 'start_time')
+            : $existing?->start_time;
+        $end = array_key_exists('end_time', $data)
+            ? $this->normalizeTime($data['end_time'], 'end_time')
+            : $existing?->end_time;
+
+        if (($start === null) !== ($end === null)) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'start_time and end_time must be provided together.');
+        }
+
+        if (array_key_exists('available_hours', $data)) {
+            $availableHours = $this->normalizeAvailableHours($data['available_hours']);
+        } else {
+            $availableHours = $existing !== null ? (float) $existing->available_hours : self::DEFAULT_AVAILABLE_HOURS;
+        }
+
+        if (array_key_exists('note', $data)) {
+            $note = $this->normalizeNote($data['note']);
+        } else {
+            $note = $existing?->note;
+        }
+
+        $before = $existing === null ? null : $this->calendarSnapshot($existing);
+        $row = $existing ?? new WorkCalendar;
+        $row->fill([
+            'tenant_id' => $tenantId,
+            'date' => $date,
+            'is_workday' => $isWorkday,
+            'shift_code' => $shiftCode,
+            'start_time' => $start,
+            'end_time' => $end,
+            'available_hours' => $availableHours,
+            'dept_id' => $deptId,
+            'equipment_id' => $equipmentId,
+            'note' => $note,
+        ]);
+        $row->save();
+        $row->refresh();
+
+        $this->logger->log(
+            action: 'work_calendar.upsert',
+            objectType: 'work_calendar',
+            objectId: (string) $row->id,
+            before: $before,
+            after: $this->calendarSnapshot($row),
+            overrides: ['tenant_id' => $tenantId],
+        );
+
+        return $row;
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeDate(mixed $value, string $field): string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} date is required (YYYY-MM-DD).");
+        }
+
+        $trimmed = trim($value);
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $trimmed) !== 1) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} date [{$trimmed}] must be YYYY-MM-DD.");
+        }
+
+        try {
+            $parsed = CarbonImmutable::createFromFormat('!Y-m-d', $trimmed, 'UTC');
+        } catch (Throwable) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} date [{$trimmed}] is invalid.");
+        }
+
+        if (! $parsed instanceof CarbonImmutable || $parsed->format('Y-m-d') !== $trimmed) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} date [{$trimmed}] is invalid.");
+        }
+
+        return $trimmed;
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeShiftCode(mixed $value): string
+    {
+        if (! is_string($value)) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'shift_code must be a string (1..16 chars of letters/digits/._-).');
+        }
+
+        $trimmed = trim($value);
+
+        if (preg_match('/^[A-Za-z0-9][A-Za-z0-9_.-]{0,15}$/', $trimmed) !== 1) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'shift_code must be 1..16 chars of letters/digits/._- and start with a letter or digit.');
+        }
+
+        return $trimmed;
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeBool(mixed $value, string $field): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if ($value === 1 || $value === '1' || $value === 'true') {
+            return true;
+        }
+
+        if ($value === 0 || $value === '0' || $value === 'false') {
+            return false;
+        }
+
+        throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} must be a boolean.");
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeOptionalId(mixed $value, string $field): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (is_string($value) && ctype_digit($value)) {
+            $value = (int) $value;
+        }
+
+        if (! is_int($value) || $value <= 0) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} must be a positive integer.");
+        }
+
+        return $value;
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeTime(mixed $value, string $field): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_string($value)) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} must be a time string (HH:MM or HH:MM:SS).");
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $trimmed) !== 1) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, "{$field} [{$trimmed}] must be HH:MM or HH:MM:SS.");
+        }
+
+        return strlen($trimmed) === 5 ? $trimmed.':00' : $trimmed;
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeAvailableHours(mixed $value): float
+    {
+        if (! is_int($value) && ! is_float($value) && ! (is_string($value) && is_numeric($value))) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'available_hours must be a number between 0 and 24.');
+        }
+
+        $hours = (float) $value;
+
+        if (! is_finite($hours) || $hours < 0.0 || $hours > 24.0) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'available_hours must be between 0 and 24.');
+        }
+
+        return round($hours, 2);
+    }
+
+    /**
+     * @throws WorkCalendarException
+     */
+    private function normalizeNote(mixed $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (! is_string($value)) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'note must be a string.');
+        }
+
+        $trimmed = trim($value);
+
+        if ($trimmed === '') {
+            return null;
+        }
+
+        if (mb_strlen($trimmed) > 255) {
+            throw new WorkCalendarException(WorkCalendarException::INVALID, 'note must be at most 255 characters.');
+        }
+
+        return $trimmed;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function calendarSnapshot(WorkCalendar $row): array
+    {
+        return [
+            'id' => $row->id,
+            'tenant_id' => $row->tenant_id,
+            'date' => $row->date->toDateString(),
+            'is_workday' => $row->is_workday,
+            'shift_code' => $row->shift_code,
+            'start_time' => $row->start_time,
+            'end_time' => $row->end_time,
+            'available_hours' => (float) $row->available_hours,
+            'dept_id' => $row->dept_id,
+            'equipment_id' => $row->equipment_id,
+            'note' => $row->note,
+        ];
     }
 
     private function thresholdNumber(int $tenantId, string $key, ?string $packId, int|float $default): float
