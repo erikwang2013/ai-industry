@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Industry — 多行业协同管理平台（通用底座 + 行业包）</title>
-<meta name="description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖模具、纺织、3C、充电器、照明灯具、家具、设计 7 个行业包。">
-<meta name="keywords" content="AI Industry, 多行业协同管理, 通用底座, 行业包, AI Agent, 自建版, PHP 8.5, Laravel, Filament, PostgreSQL 16, 模具, 纺织, 3C, 充电器, 照明灯具, 家具, 设计">
+<meta name="description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖纺织、3C、充电器、照明灯具、家具、设计、模具 7 个行业包。">
+<meta name="keywords" content="AI Industry, 多行业协同管理, 通用底座, 行业包, AI Agent, 自建版, PHP 8.5, Laravel, Filament, PostgreSQL 16, 纺织, 3C, 充电器, 照明灯具, 家具, 设计, 模具">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#fff9ec">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="AI Industry — 多行业协同管理平台（通用底座 + 行业包）">
-<meta property="og:description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖模具、纺织、3C、充电器、照明灯具、家具、设计 7 个行业包。">
+<meta property="og:description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖纺织、3C、充电器、照明灯具、家具、设计、模具 7 个行业包。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="AI Industry — 多行业协同管理平台（通用底座 + 行业包）">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AI Industry — 多行业协同管理平台（通用底座 + 行业包）">
-<meta name="twitter:description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖模具、纺织、3C、充电器、照明灯具、家具、设计 7 个行业包。">
+<meta name="twitter:description" content="AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖纺织、3C、充电器、照明灯具、家具、设计、模具 7 个行业包。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖模具、纺织、3C、充电器、照明灯具、家具、设计 7 个行业包。",
+  "description": "AI Industry 是自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包，后台选行业自动套用表结构、流程、角色、表单、自动化、Agent 与看板；首批覆盖纺织、3C、充电器、照明灯具、家具、设计、模具 7 个行业包。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "2.0",
@@ -169,12 +169,6 @@
       </div>
       <div class="packs">
         <article class="pack-card reveal">
-          <div class="pack-card__top"><span class="pack-card__code">MOLD</span><span class="pack-card__name">模具</span></div>
-          <p class="pack-card__key">模号 mold_no</p>
-          <p>设计-采购-收货-产能评估-编程-排程-上机-外发-变更-交付</p>
-          <div class="chips"><code>D25 · R14 · F26 · A22 · G8 · DB9 · PY24</code></div>
-        </article>
-        <article class="pack-card reveal">
           <div class="pack-card__top"><span class="pack-card__code">TEXT</span><span class="pack-card__name">纺织</span></div>
           <p class="pack-card__key">布号 / 订单号 fabric_no / order_no</p>
           <p>打样-采购-织造-印染-验布-包装-出货-对账</p>
@@ -209,6 +203,12 @@
           <p class="pack-card__key">项目号 project_no</p>
           <p>商机提案-合同-立项-评审-交付验收-回款-复盘</p>
           <div class="chips"><code>D26 · R14 · F29 · A25 · G9 · DB10 · PY26</code></div>
+        </article>
+        <article class="pack-card reveal">
+          <div class="pack-card__top"><span class="pack-card__code">MOLD</span><span class="pack-card__name">模具</span></div>
+          <p class="pack-card__key">模号 mold_no</p>
+          <p>设计-采购-收货-产能评估-编程-排程-上机-外发-变更-交付</p>
+          <div class="chips"><code>D25 · R14 · F26 · A22 · G8 · DB9 · PY24</code></div>
         </article>
       </div>
       <p class="diagram-caption" style="margin-top:16px">合计 209 张业务/支撑表 · 114 个角色 · 211 个表单 · 177 条自动化 · 61 个 Agent · 70 个看板 · 184 条防呆规则。</p>

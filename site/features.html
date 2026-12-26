@@ -174,13 +174,13 @@
   <p>七个包共用同一套元模型；差异体现在 D 表、角色、表单、自动化、Agent、看板与防呆规则的数量与业务语义上。</p>
   <div class="diagram-frame"><img src="assets/img/zh/diagrams/industry-packs.svg" alt="首批 7 个行业包总览图" width="980" height="648" loading="lazy"></div>
   <table><thead><tr><th>包</th><th>行业</th><th>主对象</th><th>D 表</th><th>角色</th><th>表单</th><th>自动化</th><th>Agent</th><th>看板</th><th>防呆</th><th>开发重点</th></tr></thead><tbody>
-<tr><td><strong>MOLD</strong></td><td>模具</td><td><code>模号</code></td><td>D1-D25（核心 13；包内 5；其余映射 B 表）</td><td>R1-R14</td><td>F1-F26</td><td>A1-A22</td><td>G1-G8</td><td>DB1-DB9</td><td>PY1-PY24</td><td>设计任务/定料单附件强校验；分批收货齐套；排程冲突；外发交期；2D/3D 大文件版本；14 角色动态授权</td></tr>
 <tr><td><strong>TEXT</strong></td><td>纺织</td><td><code>布号</code></td><td>D1-D31（核心 14；包内 8；映射 B 表 9）</td><td>R1-R16</td><td>F1-F32</td><td>A1-A24</td><td>G1-G8</td><td>DB1-DB9</td><td>PY1-PY24</td><td>缸号/卷号追溯链；多轮打样；染整配方/损耗率；验布四分制；免印染分支；外发染厂验收</td></tr>
 <tr><td><strong>CONS</strong></td><td>3C</td><td><code>工单号</code></td><td>D1-D35（核心 16；包内 9；映射 B 表 10）</td><td>R1-R17</td><td>F1-F30</td><td>A1-A26</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY28</td><td>NPI 关口；BOM 版本/ECN；IQC AQL 抽检；SMT/组装过站与 SN 追溯；出货核对；RMA 返修</td></tr>
 <tr><td><strong>CHGR</strong></td><td>充电器</td><td><code>批次号</code></td><td>D1-D32（核心 18；包内 4；其余映射 B 表）</td><td>R1-R18</td><td>F1-F32</td><td>A1-A27</td><td>G1-G9</td><td>DB1-DB11</td><td>PY1-PY26</td><td>安规测试与设备校准有效期；老化房容量；批次正反向追溯；认证有效期与出货放行阻断；召回流程</td></tr>
 <tr><td><strong>LIGHT</strong></td><td>照明灯具</td><td><code>订单号</code></td><td>D1-D29（核心 14；支撑 15）</td><td>R1-R17</td><td>F1-F30</td><td>A1-A26</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY28</td><td>LED BIN 分档/领料校验；积分球/光电测试；老化时长；工程安装验收；外协返工闭环</td></tr>
 <tr><td><strong>FURN</strong></td><td>家具</td><td><code>订单号</code></td><td>D1-D31（核心 14；映射 B 表 9；包内 8）</td><td>R1-R18</td><td>F1-F32</td><td>A1-A27</td><td>G1-G9</td><td>DB1-DB11</td><td>PY1-PY28</td><td>拆单/板件尺寸链校验；板材利用率与余料；色号批次一致；多工序报工；外协；安装验收</td></tr>
 <tr><td><strong>DSGN</strong></td><td>设计</td><td><code>项目号</code></td><td>D1-D26（核心 14；支撑 12，映射 B 表 9）</td><td>R1-R14</td><td>F1-F29</td><td>A1-A25</td><td>G1-G9</td><td>DB1-DB10</td><td>PY1-PY26</td><td>合同/回款节点；评审与修改轮次超限；范围变更审批；版本/源文件交付；外包验收；客户外部确认页</td></tr>
+<tr><td><strong>MOLD</strong></td><td>模具</td><td><code>模号</code></td><td>D1-D25（核心 13；包内 5；其余映射 B 表）</td><td>R1-R14</td><td>F1-F26</td><td>A1-A22</td><td>G1-G8</td><td>DB1-DB9</td><td>PY1-PY24</td><td>设计任务/定料单附件强校验；分批收货齐套；排程冲突；外发交期；2D/3D 大文件版本；14 角色动态授权</td></tr>
   </tbody></table>
 
   <h2 id="roadmap">4. 开发路线与工作量</h2>
@@ -206,7 +206,7 @@
 <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">通用底座规划 ↗</a>：元模型、B1-B20、IP/INIT/SW/S/T/SEC/GP 全文
 <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a>：00 架构数据模型、01 包引擎、02 权限审批自动化、03 表单/API/看板/Agent、04 安全测试与 7 包配置
 <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a>：任务清单、依赖、Sprint、工作量与验收门禁
-<li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/industry-packs" target="_blank" rel="noopener">行业包 01~07 ↗</a>：模具、纺织、3C、充电器、照明灯具、家具、设计
+<li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/industry-packs" target="_blank" rel="noopener">行业包 01~07 ↗</a>：纺织、3C、充电器、照明灯具、家具、设计、模具
   </ul>
 </article></div>
 </main>

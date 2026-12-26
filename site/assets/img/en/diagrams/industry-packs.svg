@@ -23,55 +23,55 @@
 <text x="54" y="166" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">IP1-IP12 pack engine · INIT1-INIT9 onboarding</text>
 <text x="54" y="185" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">SW1-SW10 controlled switch · S1-S10 tool gateway</text>
 <text x="54" y="204" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">RBAC / approval / notification / audit / dashboards</text>
-<rect x="36" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="36" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="50" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">MOLD</text>
-<text x="234" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Mold</text>
-<text x="50" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">mold_no</text>
-<text x="50" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D25 · R14 · F26 · A22</text>
+<rect x="36" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="50" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">TEXT</text>
+<text x="234" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Textile</text>
+<text x="50" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">fabric_no / order_no</text>
+<text x="50" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R16 · F32 · A24</text>
 <text x="50" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
-<rect x="266" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="266" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="280" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">TEXT</text>
-<text x="464" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Textile</text>
-<text x="280" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">fabric_no / order_no</text>
-<text x="280" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R16 · F32 · A24</text>
-<text x="280" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
-<rect x="496" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="496" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="510" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CONS</text>
-<text x="694" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">3C</text>
-<text x="510" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">work_order_no</text>
-<text x="510" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D35 · R17 · F30 · A26</text>
-<text x="510" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
-<rect x="726" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="726" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="740" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CHGR</text>
-<text x="924" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Charger</text>
-<text x="740" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">batch_no</text>
-<text x="740" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D32 · R18 · F32 · A27</text>
-<text x="740" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY26</text>
-<rect x="36" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="36" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="50" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">LIGHT</text>
-<text x="234" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Lighting</text>
+<rect x="266" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="266" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="280" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CONS</text>
+<text x="464" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">3C</text>
+<text x="280" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">work_order_no</text>
+<text x="280" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D35 · R17 · F30 · A26</text>
+<text x="280" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
+<rect x="496" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="496" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="510" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CHGR</text>
+<text x="694" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Charger</text>
+<text x="510" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">batch_no</text>
+<text x="510" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D32 · R18 · F32 · A27</text>
+<text x="510" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY26</text>
+<rect x="726" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="726" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="740" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">LIGHT</text>
+<text x="924" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Lighting</text>
+<text x="740" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">order_no</text>
+<text x="740" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D29 · R17 · F30 · A26</text>
+<text x="740" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
+<rect x="36" y="410" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="36" y="410" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
+<text x="50" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">FURN</text>
+<text x="234" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Furniture</text>
 <text x="50" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">order_no</text>
-<text x="50" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D29 · R17 · F30 · A26</text>
-<text x="50" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
-<rect x="266" y="410" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="266" y="410" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="280" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">FURN</text>
-<text x="464" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Furniture</text>
-<text x="280" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">order_no</text>
-<text x="280" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R18 · F32 · A27</text>
-<text x="280" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY28</text>
+<text x="50" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R18 · F32 · A27</text>
+<text x="50" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY28</text>
+<rect x="266" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
+<rect x="266" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
+<text x="280" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">DSGN</text>
+<text x="464" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Design</text>
+<text x="280" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">project_no</text>
+<text x="280" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D26 · R14 · F29 · A25</text>
+<text x="280" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY26</text>
 <rect x="496" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
 <rect x="496" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="510" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">DSGN</text>
-<text x="694" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Design</text>
-<text x="510" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">project_no</text>
-<text x="510" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D26 · R14 · F29 · A25</text>
-<text x="510" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY26</text>
+<text x="510" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">MOLD</text>
+<text x="694" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Mold</text>
+<text x="510" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">mold_no</text>
+<text x="510" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D25 · R14 · F26 · A22</text>
+<text x="510" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
 <rect x="36" y="556" width="908" height="56" rx="14" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
 <text x="490" y="590" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">Total: 209 tables · 114 roles · 211 forms · 177 automations · 61 Agents · 70 dashboards · 184 poka-yoke rules</text>
 </svg>
