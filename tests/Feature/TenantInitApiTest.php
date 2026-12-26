@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Tenancy\TenantProvisioningService;
 use App\Models\OperationLog;
+use App\Models\PackRegistry;
 use App\Models\SysRole;
 use App\Models\SysTenant;
 use App\Models\SysUser;
@@ -304,6 +305,36 @@ class TenantInitApiTest extends TestCase
             ->assertStatus(404)->assertJsonPath('code', 'PACK_NOT_FOUND');
         $this->asUser($admin)->getJson('/api/v1/admin/packs/bad%20id')
             ->assertStatus(404)->assertJsonPath('code', 'PACK_NOT_FOUND');
+    }
+
+    public function test_init2_catalog_orders_industries_with_mold_last(): void
+    {
+        $admin = $this->platformAdmin();
+        $published = $this->publishMoldFixture();
+
+        foreach (['DSGN', 'FURN', 'LIGHT', 'CHGR', 'CONS', 'TEXT', 'ZZZZ'] as $packId) {
+            PackRegistry::create([
+                'pack_id' => $packId,
+                'version' => '1.0.0',
+                'name' => $packId.' Pack',
+                'core_version_range' => $published->core_version_range,
+                'manifest' => $published->manifest,
+                'manifest_checksum' => $published->manifest_checksum,
+                'signature' => null,
+                'status' => 'published',
+                'counts' => $published->counts,
+                'published_at' => now(),
+            ]);
+        }
+
+        $response = $this->asUser($admin)->getJson('/api/v1/admin/packs');
+        $response->assertOk()->assertJsonPath('data.count', 8);
+        $packs = $response->json('data.packs');
+        $this->assertIsArray($packs);
+        $this->assertSame(
+            ['TEXT', 'CONS', 'CHGR', 'LIGHT', 'FURN', 'DSGN', 'ZZZZ', 'MOLD'],
+            array_column($packs, 'pack_id'),
+        );
     }
 
     public function test_init3_preview_returns_report_and_audits_without_side_effects(): void
