@@ -27,7 +27,7 @@
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务。
 - **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活）、Config B14/字典 B19、Form、Flow/Guard DSL、RecordService（B18 幂等/乐观锁/事件）、Approval、Calendar、Attachment、Audit B12、SafeCache、LLM 网关（`App\Domain\Llm`：ProviderCatalog / LlmManager / LlmConfigService）。
 - **LLM 网关**：`ProviderCatalog` 内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），三套协议适配器（OpenAI 兼容 / Anthropic / Gemini），统一 `LlmManager::chat()` / `test()`；租户配置 `llm.default_provider` / `llm.providers` 写入 B14，`api_key` 以 `enc:v1:` AES-256-GCM 密文落库；管理端 `/api/v1/admin/llm/*` 与业务对话 `/api/v1/llm/chat`，外部模型 API 均在数据库事务外经 Laravel HTTP 客户端调用。详见[大模型支持与管理配置](#大模型支持与管理配置llm-gateway)。
-- **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema。
+- **多租户与行业隔离**：`core` schema 放通用表 B1-B20 与行业包元数据；每租户 `tenant_<id>` schema 放当前行业包业务表；切换/升级归档为只读 `archive_<tenant_id>_<时间戳>` schema。所有物理表统一使用 `erik_` 前缀（`DB_PREFIX=erik_`，如 `core.erik_sys_user`、`core.erik_operation_log`、`tenant_<id>.erik_mold_project`）；manifest 中的 `table_name` 仍写逻辑名，连接前缀与 DDL 自动映射到物理名。
 - **存储与异步**：PostgreSQL 16（业务 + B12 + B18 + 领域事件同一事务提交）；附件表单文件（≤20MB）存本地挂载卷，设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容，预签名下载、版本可追溯）；Queue Worker / Laravel Schedule 为规划态（虚线），落地后承担定时扫描、通知、Agent 与行业包安装迁移。
 - **部署**：Docker Compose（nginx + php-fpm + queue worker + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）。
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚。
@@ -291,7 +291,7 @@ ai-industry/
 │   └── Support/Copyright.php    # AES-256-GCM 加密版权水印（非注释代码）
 ├── bootstrap/                   # 应用引导：中间件优先级/别名、异常渲染、服务提供者
 ├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable、llm 等
-├── database/migrations/         # core schema B1-B20、Sanctum、密码历史、加密列加宽
+├── database/migrations/         # core schema B1-B20（erik_ 前缀）、Sanctum、密码历史、加密列加宽、operation_log 分区
 ├── docs/
 │   ├── design/                  # 00-04 详细功能设计
 │   ├── industry-packs/          # 01-07 行业包完整配置
@@ -396,6 +396,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
+| `DB_PREFIX` | `erik_` | 数据库物理表前缀（`core.erik_*`、`tenant_<id>.erik_*`）；manifest `table_name` 保持逻辑名，Laravel 连接/DDL 自动加前缀；已有旧库升级执行 `php artisan migrate --force`（预检重命名 `core.erik_migrations`，迁移批量重命名旧表） |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` 每主体（认证用户按 `user:<id>`，匿名按 IP）+ 每路由每分钟请求数 |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | 登录端点按 IP + 用户名 + `tenant_code` 限流 |
 | `RATE_LIMIT_LOGIN_IP_PER_MINUTE` | `30` | 登录端点按来源 IP 限流 |
@@ -435,7 +436,12 @@ curl -fsS http://127.0.0.1:8000/healthz
 | 命令 | 说明 |
 |------|------|
 | `php artisan pack:validate MOLD` | 校验行业包清单与引用文件 |
-| `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.pack_registry` |
+| `php artisan pack:list [--status=published] [--json]` | 列出行业包目录（排序将 MOLD 置于最后） |
+| `php artisan pack:health --tenant=<id\|code> [--json]` | 检查租户已安装行业包的 schema/表/索引/定义健康状态 |
+| `php scripts/ops/backup.sh` / `php scripts/ops/backup-verify.sh` / `php scripts/ops/restore-drill.sh` | 加密备份、校验与恢复演练（配置见 `.env.example` 与 `docs/ops/backup-restore.md`） |
+| `php artisan maintenance:partitions --ensure --months=2` | 幂等创建 `core.erik_operation_log` 未来月份分区 |
+| `php artisan maintenance:storage-report --json` | 输出 Top 大表、索引体积与阈值告警 |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | 校验通过后发布行业包到 `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | 列出内置 LLM Provider 目录、协议与示例模型 |
 | `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | 配置租户 LLM Provider（Key 加密存储、不打印；省略 `--api-key` 保留旧 Key） |
 | `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | 对已配置 Provider 发送最小探测并输出结果 |

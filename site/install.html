@@ -125,7 +125,7 @@ php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz</code></pre>
   <p>本地可另开终端运行 <code>php artisan queue:work</code> 与 <code>php artisan schedule:work</code>；<code>php artisan test</code> 运行测试套件（需要 <code>pdo_pgsql</code>）。</p>
-  <p><code>.env.example</code> 提供 <code>ENCRYPTION_KEY</code>、<code>SECURITY_SIGNING_KEY</code>、<code>SECURITY_STORAGE_PATH</code>、<code>SECURITY_LOG_PATH</code>、<code>APIDOC_*</code> 与 <code>LLM_*</code> 配置模板；<code>ENCRYPTION_KEY</code> 用于 <code>sys_user.mobile/email</code> 与租户联系方式的落库加密，生产环境必须独立配置且不可随意更换。</p>
+  <p><code>.env.example</code> 提供 <code>DB_PREFIX=erik_</code>、<code>ENCRYPTION_KEY</code>、<code>SECURITY_SIGNING_KEY</code>、<code>SECURITY_STORAGE_PATH</code>、<code>SECURITY_LOG_PATH</code>、<code>APIDOC_*</code>、<code>LLM_*</code> 与 <code>BACKUP_*</code> 配置模板；所有物理表使用 <code>erik_</code> 前缀（旧库升级执行 <code>php artisan migrate --force</code>）；<code>ENCRYPTION_KEY</code> 用于 <code>sys_user.mobile/email</code> 与租户联系方式的落库加密，生产环境必须独立配置且不可随意更换。</p>
   <ul>
 <li>认证接口：<code>POST /api/v1/auth/login</code>、<code>POST /api/v1/auth/logout</code>、<code>POST /api/v1/auth/logout-all</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>；API 按版本目录组织（<code>routes/api/v1.php</code>、<code>App\Http\Controllers\Api\V1</code>）。</li>
 <li>接口文档（apidoc）：默认挂在 <code>/apidoc</code>（如 <code>GET /apidoc/config</code>、<code>GET /apidoc/apiMenus?appKey=v1</code>）。生产环境必须设置 <code>APIDOC_AUTH_ENABLE=true</code> 与强 <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>，或在网关拦截 <code>/apidoc</code>。</li>
@@ -198,7 +198,7 @@ php artisan llm:providers --json</code></pre>
 <tr><td>安全与接口文档</td><td>erikwang2013/security-php（安全中间件与响应头）、encryptable（敏感字段加密）、apidoc-php（<code>/apidoc</code> 接口文档）</td></tr>
 <tr><td>PC 管理端</td><td>Filament（Livewire/Blade）+ Widgets + ECharts（规划/推进中）</td></tr>
 <tr><td>移动端</td><td>Vue 3 + TypeScript + Vite + PWA（规划/推进中）</td></tr>
-<tr><td>数据库</td><td>PostgreSQL 16：core（B1-B20 + 包元数据）+ tenant_&lt;id&gt;（行业包业务表）+ archive schema</td></tr>
+<tr><td>数据库</td><td>PostgreSQL 16：core（B1-B20 + 包元数据）+ tenant_&lt;id&gt;（行业包业务表）+ archive schema，物理表统一 <code>erik_</code> 前缀</td></tr>
 <tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）；表单附件 ≤20MB 默认走本地卷或对象存储</td></tr>
 <tr><td>队列/调度</td><td>database queue + Supervisor 常驻 worker；Laravel Schedule（任务随自动化/通知引擎推进）</td></tr>
 <tr><td>AI</td><td>多厂商 LLM 网关（<code>App\Domain\Llm</code>，21 个 Provider / 三协议）已在 v1.3.0 落地，管理端 API/CLI 配置与 <code>POST /api/v1/llm/chat</code> 可调用；JSON Schema 校验结构化输出、写回白名单与人工闸门（P3）随 Agent 阶段推进</td></tr>

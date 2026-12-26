@@ -5,7 +5,7 @@
 
 配套脚本位于 `scripts/ops/`，已打包进 `docker/backup/Dockerfile`（镜像内路径 `/usr/local/bin`）：
 `backup.sh`、`backup-verify.sh`、`restore.sh`、`restore-drill.sh`（共享函数在 `_common.sh`）。
-数据库对象约定：通用底座在 `core` schema，租户业务在 `tenant_<id>`，归档包数据在 `archive_<tenant>_<时间戳>`。
+数据库对象约定：通用底座在 `core` schema，租户业务在 `tenant_<id>`，归档包数据在 `archive_<tenant>_<时间戳>`。 所有物理表默认带 `erik_` 前缀（`DB_PREFIX=erik_`，如 `core.erik_sys_tenant`、`core.erik_operation_log`、`tenant_<id>.erik_*`）；`restore-drill.sh` 的关键表检查按 `erik_` 物理名编写，若修改 `DB_PREFIX` 需同步调整。
 
 ## 1. 备份策略
 
@@ -126,7 +126,7 @@ export BACKUP_PASSPHRASE=...
 
 流程：`backup-verify.sh` → 创建唯一临时库 `ai_industry_restore_drill_<UTC>_<pid>` → 全量恢复 → sanity 检查 → 删除临时库（无论成败，trap 兜底）。stdout 输出结构化 JSON 报告（`success`、`backup_dir`、`temp_database`、`started_at`/`finished_at`、`duration_seconds`、`checks[]`、`error`）；失败退出非零。
 
-检查项：`backup_dir`、`backup_verify`、`restore_full`、`core_key_tables`（8 张 core 关键表）、`operation_log_queryable`（B12）、`sys_tenant_queryable`、`schema_count`（与 manifest 一致）、`temp_database_cleanup`。
+检查项：`backup_dir`、`backup_verify`、`restore_full`、`core_key_tables`（8 张 core 关键表；默认 `DB_PREFIX=erik_` 对应 `erik_sys_tenant` 等物理表名）、`operation_log_queryable`（B12）、`sys_tenant_queryable`、`schema_count`（与 manifest 一致）、`temp_database_cleanup`。
 
 ## 4. 恢复步骤
 
@@ -144,7 +144,7 @@ export BACKUP_PASSPHRASE=...
    ```
 
    若需就地恢复原库名：先停止所有连接，使用 `--target-db ai_industry --force`（脚本先拒绝，`--force` 才允许；对既有库使用 `pg_restore --clean --if-exists --single-transaction`）。
-5. **启动前检查**：核对 `core.sys_tenant`、`core.operation_log`、`core.migrations` 可查询；检查租户 schema 数量与 manifest 一致；核对关键业务表行数/最近更新时间抽样。
+5. **启动前检查**：核对 `core.erik_sys_tenant`、`core.erik_operation_log`、`core.erik_migrations` 可查询；检查租户 schema 数量与 manifest 一致；核对关键业务表行数/最近更新时间抽样。
 6. **切换应用**：修改 `.env` 的 `DB_DATABASE`（或重命名数据库）指向恢复库；启动服务；观察 `/healthz`、队列 worker、scheduler；重试失败任务；执行抽样业务核对并登记演练/恢复记录。
 7. **附件/对象存储恢复**：按同一时间点恢复 OSS/MinIO 桶版本或 `attachments` 卷快照；核对附件记录与对象存在性（B7/附件表）。
 
@@ -209,7 +209,7 @@ export BACKUP_PASSPHRASE=...
    ```
    （使用 pgBackRest/WAL-G 时使用其 `restore_command`/`archive_mode` 配置或 `pgbackrest --type=time --target=... restore` / `wal-g backup-fetch` + `WALG_*`。）
    创建空文件 `recovery.signal`（PostgreSQL 12+）以进入归档恢复。
-5. **启动并验证**：以 `postgres` 单用户/容器启动恢复实例；观察日志 `recovery stopping before/after target time`、`archive recovery complete`、`database system is ready to accept connections`。通过临时端口只读核查：`core.sys_tenant`、`core.operation_log`、相关租户 schema 数据是否处于目标时间点。
+5. **启动并验证**：以 `postgres` 单用户/容器启动恢复实例；观察日志 `recovery stopping before/after target time`、`archive recovery complete`、`database system is ready to accept connections`。通过临时端口只读核查：`core.erik_sys_tenant`、`core.erik_operation_log`、相关租户 schema 数据是否处于目标时间点。
 6. **切换/提升**：确认无误后提升为主库（`pg_ctl promote` 或 `recovery_target_action=promote` 自动提升）；停应用写入，切换连接串/卷，启动应用；做健康检查与抽样核对；保留恢复实例只读一段时间用于对照。
 7. **记录**：记录时间点、WAL 区间、basebackup 批次、恢复耗时与校验结果；若 RPO 目标 ≤5m，确认 WAL 归档延迟告警与 `archive_timeout=60` 生效。
 

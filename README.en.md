@@ -396,6 +396,7 @@ All variables below have templates in `.env.example`; rate limits and SafeCache 
 
 | Variable | Default | Description |
 |------|--------|------|
+| `DB_PREFIX` | `erik_` | Physical table prefix (`core.erik_*`, `tenant_<id>.erik_*`); manifest `table_name` stays logical and Laravel/DDL add the prefix; upgrade an existing database with `php artisan migrate --force` (precheck renames `core.erik_migrations`, then renames all legacy core/tenant/archive tables) |
 | `RATE_LIMIT_API_PER_MINUTE` | `120` | `throttle:api` requests per minute per actor (authenticated `user:<id>`, anonymous IP) and route |
 | `RATE_LIMIT_LOGIN_PER_MINUTE` | `10` | Login endpoint limit per IP + username + `tenant_code` |
 | `RATE_LIMIT_LOGIN_IP_PER_MINUTE` | `30` | Login endpoint limit per source IP |
@@ -435,7 +436,12 @@ All variables below have templates in `.env.example`; rate limits and SafeCache 
 | Command | Purpose |
 |---------|---------|
 | `php artisan pack:validate MOLD` | Validate a pack manifest and its referenced files |
-| `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.pack_registry` |
+| `php artisan pack:list [--status=published] [--json]` | List the pack catalogue (MOLD is ordered last) |
+| `php artisan pack:health --tenant=<id\|code> [--json]` | Check installed pack schema/table/index/definition health |
+| `php scripts/ops/backup.sh` / `php scripts/ops/backup-verify.sh` / `php scripts/ops/restore-drill.sh` | Encrypted backup, verification and restore drill (see `.env.example` and `docs/ops/backup-restore.md`) |
+| `php artisan maintenance:partitions --ensure --months=2` | Idempotently create future monthly partitions for `core.erik_operation_log` |
+| `php artisan maintenance:storage-report --json` | Print top tables, index sizes and threshold warnings |
+| `php artisan pack:publish MOLD --pack-version=1.0.0` | Publish a validated pack into `core.erik_pack_registry` |
 | `php artisan llm:providers [--json]` | List built-in LLM providers, protocols and sample models |
 | `php artisan llm:configure --tenant=<id\|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]` | Configure a tenant LLM provider (key encrypted at rest and never printed; omit `--api-key` to keep the existing key) |
 | `php artisan llm:test --tenant=<id\|code> [--provider=<id>]` | Send a minimal ping to the configured provider and print the result |
