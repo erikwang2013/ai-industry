@@ -29,4 +29,5 @@
 
 - 中英文页面与图片分开维护：英文页面引用 `assets/img/en/`，中文页面引用 `assets/img/zh/`
 - 修改内容后同步更新 `search-index.json` 与 `sitemap.xml` 的日期
+- 站点图表 `assets/img/{zh,en}/diagrams/*.svg` 与 `docs/diagrams/` 独立维护；v1.3.0 已更新 `docs/diagrams/` 的 8 张图表（含 LLM 网关），站点内的 `architecture.svg`（980x700）尚未同步重绘
 - 返回顶部按钮只放宠物图片 `xiaoye-onduty.svg`，不放文字

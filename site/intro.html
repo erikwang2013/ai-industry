@@ -131,7 +131,7 @@
 <tr><td>数据库</td><td>PostgreSQL 16</td><td>core 放 B1-B20 + 行业包元数据；tenant_&lt;id&gt; 放行业包业务表；归档 schema 只读</td></tr>
 <tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）</td><td>设计与大文件；表单附件 ≤20MB 走本地挂载卷</td></tr>
 <tr><td>定时与队列</td><td>Laravel Schedule + database queue + Supervisor</td><td>扫描间隔 10 分钟；每日 08:30 汇总；不引入 Redis</td></tr>
-<tr><td>AI</td><td>Laravel HTTP 客户端 + JSON Schema</td><td>Anthropic / OpenAI 兼容，环境变量切换；结构化输出白名单写回</td></tr>
+<tr><td>AI</td><td>多厂商 LLM 网关 + JSON Schema</td><td>ProviderCatalog 内置 21 个 Provider，OpenAI 兼容 / Anthropic / Gemini 三协议，租户级配置与 API Key 加密存储（v1.3.0 已落地）；结构化输出白名单写回（P3）</td></tr>
 <tr><td>部署</td><td>Docker Compose + Nginx + Let&#x27;s Encrypt</td><td>Nginx + php-fpm + queue worker + PostgreSQL + oss / MinIO</td></tr>
   </tbody></table>
   <p>对象存储支持自研 oss 或 MinIO（S3 兼容）：<a href="https://github.com/erikwang2013/oss" target="_blank" rel="noopener">github.com/erikwang2013/oss ↗</a> · <a href="https://github.com/minio/minio" target="_blank" rel="noopener">github.com/minio/minio ↗</a></p>
@@ -183,16 +183,16 @@
   <h2 id="docs">9. 文档与规划位置</h2>
   <p>所有文档、代码与静态站点均在 <code>main</code> 分支维护：README、行业包文档、通用底座规划、详细功能设计 00~04、开发任务规划与静态站点源码 <code>site/</code>。</p>
   <table><thead><tr><th>文档</th><th>内容</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、阶段规划与文档入口</td></tr>
+<tr><td><code>README.md</code></td><td>项目说明与简介：架构、行业包、核心功能、多厂商 LLM 网关与管理端配置、阶段规划与文档入口</td></tr>
 <tr><td><code>docs/通用底座-项目规划与功能拆分.md</code></td><td>通用底座完整规划：元模型、B1-B20、IP1-IP12、INIT1-INIT9、SW1-SW10、S1-S10、T1-T19、SEC1-SEC20、GP1-GP15</td></tr>
 <tr><td><code>docs/industry-packs/01~07</code></td><td>首批 7 个行业包完整配置：流程、D 表、角色、表单、自动化、Agent、看板、编码、防呆与验收</td></tr>
-<tr><td><code>docs/design/00~04</code></td><td>可开发级详细设计：总体架构与数据模型、行业包引擎与切换、权限审批与自动化、动态表单/API/看板/Agent、安全测试与 7 包配置</td></tr>
+<tr><td><code>docs/design/00~04</code></td><td>可开发级详细设计：总体架构与数据模型、行业包引擎与切换、权限审批与自动化、动态表单/API/看板/Agent（含 §5.7 多厂商 LLM 网关与管理端配置）、安全测试与 7 包配置</td></tr>
 <tr><td><code>docs/开发任务规划.md</code></td><td>67 项任务、依赖、10 个 Sprint 排期、角色投入与验收门禁</td></tr>
   </tbody></table>
   <p><a href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a> · <a href="https://github.com/erikwang2013/ai-industry-saas" target="_blank" rel="noopener">多平台版仓库 ↗</a></p>
 
   <h2 id="stage">10. 当前阶段</h2>
-  <p>当前仓库已发布 v1.2.0（2026-12-26）：P1 基础平台收口，P2 核心引擎落地（后端服务层）。已完成 Laravel 13 应用与 Docker Compose、B1-B20 core schema、审计与租户隔离、认证与 RBAC、行业包 DDL 与安装引擎（预览/安装/激活）、B14/B19 配置、动态表单、状态机、RecordService、审批、工作日历、附件服务、安全中间件、敏感字段加密与 <code>/apidoc</code> 接口文档；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5、其余行业包与升级/切换/覆盖层按开发任务规划推进。</p>
+  <p>当前仓库已发布 v1.3.0（2026-12-26）：P1 基础平台收口，P2 核心引擎落地（后端服务层），并新增多厂商 LLM 网关与管理端配置（21 个 Provider、OpenAI 兼容 / Anthropic / Gemini 三协议、管理 API 与 CLI、API Key 加密存储与脱敏审计）。已完成 Laravel 13 应用与 Docker Compose、B1-B20 core schema、审计与租户隔离、认证与 RBAC、行业包 DDL 与安装引擎（预览/安装/激活）、B14/B19 配置、动态表单、状态机、RecordService、审批、工作日历、附件服务、多厂商 LLM 网关与管理端配置、安全中间件、敏感字段加密与 <code>/apidoc</code> 接口文档；自动化/通知引擎、HTTP API 控制器层、Filament 管理端与 Vue 3 H5、其余行业包与升级/切换/覆盖层按开发任务规划推进。</p>
   <div class="btn-row"><a class="btn btn--ghost" href="releases.html">查看版本日志</a><a class="btn btn--ghost" href="install.html">查看安装文档</a></div>
 </article></div>
 </main>
