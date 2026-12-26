@@ -39,6 +39,11 @@ final class RecordRuntime
         array $after,
         ?string $reason = null,
     ): void {
+        if ($ctx->sourceRef !== null && ! array_key_exists('source_ref', $after)) {
+            // B12 has no source_ref column: keep agent run provenance in after_json.
+            $after['source_ref'] = $ctx->sourceRef;
+        }
+
         $this->logger->log(
             action: $action,
             objectType: $schema->entityKey,
@@ -51,17 +56,23 @@ final class RecordRuntime
     }
 
     /**
-     * @return array{tenant_id: int, actor_type: string, actor_id: int|null, pack_id: string|null, pack_version: string|null}
+     * @return array{tenant_id: int, actor_type: string, actor_id: int|null, pack_id: string|null, pack_version: string|null, request_id?: string}
      */
     public function auditOverrides(WriteContext $ctx, EntitySchema $schema): array
     {
-        return [
+        $overrides = [
             'tenant_id' => $ctx->tenantId,
             'actor_type' => $ctx->actorType,
             'actor_id' => $ctx->actorId,
             'pack_id' => $schema->packId,
             'pack_version' => $schema->packVersion,
         ];
+
+        if ($ctx->requestId !== null && $ctx->requestId !== '') {
+            $overrides['request_id'] = $ctx->requestId;
+        }
+
+        return $overrides;
     }
 
     /**

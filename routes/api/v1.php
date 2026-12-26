@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
 use App\Http\Controllers\Api\V1\Archive\ArchiveController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DataRequest\DataRequestController;
 use App\Http\Controllers\Api\V1\Import\ImportController;
 use App\Http\Controllers\Api\V1\Llm\LlmAdminController;
@@ -76,4 +77,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/admin/notification-templates', [AdminNotificationTemplateController::class, 'store'])->middleware('tenant')->name('api.admin.notification-templates.store');
     Route::put('/admin/notification-templates/{code}', [AdminNotificationTemplateController::class, 'update'])->middleware('tenant')->where('code', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}')->name('api.admin.notification-templates.update');
     Route::post('/admin/notification-templates/{code}/test', [AdminNotificationTemplateController::class, 'test'])->middleware('tenant')->where('code', '[A-Za-z0-9][A-Za-z0-9_.-]{0,63}')->name('api.admin.notification-templates.test');
+
+    Route::get('/dashboards', [DashboardController::class, 'index'])->middleware('tenant')->name('api.dashboards.index');
+    Route::get('/dashboards/{code}/data', [DashboardController::class, 'data'])->middleware('tenant')->name('api.dashboards.data');
 });

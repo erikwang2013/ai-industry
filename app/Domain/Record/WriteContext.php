@@ -10,7 +10,9 @@ use InvalidArgumentException;
  *
  * A SysUser context runs RBAC checks (PermissionService + DataScope). A system
  * context (automation, AI agent, queue) bypasses RBAC but stays bound to one
- * tenant and writes B12 audit with its own actor_type/actor_id.
+ * tenant and writes B12 audit with its own actor_type/actor_id. Optional
+ * sourceRef/requestId carry agent run provenance into B12 after_json and the
+ * audit request_id.
  */
 final class WriteContext
 {
@@ -21,6 +23,8 @@ final class WriteContext
         public readonly string $actorType,
         public readonly ?int $actorId,
         public readonly ?SysUser $user,
+        public readonly ?string $sourceRef = null,
+        public readonly ?string $requestId = null,
     ) {}
 
     public static function fromUser(SysUser $user): self
@@ -42,13 +46,31 @@ final class WriteContext
         return new self((int) $user->tenant_id, 'human', (int) $user->id, null);
     }
 
-    public static function system(int $tenantId, string $actorType = 'system', ?int $actorId = null): self
-    {
+    public static function system(
+        int $tenantId,
+        string $actorType = 'system',
+        ?int $actorId = null,
+        ?string $sourceRef = null,
+        ?string $requestId = null,
+    ): self {
         if (! in_array($actorType, self::ACTOR_TYPES, true) || $actorType === 'human') {
             throw new InvalidArgumentException("Actor type [{$actorType}] is not valid for a system write context.");
         }
 
-        return new self($tenantId, $actorType, $actorId, null);
+        return new self($tenantId, $actorType, $actorId, null, $sourceRef, $requestId);
+    }
+
+    public static function aiAgent(
+        int $tenantId,
+        ?int $agentRunId = null,
+        ?string $requestId = null,
+        ?string $sourceRef = null,
+    ): self {
+        $ref = $sourceRef !== null && trim($sourceRef) !== ''
+            ? trim($sourceRef)
+            : ($agentRunId !== null && $agentRunId > 0 ? (string) $agentRunId : null);
+
+        return new self($tenantId, 'ai_agent', null, null, $ref, $requestId);
     }
 
     public function isSystem(): bool
