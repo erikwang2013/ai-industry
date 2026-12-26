@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class TenantPackBinding extends Model
 {
-    protected $table = 'core.tenant_pack_binding';
+    protected $table = 'tenant_pack_binding';
 
     /**
      * @return array<string, string>

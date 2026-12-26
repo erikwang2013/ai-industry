@@ -105,6 +105,11 @@ final class MigrationRunner
         }
 
         $db = DB::connection($connection);
+
+        foreach ($tables as $table) {
+            SqlNaming::assertTableFits($table, $connection);
+        }
+
         $packId = $manifest->packId;
         /** @var list<LogEntry> $log */
         $log = [];

@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
 ])]
 class SysConfig extends Model
 {
-    protected $table = 'core.sys_config';
+    protected $table = 'sys_config';
 
     /**
      * @return array<string, string>

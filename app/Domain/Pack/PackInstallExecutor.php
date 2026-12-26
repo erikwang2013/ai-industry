@@ -190,7 +190,8 @@ final class PackInstallExecutor
                 $run->log('create_binding', 'succeeded', 'binding='.$binding->id);
 
                 $run->mark('plan_ddl');
-                $plan = $this->ddl->plan($manifest, $schema);
+                $adminConnection = $this->support->adminConnectionName();
+                $plan = $this->ddl->plan($manifest, $schema, $adminConnection);
                 $report = $this->support->buildReport(
                     $tenant,
                     $manifest,
@@ -205,7 +206,7 @@ final class PackInstallExecutor
                 $record->save();
 
                 $this->prepareSchema($schema, $run);
-                $this->applySchemaAndDdl($tenantId, $schema, $plan, $run);
+                $this->applySchemaAndDdl($tenantId, $schema, $plan, $run, $adminConnection);
 
                 $run->mark('write_metadata');
                 $this->metadata->write($tenantId, $manifest, $plan, $params, $requestedBy);
@@ -298,10 +299,8 @@ final class PackInstallExecutor
         $run->log('drop_empty_schema', 'succeeded', $schema);
     }
 
-    private function applySchemaAndDdl(int $tenantId, string $schema, DdlPlan $plan, PackInstallRun $run): void
+    private function applySchemaAndDdl(int $tenantId, string $schema, DdlPlan $plan, PackInstallRun $run, ?string $adminConnection): void
     {
-        $adminConnection = $this->support->adminConnectionName();
-
         if ($adminConnection === null) {
             $run->mark('create_schema');
             $this->schemas->createTenantSchema($tenantId);

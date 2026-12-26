@@ -9,6 +9,7 @@ use App\Domain\Pack\PackInstaller;
 use App\Domain\Pack\PackInstallException;
 use App\Domain\Pack\PackManifest;
 use App\Domain\Pack\PackPublisher;
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\DictionaryItem;
 use App\Models\OperationLog;
@@ -70,7 +71,7 @@ class PackInstallerTest extends TestCase
         $this->assertTrue($report['compatible']);
         $this->assertSame([], $report['conflicts']);
         $this->assertSame('tenant_'.$tenant->id, $report['ddl']['schema']);
-        $this->assertSame([['name' => 'mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1]], $report['ddl']['tables']);
+        $this->assertSame([['name' => SqlNaming::physicalTable('mold_project'), 'columns' => 22, 'indexes' => 4, 'unique' => 1]], $report['ddl']['tables']);
         $this->assertGreaterThan(0, $report['ddl']['estimated_duration_ms']);
         $this->assertSame([
             'roles' => 2, 'forms' => 1, 'automations' => 2, 'agents' => 1,
@@ -112,7 +113,7 @@ class PackInstallerTest extends TestCase
         $this->assertFalse($report['compatible']);
         $this->assertNotEmpty($report['conflicts']);
         $this->assertStringContainsString('>=9.0.0 <10.0.0', implode(' ', $report['conflicts']));
-        $this->assertSame([['name' => 'mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1]], $report['ddl']['tables']);
+        $this->assertSame([['name' => SqlNaming::physicalTable('mold_project'), 'columns' => 22, 'indexes' => 4, 'unique' => 1]], $report['ddl']['tables']);
         $error = $this->expectInstallError('PACK_INCOMPATIBLE', 422, fn () => $installer->install($tenant->id, 'MOLD', null, [], 'incompatible-1'));
         $this->assertNotEmpty($error->issues);
         $this->assertSame(0, PackOperationRecord::query()->count());
@@ -159,12 +160,12 @@ class PackInstallerTest extends TestCase
         $this->assertNull($tenant->current_pack_version);
         $schemas = $this->app->make(SchemaManager::class);
         $this->assertTrue($schemas->schemaExists($schema));
-        $this->assertSame(['mold_project'], $schemas->listTables($schema));
+        $this->assertSame([SqlNaming::physicalTable('mold_project')], $schemas->listTables($schema));
         $tableAsset = PackInstalledAsset::query()->where('asset_type', 'table')->firstOrFail();
-        $this->assertSame('mold_project', $tableAsset->asset_key);
+        $this->assertSame(SqlNaming::physicalTable('mold_project'), $tableAsset->asset_key);
         $this->assertSame($schema, $tableAsset->schema_name);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $tableAsset->checksum);
-        $this->assertEquals(['name' => 'mold_project', 'columns' => 22, 'indexes' => 4, 'unique' => 1], $tableAsset->meta);
+        $this->assertEquals(['name' => SqlNaming::physicalTable('mold_project'), 'columns' => 22, 'indexes' => 4, 'unique' => 1], $tableAsset->meta);
         $indexNames = PackInstalledAsset::query()->where('asset_type', 'index')->orderBy('asset_key')->pluck('asset_key')->all();
         $this->assertSame([
             'idx_mold_project_customer_ref', 'idx_mold_project_parent_id',
@@ -238,7 +239,7 @@ class PackInstallerTest extends TestCase
         $this->assertSame($record->id, $again->id);
         $this->assertSame('succeeded', $again->status);
         $this->assertSame($counts, $this->tableCounts());
-        $this->assertSame(['mold_project'], $this->app->make(SchemaManager::class)->listTables('tenant_'.$tenant->id));
+        $this->assertSame([SqlNaming::physicalTable('mold_project')], $this->app->make(SchemaManager::class)->listTables('tenant_'.$tenant->id));
         $this->expectInstallError('IDEMPOTENCY_CONFLICT', 409, fn () => $installer->install($tenant->id, 'OTHER', null, [], 'idem-1'));
         $this->expectInstallError('IDEMPOTENCY_CONFLICT', 409, fn () => $installer->install($tenant->id, 'MOLD', '2.0.0', [], 'idem-1'));
         $this->expectInstallError('PACK_ALREADY_BOUND', 409, fn () => $installer->install($tenant->id, 'MOLD', null, [], 'idem-2'));
@@ -377,7 +378,7 @@ class PackInstallerTest extends TestCase
         $this->assertSame('provisioning', $emptyTenant->refresh()->status);
         $tableTenant = $this->createTenant();
         $installer->install($tableTenant->id, 'MOLD', null, [], 'act-table', 1);
-        DB::statement('drop table "tenant_'.$tableTenant->id.'"."mold_project" cascade');
+        DB::statement('drop table "tenant_'.$tableTenant->id.'"."'.SqlNaming::physicalTable('mold_project').'" cascade');
         $tableError = $this->expectInstallError('PACK_SELF_CHECK_FAILED', 422, fn () => $installer->activate($tableTenant->id));
         $this->assertStringContainsString('mold_project', implode(' ', $tableError->issues));
         $this->assertSame('installing', TenantPackBinding::query()->where('tenant_id', $tableTenant->id)->firstOrFail()->binding_status);
@@ -406,7 +407,7 @@ class PackInstallerTest extends TestCase
         $this->assertSame(1, SysTenant::query()->whereKey($tenant->id)->where('status', 'provisioning')->count());
         $tables = $this->app->make(SchemaManager::class)->listTables('tenant_'.$tenant->id);
         $this->assertCount(16, $tables);
-        $this->assertContains('mold_project', $tables);
+        $this->assertContains(SqlNaming::physicalTable('mold_project'), $tables);
         $this->assertSame(16, PackInstalledAsset::query()->where('asset_type', 'table')->count());
         $this->assertSame(1, PackInstalledDefinition::query()->where('def_type', 'state')->where('code', 'mold_project')->count());
         $this->assertSame(0, SysRole::query()->where('tenant_id', $tenant->id)->count());

@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PackInstalledDefinition extends Model
 {
-    protected $table = 'core.pack_installed_definition';
+    protected $table = 'pack_installed_definition';
 
     /**
      * @return array<string, string>

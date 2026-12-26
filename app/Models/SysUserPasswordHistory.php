@@ -23,7 +23,7 @@ class SysUserPasswordHistory extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $table = 'core.sys_user_password_history';
+    protected $table = 'sys_user_password_history';
 
     /**
      * @return BelongsTo<SysUser, $this>

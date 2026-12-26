@@ -3,6 +3,7 @@
 namespace Tests\Support;
 
 use App\Domain\Approval\ApprovalSubjectStore;
+use App\Domain\Pack\SqlNaming;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -23,8 +24,10 @@ class ApprovalSubjectStoreFake implements ApprovalSubjectStore
 
     public function __construct()
     {
-        $this->table = 'core.approval_subject_fake_'.Str::lower(Str::random(12));
-        DB::statement("create table {$this->table} (
+        $logical = 'approval_subject_fake_'.Str::lower(Str::random(12));
+        $this->table = 'core.'.$logical;
+        $physical = SqlNaming::quote('core').'.'.SqlNaming::quote(SqlNaming::physicalTable($logical));
+        DB::statement("create table {$physical} (
             tenant_id bigint not null,
             business_type varchar(64) not null,
             business_id bigint not null,

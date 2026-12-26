@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
 #[Fillable(['tenant_id', 'parent_id', 'code', 'name', 'path', 'sort', 'status'])]
 class SysOrg extends Model
 {
-    protected $table = 'core.sys_org';
+    protected $table = 'sys_org';
 
     /**
      * @return array<string, string>

@@ -28,7 +28,7 @@ use Illuminate\Support\Carbon;
 ])]
 class DataRequest extends Model
 {
-    protected $table = 'core.data_request';
+    protected $table = 'data_request';
 
     /**
      * @return array<string, string>

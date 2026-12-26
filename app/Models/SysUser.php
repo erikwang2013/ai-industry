@@ -43,7 +43,7 @@ class SysUser extends Model implements Authenticatable
 {
     use AuthenticatableTrait, HasApiTokens;
 
-    protected $table = 'core.sys_user';
+    protected $table = 'sys_user';
 
     public function getAuthPassword(): string
     {
@@ -97,7 +97,7 @@ class SysUser extends Model implements Authenticatable
      */
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(SysRole::class, 'core.sys_user_role', 'user_id', 'role_id')
+        return $this->belongsToMany(SysRole::class, 'sys_user_role', 'user_id', 'role_id')
             ->using(SysUserRole::class)
             ->withPivot('tenant_id')
             ->withTimestamps();

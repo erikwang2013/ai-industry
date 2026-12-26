@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
 ])]
 class NotificationPreference extends Model
 {
-    protected $table = 'core.notification_preference';
+    protected $table = 'notification_preference';
 
     /**
      * @return array<string, string>

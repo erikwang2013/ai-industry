@@ -36,7 +36,7 @@ use Illuminate\Support\Carbon;
 ])]
 class PackOperationRecord extends Model
 {
-    protected $table = 'core.pack_operation_record';
+    protected $table = 'pack_operation_record';
 
     /**
      * @return array<string, string>

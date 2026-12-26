@@ -238,18 +238,18 @@ class MigrationRunnerValidationTest extends TestCase
             fn () => $this->runner->run($base, $schema, 0),
         );
 
-        $columns = DB::table('information_schema.columns')
-            ->where('table_schema', $schema)
-            ->where('table_name', 'mold_project')
-            ->pluck('column_name')
-            ->all();
+        $columnRows = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $columns = array_map(static fn (object $row): string => (string) $row->column_name, $columnRows);
         $this->assertCount(22, $columns);
 
-        $indexCount = DB::table('pg_indexes')
-            ->where('schemaname', $schema)
-            ->where('tablename', 'mold_project')
-            ->count();
-        $this->assertSame(6, $indexCount);
+        $indexCount = DB::selectOne(
+            'select count(*) as count from pg_catalog.pg_indexes where schemaname = ? and tablename = ?',
+            [$schema, SqlNaming::physicalTable('mold_project')]
+        );
+        $this->assertSame(6, (int) $indexCount->count);
 
         $this->assertFalse(DB::table('core.dictionary_item')->where('tenant_id', 9915)->exists());
     }

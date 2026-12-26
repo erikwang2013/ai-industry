@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 ])]
 class SysRole extends Model
 {
-    protected $table = 'core.sys_role';
+    protected $table = 'sys_role';
 
     /**
      * @return array<string, string>
@@ -59,7 +59,7 @@ class SysRole extends Model
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(SysUser::class, 'core.sys_user_role', 'role_id', 'user_id')
+        return $this->belongsToMany(SysUser::class, 'sys_user_role', 'role_id', 'user_id')
             ->using(SysUserRole::class)
             ->withPivot('tenant_id')
             ->withTimestamps();

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Record;
 
+use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\PackRegistry;
 use App\Models\SysTenant;
@@ -94,17 +95,15 @@ final class EntitySchemaLoader
 
         $uniqueKeys = $this->uniqueKeys($entityKey, $entity, $fields);
         $schemaName = $this->schemas->tenantSchema($tenantId);
-        $tableColumns = DB::table('information_schema.columns')
-            ->where('table_schema', $schemaName)
-            ->where('table_name', $table)
-            ->orderBy('ordinal_position')
-            ->pluck('column_name')
-            ->all();
+        $tableColumns = DB::select(
+            'select column_name from information_schema.columns where table_schema = ? and table_name = ? order by ordinal_position',
+            [$schemaName, SqlNaming::physicalTable($table)]
+        );
         $columns = [];
 
-        foreach ($tableColumns as $column) {
-            if (is_string($column)) {
-                $columns[] = $column;
+        foreach ($tableColumns as $row) {
+            if (isset($row->column_name) && is_string($row->column_name)) {
+                $columns[] = $row->column_name;
             }
         }
 

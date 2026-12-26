@@ -510,6 +510,14 @@ YAML);
             });
         }, 'entities[0].fields');
 
+        $this->assertInvalidCode('PK-001', function (string $dir): void {
+            $this->updateYaml($dir, 'entities.yaml', function (array $doc): array {
+                $doc['entities'][0]['table_name'] = str_repeat('a', 59);
+
+                return $doc;
+            });
+        }, 'entities[0].table_name');
+
         $this->assertInvalidCode('PK-005', function (string $dir): void {
             $this->updateYaml($dir, 'entities.yaml', function (array $doc): array {
                 $extra = $doc['entities'][0];

@@ -144,7 +144,7 @@ trait InteractsWithStateMachine
 
     private function createProjectTable(): void
     {
-        $table = SqlNaming::quote($this->schema).'.'.SqlNaming::quote('mold_project');
+        $table = SqlNaming::quote($this->schema).'.'.SqlNaming::quote(SqlNaming::physicalTable('mold_project'));
 
         DB::statement(
             'create table '.$table.' (

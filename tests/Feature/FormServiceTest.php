@@ -10,6 +10,7 @@ use App\Domain\Form\FormService;
 use App\Domain\Form\FormValidationException;
 use App\Domain\Pack\PackInstaller;
 use App\Domain\Pack\PackPublisher;
+use App\Domain\Pack\SqlNaming;
 use App\Models\DictionaryItem;
 use App\Models\PackInstalledDefinition;
 use App\Models\PackRegistry;
@@ -267,7 +268,7 @@ class FormServiceTest extends TestCase
         $this->assertTrue($this->service->validate($this->r1, 'F1', FormTestKit::validInput(['code' => 'A-1']), ['id' => $rowId])->passes());
         $otherRow = $this->service->validate($this->r1, 'F1', FormTestKit::validInput(['code' => 'A-1']), ['id' => $rowId + 100]);
         $this->assertArrayHasKey('code', $otherRow->errors());
-        DB::statement('drop table "'.$schemaName.'"."demo_item"');
+        DB::statement('drop table "'.$schemaName.'".'.SqlNaming::quote(SqlNaming::physicalTable('demo_item')));
         FormTestKit::expectFormError($this, 'FORM_TABLE_MISSING', 422, fn () => $this->service->validate(
             $this->r1, 'F1', FormTestKit::validInput(['code' => 'A-4']),
         ));
