@@ -2,6 +2,7 @@
 
 namespace App\Domain\Config;
 
+use App\Domain\Ops\TenantUsageService;
 use JsonException;
 
 /**
@@ -92,9 +93,21 @@ final class ConfigValidator
             return;
         }
 
+        if (str_starts_with($key, 'quota.')) {
+            $this->validateQuota($key, $value);
+
+            return;
+        }
+
+        if (str_starts_with($key, 'security.')) {
+            $this->validateSecurity($key, $value);
+
+            return;
+        }
+
         $this->fail(
             $key,
-            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification., llm., agent., feature.',
+            'Unknown config key prefix; allowed prefixes: coding., approval.route., threshold., attachment., retention., notification., llm., agent., feature., quota., security.',
         );
     }
 
@@ -410,6 +423,46 @@ final class ConfigValidator
         } catch (JsonException) {
             $this->fail($key, 'Notification config must be JSON serializable.');
         }
+    }
+
+    private function validateQuota(string $key, mixed $value): void
+    {
+        $metric = substr($key, strlen('quota.'));
+
+        if (! array_key_exists($metric, TenantUsageService::METRICS)) {
+            $this->fail($key, 'Unknown quota metric; allowed: '.implode(', ', array_keys(TenantUsageService::METRICS)).'.');
+        }
+
+        if (! is_int($value) || $value < 0) {
+            $this->fail($key, 'Quota limit must be a non-negative integer (0 = unlimited).');
+        }
+    }
+
+    private function validateSecurity(string $key, mixed $value): void
+    {
+        if ($key === 'security.mfa.require_all') {
+            if (! is_bool($value)) {
+                $this->fail($key, 'MFA require_all must be a boolean.');
+            }
+
+            return;
+        }
+
+        if ($key === 'security.mfa.required_roles') {
+            if (! is_array($value) || ! array_is_list($value)) {
+                $this->fail($key, 'MFA required_roles must be a list of role codes or archetypes.');
+            }
+
+            foreach ($value as $role) {
+                if (! is_string($role) || preg_match('/^[A-Za-z0-9_.:-]{1,64}$/', $role) !== 1) {
+                    $this->fail($key, 'MFA required_roles entries must be 1..64 safe role codes or archetypes.');
+                }
+            }
+
+            return;
+        }
+
+        $this->fail($key, 'Unknown security config key; allowed: security.mfa.require_all, security.mfa.required_roles.');
     }
 
     private function assertJsonSafe(string $key, mixed $value, string $path): void

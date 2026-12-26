@@ -25,6 +25,7 @@ class AuthService
         private readonly OperationLogger $logger,
         private readonly PasswordPolicy $policy,
         private readonly MfaService $mfa,
+        private readonly MfaPolicyService $mfaPolicy,
     ) {}
 
     /**
@@ -419,6 +420,7 @@ class AuthService
             'locale' => $tenant?->locale,
             'must_change_password' => (bool) $user->must_change_password,
             'mfa_enabled' => (bool) $user->mfa_enabled,
+            'mfa_setup_required' => $this->mfaPolicy->setupRequired($user),
             'roles' => $user->roles->map(static fn (SysRole $role): array => [
                 'id' => $role->id,
                 'role_code' => $role->role_code,

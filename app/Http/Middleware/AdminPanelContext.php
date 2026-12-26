@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Auth\V1\MfaPolicyService;
 use App\Domain\Tenancy\TenantContext;
 use App\Filament\Support\AdminContext;
 use App\Models\SysUser;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Context;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Binds the admin guard and operating tenant to the request (and Livewire
@@ -35,13 +37,48 @@ class AdminPanelContext
                 if ($tenantContext->tenantId() === null) {
                     try {
                         $tenantContext->set($tenantId);
-                    } catch (\Throwable) {
+                    } catch (Throwable) {
                         // Terminated tenants cannot resolve a writable context; pages enforce access themselves.
                     }
                 }
             }
+
+            if ($this->mfaSetupRequired($request, $user)) {
+                return redirect('/admin/account-security');
+            }
         }
 
         return $next($request);
+    }
+
+    /**
+     * Forced MFA policy applies to admin panel sessions too: unenrolled users
+     * may only reach account security (self-enrollment), logout and Livewire
+     * calls originating from account security. Fail open on policy/infra
+     * errors so a config table outage cannot lock every admin out.
+     */
+    private function mfaSetupRequired(Request $request, SysUser $user): bool
+    {
+        try {
+            $required = app(MfaPolicyService::class)->setupRequired($user);
+        } catch (Throwable) {
+            return false;
+        }
+
+        if (! $required) {
+            return false;
+        }
+
+        if ($request->is('admin/account-security') || $request->is('admin/account-security/*') || $request->is('admin/logout')) {
+            return false;
+        }
+
+        if ($request->is('livewire/*')) {
+            $referer = (string) $request->headers->get('referer', '');
+
+            return ! str_contains($referer, '/admin/account-security');
+        }
+
+        return true;
     }
 }

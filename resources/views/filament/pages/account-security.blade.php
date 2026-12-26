@@ -6,6 +6,9 @@
         @if ($errorMessage)
             <div class="adm-flash-err">{{ $errorMessage }}</div>
         @endif
+        @if (($policyRequired ?? false) && ! $status['enabled'])
+            <div class="adm-flash-err">安全策略要求当前账号开启双因子认证（MFA）；在完成绑定并启用前，管理端其他页面与管理 API 将被限制。</div>
+        @endif
 
         <div class="adm-card">
             <div class="adm-row adm-between">

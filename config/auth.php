@@ -150,4 +150,24 @@ return [
 
     'token_expiry_minutes' => (int) env('AUTH_TOKEN_EXPIRY_MINUTES', 480),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Forced MFA Policy Defaults
+    |--------------------------------------------------------------------------
+    |
+    | Tenants can override these via B14 config security.mfa.require_all and
+    | security.mfa.required_roles (role codes or archetypes). When required,
+    | users without MFA are redirected to account security in the admin panel
+    | and admin APIs return 403 MFA_SETUP_REQUIRED until enrollment.
+    |
+    */
+
+    'mfa' => [
+        'require_all' => (bool) env('AUTH_MFA_REQUIRE_ALL', false),
+        'required_roles' => array_values(array_filter(array_map(
+            static fn (string $role): string => trim($role),
+            explode(',', (string) env('AUTH_MFA_REQUIRED_ROLES', '')),
+        ))),
+    ],
+
 ];

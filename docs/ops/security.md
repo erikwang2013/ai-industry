@@ -23,9 +23,17 @@
 - 管理员（`admin:user:write`）：`GET /api/v1/admin/users/{id}/sessions`、`DELETE /api/v1/admin/users/{id}/sessions/{tokenId}` 查看/撤销本租户用户 API 会话；`POST /api/v1/admin/users/{id}/mfa/reset` 清除目标用户 MFA 绑定（用于丢失认证器/恢复码场景，写 `mfa.admin_reset` 审计）；跨租户目标返回 404 `USER_NOT_FOUND`。
 - 管理端 `/admin/account-security` 同时列出并撤销当前管理员的 API 会话；浏览器会话仍需退出登录。
 
+### 强制 MFA 策略（按租户/角色）
+
+实现：`App\Domain\Auth\V1\MfaPolicyService`（配置校验见 `ConfigValidator` 的 `security.` 前缀）。
+
+- 租户级 B14 配置：`security.mfa.require_all`（bool）与 `security.mfa.required_roles`（角色编码或原型列表，如 `["system_admin"]`）；未配置时回退到 `config/auth.php` 的 `AUTH_MFA_REQUIRE_ALL` / `AUTH_MFA_REQUIRED_ROLES`（默认关闭）。
+- 生效方式：策略命中且用户未开启 MFA 时，登录响应与 `GET /api/v1/me` 返回 `mfa_setup_required=true`；管理端访问其他页面会重定向到 `/admin/account-security`（页面显示策略提示）；`/api/v1/admin/*` 返回 403 `MFA_SETUP_REQUIRED`。`/api/v1/me/mfa*` 绑定/启用接口保持可用，完成绑定后自动解除限制。
+- 默认关闭；建议生产通过管理端「系统参数」或 API 设置 `security.mfa.require_all=true` 或按角色配置 `security.mfa.required_roles`。可信设备管理仍为 P1-SEC-06 后续任务。
+
 ### 建议
 
-- 生产强制管理员（`system_admin`）开启 MFA；管理端「账号安全（MFA）」页已支持自助绑定/关闭，强制策略与管理员重置/可信设备入口见开发任务 P1-SEC-06。
+- 生产强制管理员（`system_admin`）开启 MFA；可通过上述强制策略或管理端「账号安全（MFA）」页自助绑定/关闭；管理员重置 API 见上节，可信设备管理见开发任务 P1-SEC-06。
 - 恢复码离线保管；密钥泄露时立即 `mfa/disable` 后重新绑定，并 `logout-all` 撤销全部会话。
 - TOTP 依赖服务器时钟，确保 NTP 同步；跨时区不影响 TOTP 时间步。
 

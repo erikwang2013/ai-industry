@@ -14,6 +14,7 @@ use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\DenialAuditMiddleware;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\EnsureMfaCompliance;
 use App\Http\Middleware\RequestId;
 use App\Http\Responses\ApiResponse;
 use Erikwang2013\Security\Middleware\Laravel\SecurityMiddleware;
@@ -57,7 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend([RequestId::class, SecurityMiddleware::class]);
         $middleware->append([AuditContextMiddleware::class, DenialAuditMiddleware::class]);
         $middleware->web(append: [AuditIdentityMiddleware::class]);
-        $middleware->api(append: [AuditIdentityMiddleware::class]);
+        $middleware->api(append: [AuditIdentityMiddleware::class, EnsureMfaCompliance::class]);
         // Throttle runs before signature and signature before payload encryption; auth sorts after encryption
         // so signed/encrypted requests are validated before authentication. AuditIdentity stays after auth.
         $middleware->priority([
@@ -72,6 +73,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ApiPayloadEncryptionMiddleware::class,
             AuthenticatesRequests::class,
             AuditIdentityMiddleware::class,
+            EnsureMfaCompliance::class,
             AuthenticatesSessions::class,
             SubstituteBindings::class,
             Authorize::class,
