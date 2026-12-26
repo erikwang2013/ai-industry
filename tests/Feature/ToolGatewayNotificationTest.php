@@ -3,14 +3,16 @@
 namespace Tests\Feature;
 
 use App\Domain\Agent\Contracts\NotificationGateway;
-use App\Domain\Agent\NullNotificationGateway;
+use App\Domain\Agent\NotificationServiceGateway;
 use App\Domain\Agent\ToolContext;
 use App\Domain\Agent\ToolGateway;
 use App\Domain\Agent\ToolWriteHandler;
+use App\Models\NotificationOutbox;
 use App\Models\OperationLog;
 use App\Models\SysUser;
 use RuntimeException;
 use Tests\Support\AgentDashboardFixtures;
+use Tests\Support\NotificationFixtures;
 use Tests\Support\RbacFixtures;
 use Tests\Support\RecordServiceTestCase;
 
@@ -19,6 +21,7 @@ require_once __DIR__.'/../Support/AgentDashboardFixtures.php';
 class ToolGatewayNotificationTest extends RecordServiceTestCase
 {
     use AgentDashboardFixtures;
+    use NotificationFixtures;
     use RbacFixtures;
 
     private ToolGateway $gateway;
@@ -31,20 +34,36 @@ class ToolGatewayNotificationTest extends RecordServiceTestCase
         $this->gateway = $this->app->make(ToolGateway::class);
     }
 
-    public function test_default_gateway_is_null_noop_and_audits(): void
+    public function test_default_gateway_is_notification_service_adapter_and_audits(): void
     {
-        $this->assertInstanceOf(NullNotificationGateway::class, $this->app->make(NotificationGateway::class));
+        $this->assertInstanceOf(NotificationServiceGateway::class, $this->app->make(NotificationGateway::class));
+
+        [$notifyUser, $notifyRole] = $this->makeUserWithRole($this->tenant, 'executive');
+        $this->makeTemplate($this->tenant, [
+            'template_code' => 'mold_delay_notice',
+            'channel' => 'inapp',
+            'title_template' => 'Mold delay',
+            'body_template' => 'Object {{object_ref}} delayed.',
+            'variables_schema' => [
+                'object_ref' => ['type' => 'string', 'required' => true],
+            ],
+        ]);
+        $this->seedRule($this->tenant, 'mold.delay.notice', [
+            'template_code' => 'mold_delay_notice',
+            'channel' => 'inapp',
+        ]);
 
         $result = $this->gateway->invoke('create_outbox_notification', [
             'rule_node' => 'mold.delay.notice',
             'template' => 'mold_delay_notice',
-            'recipients' => [5, ['type' => 'role', 'id' => 2]],
+            'recipients' => [$notifyUser->id, ['type' => 'role', 'id' => $notifyRole->id]],
+            'vars' => ['object_ref' => 'DEMO-REF-1'],
             'object_ref' => 'DEMO-REF-1',
         ], $this->context([
             'user' => $this->user,
             'writeTools' => ['create_outbox_notification'],
             'agentRunId' => 31,
-            'requestId' => 'req-noop-1',
+            'requestId' => 'req-notify-1',
         ]));
 
         $this->assertTrue($result['ok'], (string) json_encode($result, JSON_UNESCAPED_UNICODE));
@@ -52,16 +71,11 @@ class ToolGatewayNotificationTest extends RecordServiceTestCase
         $this->assertSame('mold_delay_notice', $result['data']['template']);
         $this->assertSame('DEMO-REF-1', $result['data']['object_ref']);
         $this->assertSame([
-            ['type' => 'user', 'id' => 5],
-            ['type' => 'role', 'id' => 2],
+            ['type' => 'user', 'id' => $notifyUser->id],
+            ['type' => 'role', 'id' => $notifyRole->id],
         ], $result['data']['recipients']);
-        $this->assertSame([
-            'status' => 'noop',
-            'accepted' => true,
-            'rule_node' => 'mold.delay.notice',
-            'recipient_count' => 2,
-            'notification_ids' => [],
-        ], $result['data']['result']);
+        $this->assertSame('ok', $result['data']['result']['status'] ?? null);
+        $this->assertSame(1, NotificationOutbox::query()->where('tenant_id', $this->tenant->id)->where('template_code', 'mold_delay_notice')->count());
 
         $log = OperationLog::query()
             ->where('action', 'notification.outbox.create')
@@ -70,7 +84,7 @@ class ToolGatewayNotificationTest extends RecordServiceTestCase
         $this->assertNotNull($log);
         $this->assertSame('ai_agent', $log->actor_type);
         $this->assertNull($log->actor_id);
-        $this->assertSame('req-noop-1', $log->request_id);
+        $this->assertSame('req-notify-1', $log->request_id);
         $this->assertSame(2, $log->after_json['recipient_count'] ?? null);
         $this->assertSame('31', $log->after_json['source_ref'] ?? null);
     }

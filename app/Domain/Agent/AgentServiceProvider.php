@@ -9,6 +9,6 @@ class AgentServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(NotificationGateway::class, NullNotificationGateway::class);
+        $this->app->bind(NotificationGateway::class, NotificationServiceGateway::class);
     }
 }
