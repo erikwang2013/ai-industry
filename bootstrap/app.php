@@ -2,6 +2,7 @@
 
 use App\Domain\Auth\V1\AuthException;
 use App\Domain\Llm\LlmException;
+use App\Domain\Pack\PackInstallException;
 use App\Domain\Tenancy\TenantContextMiddleware;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\ApiPayloadEncryptionMiddleware;
@@ -106,6 +107,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 $exception->getMessage(),
                 $exception->httpStatus,
                 $exception->errors,
+            );
+        });
+
+        $exceptions->render(function (PackInstallException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
+            return ApiResponse::error(
+                $request,
+                $exception->errorCode,
+                $exception->getMessage(),
+                $exception->httpStatus,
+                $exception->issues === [] ? [] : ['issues' => $exception->issues],
             );
         });
 

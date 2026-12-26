@@ -42,27 +42,42 @@ final class PackInstallExecutor
     ): PackOperationRecord {
         $this->support->assertIdempotencyKey($idempotencyKey);
 
+        $pendingId = null;
         $existing = PackOperationRecord::query()
             ->where('idempotency_key', $idempotencyKey)
             ->first();
 
         if ($existing !== null) {
-            return $this->support->resolveExisting($existing, $tenantId, $packId, $version);
+            $this->support->assertExistingMatches($existing, $tenantId, $packId, $version);
+
+            if ($existing->status !== 'pending') {
+                return $this->support->resolveExisting($existing, $tenantId, $packId, $version);
+            }
+
+            $pendingId = $existing->id;
         }
 
         $run = new PackInstallRun($packId, $version ?? '', $requestedBy);
 
         try {
-            return DB::transaction(function () use ($tenantId, $packId, $version, $params, $idempotencyKey, $requestedBy, $run): PackOperationRecord {
+            return DB::transaction(function () use ($tenantId, $packId, $version, $params, $idempotencyKey, $requestedBy, $run, &$pendingId): PackOperationRecord {
                 DB::select('select pg_advisory_xact_lock(hashtext(?))', ['pack_install:'.$tenantId]);
 
+                $pendingRecord = null;
                 $existing = PackOperationRecord::query()
                     ->where('idempotency_key', $idempotencyKey)
                     ->lockForUpdate()
                     ->first();
 
                 if ($existing !== null) {
-                    return $this->support->resolveExisting($existing, $tenantId, $packId, $version);
+                    $this->support->assertExistingMatches($existing, $tenantId, $packId, $version);
+
+                    if ($existing->status !== 'pending') {
+                        return $this->support->resolveExisting($existing, $tenantId, $packId, $version);
+                    }
+
+                    $pendingRecord = $existing;
+                    $pendingId = $existing->id;
                 }
 
                 $tenant = SysTenant::query()->whereKey($tenantId)->first();
@@ -111,25 +126,49 @@ final class PackInstallExecutor
                 $run->executionStarted = true;
                 $run->mark('create_operation');
 
-                $record = PackOperationRecord::create([
-                    'tenant_id' => $tenantId,
-                    'op_type' => 'install',
-                    'from_pack_id' => null,
-                    'from_version' => null,
-                    'to_pack_id' => $row->pack_id,
-                    'to_version' => $row->version,
-                    'status' => 'running',
-                    'preview_report' => null,
-                    'migration_log' => [],
-                    'approval_id' => null,
-                    'requested_by' => $requestedBy,
-                    'executed_by' => $run->executedBy,
-                    'rollback_point' => null,
-                    'idempotency_key' => $idempotencyKey,
-                    'error_message' => null,
-                    'started_at' => $run->startedAt,
-                    'finished_at' => null,
-                ]);
+                if ($pendingRecord instanceof PackOperationRecord) {
+                    $pendingRecord->fill([
+                        'tenant_id' => $tenantId,
+                        'op_type' => 'install',
+                        'from_pack_id' => null,
+                        'from_version' => null,
+                        'to_pack_id' => $row->pack_id,
+                        'to_version' => $row->version,
+                        'status' => 'running',
+                        'preview_report' => null,
+                        'migration_log' => [],
+                        'approval_id' => null,
+                        'requested_by' => $requestedBy > 0 ? $requestedBy : $pendingRecord->requested_by,
+                        'executed_by' => $run->executedBy,
+                        'rollback_point' => null,
+                        'idempotency_key' => $idempotencyKey,
+                        'error_message' => null,
+                        'started_at' => $run->startedAt,
+                        'finished_at' => null,
+                    ]);
+                    $pendingRecord->save();
+                    $record = $pendingRecord;
+                } else {
+                    $record = PackOperationRecord::create([
+                        'tenant_id' => $tenantId,
+                        'op_type' => 'install',
+                        'from_pack_id' => null,
+                        'from_version' => null,
+                        'to_pack_id' => $row->pack_id,
+                        'to_version' => $row->version,
+                        'status' => 'running',
+                        'preview_report' => null,
+                        'migration_log' => [],
+                        'approval_id' => null,
+                        'requested_by' => $requestedBy,
+                        'executed_by' => $run->executedBy,
+                        'rollback_point' => null,
+                        'idempotency_key' => $idempotencyKey,
+                        'error_message' => null,
+                        'started_at' => $run->startedAt,
+                        'finished_at' => null,
+                    ]);
+                }
                 $run->recordId = $record->id;
                 $run->log('create_operation', 'succeeded', 'operation='.$record->id);
 
@@ -188,6 +227,18 @@ final class PackInstallExecutor
                 return $record->refresh();
             });
         } catch (PackInstallException $exception) {
+            if ($pendingId !== null && ! $run->executionStarted) {
+                PackOperationRecord::query()
+                    ->whereKey($pendingId)
+                    ->where('status', 'pending')
+                    ->update([
+                        'status' => 'failed',
+                        'error_message' => $exception->getMessage(),
+                        'finished_at' => Carbon::now(),
+                        'updated_at' => Carbon::now(),
+                    ]);
+            }
+
             throw $exception;
         } catch (Throwable $error) {
             if (! $run->executionStarted) {

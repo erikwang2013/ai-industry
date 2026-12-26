@@ -3,12 +3,14 @@
 namespace App\Domain\Config;
 
 use App\Domain\Llm\ProviderCatalog;
+use JsonException;
 
 /**
  * Structural validation for llm.* config values stored through B14.
  *
  * llm.default_provider is "" or a provider id; llm.providers maps provider
- * ids to objects holding only protocol, base_url, model, enabled and api_key.
+ * ids to objects holding only protocol, base_url, model, enabled and api_key;
+ * llm.redaction holds the tenant redaction policy (non-empty object/array).
  * API keys are stored as ciphertext by LlmConfigService, so this validator
  * only checks the field shape and size.
  */
@@ -39,7 +41,13 @@ final class LlmConfigValidator
             return;
         }
 
-        $this->fail($key, 'Unknown llm config key; allowed: llm.default_provider, llm.providers.');
+        if ($key === 'llm.redaction') {
+            $this->validateRedaction($key, $value);
+
+            return;
+        }
+
+        $this->fail($key, 'Unknown llm config key; allowed: llm.default_provider, llm.providers, llm.redaction.');
     }
 
     public static function isValidBaseUrl(mixed $value): bool
@@ -115,6 +123,45 @@ final class LlmConfigValidator
                 && (! is_string($provider['api_key']) || strlen($provider['api_key']) > 4096)) {
                 $this->fail($key, "llm.providers.{$id}.api_key must be a string (max 4096 chars).");
             }
+        }
+    }
+
+    private function validateRedaction(string $key, mixed $value): void
+    {
+        if (! is_array($value) || $value === []) {
+            $this->fail($key, 'llm.redaction must be a non-empty object or array.');
+        }
+
+        $this->assertJsonSafe($key, $value, 'llm.redaction');
+
+        try {
+            json_encode($value, JSON_THROW_ON_ERROR);
+        } catch (JsonException) {
+            $this->fail($key, 'llm.redaction must be JSON serializable.');
+        }
+    }
+
+    private function assertJsonSafe(string $key, mixed $value, string $path): void
+    {
+        if (is_array($value)) {
+            foreach ($value as $itemKey => $item) {
+                $childPath = is_string($itemKey) ? "{$path}.{$itemKey}" : "{$path}[{$itemKey}]";
+                $this->assertJsonSafe($key, $item, $childPath);
+            }
+
+            return;
+        }
+
+        if (is_object($value) || is_resource($value)) {
+            $this->fail($key, "{$path} contains a value that is not JSON serializable.");
+        }
+
+        if (is_float($value) && ! is_finite($value)) {
+            $this->fail($key, "{$path} contains a non-finite number.");
+        }
+
+        if (is_string($value) && preg_match('//u', $value) !== 1) {
+            $this->fail($key, "{$path} contains invalid UTF-8.");
         }
     }
 

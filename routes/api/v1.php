@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Api\V1\Admin\ConfigAdminController;
 use App\Http\Controllers\Api\V1\Admin\DictionaryAdminController;
+use App\Http\Controllers\Api\V1\Admin\PackAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
+use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
 use App\Http\Controllers\Api\V1\Archive\ArchiveController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -80,4 +82,16 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('/dashboards', [DashboardController::class, 'index'])->middleware('tenant')->name('api.dashboards.index');
     Route::get('/dashboards/{code}/data', [DashboardController::class, 'data'])->middleware('tenant')->name('api.dashboards.data');
+
+    Route::post('/admin/tenants', [TenantAdminController::class, 'store'])->middleware('tenant')->name('api.admin.tenants.store');
+    Route::put('/admin/tenants/{id}/pack-params', [TenantAdminController::class, 'packParams'])->middleware('tenant')->name('api.admin.tenants.pack-params');
+    Route::post('/admin/tenants/{id}/activate', [TenantAdminController::class, 'activate'])->middleware('tenant')->name('api.admin.tenants.activate');
+    Route::get('/admin/tenants/{id}/bootstrap-report', [TenantAdminController::class, 'bootstrapReport'])->middleware('tenant')->name('api.admin.tenants.bootstrap-report');
+
+    Route::get('/admin/packs', [PackAdminController::class, 'index'])->middleware('tenant')->name('api.admin.packs.index');
+    Route::get('/admin/packs/{packId}', [PackAdminController::class, 'show'])->middleware('tenant')->name('api.admin.packs.show');
+    Route::post('/admin/tenants/{id}/pack-preview', [PackAdminController::class, 'preview'])->middleware('tenant')->name('api.admin.tenants.pack-preview');
+    Route::post('/admin/tenants/{id}/pack-install', [PackAdminController::class, 'install'])->middleware('tenant')->name('api.admin.tenants.pack-install');
+    Route::get('/admin/pack-operations/{opId}', [PackAdminController::class, 'operation'])->middleware('tenant')->name('api.admin.pack-operations.show');
+    Route::get('/admin/pack-operations/{opId}/health', [PackAdminController::class, 'health'])->middleware('tenant')->name('api.admin.pack-operations.health');
 });

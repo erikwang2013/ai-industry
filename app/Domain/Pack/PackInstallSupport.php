@@ -177,6 +177,25 @@ final class PackInstallSupport
         string $packId,
         ?string $version,
     ): PackOperationRecord {
+        $this->assertExistingMatches($existing, $tenantId, $packId, $version);
+
+        if (in_array($existing->status, ['succeeded', 'failed', 'rolled_back', 'pending'], true)) {
+            return $existing;
+        }
+
+        throw new PackInstallException(
+            PackInstallException::IDEMPOTENCY_IN_PROGRESS,
+            "Operation [{$existing->id}] with idempotency key [{$existing->idempotency_key}] is still [{$existing->status}].",
+            409,
+        );
+    }
+
+    public function assertExistingMatches(
+        PackOperationRecord $existing,
+        int $tenantId,
+        string $packId,
+        ?string $version,
+    ): void {
         $versionMatches = $version === null || $version === '' || $existing->to_version === $version;
 
         if ($existing->op_type !== 'install'
@@ -189,16 +208,6 @@ final class PackInstallSupport
                 409,
             );
         }
-
-        if ($existing->status === 'succeeded' || $existing->status === 'failed' || $existing->status === 'rolled_back') {
-            return $existing;
-        }
-
-        throw new PackInstallException(
-            PackInstallException::IDEMPOTENCY_IN_PROGRESS,
-            "Operation [{$existing->id}] with idempotency key [{$existing->idempotency_key}] is still [{$existing->status}].",
-            409,
-        );
     }
 
     public function isUniqueViolation(QueryException $exception): bool
