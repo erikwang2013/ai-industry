@@ -18,7 +18,7 @@ class AutomationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        $this->app->bind(NotificationSender::class, NullNotificationSender::class);
+        $this->app->bind(NotificationSender::class, NotificationServiceSender::class);
         $this->app->bind(AgentRunDispatcher::class, NullAgentRunDispatcher::class);
         $this->app->singleton(ScanRegistry::class);
         $this->app->singleton(AutomationEngine::class);
