@@ -4,7 +4,7 @@
     "page": "首页",
     "title": "AI Industry — 多行业协同管理平台",
     "url": "index.html",
-    "text": "自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包；后台选定行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板。首批 7 个行业包（TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 始终最后）：纺织、3C、充电器、照明灯具、家具、设计、模具。当前版本 v1.5.0：Agent 运行时与 AI 问答、提示词/schema 版本与评测、升级/覆盖/漂移治理、受控切换 SW1-SW10 与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置、18 项业务关停开关，以及备份/PITR、日志分区与 erik_ 表前缀（968 项测试 / 82474 断言）。"
+    "text": "自主建设的多行业全流程协同管理平台：通用底座 + 可插拔行业包；后台选定行业，自动套用该行业的表结构、流程、角色、表单、自动化、Agent 与看板。首批 7 个行业包（TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD，MOLD 始终最后）：纺织、3C、充电器、照明灯具、家具、设计、模具。当前版本 v1.6.0：生产就绪加固（可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计日志导出、高增长表生命周期、安全门禁），以及 Agent 运行时与 AI 问答、升级/覆盖/漂移治理、受控切换与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置、18 项业务关停开关与备份/PITR、日志分区、erik_ 表前缀（986 项测试 / 82647 断言）。"
   },
   {
     "lang": "zh",
@@ -18,7 +18,7 @@
     "page": "首页",
     "title": "核心功能：从建表、流程到 Agent",
     "url": "index.html#features",
-    "text": "行业包引擎 IP1-IP12、后台选行业初始化 INIT1-INIT9（API 与 Filament 向导已交付）、受控切换 SW1-SW10 与升级/覆盖/漂移/归档清理（已交付）、通用底座 B1-B20、自动化引擎、五通道通知引擎与消息中心、Agent 运行时（受约束工具调用/JSON Schema 校验修复/B13）与 AI 问答/评测、业务 HTTP API（元数据/实体/表单/附件/审批）、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存/归档、Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API、多厂商 LLM 网关 21 个 Provider / 三协议、数据治理与安全、备份/PITR 与日志分区、Filament 5 管理端（/admin）、Vue 3 H5/PWA（/h5）、18 项业务关停开关。"
+    "text": "行业包引擎 IP1-IP12、后台选行业初始化 INIT1-INIT9（API 与 Filament 向导已交付）、受控切换 SW1-SW10 与升级/覆盖/漂移/归档清理、通用底座 B1-B20、自动化引擎、五通道通知引擎与消息中心、Agent 运行时与 AI 问答/评测、业务 HTTP API、管理端配置与主数据 API（B14/B15/B17/B19）、CSV 导入/数据请求/留存/归档、Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API、多厂商 LLM 网关、Filament 5 管理端（/admin）、Vue 3 H5/PWA（/h5）、18 项业务关停开关、可观测性 /metrics 与运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、高增长表生命周期与安全门禁。"
   },
   {
     "lang": "zh",
@@ -46,14 +46,14 @@
     "page": "首页",
     "title": "快速开始与打赏支持",
     "url": "index.html#support",
-    "text": "克隆仓库、按 v1.5.0 安装文档运行通用底座/管理端/H5/行业包（含 erik_ 表前缀旧库升级、备份/PITR、分区与关停开关运维）、阅读规划与详细设计及 docs/ops 手册；微信支付与支付宝打赏二维码，点一下可弹框放大。"
+    "text": "克隆仓库、按 v1.6.0 安装文档运行通用底座/管理端/H5/行业包（含 erik_ 表前缀旧库升级、备份/PITR、分区、关停开关、可观测性与 MFA/附件扫描运维）、阅读规划与详细设计及 docs/ops 手册；微信支付与支付宝打赏二维码，点一下可弹框放大。"
   },
   {
     "lang": "zh",
     "page": "项目介绍",
     "title": "项目介绍：一套底座，服务多个行业",
     "url": "intro.html",
-    "text": "AI Industry 是方案 B（自建版）的仓库：包含可运行的通用底座、管理端、H5、7 个行业包、运维脚本、规划与设计文档及中英双语静态站点，对应多平台版 ai-industry-saas。自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；v1.5.0 交付 Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置与 18 项业务关停开关；不做微服务拆分、消息中间件、原生 App、一期小程序与 SSO。"
+    "text": "AI Industry 是方案 B（自建版）的仓库：包含可运行的通用底座、管理端、H5、7 个行业包、运维脚本、规划与设计文档及中英双语静态站点，对应多平台版 ai-industry-saas。自建版去除第三方平台依赖，以通用底座 + 行业包承载多行业协同管理；v1.6.0 完成生产就绪加固（可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁），并包含 Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置与 18 项业务关停开关；不做微服务拆分、消息中间件、原生 App、一期小程序与 SSO。"
   },
   {
     "lang": "zh",
@@ -102,7 +102,7 @@
     "page": "项目介绍",
     "title": "当前阶段",
     "url": "intro.html#stage",
-    "text": "当前版本 v1.5.0（2026-12-27，968 项测试 / 82474 断言）：在 v1.4.0 底座上新增 Agent 运行时与 AI 问答、提示词/schema 版本与评测、行业包升级/覆盖层/漂移治理、受控切换与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置与 18 项业务关停开关；既有认证/RBAC、行业包引擎、表单/状态机/RecordService、审批、工作日历、附件、LLM 网关、自动化/通知、导入/归档、工具网关/看板、备份/PITR、日志分区与 erik_ 表前缀全部保留；P6 联调试运行与安全验收、行业包跨表业务动作补全继续推进。"
+    "text": "当前版本 v1.6.0（2026-12-27，986 项测试 / 82647 断言）：在 v1.5.0 全栈基础上完成生产就绪加固——可观测性与运维健康（/metrics、ops:heartbeat、ops:health-report、管理 API 与 Filament 运维健康页）、MFA/TOTP 双因子（API/管理端/H5 绑定与恢复码、防重放与限流）、附件恶意文件扫描（signature/clamav 失败关闭）、审计日志 NDJSON 导出、高增长表生命周期报告与安全门禁（密钥扫描/SBOM）；同时保留 v1.5.0 的 Agent 运行时与 AI 问答、提示词/schema 版本与评测、行业包升级/覆盖层/漂移治理、受控切换与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整声明式配置与 18 项业务关停开关，以及既有认证/RBAC、行业包引擎、表单/状态机/RecordService、审批、工作日历、LLM 网关、自动化/通知、导入/归档、工具网关/看板、备份/PITR、日志分区与 erik_ 表前缀；剩余生产化/运营/生态任务见 docs/开发任务规划.md §0.2。"
   },
   {
     "lang": "zh",
@@ -130,7 +130,7 @@
     "page": "功能迭代",
     "title": "开发路线与工作量",
     "url": "features.html#roadmap",
-    "text": "P0 第1-3周 16.5 人天；P1 第2-6周 40；P2 第4-9周 58.5；P3 第7-11周 25；P4 第8-12周 28.5；P5 第10-15周 80；P6 第14-20周 24。合计 272 人天，含 15% 缓冲 255-290 人天；6 人团队 20 周，4-5 人 24-26 周；v1.5.0 当前：P2 自动化/通知/行业包/界面、P3 工具网关/Agent 运行时/问答/看板、P4 升级/覆盖/漂移/受控切换/归档、P5 7 个完整行业包均已交付，P6 验收推进中。"
+    "text": "P0 第1-3周 16.5 人天；P1 第2-6周 40；P2 第4-9周 58.5；P3 第7-11周 25；P4 第8-12周 28.5；P5 第10-15周 80；P6 第14-20周 24。合计 272 人天，含 15% 缓冲 255-290 人天；v1.6.0 当前：P2 自动化/通知/行业包/界面、P3 工具网关/Agent 运行时/问答/看板、P4 升级/覆盖/漂移/受控切换/归档、P5 7 个完整行业包与生产就绪加固均已交付；剩余 P0/P1/P2 任务见 docs/开发任务规划.md §0.2，P6 验收推进中。"
   },
   {
     "lang": "zh",
@@ -172,7 +172,7 @@
     "page": "安装文档",
     "title": "安装文档：前置要求与获取仓库",
     "url": "install.html",
-    "text": "Git、PHP 8.5（启用 pdo_pgsql）与 Composer、PostgreSQL 16、Docker Compose、oss / MinIO。git clone https://github.com/erikwang2013/ai-industry.git。仓库包含 Laravel 13 应用、行业包定义、docs、docs/ops 运维手册与静态站点；v1.5.0 支持本地运行、DB_PREFIX=erik_ 旧库升级、备份/PITR、业务关停开关、Filament 管理端（/admin）、Vue 3 H5/PWA（/h5）与 Docker Compose 部署。"
+    "text": "Git、PHP 8.5（启用 pdo_pgsql）与 Composer、PostgreSQL 16、Docker Compose、oss / MinIO。git clone https://github.com/erikwang2013/ai-industry.git。仓库包含 Laravel 13 应用、行业包定义、docs、docs/ops 运维手册与静态站点；v1.6.0 支持本地运行、DB_PREFIX=erik_ 旧库升级、备份/PITR、业务关停开关、可观测性（/metrics、ops:health-report）、MFA/TOTP、附件恶意文件扫描（signature/clamav）、审计导出、生命周期报告、Filament 管理端（/admin）、Vue 3 H5/PWA（/h5）与 Docker Compose 部署。"
   },
   {
     "lang": "zh",
@@ -221,7 +221,7 @@
     "page": "使用说明",
     "title": "初始化后的日常使用",
     "url": "usage.html#daily",
-    "text": "Filament 管理端（/admin）与 Vue 3 H5/PWA（/h5）日常操作；H5 动态表单任务卡扫码拍照补录；写请求幂等键与乐观锁；审批路由 B14/B11 与审批中心 API；v1.5.0 五通道通知（inapp/wecom/wechat/smtp/sms）、24h 提醒 48h 升级、每日 08:30 汇总、静默时段 20:00-08:00；Agent 运行时与 AI 问答/评测、工具网关（9 工具）与安全查询、看板 API；自动化扫描每 10 分钟；业务关停开关 18 项。"
+    "text": "Filament 管理端（/admin）与 Vue 3 H5/PWA（/h5）日常操作；H5 动态表单任务卡扫码拍照补录；写请求幂等键与乐观锁；审批路由 B14/B11 与审批中心 API；v1.5.0 五通道通知（inapp/wecom/wechat/smtp/sms）、24h 提醒 48h 升级、每日 08:30 汇总、静默时段 20:00-08:00；Agent 运行时与 AI 问答/评测、工具网关（9 工具）与安全查询、看板 API；自动化扫描每 10 分钟；业务关停开关 18 项；MFA/TOTP 登录与个人中心、/metrics 与运维健康、附件恶意文件扫描、审计导出。"
   },
   {
     "lang": "zh",
@@ -242,7 +242,7 @@
     "page": "Home",
     "title": "AI Industry — Multi-industry collaboration platform",
     "url": "en/index.html",
-    "text": "Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs (fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD always last): textile, 3C, charger, lighting, furniture, design, mold. Current release v1.5.0: Agent runtime and AI Q&A, prompt/schema versioning and eval, upgrade/override/drift governance, controlled switch SW1-SW10 and archive cleanup, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, complete declarative config for seven packs and 18 business kill switches, plus backup/PITR, log partitioning and the erik_ table prefix (968 tests / 82474 assertions)."
+    "text": "Self-hosted multi-industry collaboration platform: common core + pluggable industry packs. Pick an industry in admin and the platform applies its tables, workflows, roles, forms, automations, Agents and dashboards. Seven launch packs (fixed order TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD, MOLD always last): textile, 3C, charger, lighting, furniture, design, mold. Current release v1.6.0: production-readiness hardening (observability/ops health, MFA/TOTP, attachment malware scanning, audit log export, high-growth table lifecycle, security gates) plus Agent runtime and AI Q&A, upgrade/override/drift governance, controlled switch and archive cleanup, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, complete declarative config for seven packs, 18 business kill switches, backup/PITR, log partitioning and the erik_ table prefix (986 tests / 82647 assertions)."
   },
   {
     "lang": "en",
@@ -256,7 +256,7 @@
     "page": "Home",
     "title": "Core capabilities: tables, workflows and Agents",
     "url": "en/index.html#features",
-    "text": "Pack engine IP1-IP12, choose-industry onboarding INIT1-INIT9 (APIs and Filament wizard delivered), controlled switch SW1-SW10 and upgrade/override/drift/archive cleanup (delivered), common core B1-B20, automation engine, five-channel notification engine and message center, Agent runtime (constrained tool calls/JSON Schema validation-repair/B13) with AI Q&A/eval, business HTTP APIs (metadata/entity/form/attachment/approval), admin config and master-data APIs (B14/B15/B17/B19), CSV import/data requests/retention/archive, Agent tool gateway (9 controlled tools) with safe query DSL/dashboard API, multi-provider LLM gateway 21 providers / 3 protocols, data governance and security, backup/PITR and log partitioning, Filament 5 admin (/admin), Vue 3 H5/PWA (/h5), 18 business kill switches."
+    "text": "Pack engine IP1-IP12, choose-industry onboarding INIT1-INIT9 (APIs and Filament wizard delivered), controlled switch SW1-SW10 and upgrade/override/drift/archive cleanup, common core B1-B20, automation engine, five-channel notification engine and message center, Agent runtime with AI Q&A/eval, business HTTP APIs, admin config and master-data APIs (B14/B15/B17/B19), CSV import/data requests/retention/archive, Agent tool gateway (9 controlled tools) with safe query DSL/dashboard API, multi-provider LLM gateway, Filament 5 admin (/admin), Vue 3 H5/PWA (/h5), 18 business kill switches, observability /metrics and ops health, MFA/TOTP, attachment malware scanning, audit export, high-growth table lifecycle and security gates."
   },
   {
     "lang": "en",
@@ -284,14 +284,14 @@
     "page": "Home",
     "title": "Quick start and support",
     "url": "en/index.html#support",
-    "text": "Clone the repo, run v1.5.0 per the install guide (common core/admin/H5/packs, including erik_ prefix legacy upgrade, backup/PITR, partitioning and kill-switch ops), and read the planning/design and docs/ops runbooks; WeChat Pay and Alipay donation QR codes open in a zoomable lightbox."
+    "text": "Clone the repo, run v1.6.0 per the install guide (common core/admin/H5/packs, including erik_ prefix legacy upgrade, backup/PITR, partitioning, kill-switch, observability and MFA/attachment-scanning operations), and read the planning/design and docs/ops runbooks; WeChat Pay and Alipay donation QR codes open in a zoomable lightbox."
   },
   {
     "lang": "en",
     "page": "Overview",
     "title": "Overview: one core serving many industries",
     "url": "en/intro.html",
-    "text": "AI Industry is the repository for option B (self-hosted): runnable common core, admin, H5, seven industry packs, ops scripts, planning and design documents and a bilingual static site, paired with multi-platform edition ai-industry-saas. It removes third-party platform dependencies and uses a common core plus industry packs for multi-industry collaboration; v1.5.0 delivers the Agent runtime and AI Q&A, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament admin, Vue 3 H5/PWA, complete declarative configs for seven packs and 18 business kill switches; no microservice split, message middleware, native app, phase-one mini program or SSO."
+    "text": "AI Industry is the repository for option B (self-hosted): runnable common core, admin, H5, seven industry packs, ops scripts, planning and design documents and a bilingual static site, paired with multi-platform edition ai-industry-saas. It removes third-party platform dependencies and uses a common core plus industry packs for multi-industry collaboration; v1.6.0 completes production-readiness hardening (observability/ops health, MFA/TOTP, attachment malware scanning, audit export, lifecycle report, security gates) and includes the Agent runtime and AI Q&A, upgrade/override/drift, controlled switch and archive, business HTTP APIs, Filament admin, Vue 3 H5/PWA, complete declarative configs for seven packs and 18 business kill switches; no microservice split, message middleware, native app, phase-one mini program or SSO."
   },
   {
     "lang": "en",
@@ -340,7 +340,7 @@
     "page": "Overview",
     "title": "Current stage",
     "url": "en/intro.html#stage",
-    "text": "Current release v1.5.0 (2026-12-27; 968 tests / 82474 assertions): on top of v1.4.0 it adds the Agent runtime and AI Q&A, prompt/schema versioning and eval, pack upgrade/override/drift governance, controlled switch and archive cleanup, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, complete declarative configs for seven industry packs and 18 business kill switches; existing auth/RBAC, pack engine, forms/state machine/RecordService, approvals, work calendar, attachments, LLM gateway, automation/notifications, import/archive, tool gateway/dashboard, backup/PITR, log partitioning and erik_ prefix remain; P6 integration/security acceptance and pack service-layer action completion continue."
+    "text": "Current release v1.6.0 (2026-12-27; 986 tests / 82647 assertions): on top of the v1.5.0 full stack it completes production-readiness hardening — observability and ops health (/metrics, ops:heartbeat, ops:health-report, admin API and Filament ops-health page), MFA/TOTP (API/admin/H5 enrollment and recovery codes, replay protection and throttling), attachment malware scanning (signature/clamav, fail closed), NDJSON audit log export, high-growth table lifecycle report and security gates (secret scan/SBOM). It retains the v1.5.0 Agent runtime and AI Q&A, prompt/schema versioning and eval, pack upgrade/override/drift governance, controlled switch and archive cleanup, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, complete declarative configs for seven packs and 18 business kill switches, plus auth/RBAC, pack engine, forms/state machine/RecordService, approvals, work calendar, LLM gateway, automation/notifications, import/archive, tool gateway/ledger, backup/PITR, log partitioning and the erik_ table prefix; remaining production/operations/ecosystem tasks are listed in docs/开发任务规划.md §0.2."
   },
   {
     "lang": "en",
@@ -368,7 +368,7 @@
     "page": "Features",
     "title": "Delivery roadmap and effort",
     "url": "en/features.html#roadmap",
-    "text": "P0 weeks 1-3 16.5 pd; P1 weeks 2-6 40; P2 weeks 4-9 58.5; P3 weeks 7-11 25; P4 weeks 8-12 28.5; P5 weeks 10-15 80; P6 weeks 14-20 24. Total 272 person-days, 255-290 with 15% buffer; 6 people 20 weeks, 4-5 people 24-26 weeks; v1.5.0 status: P2 automation/notifications/packs/UIs, P3 tool gateway/Agent runtime/Q&A/dashboards, P4 upgrade/override/drift/controlled switch/archive, P5 all seven complete packs delivered; P6 acceptance in progress."
+    "text": "P0 weeks 1-3 16.5 pd; P1 weeks 2-6 40; P2 weeks 4-9 58.5; P3 weeks 7-11 25; P4 weeks 8-12 28.5; P5 weeks 10-15 80; P6 weeks 14-20 24. Total 272 person-days, 255-290 with 15% buffer; v1.6.0 status: P2 automation/notifications/packs/UIs, P3 tool gateway/Agent runtime/Q&A/dashboards, P4 upgrade/override/drift/controlled switch/archive, P5 all seven complete packs and production-readiness hardening delivered; remaining P0/P1/P2 tasks in docs/开发任务规划.md §0.2, P6 acceptance in progress."
   },
   {
     "lang": "en",
@@ -410,7 +410,7 @@
     "page": "Install",
     "title": "Install: requirements and getting the repo",
     "url": "en/install.html",
-    "text": "Git, PHP 8.5 (with pdo_pgsql) and Composer, PostgreSQL 16, Docker Compose, oss / MinIO. git clone https://github.com/erikwang2013/ai-industry.git. The repository includes the Laravel 13 app, pack definitions, docs, docs/ops runbooks and static site; v1.5.0 supports local run, DB_PREFIX=erik_ legacy upgrade, backup/PITR, business kill switches, Filament admin (/admin), Vue 3 H5/PWA (/h5) and Docker Compose deployment."
+    "text": "Git, PHP 8.5 (with pdo_pgsql) and Composer, PostgreSQL 16, Docker Compose, oss / MinIO. git clone https://github.com/erikwang2013/ai-industry.git. The repository includes the Laravel 13 app, pack definitions, docs, docs/ops runbooks and static site; v1.6.0 supports local run, DB_PREFIX=erik_ legacy upgrade, backup/PITR, business kill switches, observability (/metrics, ops:health-report), MFA/TOTP, attachment malware scanning (signature/clamav), audit export, lifecycle report, Filament admin (/admin), Vue 3 H5/PWA (/h5) and Docker Compose deployment."
   },
   {
     "lang": "en",
@@ -459,7 +459,7 @@
     "page": "Usage",
     "title": "Daily use after onboarding",
     "url": "en/usage.html#daily",
-    "text": "Filament admin (/admin) and Vue 3 H5/PWA (/h5) daily operations; H5 dynamic forms, task cards, scanning, photos and back-fill; write idempotency keys and optimistic locks; approval routes B14/B11 and approval-center API; v1.5.0 five-channel notifications (inapp/wecom/wechat/smtp/sms), 24h reminder, 48h escalation, 08:30 digest, quiet hours 20:00-08:00; Agent runtime and AI Q&A/eval, tool gateway (9 tools) and safe query, dashboard API; automation scan every 10 minutes; 18 business kill switches."
+    "text": "Filament admin (/admin) and Vue 3 H5/PWA (/h5) daily operations; H5 dynamic forms, task cards, scanning, photos and back-fill; write idempotency keys and optimistic locks; approval routes B14/B11 and approval-center API; v1.5.0 five-channel notifications (inapp/wecom/wechat/smtp/sms), 24h reminder, 48h escalation, 08:30 digest, quiet hours 20:00-08:00; Agent runtime and AI Q&A/eval, tool gateway (9 tools) and safe query, dashboard API; automation scan every 10 minutes; 18 business kill switches; MFA/TOTP login and profile, /metrics and ops health, attachment malware scanning, audit export."
   },
   {
     "lang": "en",
@@ -492,16 +492,16 @@
   {
     "lang": "zh",
     "page": "功能迭代",
-    "title": "当前实现进度（v1.5.0）",
+    "title": "当前实现进度（v1.6.0）",
     "url": "features.html#progress",
-    "text": "v1.5.0 已交付：Agent 运行时（AgentRunner 受约束 JSON 工具调用、ToolGateway 9 工具、JSON Schema 校验/修复、Token 费用与 B13 agent_run、RunAgentJob/agents:run）、AI 问答（QaService 权限/引用/拒答/反馈、/api/v1/qa/ask|feedback）、提示词/schema 版本与 agent:eval 评测门禁；行业包同包升级/快照/回滚、B20 覆盖层、漂移/修复/对账（pack:preview/upgrade/rollback/override/drift/reconcile/repair）；SW1-SW10 受控切换与归档查询/审批+双人复核清理（pack:switch/archive-status/cleanup-archives）；业务 HTTP API（元数据/实体/表单/附件/审批）；Filament 5 管理端 /admin 与 Vue 3 H5/PWA /h5；7 个行业包完整声明式配置与测试；18 项业务关停开关（config/features.php、FEATURE_<KEY>_ENABLED + 租户 B14、API 503 FEATURE_DISABLED、CLI feature:list/set、管理 API /api/v1/admin/features、BACKUP_ENABLED）；备份/PITR/分区/erik_ 前缀与自动化/通知/导入/归档/工具网关/看板/初始化 API 等既有能力保留。968 项测试（82474 断言）通过，PHPStan level 6 0 错误，Pint 通过。"
+    "text": "v1.6.0 已完成生产就绪加固：可观测性与运维健康（OpsHealthService、/metrics 令牌保护、ops:heartbeat/ops:health-report、/api/v1/admin/ops/health、Filament 运维健康页）；MFA/TOTP 双因子（TotpService/MfaService、sys_user mfa_* 字段、/api/v1/me/mfa*、登录 mfa_code、管理端与 H5、防重放与限流）；附件恶意文件扫描（signature/clamav 失败关闭与拒绝审计）；审计 NDJSON 导出 API/CLI；高增长表生命周期报告（maintenance:lifecycle-report，每日调度）；安全门禁脚本（secret scan/SBOM/composer audit）。同时包含 v1.5.0 交付：Agent 运行时与 AI 问答/评测、升级/覆盖/漂移、受控切换与归档清理、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包完整配置与 18 项业务关停开关。986 项测试（82647 断言）通过，PHPStan level 6 0 错误，Pint 通过。"
   },
   {
     "lang": "en",
     "page": "Features",
-    "title": "Current implementation status (v1.5.0)",
+    "title": "Current implementation status (v1.6.0)",
     "url": "en/features.html#progress",
-    "text": "v1.5.0 delivered: Agent runtime (AgentRunner constrained JSON tool-call loop, ToolGateway 9 tools, JSON Schema validation/repair, token cost and B13 agent_run, RunAgentJob/agents:run), AI Q&A (QaService permissions/citations/refusal/feedback, /api/v1/qa/ask|feedback), prompt/schema versioning and agent:eval gate; same-pack upgrade/snapshot/rollback, B20 overrides, drift/repair/reconcile (pack:preview/upgrade/rollback/override/drift/reconcile/repair); SW1-SW10 controlled switch and archive query/approval+dual-review cleanup (pack:switch/archive-status/cleanup-archives); business HTTP APIs (metadata/entity/form/attachment/approval); Filament 5 admin /admin and Vue 3 H5/PWA /h5; complete declarative config and tests for seven packs; 18 business kill switches (config/features.php, FEATURE_<KEY>_ENABLED + tenant B14, API 503 FEATURE_DISABLED, CLI feature:list/set, admin API /api/v1/admin/features, BACKUP_ENABLED); backup/PITR/partitioning/erik_ prefix and earlier automation/notifications/import/archive/tool gateway/dashboard/onboarding capabilities retained. 968 tests (82474 assertions) passing, PHPStan level 6 0 errors, Pint clean."
+    "text": "v1.6.0 completes production-readiness hardening: observability and ops health (OpsHealthService, token-protected /metrics, ops:heartbeat/ops:health-report, /api/v1/admin/ops/health, Filament ops-health page); MFA/TOTP (TotpService/MfaService, sys_user mfa_* columns, /api/v1/me/mfa*, login mfa_code, admin and H5, replay protection and throttling); attachment malware scanning (signature/clamav fail closed with denial audit); NDJSON audit export API/CLI; high-growth table lifecycle report (maintenance:lifecycle-report, daily schedule); security gate scripts (secret scan/SBOM/composer audit). It also includes v1.5.0 deliveries: Agent runtime and AI Q&A/eval, upgrade/override/drift, controlled switch and archive cleanup, business HTTP APIs, Filament 5 admin, Vue 3 H5/PWA, complete configs for seven packs and 18 business kill switches. 986 tests (82647 assertions) passing, PHPStan level 6 0 errors, Pint clean."
   },
   {
     "lang": "zh",
@@ -569,44 +569,44 @@
   {
     "lang": "zh",
     "page": "安装文档",
-    "title": "备份/PITR、日志分区、关停开关与运行配置（v1.5.0）",
+    "title": "备份/PITR、日志分区、关停开关与运行配置（v1.6.0）",
     "url": "install.html#backup",
-    "text": "docker/backup 服务与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh 支持 WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期/异地复制、校验与 PITR 恢复演练；环境变量含 DB_PREFIX、BACKUP_ENABLED、FEATURE_<KEY>_ENABLED、BACKUP_RETENTION_DAYS=30、BACKUP_MIN_KEEP=3、BACKUP_INTERVAL_SECONDS=86400、BACKUP_ON_START=0、BACKUP_BASEBACKUP=0、BACKUP_VERIFY_AFTER=1、NOTIFICATION_LEASE_MINUTES=5、NOTIFICATION_MAX_RETRIES=5、NOTIFICATION_FAILURE_THRESHOLD=5、NOTIFICATION_ESCALATION_WINDOW_DAYS=7、WECOM_*/WECHAT_*/NOTIFICATION_SMS_*、IMPORT_MAX_BYTES=5242880、IMPORT_MAX_ROWS=5000、IMPORT_TOKEN_TTL_MINUTES=15、IMPORT_PREVIEW_ROWS=5、DATA_REQUEST_REQUIRE_APPROVAL=false、MAINTENANCE_PARTITION_MONTHS_AHEAD=2、MAINTENANCE_STORAGE_WARN_TABLE_MB=1024、MAINTENANCE_STORAGE_TOP_TABLES=15；命令含 feature:list/feature:set、agents:run、agent:eval、pack:preview/upgrade/drift/reconcile/switch/cleanup-archives、maintenance:partitions/storage-report；18 项关停开关生效值为环境急停 AND 租户 B14，API 503 FEATURE_DISABLED。"
+    "text": "docker/backup 服务与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh 支持 WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期/异地复制、校验与 PITR 恢复演练；环境变量含 DB_PREFIX、BACKUP_ENABLED、FEATURE_<KEY>_ENABLED、OPS_METRICS_TOKEN、OPS_HEARTBEAT_REQUIRED、OPS_BACKUP_REQUIRED、OPS_* 告警阈值、ATTACHMENT_SCANNER_DRIVER、CLAMAV_*、OPS_LIFECYCLE_WARN_TABLE_MB、BACKUP_RETENTION_DAYS=30、BACKUP_MIN_KEEP=3、NOTIFICATION_*、WECOM_*/WECHAT_*/NOTIFICATION_SMS_*、IMPORT_*、DATA_REQUEST_REQUIRE_APPROVAL、MAINTENANCE_*；命令含 feature:list/feature:set、agents:run、agent:eval、pack:preview/upgrade/drift/reconcile/switch/cleanup-archives、ops:heartbeat/ops:health-report、audit:export、maintenance:lifecycle-report/partitions/storage-report；18 项关停开关生效值为环境急停 AND 租户 B14，API 503 FEATURE_DISABLED。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "后台初始化 API 与向导（INIT1-6/8/9，v1.5.0）",
+    "title": "后台初始化 API 与向导（INIT1-6/8/9，v1.6.0）",
     "url": "usage.html#wizard",
     "text": "v1.5.0 交付初始化 API 与 Filament 向导：POST /api/v1/admin/tenants 创建租户；GET /api/v1/admin/packs 与 /packs/{packId} 查看行业包；POST /api/v1/admin/tenants/{id}/pack-preview、pack-install、activate；PUT /api/v1/admin/tenants/{id}/pack-params；GET /api/v1/admin/pack-operations/{opId}(/health) 与 bootstrap-report 查看进度/健康/自检；CLI pack:list（MOLD 最后）/pack:health；INIT7 复用 CSV 导入 API；升级/切换/回滚/覆盖层见第 8 节；管理端 /admin 提供租户列表与选行业向导。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "通知中心与自动化（v1.5.0）",
+    "title": "通知中心与自动化（v1.6.0）",
     "url": "usage.html#notifications",
     "text": "五通道通知引擎与消息中心（inapp/wecom/wechat/smtp/sms）：模板、偏好、收件人解析、升级扫描与通道健康监控；SendNotificationJob 租约（NOTIFICATION_LEASE_MINUTES=5），失败按 1/5/15/60/240 分钟退避重试最多 5 次并回退，连续失败达阈值触发告警；定时任务 notifications:dispatch（每分钟）、notifications:recover-leases、notifications:digest（每日 08:30）、notifications:scan-escalations；API：GET /api/v1/notifications、POST /api/v1/notifications/{id}/read、POST /api/v1/notifications/read-all、GET/PUT /api/v1/me/notification-preferences、管理端 /api/v1/admin/notification-templates CRUD 与 /{id}/test；自动化 automation:scan 每 10 分钟，白名单动作 create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent，call_webhook 默认禁用（allow_webhook_automation=false），写操作经 RecordService 与 B18 幂等并写 B12 审计。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "CSV 导入、数据请求、留存与归档（v1.5.0）",
+    "title": "CSV 导入、数据请求、留存与归档（v1.6.0）",
     "url": "usage.html#import",
     "text": "CSV 导入：GET /api/v1/import/template、POST /api/v1/import/preview（dry-run，15 分钟 HMAC 令牌）、POST /api/v1/import/commit（单事务、幂等、失败回滚）；仅 UTF-8（含 BOM），上限 5MB/5000 行，不支持 XLSX；权限 admin:import:*。数据请求：GET/POST /api/v1/data-requests 与 /{id}/process，状态 pending→processing→completed/rejected，含时间线、删除证明与可选审批凭证（DATA_REQUEST_REQUIRE_APPROVAL=false）；权限 admin:data:*。留存：retention:scan 按 B14 retention.* 生成 retention_cleanup 待办、不物理删除；GET /api/v1/admin/retention/summary。归档导出：POST /api/v1/admin/archives/export 导出 zip/JSON 与 NDJSON，脱敏、校验和与审计。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "看板 API、安全查询与工具网关（v1.4.0/v1.5.0）",
+    "title": "看板 API、安全查询与工具网关（v1.4.0/v1.6.0）",
     "url": "usage.html#dashboards",
     "text": "GET /api/v1/dashboards 与 GET /api/v1/dashboards/{code}/data：读取 core.erik_pack_installed_definition（def_type=dashboard）并合并 B20 租户覆盖，SafeCache 60 秒，支持 Widgets/下钻并写审计；App\\Domain\\Query 安全查询 DSL 提供字段/操作符白名单、limit ≤ 1000、参数化查询、DataScope 与字段裁剪；Agent 工具网关 9 个受控工具（read_entity/query_aggregate/search_records/get_record_detail/update_ai_summary/update_ai_impact_summary/create_outbox_notification/list_dictionaries/get_work_calendar）带白名单/脱敏/审计；Filament 管理端与 Vue 3 H5/PWA 已接入。"
   },
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "运维治理：备份/PITR、日志分区与表前缀（v1.5.0）",
+    "title": "运维治理：备份/PITR、日志分区与表前缀（v1.6.0）",
     "url": "usage.html#ops",
-    "text": "备份与 PITR：docker/backup 与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh，WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期清理、异地复制、校验与恢复演练（独立脚本测试 5 项 / 209 断言），BACKUP_ENABLED=0 时跳过备份；日志分区：core.erik_operation_log 按月 RANGE 分区，maintenance:partitions 默认报告、--ensure --months 幂等预建、--archive-before --confirm 仅 DETACH+RENAME 永不 DROP，maintenance:storage-report 列出大表/索引并按阈值告警（--fail-on-warn），每日调度；DB_PREFIX=erik_ 物理表前缀与旧库 migrate --force 自动重命名；业务关停开关 18 项（FEATURE_<KEY>_ENABLED 环境急停 + B14 feature.<key>.enabled，API 503 FEATURE_DISABLED，CLI feature:list/set，管理 API /api/v1/admin/features）；手册 docs/ops/backup-restore.md、docs/ops/partitioning.md、docs/ops/feature-switches.md。"
+    "text": "备份与 PITR：docker/backup 与 scripts/ops/{backup,backup-verify,restore,restore-drill}.sh，WAL 归档、加密基础备份（BACKUP_PASSPHRASE 必填）、保留期清理、异地复制、校验与恢复演练（独立脚本测试 5 项 / 209 断言），BACKUP_ENABLED=0 时跳过备份；日志分区：core.erik_operation_log 按月 RANGE 分区，maintenance:partitions 默认报告、--ensure --months 幂等预建、--archive-before --confirm 仅 DETACH+RENAME 永不 DROP，maintenance:storage-report 列出大表/索引并按阈值告警（--fail-on-warn），每日调度；DB_PREFIX=erik_ 物理表前缀与旧库 migrate --force 自动重命名；业务关停开关 18 项；可观测性 /metrics 与 ops:health-report；手册 docs/ops/backup-restore.md、partitioning.md、feature-switches.md、observability.md、security.md、data-lifecycle.md。"
   },
   {
     "lang": "zh",
@@ -625,44 +625,44 @@
   {
     "lang": "en",
     "page": "Install",
-    "title": "Backup/PITR, log partitioning, kill switches and runtime config (v1.5.0)",
+    "title": "Backup/PITR, log partitioning, kill switches and runtime config (v1.6.0)",
     "url": "en/install.html#backup",
-    "text": "The docker/backup service and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh support WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention/offsite copies, verification and PITR restore drills; env vars include DB_PREFIX, BACKUP_ENABLED, FEATURE_<KEY>_ENABLED, BACKUP_RETENTION_DAYS=30, BACKUP_MIN_KEEP=3, BACKUP_INTERVAL_SECONDS=86400, BACKUP_ON_START=0, BACKUP_BASEBACKUP=0, BACKUP_VERIFY_AFTER=1, NOTIFICATION_LEASE_MINUTES=5, NOTIFICATION_MAX_RETRIES=5, NOTIFICATION_FAILURE_THRESHOLD=5, NOTIFICATION_ESCALATION_WINDOW_DAYS=7, WECOM_*/WECHAT_*/NOTIFICATION_SMS_*, IMPORT_MAX_BYTES=5242880, IMPORT_MAX_ROWS=5000, IMPORT_TOKEN_TTL_MINUTES=15, IMPORT_PREVIEW_ROWS=5, DATA_REQUEST_REQUIRE_APPROVAL=false, MAINTENANCE_PARTITION_MONTHS_AHEAD=2, MAINTENANCE_STORAGE_WARN_TABLE_MB=1024, MAINTENANCE_STORAGE_TOP_TABLES=15; commands include feature:list/feature:set, agents:run, agent:eval, pack:preview/upgrade/drift/reconcile/switch/cleanup-archives, maintenance:partitions/storage-report; the 18 kill switches take effect as env hard stop AND tenant B14, returning API 503 FEATURE_DISABLED."
+    "text": "The docker/backup service and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh support WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention/offsite copies, verification and PITR restore drills; env vars include DB_PREFIX, BACKUP_ENABLED, FEATURE_<KEY>_ENABLED, OPS_METRICS_TOKEN, OPS_HEARTBEAT_REQUIRED, OPS_BACKUP_REQUIRED, OPS_* thresholds, ATTACHMENT_SCANNER_DRIVER, CLAMAV_*, OPS_LIFECYCLE_WARN_TABLE_MB, BACKUP_RETENTION_DAYS=30, BACKUP_MIN_KEEP=3, NOTIFICATION_*, WECOM_*/WECHAT_*/NOTIFICATION_SMS_*, IMPORT_*, DATA_REQUEST_REQUIRE_APPROVAL and MAINTENANCE_*; commands include feature:list/feature:set, agents:run, agent:eval, pack:preview/upgrade/drift/reconcile/switch/cleanup-archives, ops:heartbeat/ops:health-report, audit:export, maintenance:lifecycle-report/partitions/storage-report; the 18 kill switches take effect as env hard stop AND tenant B14, returning API 503 FEATURE_DISABLED."
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "Onboarding APIs and wizard (INIT1-6/8/9, v1.5.0)",
+    "title": "Onboarding APIs and wizard (INIT1-6/8/9, v1.6.0)",
     "url": "en/usage.html#wizard",
     "text": "v1.5.0 onboarding APIs and Filament wizard: POST /api/v1/admin/tenants creates a tenant; GET /api/v1/admin/packs and /packs/{packId} browse packs; POST /api/v1/admin/tenants/{id}/pack-preview, pack-install and activate; PUT /api/v1/admin/tenants/{id}/pack-params; GET /api/v1/admin/pack-operations/{opId}(/health) and bootstrap-report expose progress/health/self-check; CLI pack:list (MOLD last)/pack:health; INIT7 reuses the CSV import API; upgrade/switch/rollback/overrides are in section 8; /admin provides the tenant list and onboarding wizard."
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "Notification center and automation (v1.5.0)",
+    "title": "Notification center and automation (v1.6.0)",
     "url": "en/usage.html#notifications",
     "text": "Five-channel notification engine and message center (inapp/wecom/wechat/smtp/sms): templates, preferences, recipient resolution, escalation scan and channel health monitoring; SendNotificationJob lease (NOTIFICATION_LEASE_MINUTES=5), failures retry with 1/5/15/60/240-minute backoff up to 5 times then fall back, consecutive failures reaching the threshold raise an alert; commands notifications:dispatch (every minute), notifications:recover-leases, notifications:digest (daily 08:30), notifications:scan-escalations; APIs: GET /api/v1/notifications, POST /api/v1/notifications/{id}/read, POST /api/v1/notifications/read-all, GET/PUT /api/v1/me/notification-preferences, admin /api/v1/admin/notification-templates CRUD and /{id}/test; automation:scan every 10 minutes, allowlisted actions create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent, call_webhook denied by default (allow_webhook_automation=false), writes through RecordService with B18 idempotency and B12 audit."
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "CSV import, data requests, retention and archive (v1.5.0)",
+    "title": "CSV import, data requests, retention and archive (v1.6.0)",
     "url": "en/usage.html#import",
     "text": "CSV import: GET /api/v1/import/template, POST /api/v1/import/preview (dry-run, 15-minute HMAC token), POST /api/v1/import/commit (single transaction, idempotency, rollback on failure); UTF-8 (with BOM) only, limits 5MB/5000 rows, XLSX unsupported; admin:import:* permission. Data requests: GET/POST /api/v1/data-requests and /{id}/process, states pending→processing→completed/rejected with timeline, deletion proof and optional approval evidence (DATA_REQUEST_REQUIRE_APPROVAL=false); admin:data:* permission. Retention: retention:scan follows B14 retention.* and creates retention_cleanup to-dos without physical deletion; GET /api/v1/admin/retention/summary. Archive export: POST /api/v1/admin/archives/export exports zip/JSON and NDJSON with masking, checksum and audit."
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "Dashboard API, safe query and tool gateway (v1.4.0/v1.5.0)",
+    "title": "Dashboard API, safe query and tool gateway (v1.4.0/v1.6.0)",
     "url": "en/usage.html#dashboards",
     "text": "GET /api/v1/dashboards and GET /api/v1/dashboards/{code}/data: read core.erik_pack_installed_definition (def_type=dashboard) merged with B20 overrides, SafeCache 60s, widgets/drilldown and audited access; App\\Domain\\Query safe query DSL enforces field/operator allowlists, limit ≤ 1000, parameterized queries, DataScope and field masking; the Agent tool gateway exposes 9 controlled tools (read_entity/query_aggregate/search_records/get_record_detail/update_ai_summary/update_ai_impact_summary/create_outbox_notification/list_dictionaries/get_work_calendar) with allowlists/masking/audit; Filament admin and Vue 3 H5/PWA are wired in."
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "Ops governance: backup/PITR, log partitioning and table prefix (v1.5.0)",
+    "title": "Ops governance: backup/PITR, log partitioning and table prefix (v1.6.0)",
     "url": "en/usage.html#ops",
-    "text": "Backup & PITR: docker/backup and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh with WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention cleanup, offsite copies, verification and restore drills (standalone script tests 5 tests / 209 assertions), BACKUP_ENABLED=0 skips backup; log partitioning: core.erik_operation_log monthly RANGE partitions, maintenance:partitions reports by default, --ensure --months creates idempotently, --archive-before --confirm only DETACH+RENAMEs and never DROPs, maintenance:storage-report lists top tables/indexes with threshold alerts (--fail-on-warn), daily schedule; DB_PREFIX=erik_ physical table prefix and legacy migrate --force rename; 18 business kill switches (FEATURE_<KEY>_ENABLED env hard stop + B14 feature.<key>.enabled, API 503 FEATURE_DISABLED, CLI feature:list/set, admin API /api/v1/admin/features); runbooks docs/ops/backup-restore.md, docs/ops/partitioning.md, docs/ops/feature-switches.md."
+    "text": "Backup & PITR: docker/backup and scripts/ops/{backup,backup-verify,restore,restore-drill}.sh with WAL archiving, encrypted base backups (mandatory BACKUP_PASSPHRASE), retention cleanup, offsite copies, verification and restore drills (standalone script tests 5 tests / 209 assertions), BACKUP_ENABLED=0 skips backup; log partitioning: core.erik_operation_log monthly RANGE partitions, maintenance:partitions reports by default, --ensure --months creates idempotently, --archive-before --confirm only DETACH+RENAMEs and never DROPs, maintenance:storage-report lists top tables/indexes with threshold alerts (--fail-on-warn), daily schedule; DB_PREFIX=erik_ physical table prefix and legacy migrate --force rename; 18 business kill switches; observability /metrics and ops:health-report; runbooks docs/ops/backup-restore.md, partitioning.md, feature-switches.md, observability.md, security.md, data-lifecycle.md."
   },
   {
     "lang": "en",
@@ -674,28 +674,28 @@
   {
     "lang": "zh",
     "page": "使用说明",
-    "title": "业务关停开关、管理端、H5 与 Agent/业务 API（v1.5.0）",
+    "title": "业务关停开关、管理端、H5 与 Agent/业务 API（v1.6.0）",
     "url": "usage.html#features",
-    "text": "业务关停开关 18 项：llm/automation/notifications/agents/qa/tools/dashboards/import/data_requests/retention/archive_export/archive/pack_upgrade/pack_switch/tenant_init/admin_panel/h5/backup；生效值 = 环境急停 FEATURE_<KEY>_ENABLED AND 租户 B14 feature.<key>.enabled；管理 API GET/PUT /api/v1/admin/features[/{key}] 与 CLI feature:list/feature:set；关闭后 API/管理端/H5 返回 503 FEATURE_DISABLED，队列/命令/事件跳过；BACKUP_ENABLED 控制备份脚本。Filament 5 管理端 /admin（独立 admin guard、动态实体/表单、行业包目录、租户向导、系统配置/LLM、字典/往来/工作日历/通知模板、Agent 运行）；Vue 3 H5/PWA /h5（登录改密、待办审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心/偏好）；业务 HTTP API（/api/v1/meta/*、/lookup、/entities/*、/forms/{code}/submit、/attachments/*、/approvals/*）；Agent/问答命令 agents:run、agent:eval 与 /api/v1/qa/ask|feedback。"
+    "text": "业务关停开关 18 项：llm/automation/notifications/agents/qa/tools/dashboards/import/data_requests/retention/archive_export/archive/pack_upgrade/pack_switch/tenant_init/admin_panel/h5/backup；生效值 = 环境急停 FEATURE_<KEY>_ENABLED AND 租户 B14 feature.<key>.enabled；管理 API GET/PUT /api/v1/admin/features[/{key}] 与 CLI feature:list/feature:set；关闭后 API/管理端/H5 返回 503 FEATURE_DISABLED，队列/命令/事件跳过；BACKUP_ENABLED 控制备份脚本。Filament 5 管理端 /admin（独立 admin guard、动态实体/表单、行业包目录、租户向导、系统配置/LLM、字典/往来/工作日历/通知模板、Agent 运行、运维健康）；Vue 3 H5/PWA /h5（登录改密与 MFA、待办审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心/偏好）；业务 HTTP API（/api/v1/meta/*、/lookup、/entities/*、/forms/{code}/submit、/attachments/*、/approvals/*）；Agent/问答命令 agents:run、agent:eval 与 /api/v1/qa/ask|feedback。"
   },
   {
     "lang": "en",
     "page": "Usage",
-    "title": "Business kill switches, admin, H5 and Agent/business APIs (v1.5.0)",
+    "title": "Business kill switches, admin, H5 and Agent/business APIs (v1.6.0)",
     "url": "en/usage.html#features",
-    "text": "18 business kill switches: llm/automation/notifications/agents/qa/tools/dashboards/import/data_requests/retention/archive_export/archive/pack_upgrade/pack_switch/tenant_init/admin_panel/h5/backup; effective = environment hard stop FEATURE_<KEY>_ENABLED AND tenant B14 feature.<key>.enabled; admin API GET/PUT /api/v1/admin/features[/{key}] and CLI feature:list/feature:set; disabled APIs/admin/H5 return 503 FEATURE_DISABLED and queue/commands/events skip; BACKUP_ENABLED controls the backup script. Filament 5 admin /admin (separate admin guard, dynamic entities/forms, pack catalogue, tenant wizard, system config/LLM, dictionaries/partners/work calendar/notification templates, Agent runs); Vue 3 H5/PWA /h5 (login/password, todos/approvals, dynamic forms/drafts/weak-network retry, scan/photo upload, notifications/preferences); business HTTP APIs (/api/v1/meta/*, /lookup, /entities/*, /forms/{code}/submit, /attachments/*, /approvals/*); Agent/Q&A commands agents:run, agent:eval and /api/v1/qa/ask|feedback."
+    "text": "18 business kill switches: llm/automation/notifications/agents/qa/tools/dashboards/import/data_requests/retention/archive_export/archive/pack_upgrade/pack_switch/tenant_init/admin_panel/h5/backup; effective = environment hard stop FEATURE_<KEY>_ENABLED AND tenant B14 feature.<key>.enabled; admin API GET/PUT /api/v1/admin/features[/{key}] and CLI feature:list/feature:set; disabled APIs/admin/H5 return 503 FEATURE_DISABLED and queue/commands/events skip; BACKUP_ENABLED controls the backup script. Filament 5 admin /admin (separate admin guard, dynamic entities/forms, pack catalogue, tenant wizard, system config/LLM, dictionaries/partners/work calendar/notification templates, Agent runs, ops health); Vue 3 H5/PWA /h5 (login/password and MFA, todos/approvals, dynamic forms/drafts/weak-network retry, scan/photo upload, notifications/preferences); business HTTP APIs (/api/v1/meta/*, /lookup, /entities/*, /forms/{code}/submit, /attachments/*, /approvals/*); Agent/Q&A commands agents:run, agent:eval and /api/v1/qa/ask|feedback."
   },
   {
     "lang": "zh",
     "page": "安装文档",
-    "title": "业务关停开关（18 项，v1.5.0）",
+    "title": "业务关停开关（18 项，v1.6.0）",
     "url": "install.html#feature-switches",
     "text": "开关清单与生效值定义在 config/features.php：生效值 = 环境急停 FEATURE_<KEY>_ENABLED（默认 true，false/0/off 为全站急停，租户不可覆盖）AND 租户 B14 feature.<key>.enabled（默认 true，管理 API GET/PUT /api/v1/admin/features[/{key}] 或 CLI feature:set 修改，写 B12 审计）。关闭后 API/H5/管理端返回 503 FEATURE_DISABLED，命令/队列/事件在服务层跳过；备份脚本由 BACKUP_ENABLED 控制；清单含 llm、automation、notifications、agents、qa、tools、dashboards、import、data_requests、retention、archive_export、archive、pack_upgrade、pack_switch、tenant_init、admin_panel、h5、backup；完整应急流程见 docs/ops/feature-switches.md。"
   },
   {
     "lang": "en",
     "page": "Install",
-    "title": "Business kill switches (18, v1.5.0)",
+    "title": "Business kill switches (18, v1.6.0)",
     "url": "en/install.html#feature-switches",
     "text": "The list lives in config/features.php: effective state = environment hard stop FEATURE_<KEY>_ENABLED (default true; false/0/off is a global emergency stop no tenant can override) AND tenant B14 feature.<key>.enabled (default true, set via admin API GET/PUT /api/v1/admin/features[/{key}] or CLI feature:set, audited in B12). Disabled modules return 503 FEATURE_DISABLED on API/H5/admin and skip service-layer CLI/queue/event paths; backup is controlled by BACKUP_ENABLED; the 18 switches are llm, automation, notifications, agents, qa, tools, dashboards, import, data_requests, retention, archive_export, archive, pack_upgrade, pack_switch, tenant_init, admin_panel, h5, backup; see docs/ops/feature-switches.md for emergency procedure."
   },
@@ -712,5 +712,47 @@
     "title": "v1.5.0 — Full-stack foundation: Agent runtime, upgrade and switch, business APIs, admin/H5 and business kill switches",
     "url": "en/releases.html#v1-5-0",
     "text": "2026-12-27: v1.5.0 adds the Agent runtime (constrained JSON tool calls, ToolGateway 9 tools, JSON Schema validation/repair, token cost and B13 agent_run, RunAgentJob/agents:run), AI Q&A (permissions/citations/refusal/feedback), prompt/schema versioning and eval gate (agent:eval); same-pack upgrade/snapshot/rollback (pack:preview/upgrade/rollback), B20 overrides, drift/repair/reconcile (pack:drift/reconcile/repair); SW1-SW10 controlled switch (pack:switch) and archive query/approval+dual-review cleanup (pack:archive-status/cleanup-archives); business HTTP APIs (metadata/entity/form/attachment/approval); Filament 5 admin /admin and Vue 3 H5/PWA /h5; complete declarative config and tests for seven industry packs; 18 business kill switches (FEATURE_<KEY>_ENABLED + B14 feature.<key>.enabled, API 503 FEATURE_DISABLED, CLI feature:list/set, admin API /api/v1/admin/features, BACKUP_ENABLED); 968 tests (82474 assertions) passing, PHPStan level 6 0 errors, Pint clean."
+  },
+  {
+    "lang": "zh",
+    "page": "使用说明",
+    "title": "生产就绪：可观测性、MFA、附件扫描与审计导出（v1.6.0）",
+    "url": "usage.html#hardening",
+    "text": "MFA/TOTP：GET /api/v1/me/mfa、POST /api/v1/me/mfa/setup|enable|disable；登录 mfa_code（MFA_REQUIRED/MFA_INVALID_CODE/MFA_LOCKED），恢复码一次性、时间步防重放、5 次错误限流；管理端与 H5 登录/个人中心已接入。可观测性：OPS_METRICS_TOKEN 保护 GET /metrics（Prometheus/JSON），GET /api/v1/admin/ops/health（admin:config:read），Filament /admin/ops-health，ops:heartbeat 与 ops:health-report --fail-on=warn|critical|never；检查数据库延迟、队列积压、通知发件箱、调度心跳、备份新鲜度、operation_log 分区、磁盘与扫描器。附件扫描：ATTACHMENT_SCANNER_DRIVER=signature|clamav（CLAMAV_HOST/PORT/TIMEOUT），失败关闭并写 scan_rejected 审计。审计导出：GET /api/v1/admin/audit/export 与 audit:export CLI（NDJSON）。生命周期：maintenance:lifecycle-report [--json] [--fail-on=warn]。安全门禁：scripts/security/security-check.sh（密钥扫描/composer audit/SBOM）。手册 docs/ops/observability.md、security.md、data-lifecycle.md。"
+  },
+  {
+    "lang": "en",
+    "page": "Usage",
+    "title": "Production readiness: observability, MFA, attachment scanning and audit export (v1.6.0)",
+    "url": "en/usage.html#hardening",
+    "text": "MFA/TOTP: GET /api/v1/me/mfa, POST /api/v1/me/mfa/setup|enable|disable; login mfa_code (MFA_REQUIRED/MFA_INVALID_CODE/MFA_LOCKED); single-use recovery codes, TOTP replay protection and five-failure throttling; admin login and H5 login/profile wired in. Observability: token-protected GET /metrics (Prometheus/JSON via OPS_METRICS_TOKEN), GET /api/v1/admin/ops/health (admin:config:read), Filament /admin/ops-health, ops:heartbeat and ops:health-report --fail-on=warn|critical|never; checks cover database latency, queue backlog, notification outbox, scheduler heartbeat, backup freshness, operation_log partitions, disk and scanner. Attachment scanning: ATTACHMENT_SCANNER_DRIVER=signature|clamav (CLAMAV_HOST/PORT/TIMEOUT), fail closed with scan_rejected audit. Audit export: GET /api/v1/admin/audit/export and audit:export CLI (NDJSON). Lifecycle: maintenance:lifecycle-report [--json] [--fail-on=warn]. Security gate: scripts/security/security-check.sh (secret scan/composer audit/SBOM). Runbooks docs/ops/observability.md, security.md, data-lifecycle.md."
+  },
+  {
+    "lang": "zh",
+    "page": "安装文档",
+    "title": "可观测性、MFA 与附件安全扫描（v1.6.0）",
+    "url": "install.html#observability",
+    "text": "配置 OPS_METRICS_TOKEN 后通过 Authorization: Bearer 或 X-Metrics-Token 访问 GET /metrics（Prometheus；?format=json 返回 JSON）；管理 API GET /api/v1/admin/ops/health（admin:config:read）与 Filament /admin/ops-health；调度器每分钟 ops:heartbeat、每 15 分钟 ops:health-report --fail-on=critical、每日 maintenance:lifecycle-report --json。MFA 通过 /api/v1/me/mfa* 管理，登录提交 mfa_code；管理端登录与 H5 登录/个人中心已接入。附件扫描 ATTACHMENT_SCANNER_DRIVER=signature|clamav（CLAMAV_HOST/CLAMAV_PORT/CLAMAV_TIMEOUT_SECONDS），失败关闭并写审计。环境变量 OPS_HEARTBEAT_REQUIRED、OPS_BACKUP_REQUIRED、OPS_QUEUE_*、OPS_OUTBOX_*、OPS_HEARTBEAT_STALE_SECONDS、OPS_DISK_FREE_PERCENT_WARN、OPS_LIFECYCLE_WARN_TABLE_MB；手册 docs/ops/observability.md 与 security.md。"
+  },
+  {
+    "lang": "en",
+    "page": "Install",
+    "title": "Observability, MFA and attachment malware scanning (v1.6.0)",
+    "url": "en/install.html#observability",
+    "text": "Set OPS_METRICS_TOKEN and call GET /metrics with Authorization: Bearer or X-Metrics-Token (Prometheus; ?format=json returns JSON); admin API GET /api/v1/admin/ops/health (admin:config:read) and Filament /admin/ops-health expose the same report. Scheduler runs ops:heartbeat every minute, ops:health-report --fail-on=critical every 15 minutes and maintenance:lifecycle-report --json daily. MFA is managed via /api/v1/me/mfa*; login submits mfa_code; admin login and H5 login/profile are wired in. Attachment scanning: ATTACHMENT_SCANNER_DRIVER=signature|clamav (CLAMAV_HOST/CLAMAV_PORT/CLAMAV_TIMEOUT_SECONDS), fail closed with audit. Env vars OPS_HEARTBEAT_REQUIRED, OPS_BACKUP_REQUIRED, OPS_QUEUE_*, OPS_OUTBOX_*, OPS_HEARTBEAT_STALE_SECONDS, OPS_DISK_FREE_PERCENT_WARN, OPS_LIFECYCLE_WARN_TABLE_MB; guides docs/ops/observability.md and security.md."
+  },
+  {
+    "lang": "zh",
+    "page": "版本日志",
+    "title": "v1.6.0 — 生产就绪加固：可观测性、MFA/TOTP、附件扫描、审计导出与生命周期治理",
+    "url": "releases.html#v1-6-0",
+    "text": "2026-12-27：v1.6.0 完成生产就绪加固——可观测性/运维健康（/metrics 令牌保护、ops:heartbeat、ops:health-report、管理 API、Filament 运维健康页）；MFA/TOTP 双因子（TotpService/MfaService、sys_user mfa_* 字段、/api/v1/me/mfa*、登录 mfa_code、管理端与 H5 绑定/恢复码、防重放与限流）；附件恶意文件扫描（signature/clamav 失败关闭）；审计 NDJSON 导出 API/CLI；高增长表生命周期报告（maintenance:lifecycle-report）；安全门禁脚本（密钥扫描/SBOM/composer audit）；文档新增 3 份运维手册并将 P0/P1/P2 新增任务排入 docs/开发任务规划.md §0.2；986 项测试（82647 断言）通过，H5 Vitest 86 项与构建通过，PHPStan/Pint/安全门禁通过。"
+  },
+  {
+    "lang": "en",
+    "page": "Changelog",
+    "title": "v1.6.0 — Production-readiness hardening: observability, MFA/TOTP, attachment scanning, audit export and lifecycle governance",
+    "url": "en/releases.html#v1-6-0",
+    "text": "2026-12-27: v1.6.0 completes production-readiness hardening — observability/ops health (token-protected /metrics, ops:heartbeat, ops:health-report, admin API, Filament ops-health page); MFA/TOTP (TotpService/MfaService, sys_user mfa_* columns, /api/v1/me/mfa*, login mfa_code, admin and H5 enrollment/recovery, replay protection and throttling); attachment malware scanning (signature/clamav, fail closed); NDJSON audit export API/CLI; high-growth table lifecycle report (maintenance:lifecycle-report); security gate scripts (secret scan/SBOM/composer audit); three new ops runbooks and P0/P1/P2 backlog in docs/开发任务规划.md §0.2; 986 tests (82647 assertions) passing, H5 Vitest 86 tests and build passing, PHPStan/Pint/security gate passing."
   }
 ]

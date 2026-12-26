@@ -353,3 +353,10 @@
 - **看板/查询**：看板查询 DSL 与 `DashboardQueryService` 组合 SafeCache、数据范围与字段裁剪，受 `dashboards` 开关控制。
 - **业务 API 与前端**：`Meta`/`Entity`/`Form`/`Attachment`/`Approval` V1 控制器落地；Filament 5 `/admin` 与 Vue 3 H5/PWA `/h5` 提供动态业务界面；`feature:<key>` 中间件与服务层守卫贯穿上述模块。
 - **质量**：968 项自动化测试 / 82474 断言通过，PHPStan level 6 0 错误。
+
+
+## 8. v1.6.0 实现补充：可观测性、附件扫描与生命周期报告
+
+- **可观测性**：`App\Domain\Ops\OpsHealthService` 聚合数据库、数据库队列、通知发件箱、调度心跳、备份新鲜度、`operation_log` 分区覆盖、磁盘与附件扫描器模式；`/metrics`（`OPS_METRICS_TOKEN` 保护，Prometheus/JSON）、`GET /api/v1/admin/ops/health`（`admin:config:read`）、Filament「运维健康」页、`ops:heartbeat`（每分钟调度）与 `ops:health-report --fail-on=warn|critical|never`（每 15 分钟调度）；配置与告警规则见 `docs/ops/observability.md`。
+- **附件恶意文件扫描**：`AttachmentServiceProvider` 按 `ATTACHMENT_SCANNER_DRIVER` 绑定 `SignatureAttachmentScanner`（EICAR/可执行头/嵌入式 PHP）或 `ClamAvAttachmentScanner`（clamd `zINSTREAM`，错误失败关闭）；扫描拒绝删除已上传对象并写 `attachment.upload` denied `scan_rejected` 审计。
+- **高增长表生命周期**：`DataLifecycleService` 用 PostgreSQL catalog 估算核心高增长表行数/体积并输出留存/分区建议，`maintenance:lifecycle-report [--json] [--fail-on=warn]` 每日调度；手册见 `docs/ops/data-lifecycle.md`。
