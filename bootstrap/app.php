@@ -1,8 +1,8 @@
 <?php
 
 use App\Domain\Agent\AgentException;
-use App\Domain\Feature\FeatureDisabledException;
 use App\Domain\Auth\V1\AuthException;
+use App\Domain\Feature\FeatureDisabledException;
 use App\Domain\Llm\LlmException;
 use App\Domain\Pack\PackInstallException;
 use App\Domain\Tenancy\TenantContextMiddleware;

@@ -3,6 +3,7 @@
 namespace App\Domain\Notification;
 
 use App\Domain\Audit\OperationLogger;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Notification\Channels\NotificationChannelManager;
 use App\Domain\Notification\Channels\NotificationMessage;
 use App\Models\NotificationOutbox;
@@ -33,7 +34,7 @@ class NotificationSender
     {
         $outbox = NotificationOutbox::query()->find($outboxId);
 
-        if ($outbox instanceof NotificationOutbox && ! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('notifications', (int) $outbox->tenant_id)) {
+        if ($outbox instanceof NotificationOutbox && ! app(FeatureFlagService::class)->enabled('notifications', (int) $outbox->tenant_id)) {
             return 'skipped';
         }
 

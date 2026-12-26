@@ -6,6 +6,7 @@ use App\Domain\Approval\ApprovalException;
 use App\Domain\Audit\AuditContext;
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Automation\Contracts\NotificationSender;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Flow\DomainEvent;
 use App\Domain\Flow\GuardEvaluator;
 use App\Domain\Record\RecordException;
@@ -68,7 +69,7 @@ final class AutomationEngine
             return [];
         }
 
-        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('automation', $tenantId)) {
+        if (! app(FeatureFlagService::class)->enabled('automation', $tenantId)) {
             return [];
         }
 
@@ -145,7 +146,7 @@ final class AutomationEngine
         $now = $now ?? CarbonImmutable::now();
         $ruleCode = $rule['code'];
 
-        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('automation', $tenantId)) {
+        if (! app(FeatureFlagService::class)->enabled('automation', $tenantId)) {
             return [
                 'rule_code' => $ruleCode,
                 'status' => 'skipped',

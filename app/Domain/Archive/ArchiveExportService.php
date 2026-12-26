@@ -4,6 +4,7 @@ namespace App\Domain\Archive;
 
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Audit\Redactor;
+use App\Domain\Feature\FeatureFlagService;
 use App\Domain\Record\EntitySchemaLoader;
 use App\Domain\Record\RecordException;
 use App\Models\SysTenant;
@@ -51,7 +52,7 @@ class ArchiveExportService
             throw new ArchiveException('TENANT_NOT_FOUND', 404, 'User is not bound to a tenant.');
         }
 
-        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive_export', $tenantId);
+        app(FeatureFlagService::class)->assertEnabled('archive_export', $tenantId);
 
         $tenant = $this->assertWritable($tenantId, $user);
         $maskSensitive = $options['mask_sensitive'] ?? true;

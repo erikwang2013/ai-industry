@@ -3,6 +3,7 @@
 namespace App\Domain\Notification;
 
 use App\Domain\Audit\OperationLogger;
+use App\Domain\Feature\FeatureFlagService;
 use App\Models\NotificationOutbox;
 use App\Models\NotificationPreference;
 use App\Models\NotificationTemplate;
@@ -46,7 +47,7 @@ class NotificationService
             ]], []);
         }
 
-        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('notifications', $tenantId)) {
+        if (! app(FeatureFlagService::class)->enabled('notifications', $tenantId)) {
             return $this->buildResult($ruleNode, [], [], [['reason' => 'feature_disabled']], [], []);
         }
 

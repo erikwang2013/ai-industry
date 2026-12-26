@@ -6,6 +6,7 @@ use App\Domain\Audit\OperationLogger;
 use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Auth\Rbac\RolePermissionMatcher;
+use App\Domain\Feature\FeatureFlagService;
 use App\Http\Middleware\RequestId;
 use App\Models\AgentRun;
 use App\Models\SysTenant;
@@ -33,7 +34,7 @@ final class QaService
     public function ask(SysUser $user, string $question, ?string $conversationId = null): array
     {
         $tenantId = (int) $user->tenant_id;
-        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('qa', $tenantId);
+        app(FeatureFlagService::class)->assertEnabled('qa', $tenantId);
         $question = trim($question);
         $maxChars = (int) config('agent.max_question_chars', 2000);
 
