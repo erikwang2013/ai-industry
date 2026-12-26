@@ -181,7 +181,7 @@ Each pack follows the same template: industry positioning, end-to-end workflows 
 
 **In progress**: automation engine, notification engine and message center, business HTTP API controllers (beyond auth), Filament admin and Vue 3 H5, upgrade/controlled switch/override layers (P4), the remaining six packs (P5).
 
-**Quality gates**: 454 automated tests (9437 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
+**Quality gates**: 454 automated tests (9439 assertions), PHPStan level 6 (0 errors), Pint, CI dependency audit.
 
 ## Project Structure
 
