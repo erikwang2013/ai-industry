@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1064" width="980" height="1064" role="img" aria-labelledby="dtitle ddesc">
   <title id="dtitle">功能设计</title>
-  <desc id="ddesc">ai-industry 功能地图：已落地基础后端能力（15 项）、v1.7.0 新增落地后端能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、备份/PITR、分区与 erik_ 前缀）以及 P2-P6 剩余路线图。</desc>
+  <desc id="ddesc">ai-industry 功能地图：已落地基础后端能力（15 项）、v1.8.0 新增落地后端能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、备份/PITR、分区与 erik_ 前缀）以及 P2-P6 剩余路线图。</desc>
   <defs>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
   </defs>
@@ -11,7 +11,7 @@
   <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
   <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">功能设计</text>
-  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">按域分组的功能地图：已落地基础能力 · v1.7.0 新增后端能力 · P2-P6 剩余路线图</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">按域分组的功能地图：已落地基础能力 · v1.8.0 新增后端能力 · P2-P6 剩余路线图</text>
   <text x="952" y="44" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="end">实线：已落地　虚线：规划</text>
   <rect x="28" y="92" width="924" height="432" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
   <rect x="44" y="102" width="104" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
@@ -94,8 +94,8 @@
   <text x="666" y="495" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="500" fill="#6B5A45" text-anchor="start">Copyright 加密水印 · 发布混淆脚本</text>
   <rect x="28" y="540" width="924" height="276" rx="14" fill="#FFFFFF" stroke="#2E8FA8" stroke-width="2.5"/>
   <rect x="44" y="550" width="92" height="24" rx="12" fill="#2E8FA8" stroke="#3A2A1A" stroke-width="2"/>
-  <text x="90" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">v1.7.0</text>
-  <text x="154" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">v1.7.0 新增落地后端能力（9 项）</text>
+  <text x="90" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">v1.8.0</text>
+  <text x="154" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">v1.8.0 新增落地后端能力（9 项）</text>
   <text x="932" y="567" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">自动化/通知/配置 API/导入/看板/初始化/备份/分区/前缀均已交付</text>
   <rect x="44" y="584" width="284" height="64" rx="10" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.8"/>
   <rect x="44" y="584" width="6" height="64" rx="3" fill="#FFC12B"/>
