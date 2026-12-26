@@ -15,8 +15,10 @@ use App\Filament\Pages\NotificationTemplateAdmin;
 use App\Filament\Pages\OpsHealth;
 use App\Filament\Pages\PackCatalog;
 use App\Filament\Pages\PartnerAdmin;
+use App\Filament\Pages\QueueMonitor;
 use App\Filament\Pages\SystemConfig;
 use App\Filament\Pages\TenantList;
+use App\Filament\Pages\TenantUsage;
 use App\Filament\Pages\TenantWizard;
 use App\Filament\Pages\WorkCalendarAdmin;
 use App\Http\Middleware\AdminPanelContext;
@@ -68,6 +70,8 @@ class AdminPanelProvider extends PanelProvider
                 OpsHealth::class,
                 AccountSecurity::class,
                 AuditLogAdmin::class,
+                QueueMonitor::class,
+                TenantUsage::class,
             ])
             ->middleware([
                 EnsureFeatureEnabled::class.':admin_panel',

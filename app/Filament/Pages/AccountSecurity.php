@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Auth\V1\AuthException;
+use App\Domain\Auth\V1\MfaPolicyService;
 use App\Domain\Auth\V1\MfaService;
 use App\Domain\Auth\V1\SessionService;
 use App\Filament\Support\AdminPage;
@@ -153,9 +154,18 @@ class AccountSecurity extends AdminPage
             $sessions = [];
         }
 
+        $policyRequired = false;
+
+        try {
+            $policyRequired = app(MfaPolicyService::class)->setupRequired($this->user());
+        } catch (Throwable) {
+            $policyRequired = false;
+        }
+
         return [
             'status' => $this->status,
             'sessions' => $sessions,
+            'policyRequired' => $policyRequired,
         ];
     }
 }

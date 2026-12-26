@@ -10,6 +10,8 @@
 | `GET /metrics` | `OPS_METRICS_TOKEN`（`Authorization: Bearer` 或 `X-Metrics-Token`） | Prometheus 文本格式；`?format=json` 或 `Accept: application/json` 返回完整 JSON 报告；未配置 token 时返回 403 |
 | `GET /api/v1/admin/ops/health` | `admin:config:read` | 管理 API JSON 报告（含当前租户/全局运行指标） |
 | `/admin/ops-health` | Filament 管理端登录 + `admin:config:read` | 运维健康页，可手动刷新 |
+| `/admin/queue-monitor` | Filament 管理端登录 + `admin:config:read`（重试需 `admin:config:write`） | 队列积压/失败任务监控页，支持按队列筛选与单条失败任务重试（写 `queue.retry` 审计） |
+| `php artisan tenant:usage --tenant=<id\|code> [--json]` | CLI | 租户用量与软配额报告（用户/角色/附件/审计/发件箱/Agent 运行；配额可在 B14 设置 `quota.<metric>`） |
 | `php artisan ops:heartbeat [--json]` | CLI | 写入调度心跳缓存 `ops:scheduler:heartbeat` |
 | `php artisan ops:health-report [--json] [--fail-on=warn\|critical\|never]` | CLI | 输出健康报告并按阈值设置退出码（默认 `critical`） |
 | `php artisan maintenance:lifecycle-report [--json] [--fail-on=warn\|never]` | CLI | 高增长表估算行数/体积与留存建议，详见 `docs/ops/data-lifecycle.md` |
@@ -79,7 +81,7 @@ Prometheus 输出：
 
 1. 看 `/healthz` 判断存活；503 时先查数据库/存储/队列表。
 2. 看 `ops:health-report --json` 或 `/metrics?format=json` 定位具体检查项。
-3. 队列积压：检查 worker 进程、`failed_jobs`、慢任务与锁等待；发件箱积压检查通道健康与重试。
+3. 队列积压：检查 worker 进程、`failed_jobs`、慢任务与锁等待；可登录管理端 `/admin/queue-monitor` 查看积压队列与失败任务并按需单条重试（写 `queue.retry` 审计）；发件箱积压检查通道健康与重试。
 4. 心跳过期：确认 scheduler/cron、`storage/logs` 与 `ops:heartbeat` 手工执行。
 5. 备份告警：检查 `BACKUP_DIR` 最新批次、备份任务日志与异地同步；不要跳过恢复演练。
 6. 分区告警：执行 `php artisan maintenance:partitions --ensure --months=2` 并核对未来月份。
