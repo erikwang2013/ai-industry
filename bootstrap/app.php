@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Auth\V1\AuthException;
+use App\Domain\Llm\LlmException;
 use App\Domain\Tenancy\TenantContextMiddleware;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\ApiPayloadEncryptionMiddleware;
@@ -85,6 +86,20 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (AuthException $exception, Request $request): JsonResponse {
+            return ApiResponse::error(
+                $request,
+                $exception->errorCode,
+                $exception->getMessage(),
+                $exception->httpStatus,
+                $exception->errors,
+            );
+        });
+
+        $exceptions->render(function (LlmException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*')) {
+                return null;
+            }
+
             return ApiResponse::error(
                 $request,
                 $exception->errorCode,
