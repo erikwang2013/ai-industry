@@ -312,3 +312,35 @@
 - **管理端 API 与权限**：`GET /api/v1/admin/llm/providers`、`GET /api/v1/admin/llm/config`（`admin:config:read`）；`PUT /api/v1/admin/llm/config`、`POST /api/v1/admin/llm/test`（`admin:config:llm`）；业务对话 `POST /api/v1/llm/chat`（`ai.ask`）；均挂 `auth:sanctum` + `tenant`，越权返回 403 `FORBIDDEN` 并由 `DenialAuditMiddleware` 写 B12。`PUT` 为局部合并（未提交 Provider 保留，省略/空 `api_key` 保留旧 Key，启用需要 Key 的 Provider 但缺失返回 422 `LLM_API_KEY_REQUIRED`，`default_provider` 必须已配置且启用否则 422 `LLM_CONFIG_INVALID`）。
 - **密钥加密与审计**：`api_key` 经 `LlmSecretCipher` 以 erikwang2013/encryption AES-256-GCM（密钥由 `APP_KEY` 按固定上下文派生）加密为 `enc:v1:` + base64 落库；Admin API 仅返回 `api_key_masked`（`****` + 末 4 位）与 `has_api_key`，绝不返回明文或密文；B12 配置审计与 `llm.chat` / `llm.test` 运行日志只记录 Provider、协议、模型、耗时与中性键用量（`prompt` / `completion` / `total`），不含 Key、密文与对话正文。
 - **CLI 与测试**：`php artisan llm:providers [--json]`、`php artisan llm:configure --tenant=<id|code> --provider=<id> [--base-url=] [--api-key=] [--model=] [--protocol=] [--default] [--disable] [--json]`、`php artisan llm:test --tenant=<id|code> [--provider=<id>]`；对应测试 `tests/Feature/LlmAdminApiTest.php`、`LlmCommandTest.php`、`LlmConfigTest.php`、`LlmManagerTest.php` 与 `tests/Unit/ProviderCatalogTest.php`。
+
+## 6. v1.4.0 实现补充：工具网关、看板查询、导入与数据治理
+
+本节记录 P3-BE-23/28/29 与 P2-BE-21/22 的落地实现；§5 工具表、§3 看板 DSL 与 §4 导入约定继续作为设计基线。
+
+### 6.1 Agent 工具网关（`App\Domain\Agent`）
+
+- **实现**：`ToolGateway` + `ToolRegistry` + `ToolContext` + `ToolReadHandler` / `ToolWriteHandler` + `ToolArguments`；统一校验参数、工具白名单、DataScope 与 FieldMasker 字段脱敏、B12 审计与结构化 `ToolException` 错误，事务内不发起外部调用。
+- **9 个工具**：`read_entity`、`query_aggregate`、`search_records`、`get_record_detail`、`update_ai_summary`、`update_ai_impact_summary`、`create_outbox_notification`、`list_dictionaries`、`get_work_calendar`（与 §5 清单一致）。AI 字段写回经 `RecordService` 并带 `WriteContext::aiAgent` 来源标记；外发通知经 `NotificationServiceGateway` 进入通知引擎（默认 `NullNotificationGateway` 在未装配时拒绝/空实现，生产由 `NotificationServiceProvider` 绑定）。
+- **边界**：审批写操作与任意表写仍不在工具白名单；`invoke_agent` 自动化与 AgentRunner 运行时待 P3-BE-24/26/27。
+
+### 6.2 安全查询 DSL 与看板 API（`App\Domain\Query` / `App\Domain\Dashboard`）
+
+- **查询 DSL**：仅允许白名单实体/字段/操作符/聚合，limit 上限 1000，全部参数化绑定，禁止原始 SQL 片段；DataScope 与 FieldMasker 在查询服务统一生效；非法字段/操作符返回 422 结构化错误。
+- **看板查询**：`DashboardQueryService` 从 `core.erik_pack_installed_definition` 载入 `def_type=dashboard` 定义，合并 B20 租户覆盖（只读合并，覆盖写入待 P4），按 Widget 执行 DSL 查询并支持下钻；结果经 SafeCache 缓存 60 秒（按租户+看板+参数隔离键），查询与下钻写 B12 审计。
+- **API**：`GET /api/v1/dashboards`（当前租户可用看板列表）与 `GET /api/v1/dashboards/{code}/data`（按看板/Widget/筛选参数取数，执行 DataScope/FieldMasker）。
+
+### 6.3 CSV 导入（`App\Domain\Import`）
+
+- **流程**：`GET /api/v1/import/template` 下载 UTF-8（含 BOM）CSV 模板；`POST /api/v1/import/preview` 做 dry-run 校验并返回 HMAC 签名的批次令牌（默认 15 分钟有效，返回前 5 行预览）；`POST /api/v1/import/commit` 校验令牌后单事务写入，带幂等键、失败整体回滚并返回逐行错误报告。
+- **限制与权限**：默认最大 5MB（`IMPORT_MAX_BYTES=5242880`）、5000 行（`IMPORT_MAX_ROWS`），预览行数 `IMPORT_PREVIEW_ROWS=5`，令牌 TTL `IMPORT_TOKEN_TTL_MINUTES=15`；仅支持 CSV，**XLSX 不支持**；权限 `admin:import:*`（模板/预览/提交），全部写 B12 审计。
+- **用途**：同时承接 INIT7 初始数据导入与日常业务导入（见 `docs/design/01` §10）。
+
+### 6.4 B16 数据请求与留存扫描（`App\Domain\DataRequest` / `App\Domain\Retention`）
+
+- **API**：`GET/POST /api/v1/data-requests`、`GET /api/v1/data-requests/{id}`、`POST /api/v1/data-requests/{id}/process`；状态流转 `pending → processing → completed / rejected`，记录步骤时间线与操作人；`completed` 前校验删除证明附件，`DATA_REQUEST_REQUIRE_APPROVAL=true`（`config/data_request.php`，默认 false）时还需审批证据；权限 `admin:data:*`。
+- **留存扫描**：`RetentionService` + `php artisan retention:scan` 按 B14 `retention.*` 规则扫描到期数据并生成 `retention_cleanup` 待办（**不执行物理删除**）；`GET /api/v1/admin/retention/summary` 返回各规则到期/待处理汇总；物理销毁仍走审批与人工执行并留删除证明。
+
+### 6.5 归档导出（`App\Domain\Archive`）
+
+- `ArchiveExportService` 生成 zip/JSON 归档包：数据以 NDJSON 导出、按字段分级脱敏、附校验和（SHA-256）与审计记录；`POST /api/v1/admin/archives/export` 触发导出，权限 `admin:archive:export`（或 `admin:data:*` 视路由定义），导出过程与结果写 B12 审计。
+

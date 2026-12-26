@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>版本日志 · AI Industry — 文档基线与站点版本</title>
-<meta name="description" content="AI Industry 版本日志：v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta name="description" content="AI Industry 版本日志：v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta name="keywords" content="AI Industry 版本日志, 更新记录, 发布说明, 通用底座, 行业包, 详细功能设计, 一致性设计">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="版本日志 · AI Industry — 文档基线与站点版本">
-<meta property="og:description" content="AI Industry 版本日志：v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta property="og:description" content="AI Industry 版本日志：v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/releases.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="版本日志 · AI Industry — 文档基线与站点版本">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="版本日志 · AI Industry — 文档基线与站点版本">
-<meta name="twitter:description" content="AI Industry 版本日志：v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
+<meta name="twitter:description" content="AI Industry 版本日志：v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,10 +35,10 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 版本日志：v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。",
+  "description": "AI Industry 版本日志：v1.4.0（2026-12-26）自动化、五通道通知、导入/数据请求/归档、工具网关与看板 API、初始化 API、备份/PITR、日志分区与 erik_ 表前缀；v1.3.0（2026-12-26）多厂商 LLM 网关与管理端配置；v1.2.0（2026-12-26）P1 基础平台收口与 P2 核心引擎落地；v1.1.1 开发文档迁移；v1.1.0 P1 基础平台落地；站点 v1.0 中英双语站点上线；文档 v2.0.2 一致性设计、v2.0.1 详细功能设计与任务规划、v2.0.0 通用底座 + 行业包重构、v1.0.0 模具专用方案初版。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "2.0",
+  "softwareVersion": "1.4.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">版本日志</p>
       <h1>从模具专用方案到多行业底座</h1>
-      <p class="lead">文档版本号取自各文档头部；站点版本独立维护。当前文档基线为规划 v2.0、详细功能设计与开发任务规划 v1.0；代码最新发布 v1.3.0（2026-12-26），新增多厂商 LLM 网关与管理端配置，文档、代码与静态站点均在 <code>main</code> 分支维护。</p>
+      <p class="lead">文档版本号取自各文档头部；站点版本独立维护。当前文档基线为规划 v2.0、详细功能设计与开发任务规划 v1.0；代码最新发布 v1.4.0（2026-12-26），补齐自动化、通知、导入与归档、工具网关/看板、初始化 API、备份/PITR、日志分区与 <code>erik_</code> 表前缀，文档、代码与静态站点均在 <code>main</code> 分支维护。</p>
       <div class="doc-actions">
         <a class="btn" href="features.html">查看功能迭代 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="install.html">查看安装文档</a>
@@ -99,8 +99,13 @@
 </section>
 <div class="container">
   <div class="release-list">
+  <article class="release-item reveal" id="v1-4-0">
+    <div class="release-head"><span class="ver">v1.4.0</span><span class="date">2026-12-26</span><span class="latest">当前</span></div>
+    <h2 class="rel-title">后端能力闭环：自动化、通知、数据治理、工具网关与运维治理</h2>
+    <p class="rel-summary">交付自动化引擎（App\Domain\Automation：领域事件、<code>automation:scan</code> 每 10 分钟、白名单动作 create_record/update_record/transition/create_task/update_ai_field/notify/create_approval/invoke_agent、call_webhook 默认硬编码禁用、RecordService + B18 幂等、递归保护与 B12 审计）、五通道通知引擎与消息中心（inapp/wecom/wechat/smtp/sms，模板/偏好/收件人解析/升级扫描，SendNotificationJob 租约与 1/5/15/60/240 分钟退避重试、通道回退与失败阈值告警，<code>notifications:*</code> 命令与 <code>/api/v1/notifications</code>、<code>/api/v1/me/notification-preferences</code>、<code>/api/v1/admin/notification-templates</code> API）、管理端配置与主数据 API（B14 配置、B15 工作日历、B17 合作伙伴、B19 字典 CRUD，敏感字段脱敏与审计）、CSV 导入/数据请求/留存扫描/归档导出（模板、15 分钟 HMAC 令牌预览、单事务提交、5MB/5000 行限制、数据请求处理与删除证明、<code>retention:scan</code> 生成清理待办不物理删除、zip/JSON/NDJSON 脱敏导出与校验和）、Agent 工具网关（9 个受控工具）与安全查询 DSL/看板 API（SafeCache 60 秒、Widgets 与下钻、B20 覆盖合并）、后台选行业初始化 API（INIT1-6/8/9，<code>pack:list</code> 固定顺序 MOLD 最后、<code>pack:health</code>、bootstrap 报告）、运维治理（<code>docker/backup</code> 与 <code>scripts/ops/*</code> WAL 归档/加密基础备份/PITR/异地保留/校验/恢复演练，独立脚本测试 5 项 209 断言；<code>core.erik_operation_log</code> 月分区与 <code>maintenance:partitions</code>/<code>maintenance:storage-report</code>；<code>DB_PREFIX=erik_</code> 物理表前缀与旧库升级迁移，配套 <code>docs/ops/backup-restore.md</code> 与 <code>docs/ops/partitioning.md</code>）。723 项自动化测试（15426 断言）全部通过，PHPStan level 6 0 错误，Pint 通过；README、设计文档、任务规划、8 张 SVG 图表与中英双语静态站点同步更新。</p>
+  </article>
   <article class="release-item reveal">
-    <div class="release-head"><span class="ver">v1.3.0</span><span class="date">2026-12-26</span><span class="latest">当前</span></div>
+    <div class="release-head"><span class="ver">v1.3.0</span><span class="date">2026-12-26</span></div>
     <h2 class="rel-title">多厂商 LLM 网关与管理端配置</h2>
     <p class="rel-summary">新增多厂商 LLM 网关（App\Domain\Llm）：ProviderCatalog 内置 21 个 Provider（国际 6 / 国内 13 / 本地与自定义 2），统一适配 OpenAI 兼容 / Anthropic / Gemini 三种协议；LlmManager 提供统一 chat() / test() 与错误归一化（502，含 Key 脱敏 [REDACTED]）；管理端 API（/api/v1/admin/llm/providers|config|test）与业务对话 POST /api/v1/llm/chat 按 admin:config:* / ai.ask 权限收口；租户级 B14 配置 llm.default_provider / llm.providers，API Key 以 AES-256-GCM（enc:v1:）加密落库并仅回显掩码，B12 审计与 llm.chat / llm.test 日志不含密钥与对话正文；提供 llm:providers / llm:configure / llm:test 命令与 LLM_* 环境变量回退；493 项测试（10451 断言）、PHPStan level 6 0 错误、Pint 通过；README、设计文档与 8 张 SVG 图表同步更新。</p>
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/releases/tag/v1.3.0" target="_blank" rel="noopener">查看提交 ↗</a>
@@ -154,7 +159,7 @@
     <a class="gh-link" href="https://github.com/erikwang2013/ai-industry/commit/dc79b39" target="_blank" rel="noopener">查看提交 ↗</a>
   </article>
   </div>
-  <blockquote class="doc" style="max-width:920px"><p>版本口径：v1.0.0 是原模具专用方案；v2.0.0 起为通用底座 + 行业包；v2.0.1 补齐详细功能设计与任务规划；v2.0.2 补齐中断回滚、幂等与一致性设计；v1.2.0 落地 P1 后端与 P2 核心引擎（认证/RBAC/包引擎/配置/表单/状态机/RecordService/审批/工作日历/附件）并接入安全、加密与接口文档插件；v1.3.0 新增多厂商 LLM 网关（21 个 Provider / 三协议）与管理端配置（API/CLI、Key 加密存储与脱敏审计）。</p></blockquote>
+  <blockquote class="doc" style="max-width:920px"><p>版本口径：v1.0.0 是原模具专用方案；v2.0.0 起为通用底座 + 行业包；v2.0.1 补齐详细功能设计与任务规划；v2.0.2 补齐中断回滚、幂等与一致性设计；v1.2.0 落地 P1 后端与 P2 核心引擎（认证/RBAC/包引擎/配置/表单/状态机/RecordService/审批/工作日历/附件）并接入安全、加密与接口文档插件；v1.3.0 新增多厂商 LLM 网关（21 个 Provider / 三协议）与管理端配置（API/CLI、Key 加密存储与脱敏审计）；v1.4.0 补齐自动化、五通道通知、管理端配置 API、导入/数据请求/归档、工具网关与看板 API、初始化 API（INIT1-6/8/9）、备份/PITR、日志分区与 <code>erik_</code> 表前缀。</p></blockquote>
 </div>
 </main>
 <footer class="site-footer" id="footer">
@@ -186,6 +191,7 @@
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E9%80%9A%E7%94%A8%E5%BA%95%E5%BA%A7-%E9%A1%B9%E7%9B%AE%E8%A7%84%E5%88%92%E4%B8%8E%E5%8A%9F%E8%83%BD%E6%8B%86%E5%88%86.md" target="_blank" rel="noopener">规划文档 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">详细功能设计 ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/%E5%BC%80%E5%8F%91%E4%BB%BB%E5%8A%A1%E8%A7%84%E5%88%92.md" target="_blank" rel="noopener">开发任务规划 ↗</a></li>
+          <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">运维手册 ↗</a></li>
         </ul>
       </div>
       <div>
@@ -201,7 +207,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.4.0</span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>
