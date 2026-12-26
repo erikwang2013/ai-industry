@@ -328,7 +328,8 @@ class CoreSchemaB11B20Test extends TestCase
         }
 
         foreach (array_keys(self::COLUMNS) as $table) {
-            $this->assertSame(['id'], $primaryKeys[$table] ?? [], "Primary key mismatch for [{$table}].");
+            $expected = $table === 'operation_log' ? ['id', 'created_at'] : ['id'];
+            $this->assertSame($expected, $primaryKeys[$table] ?? [], "Primary key mismatch for [{$table}].");
         }
 
         $identity = DB::table('information_schema.columns')
@@ -372,7 +373,7 @@ class CoreSchemaB11B20Test extends TestCase
             $this->assertArrayHasKey($name, $indexes, "Index [{$name}] is missing.");
             $this->assertStringContainsString(
                 "ON core.{$table} USING btree ({$columns})",
-                $indexes[$name],
+                str_replace(' ON ONLY ', ' ON ', $indexes[$name]),
                 "Index [{$name}] does not target the expected table/columns."
             );
         }

@@ -9,3 +9,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('automation:scan')->everyTenMinutes()->withoutOverlapping();
+Schedule::command('maintenance:partitions --ensure --months=2')->daily();
+Schedule::command('maintenance:storage-report --json')->daily();

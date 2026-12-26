@@ -408,6 +408,7 @@ class CoreSchemaTest extends TestCase
     {
         $names = DB::table('pg_constraint')
             ->where('contype', 'c')
+            ->where('conislocal', true)
             ->where('connamespace', DB::raw("'core'::regnamespace"))
             ->pluck('conname')
             ->all();
