@@ -27,6 +27,8 @@ class LlmManager
      */
     public function chat(int $tenantId, array $messages, array $options = [], ?string $providerId = null): LlmResponse
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('llm', $tenantId);
+
         $normalizedMessages = $this->validateMessages($messages);
         $normalizedOptions = $this->validateOptions($options);
         $system = $normalizedOptions['system'] ?? null;

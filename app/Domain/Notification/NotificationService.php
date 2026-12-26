@@ -46,6 +46,10 @@ class NotificationService
             ]], []);
         }
 
+        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('notifications', $tenantId)) {
+            return $this->buildResult($ruleNode, [], [], [['reason' => 'feature_disabled']], [], []);
+        }
+
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {

@@ -51,6 +51,8 @@ class ArchiveExportService
             throw new ArchiveException('TENANT_NOT_FOUND', 404, 'User is not bound to a tenant.');
         }
 
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive_export', $tenantId);
+
         $tenant = $this->assertWritable($tenantId, $user);
         $maskSensitive = $options['mask_sensitive'] ?? true;
 

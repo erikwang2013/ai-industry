@@ -40,6 +40,8 @@ final class PackSwitchService
      */
     public function create(int $tenantId, array $input, ?int $actorId = null): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('pack_switch', $tenantId);
+
         $packId = $input['target_pack_id'] ?? null;
         if (! is_string($packId) || ! preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/', $packId)) {
             throw new PackInstallException(

@@ -37,6 +37,10 @@ class ToolGateway
             return $this->error($tool, 'INVALID_CONTEXT', 'Tool context tenant is invalid.');
         }
 
+        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('tools', $context->tenantId)) {
+            return $this->error($tool, 'FEATURE_DISABLED', 'Feature [tools] is disabled.');
+        }
+
         $user = $context->user;
         if ($user !== null && (int) $user->tenant_id !== $context->tenantId) {
             $this->deny($tool, $arguments, $context, 'cross_tenant', 'CROSS_TENANT');

@@ -40,6 +40,8 @@ class DashboardQueryService
             throw DashboardException::forbidden();
         }
 
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('dashboards', $tenantId);
+
         $visible = [];
 
         foreach ($this->definitions->all($tenantId) as $definition) {
@@ -65,6 +67,8 @@ class DashboardQueryService
         if ((int) $user->tenant_id !== $tenantId) {
             throw DashboardException::forbidden();
         }
+
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('dashboards', $tenantId);
 
         $definition = $this->definitions->find($tenantId, $code);
         $this->authorizeView($user, $definition);

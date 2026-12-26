@@ -46,6 +46,7 @@ class ImportService
      */
     public function template(int $tenantId, string $entity): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('import', $tenantId);
         $schema = $this->schemas->load($tenantId, $entity);
         $headers = [];
         $fields = [];
@@ -96,6 +97,7 @@ class ImportService
     public function preview(SysUser $user, string $entity, string $content, ?string $filename = null): array
     {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('import', $tenantId);
         $schema = $this->schemas->load($tenantId, $entity);
         $analysis = $this->analyzer->analyze($schema, $content, $filename);
         $checksum = hash('sha256', $content);
@@ -154,6 +156,7 @@ class ImportService
         ?string $filename = null,
     ): array {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('import', $tenantId);
         $resolvedEntity = $entity === null ? null : trim($entity);
 
         if ($resolvedEntity === '') {

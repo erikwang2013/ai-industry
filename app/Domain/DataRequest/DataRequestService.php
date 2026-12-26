@@ -47,6 +47,7 @@ class DataRequestService
     public function list(SysUser $user, array $filters = []): array
     {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('data_requests', $tenantId);
         $errors = [];
         $status = $filters['status'] ?? null;
         $type = $filters['request_type'] ?? ($filters['type'] ?? null);
@@ -100,6 +101,7 @@ class DataRequestService
     public function get(SysUser $user, int $id): array
     {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('data_requests', $tenantId);
         $row = $id > 0 ? DataRequest::query()->find($id) : null;
 
         if (! $row instanceof DataRequest) {
@@ -122,6 +124,7 @@ class DataRequestService
     public function create(SysUser $user, array $input): array
     {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('data_requests', $tenantId);
         $this->assertWritable($tenantId, $user);
         $fields = $this->inputs->validateCreate($tenantId, $input);
 
@@ -149,6 +152,7 @@ class DataRequestService
      */
     public function createSystem(int $tenantId, array $input): DataRequest
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('data_requests', $tenantId);
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {
@@ -183,6 +187,7 @@ class DataRequestService
     public function process(SysUser $user, int $id, array $input): array
     {
         $tenantId = $this->tenantId($user);
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('data_requests', $tenantId);
         $this->assertWritable($tenantId, $user);
         $validated = $this->inputs->validateProcess($input);
         $probe = $id > 0 ? DataRequest::query()->find($id) : null;

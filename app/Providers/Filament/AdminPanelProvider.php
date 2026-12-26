@@ -17,6 +17,7 @@ use App\Filament\Pages\TenantList;
 use App\Filament\Pages\TenantWizard;
 use App\Filament\Pages\WorkCalendarAdmin;
 use App\Http\Middleware\AdminPanelContext;
+use App\Http\Middleware\EnsureFeatureEnabled;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -63,6 +64,7 @@ class AdminPanelProvider extends PanelProvider
                 AgentRunAdmin::class,
             ])
             ->middleware([
+                EnsureFeatureEnabled::class.':admin_panel',
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,

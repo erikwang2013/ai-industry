@@ -68,6 +68,10 @@ final class AutomationEngine
             return [];
         }
 
+        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('automation', $tenantId)) {
+            return [];
+        }
+
         $this->depth++;
 
         try {
@@ -140,6 +144,19 @@ final class AutomationEngine
     {
         $now = $now ?? CarbonImmutable::now();
         $ruleCode = $rule['code'];
+
+        if (! app(\App\Domain\Feature\FeatureFlagService::class)->enabled('automation', $tenantId)) {
+            return [
+                'rule_code' => $ruleCode,
+                'status' => 'skipped',
+                'reason' => 'feature_disabled',
+                'scanned' => 0,
+                'executed' => 0,
+                'skipped' => 0,
+                'failed' => 0,
+                'results' => [],
+            ];
+        }
         $scan = $rule['trigger']['scan'];
 
         if ($scan === null || $scan === '') {

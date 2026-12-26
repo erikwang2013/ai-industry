@@ -56,6 +56,8 @@ final class AgentRunner
             throw new AgentException('CROSS_TENANT', 'Tenant access denied.', 403);
         }
 
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('agents', $tenantId);
+
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {

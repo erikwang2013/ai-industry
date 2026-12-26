@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Agent\AgentException;
+use App\Domain\Feature\FeatureDisabledException;
 use App\Domain\Auth\V1\AuthException;
 use App\Domain\Llm\LlmException;
 use App\Domain\Pack\PackInstallException;
@@ -11,6 +12,7 @@ use App\Http\Middleware\ApiSignatureMiddleware;
 use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\AuditIdentityMiddleware;
 use App\Http\Middleware\DenialAuditMiddleware;
+use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\RequestId;
 use App\Http\Responses\ApiResponse;
 use Erikwang2013\Security\Middleware\Laravel\SecurityMiddleware;
@@ -79,6 +81,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'tenant' => TenantContextMiddleware::class,
             'api-signature' => ApiSignatureMiddleware::class,
             'api-encrypt' => ApiPayloadEncryptionMiddleware::class,
+            'feature' => EnsureFeatureEnabled::class,
         ]);
         $middleware->trimStrings(['old_password', 'new_password']);
     })
@@ -94,6 +97,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 $exception->getMessage(),
                 $exception->httpStatus,
                 $exception->errors,
+            );
+        });
+
+        $exceptions->render(function (FeatureDisabledException $exception, Request $request): ?JsonResponse {
+            if (! $request->is('api/*') && ! $request->expectsJson()) {
+                return null;
+            }
+
+            return ApiResponse::error(
+                $request,
+                $exception->errorCode,
+                $exception->getMessage(),
+                $exception->httpStatus,
+                ['feature' => $exception->feature],
             );
         });
 

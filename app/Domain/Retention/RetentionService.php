@@ -71,6 +71,7 @@ class RetentionService
     public function scan(?int $tenantId = null): array
     {
         if ($tenantId !== null) {
+            app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('retention', $tenantId);
             $tenant = SysTenant::query()->find($tenantId);
 
             if (! $tenant instanceof SysTenant) {
@@ -117,6 +118,7 @@ class RetentionService
      */
     public function summary(int $tenantId): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('retention', $tenantId);
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {

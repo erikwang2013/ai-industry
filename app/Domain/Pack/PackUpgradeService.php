@@ -54,6 +54,7 @@ final class PackUpgradeService
         string $idempotencyKey,
         ?int $actorId = null,
     ): PackOperationRecord {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('pack_upgrade', $tenantId);
         $this->support->assertIdempotencyKey($idempotencyKey);
         $toVersion = $toVersion !== null && trim($toVersion) !== '' ? trim($toVersion) : null;
         $actor = $actorId ?? 0;
@@ -320,6 +321,8 @@ final class PackUpgradeService
                 404,
             );
         }
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('pack_upgrade', (int) $record->tenant_id);
+
         if ($record->op_type !== 'upgrade') {
             throw new PackInstallException(
                 PackInstallException::PACK_ROLLBACK_NOT_ALLOWED,

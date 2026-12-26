@@ -49,6 +49,7 @@ final class ArchiveQueryService
      */
     public function listArchives(int $tenantId): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive', $tenantId);
         $bindings = TenantPackBinding::query()
             ->where('tenant_id', $tenantId)
             ->where('binding_status', 'archived')
@@ -130,6 +131,7 @@ final class ArchiveQueryService
      */
     public function tables(int $tenantId, string $archive): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive', $tenantId);
         $this->assertReadableArchive($tenantId, $archive);
         $stats = $this->tableStats($archive);
         $columns = $this->columnsByTable($archive);
@@ -159,6 +161,7 @@ final class ArchiveQueryService
      */
     public function query(int $tenantId, string $archive, array $input, ?int $actorId): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive', $tenantId);
         $binding = $this->assertReadableArchive($tenantId, $archive);
         $this->assertKeys($input, self::QUERY_KEYS);
         $table = $this->resolveTable($archive, $input['table'] ?? null);
@@ -220,6 +223,7 @@ final class ArchiveQueryService
      */
     public function export(int $tenantId, string $archive, array $input, ?int $actorId): array
     {
+        app(\App\Domain\Feature\FeatureFlagService::class)->assertEnabled('archive', $tenantId);
         $binding = $this->assertReadableArchive($tenantId, $archive);
         $this->assertKeys($input, self::EXPORT_KEYS);
         $table = $this->resolveTable($archive, $input['table'] ?? null);
