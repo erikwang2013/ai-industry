@@ -33,7 +33,8 @@ class FeatureFlagAdminController extends AdminController
         [$user, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'feature');
 
         $input = $request->validate([
-            'enabled' => ['required', 'boolean'],
+            'enabled' => ['required_without:rollout_percent', 'sometimes', 'boolean'],
+            'rollout_percent' => ['required_without:enabled', 'sometimes', 'integer', 'between:0,100'],
         ]);
 
         if (! $this->features->isKnown($key)) {
@@ -43,13 +44,19 @@ class FeatureFlagAdminController extends AdminController
         }
 
         try {
-            $state = $this->features->setTenantEnabled($tenantId, $key, (bool) $input['enabled'], (int) $user->id);
+            if (array_key_exists('enabled', $input)) {
+                $this->features->setTenantEnabled($tenantId, $key, (bool) $input['enabled'], (int) $user->id);
+            }
+
+            if (array_key_exists('rollout_percent', $input)) {
+                $this->features->setTenantRollout($tenantId, $key, (int) $input['rollout_percent'], (int) $user->id);
+            }
         } catch (InvalidArgumentException $exception) {
             return ApiResponse::error($request, 'VALIDATION_FAILED', $exception->getMessage(), 422, [
                 'key' => [$exception->getMessage()],
             ]);
         }
 
-        return ApiResponse::success($request, $state);
+        return ApiResponse::success($request, $this->features->describeOne($key, $tenantId));
     }
 }

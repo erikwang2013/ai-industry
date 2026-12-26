@@ -47,13 +47,14 @@ class FeatureListCommand extends Command
         }
 
         $this->table(
-            ['Key', 'Category', 'Effective', 'Env', 'Tenant', 'Description'],
+            ['Key', 'Category', 'Effective', 'Env', 'Tenant', 'Rollout%', 'Description'],
             array_map(static fn (array $item): array => [
                 $item['key'],
                 $item['category'],
                 $item['effective'] ? 'enabled' : 'disabled',
                 $item['env_enabled'] ? 'on' : 'off',
                 $item['tenant_enabled'] ? 'on' : 'off',
+                $item['rollout_percent'] ?? 100,
                 $item['description'],
             ], $items),
         );

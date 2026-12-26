@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>功能迭代 · AI Industry — 功能地图、行业包规模与路线图</title>
-<meta name="description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.7.0 完成 P0 生产/安全/运维延续批次：Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理（maintenance:prune）、管理端 MFA 自助页、运行/压测/UAT 手册；并包含可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
+<meta name="description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.8.0 完成安全会话增量：API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度 rollout_percent、未认证 DAST 冒烟脚本；并包含 v1.7.0 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
 <meta name="keywords" content="AI Industry 功能迭代, 功能模块, 行业包引擎, 受控切换, 工具网关, 路线图, 行业包规模, 二期扩展">
 <meta name="author" content="erik">
 <meta name="robots" content="index,follow">
@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
-<meta property="og:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.7.0 完成 P0 生产/安全/运维延续批次：Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理（maintenance:prune）、管理端 MFA 自助页、运行/压测/UAT 手册；并包含可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
+<meta property="og:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.8.0 完成安全会话增量：API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度 rollout_percent、未认证 DAST 冒烟脚本；并包含 v1.7.0 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
 <meta property="og:url" content="https://package.erik.xyz/ai-industry/features.html">
 <meta property="og:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <meta property="og:image:width" content="1280">
@@ -26,7 +26,7 @@
 <meta property="og:image:alt" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="功能迭代 · AI Industry — 功能地图、行业包规模与路线图">
-<meta name="twitter:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.7.0 完成 P0 生产/安全/运维延续批次：Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理（maintenance:prune）、管理端 MFA 自助页、运行/压测/UAT 手册；并包含可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
+<meta name="twitter:description" content="AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.8.0 完成安全会话增量：API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度 rollout_percent、未认证 DAST 冒烟脚本；并包含 v1.7.0 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。">
 <meta name="twitter:image" content="https://package.erik.xyz/ai-industry/assets/img/zh/og.png">
 <script type="application/ld+json">
 {
@@ -35,7 +35,7 @@
   "name": "AI Industry",
   "alternateName": "AI Industry 多行业协同管理平台",
   "url": "https://package.erik.xyz/ai-industry/",
-  "description": "AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.7.0 完成 P0 生产/安全/运维延续批次：Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理（maintenance:prune）、管理端 MFA 自助页、运行/压测/UAT 手册；并包含可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。",
+  "description": "AI Industry 功能迭代：M0-M14 功能模块、IP1-IP12 行业包引擎、INIT1-INIT9 选行业初始化、SW1-SW10 受控切换、S1-S10 工具网关、7 个行业包配置规模、P0-P6 阶段路线图与二期扩展 X1-X25；v1.8.0 完成安全会话增量：API 会话管理与远程撤销、管理员 MFA 重置、管理端账号安全页会话区、功能开关租户级灰度 rollout_percent、未认证 DAST 冒烟脚本；并包含 v1.7.0 Prometheus/告警规则/Grafana 监控资产、恢复演练报告与健康检查、审计 NDJSON+SHA-256 归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时与 AI 问答、升级/覆盖/漂移、受控切换与归档、业务 HTTP API、Filament 5 管理端、Vue 3 H5/PWA、7 个行业包与 18 项业务关停开关。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
   "softwareVersion": "1.4.0",
@@ -88,7 +88,7 @@
     <div>
       <p class="eyebrow">功能迭代</p>
       <h1>从底座模块到七个行业包</h1>
-      <p class="lead">本页汇总 AI Industry 的功能地图、底座机制、7 个行业包的配置规模、P0-P6 开发路线与二期扩展（进度更新至 v1.7.0）。详细到字段、接口与验收用例的内容在 docs/design/、docs/ops/ 与各行业包文档中（均在 main 分支）。</p>
+      <p class="lead">本页汇总 AI Industry 的功能地图、底座机制、7 个行业包的配置规模、P0-P6 开发路线与二期扩展（进度更新至 v1.8.0）。详细到字段、接口与验收用例的内容在 docs/design/、docs/ops/ 与各行业包文档中（均在 main 分支）。</p>
       <div class="doc-actions">
         <a class="btn" href="releases.html">看版本日志 <span aria-hidden="true">→</span></a>
         <a class="btn btn--ghost" href="https://github.com/erikwang2013/ai-industry/tree/main/docs/design" target="_blank" rel="noopener">看详细设计 ↗</a>
@@ -98,8 +98,8 @@
   </div>
 </section>
 <div class="container"><article class="doc">
-  <h2 id="progress">0. 当前实现进度（v1.7.0，2026-12-27）</h2>
-  <p>通用底座、管理端、H5、7 个行业包、关停开关与生产就绪加固已按详细设计与行业包定义落地以下模块（含 v1.7.0 监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及 v1.6.0 可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时/问答/评测、升级/覆盖/漂移、受控切换/归档、业务 API、Filament 管理端与 Vue 3 H5/PWA）；剩余 P0/P1/P2 任务见 <code>docs/开发任务规划.md</code> §0.2，P6 联调试运行与安全验收、行业包跨表业务动作与边界补全继续推进。</p>
+  <h2 id="progress">0. 当前实现进度（v1.8.0，2026-12-27）</h2>
+  <p>通用底座、管理端、H5、7 个行业包、关停开关与生产就绪加固已按详细设计与行业包定义落地以下模块（含 v1.8.0 API 会话管理与管理员 MFA 重置、功能开关灰度、DAST 冒烟，v1.7.0 监控告警资产、恢复演练证据、审计归档与 WORM 钩子、终态清理、管理端 MFA 自助页、运行/压测/UAT 手册，以及 v1.6.0 可观测性/运维健康、MFA/TOTP、附件恶意文件扫描、审计导出、生命周期报告、安全门禁、Agent 运行时/问答/评测、升级/覆盖/漂移、受控切换/归档、业务 API、Filament 管理端与 Vue 3 H5/PWA）；剩余 P0/P1/P2 任务见 <code>docs/开发任务规划.md</code> §0.2，P6 联调试运行与安全验收、行业包跨表业务动作与边界补全继续推进。</p>
   <table><thead><tr><th>模块</th><th>状态</th><th>已落地内容</th></tr></thead><tbody>
 <tr><td>认证与账号安全</td><td><strong>已落地</strong></td><td>登录、首次改密、密码策略与最近 3 次历史、连续失败锁定、Sanctum 8h 令牌、登出全部、B12 审计、统一错误包络、<code>/api/v1</code> 版本化目录</td></tr>
 <tr><td>权限与数据范围</td><td><strong>已落地</strong></td><td>角色原型默认权限、RBAC 判定、DataScope（all/self/owner_or_org/org_tree/dynamic）、FieldMasker 字段裁剪、多角色并集、Laravel Gate 集成、越权审计</td></tr>
@@ -117,7 +117,7 @@
 <tr><td>管理端配置与主数据 API</td><td><strong>已落地</strong></td><td>B14 <code>GET/PUT /api/v1/admin/configs</code> 与 <code>/configs/{key}</code>（<code>llm.*</code> 强制走 <code>/admin/llm/*</code>，敏感值掩码）；B19 字典项 CRUD（引用/来源保护）；B17 往来主数据 CRUD（编码不可变、引用保护、停用、联系方式与审计掩码）；B15 工作日历查询/单条或批量原子 upsert/删除</td></tr>
 <tr><td>导入、数据请求、留存与归档</td><td><strong>已落地</strong></td><td>CSV 导入（UTF-8/BOM 模板、dry-run 预览、HMAC 批次令牌 15 分钟、单事务提交/幂等/失败回滚，5MB / 5000 行，XLSX 不支持）；B16 数据请求（pending → processing → completed/rejected、步骤时间线、删除证明附件、可选审批证据）；<code>retention:scan</code> 按 B14 规则生成 <code>retention_cleanup</code> 待办（不物理删除）与留存汇总 API；归档导出 zip/JSON、NDJSON、脱敏、校验和与审计</td></tr>
 <tr><td>工具网关与看板 API</td><td><strong>已落地</strong></td><td>9 个受控工具：<code>read_entity</code> / <code>query_aggregate</code> / <code>search_records</code> / <code>get_record_detail</code> / <code>update_ai_summary</code> / <code>update_ai_impact_summary</code> / <code>create_outbox_notification</code> / <code>list_dictionaries</code> / <code>get_work_calendar</code>，统一白名单、字段脱敏、DataScope、B12 审计与结构化错误；安全查询 DSL（白名单、limit ≤1000、参数化）与 Dashboard API（读取已安装看板定义 + B20 覆盖合并、60s SafeCache、Widgets/下钻、审计）</td></tr>
-<tr><td>后台选行业初始化 API</td><td><strong>已落地</strong></td><td>INIT1-6/8/9 API：创建租户、包目录、安装预览、参数、事务安装 Job、操作进度/健康、自检报告与激活；服务 TenantProvisioning / PackCatalog / PackInstallJob / PackOperation / PackHealthChecker / TenantActivation / TenantPackParams；<code>pack:list</code>（固定排序，MOLD 最后）与 <code>pack:health</code>；INIT7 初始导入走 CSV 导入 API；Filament 选行业向导与升级/切换/回滚/覆盖层写入已在 v1.7.0 的独立行交付</td></tr>
+<tr><td>后台选行业初始化 API</td><td><strong>已落地</strong></td><td>INIT1-6/8/9 API：创建租户、包目录、安装预览、参数、事务安装 Job、操作进度/健康、自检报告与激活；服务 TenantProvisioning / PackCatalog / PackInstallJob / PackOperation / PackHealthChecker / TenantActivation / TenantPackParams；<code>pack:list</code>（固定排序，MOLD 最后）与 <code>pack:health</code>；INIT7 初始导入走 CSV 导入 API；Filament 选行业向导与升级/切换/回滚/覆盖层写入已在 v1.8.0 的独立行交付</td></tr>
 <tr><td>运维治理</td><td><strong>已落地</strong></td><td><code>docker/backup</code> + <code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code>：WAL 归档、加密基线（<code>BACKUP_PASSPHRASE</code>）、保留策略/最小份数、异地副本、校验、PITR 恢复与演练（独立脚本测试 5 项 / 209 断言）；<code>core.erik_operation_log</code> 月度 RANGE 分区与 <code>maintenance:partitions</code> / <code>maintenance:storage-report</code> 每日调度；<code>DB_PREFIX=erik_</code> 物理表前缀与旧库升级迁移</td></tr>
 <tr><td>Agent 运行时与 AI 问答</td><td><strong>已落地</strong></td><td><code>App\Domain\Agent</code>：受约束 JSON 工具调用循环、ToolGateway 9 工具、JSON Schema 校验/修复（最多 2 次重试）、Token 费用与 B13 <code>agent_run</code>；<code>RunAgentJob</code> 异步与 <code>agents:run</code>；<code>QaService</code> 权限/数据范围/引用/拒答/反馈（<code>POST /api/v1/qa/ask|feedback</code>）；提示词与 schema 版本激活/回滚、<code>agent:eval</code> 评测门禁；管理 API <code>/api/v1/agents*</code>、<code>/api/v1/agent-runs*</code></td></tr>
 <tr><td>升级、覆盖层、漂移与受控切换</td><td><strong>已落地</strong></td><td><code>PackSnapshotService</code>/<code>PackUpgradeService</code>（<code>pack:preview|upgrade|rollback</code>）、B20 <code>TenantOverrideService</code> 与覆盖 API、<code>PackDriftService</code>/<code>PackRepairService</code>/<code>PackReconcileService</code>（<code>pack:drift|reconcile|repair</code>，每日对账）；SW1-SW10 <code>PackSwitchService</code> 审批/执行/补偿（<code>pack:switch</code>）；归档只读查询/导出与审批+双人复核清理（<code>pack:cleanup-archives</code>）</td></tr>
@@ -130,9 +130,10 @@
 <tr><td>附件扫描、审计导出与安全门禁</td><td><strong>已落地</strong></td><td>附件扫描驱动 <code>signature</code>（EICAR/可执行头/嵌入式 PHP）或 <code>clamav</code>（<code>zINSTREAM</code>，错误失败关闭，拒绝写 <code>scan_rejected</code> 审计）；审计 NDJSON 导出 API <code>/api/v1/admin/audit/export</code>（<code>admin:audit:read</code>）与 CLI <code>audit:export</code>；<code>scripts/security/{scan-secrets,generate-sbom,security-check}</code>；手册 <code>docs/ops/security.md</code></td></tr>
 <tr><td>高增长表生命周期</td><td><strong>已落地</strong></td><td><code>DataLifecycleService</code> 基于 PostgreSQL catalog 估算 <code>operation_log</code>/<code>notification_outbox</code>/<code>agent_run</code>/<code>job_run_state</code>/<code>approval_record</code>/<code>data_request</code>/<code>attachment</code> 行数与体积，<code>maintenance:lifecycle-report [--json] [--fail-on=warn]</code> 每日调度；手册 <code>docs/ops/data-lifecycle.md</code></td></tr>
 <tr><td>运维资产与演练证据（v1.7.0）</td><td><strong>已落地</strong></td><td><code>deploy/monitoring/</code>（Prometheus 抓取、8 条告警规则、Grafana 仪表盘、Alertmanager 接入文档）；<code>restore-drill.sh</code> 报告目录 + <code>OpsHealthService</code> <code>restore_drill</code> 新鲜度/成功检查；<code>audit:archive</code>（NDJSON + SHA-256 manifest + <code>--upload-command</code> WORM 钩子）；<code>maintenance:prune</code> 终态清理（dry-run/confirm，审计）；管理端 <code>/admin/account-security</code> MFA 自助页；<code>docs/ops/{runbooks,performance,uat}.md</code> 与 <code>scripts/perf/k6-smoke.js</code></td></tr>
-<tr><td>联调试运行与验收</td><td>推进中</td><td>剩余任务见 <code>docs/开发任务规划.md</code> §0.2：生产监控告警渠道接入与演练、WORM 对象锁桶配置、SAST/DAST/渗透测试、SSO/强制 MFA 策略、完整性能压测执行、Playwright E2E、故障注入与切换/恢复演练、高增长表分区扩展、行业包跨表业务动作、UAT 执行；P6 端到端业务联动与二期扩展 X1-X25 继续推进</td></tr>
+<tr><td>会话安全与功能灰度（v1.8.0）</td><td><strong>已落地</strong></td><td><code>SessionService</code>：<code>/api/v1/me/sessions</code> 列表/撤销/撤销其他、当前会话保护；管理员 <code>/api/v1/admin/users/{id}/sessions</code> 与 <code>DELETE .../{tokenId}</code>、<code>POST .../mfa/reset</code>（<code>admin:user:write</code>、跨租户 404、<code>session.revoke*</code>/<code>mfa.admin_reset</code> 审计）；管理端账号安全页会话区；功能开关 <code>rollout_percent</code> 确定性灰度（API/CLI/Validator，<code>source=rollout</code>）；<code>scripts/security/dast-smoke.sh</code> 未认证 DAST 冒烟</td></tr>
+<tr><td>联调试运行与验收</td><td>推进中</td><td>剩余任务见 <code>docs/开发任务规划.md</code> §0.2：生产监控告警渠道接入与演练、WORM 对象锁桶配置、SAST/渗透测试与完整 DAST、SSO/OIDC/LDAP 与强制 MFA 策略/可信设备、功能开关审批/定时/自动熔断、完整性能压测执行、Playwright E2E、故障注入与切换/恢复演练、高增长表分区扩展、行业包跨表业务动作、UAT 执行；P6 端到端业务联动与二期扩展 X1-X25 继续推进</td></tr>
   </tbody></table>
-  <p>质量门禁：993 项自动化测试（82702 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计；备份/恢复演练脚本另有独立脚本测试 5 项 / 209 断言通过。</p>
+  <p>质量门禁：1000 项自动化测试（82802 断言）全部通过，PHPStan level 6 0 错误，Pint 通过，CI 增加依赖审计；备份/恢复演练脚本另有独立脚本测试 5 项 / 209 断言通过。</p>
 
   <h2 id="map">1. 功能地图（M0-M14）</h2>
   <p>14 个模块覆盖行业包引擎、基础平台、数据与业务 API、PC/H5 两端、自动化、Agent、通知、看板、运维安全、验收、主数据、技术保障、合规治理与行业包管理。</p>
@@ -212,7 +213,7 @@
 <tr><td><strong>P5</strong></td><td>第 10-15 周 · 80 人天</td><td>其余 6 个行业包配置开发与验收</td><td>4</td><td>80</td></tr>
 <tr><td><strong>P6</strong></td><td>第 14-20 周 · 24 人天</td><td>联调试运行与安全验收</td><td>19</td><td>24</td></tr>
   </tbody></table>
-  <p><strong>模块状态（v1.7.0）：</strong>P1 基础平台与包引擎安装路径（v1.2.0）、P2 自动化/通知引擎、P3 工具网关/安全查询 DSL/看板 API/Agent 运行时与问答、P4 INIT1-6/8/9 API 与升级/覆盖/漂移/受控切换/归档治理、M3 Filament 管理端、M4 Vue 3 H5/PWA、M5 自动化/通知/受控切换、M6 Agent 运行时/问答/评测、M8 看板 API 与管理端、M14 行业包管理与 7 个完整行业包均已落地；备份/PITR、分区与 <code>erik_</code> 前缀已交付，18 项业务关停开关贯穿模块；P6 端到端试跑与安全验收继续推进；v1.7.0 P0 延续批次（监控告警资产、演练证据、审计归档、终态清理、管理端 MFA 页、运行/压测/UAT 手册）与 v1.6.0 生产就绪加固已完成，剩余 P0/P1/P2 任务见 <code>docs/开发任务规划.md</code> §0.2。</p>
+  <p><strong>模块状态（v1.8.0）：</strong>P1 基础平台与包引擎安装路径（v1.2.0）、P2 自动化/通知引擎、P3 工具网关/安全查询 DSL/看板 API/Agent 运行时与问答、P4 INIT1-6/8/9 API 与升级/覆盖/漂移/受控切换/归档治理、M3 Filament 管理端、M4 Vue 3 H5/PWA、M5 自动化/通知/受控切换、M6 Agent 运行时/问答/评测、M8 看板 API 与管理端、M14 行业包管理与 7 个完整行业包均已落地；备份/PITR、分区与 <code>erik_</code> 前缀已交付，18 项业务关停开关贯穿模块；P6 端到端试跑与安全验收继续推进；v1.8.0 安全会话增量（API 会话管理/管理员 MFA 重置/功能灰度/DAST 冒烟）、v1.7.0 P0 延续批次与 v1.6.0 生产就绪加固已完成，剩余 P0/P1/P2 任务见 <code>docs/开发任务规划.md</code> §0.2。</p>
   <h3>二期扩展 X1-X25</h3>
   <ul>
 <li><strong>X1-X10 · 行业包平台能力</strong>：行业包市场/仓库、可视化编辑器、一租户多包并行、行业包 SDK 与开放接口、跨包看板、A/B 灰度与多版本共存、AI 辅助生成包、高级租户定制、计费订阅、依赖与兼容矩阵</li>
@@ -277,7 +278,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.7.0</span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.8.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>

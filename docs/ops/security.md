@@ -17,6 +17,12 @@
 
 登录：`POST /api/v1/auth/login` 在密码正确后，如用户已开启 MFA，需额外提交 `mfa_code`；缺失返回 401 `MFA_REQUIRED`，错误返回 401 `MFA_INVALID_CODE`，限流返回 423 `MFA_LOCKED`。管理端登录页与 H5 登录页均支持 `mfa_code`；管理端「账号安全（MFA）」页（`/admin/account-security`）与 H5 个人中心均提供开启/关闭与恢复码展示。所有 MFA 操作写 B12 审计，不记录密钥与验证码。
 
+### API 会话管理与管理员重置
+
+- 用户自助：`GET /api/v1/me/sessions` 列出未过期的 Sanctum API 会话（名称、创建/最近使用/过期时间与 `is_current`）；`DELETE /api/v1/me/sessions/{id}` 撤销指定会话（当前会话返回 422 `SESSION_CURRENT`，请使用 logout）；`POST /api/v1/me/sessions/revoke-others` 撤销除当前外的全部会话。写 `session.revoke` / `session.revoke_others` 审计，不返回令牌明文或哈希。
+- 管理员（`admin:user:write`）：`GET /api/v1/admin/users/{id}/sessions`、`DELETE /api/v1/admin/users/{id}/sessions/{tokenId}` 查看/撤销本租户用户 API 会话；`POST /api/v1/admin/users/{id}/mfa/reset` 清除目标用户 MFA 绑定（用于丢失认证器/恢复码场景，写 `mfa.admin_reset` 审计）；跨租户目标返回 404 `USER_NOT_FOUND`。
+- 管理端 `/admin/account-security` 同时列出并撤销当前管理员的 API 会话；浏览器会话仍需退出登录。
+
 ### 建议
 
 - 生产强制管理员（`system_admin`）开启 MFA；管理端「账号安全（MFA）」页已支持自助绑定/关闭，强制策略与管理员重置/可信设备入口见开发任务 P1-SEC-06。
@@ -54,6 +60,9 @@ bash scripts/security/security-check.sh
 # 单独执行
 php scripts/security/scan-secrets.php
 php scripts/security/generate-sbom.php --output=build/sbom.cdx.json
+
+# 对运行中的环境执行未认证 DAST 冒烟（健康/安全头/未认证 401/metrics 令牌/敏感路径/H5/管理端）
+BASE_URL=http://127.0.0.1:8000 METRICS_TOKEN=... bash scripts/security/dast-smoke.sh
 ```
 
 扫描范围排除 `vendor/node_modules/storage/public/docs/site/tests` 与 `.env*`；如命中真实密钥请立即轮换并清理历史记录。SBOM 使用 `composer.lock`（缺失时回退 `vendor/composer/installed.json`），不访问网络。
@@ -63,6 +72,6 @@ php scripts/security/generate-sbom.php --output=build/sbom.cdx.json
 - [ ] 管理员账号开启 MFA，恢复码离线保存；默认密码全部修改。
 - [ ] 附件扫描驱动为 `clamav` 或已验证的等效方案；`ops:health-report` 无 scanner warn。
 - [ ] 执行 `scripts/security/security-check.sh`，`composer audit --no-dev` 无高危告警，SBOM 已归档。
-- [ ] 独立 SAST/DAST 与渗透测试（P6-SEC-04 任务），高危问题清零。
+- [ ] 独立 SAST/DAST 与渗透测试（P6-SEC-04 任务），高危问题清零；本地 DAST 冒烟已提供 `scripts/security/dast-smoke.sh`。
 - [ ] 审计导出/WORM 归档、备份/PITR 恢复演练与密钥轮换（KMS/Vault）流程演练通过。
 - [ ] 生产管理员账号 MFA 强制策略、SSO/OIDC（如需要）按 P1 任务完成。

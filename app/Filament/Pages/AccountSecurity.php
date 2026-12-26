@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Auth\V1\AuthException;
 use App\Domain\Auth\V1\MfaService;
+use App\Domain\Auth\V1\SessionService;
 use App\Filament\Support\AdminPage;
 use Throwable;
 
@@ -113,6 +114,32 @@ class AccountSecurity extends AdminPage
         }
     }
 
+    public function revokeSession(int $tokenId): void
+    {
+        $this->clearMessages();
+
+        try {
+            app(SessionService::class)->revoke($this->user(), $tokenId, null, null, request()->ip(), 'pc');
+            $this->notify('API 会话已撤销。');
+        } catch (AuthException $exception) {
+            $this->fail($exception->getMessage());
+        } catch (Throwable) {
+            $this->fail('撤销会话失败。');
+        }
+    }
+
+    public function revokeOtherSessions(): void
+    {
+        $this->clearMessages();
+
+        try {
+            $count = app(SessionService::class)->revokeOthers($this->user(), null, null, request()->ip(), 'pc');
+            $this->notify('已撤销 '.$count.' 个 API 会话。');
+        } catch (Throwable) {
+            $this->fail('撤销会话失败。');
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -120,8 +147,15 @@ class AccountSecurity extends AdminPage
     {
         $this->status = app(MfaService::class)->status($this->user());
 
+        try {
+            $sessions = app(SessionService::class)->list($this->user());
+        } catch (Throwable) {
+            $sessions = [];
+        }
+
         return [
             'status' => $this->status,
+            'sessions' => $sessions,
         ];
     }
 }

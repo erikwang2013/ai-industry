@@ -10,7 +10,10 @@
 |------|------|------|
 | 环境急停 | `.env` 的 `FEATURE_<KEY>_ENABLED`（如 `FEATURE_LLM_ENABLED=false`） | 默认 `true`；设为 `0/false/off/no/disabled` 时强制关闭，租户不可覆盖，用于全站紧急止损 |
 | 租户开关 | B14 配置 `feature.<key>.enabled`（布尔，默认 `true`） | 按租户关闭/恢复；通过管理 API 或 CLI 修改，写入 B12 审计 |
+| 灰度比例 | B14 配置 `feature.<key>.rollout_percent`（整数 0..100，默认 `100`） | 按 `sha256(key:tenant_id)` 确定性分桶；仅影响未关闭的租户开关，用于租户级灰度放量 |
 | `BACKUP_ENABLED` | `.env`（默认 `1`） | 备份脚本专用总开关，对应 `backup` 能力；`0/false/off` 时 `backup.sh` 记录 `backup skipped` 并正常退出 |
+
+生效顺序：环境急停 `false` → 租户关闭 `false` → 灰度未命中（`in_rollout=false`）→ 生效；管理 API 返回 `rollout_percent`、`in_rollout`，`source` 为 `env` / `tenant` / `rollout` / `default`。
 
 关闭效果：API 返回 HTTP 503 `{"code":"FEATURE_DISABLED","message":...,"errors":{"feature":"<key>"}}`；Web/H5/管理端返回 503；管理命令、队列任务与事件处理在服务层跳过（如自动化/通知跳过并记录 `feature_disabled`），不产生半提交数据。
 
@@ -48,13 +51,20 @@ php artisan feature:list --tenant=<id|tenant_code> --json
 php artisan feature:set dashboards off --tenant=<id|tenant_code>
 php artisan feature:set dashboards on --tenant=<id|tenant_code>
 
+# 设置灰度比例（0..100；确定性按租户分桶，无需重启）
+php artisan feature:set dashboards on --rollout=25 --tenant=<id|tenant_code>
+
 # 管理 API（需 admin:config:read / admin:config:write）
 curl -H "Authorization: Bearer <token>" "$APP_URL/api/v1/admin/features?tenant_id=1"
 curl -X PUT -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
-  -d '{"enabled":false}' "$APP_URL/api/v1/admin/features/dashboards"
+  -d '{"enabled":false,"rollout_percent":100}' "$APP_URL/api/v1/admin/features/dashboards"
+
+# 或只调整灰度比例
+curl -X PUT -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"rollout_percent":50}' "$APP_URL/api/v1/admin/features/dashboards"
 ```
 
-管理 API 返回每项 `env_enabled`、`tenant_enabled`、`effective`、`source`（`env`/`tenant`/`default`）与 `status`；修改经 `ConfigService` 写 B12 审计。管理端系统配置页与公开 API 均校验 `feature.<key>.enabled` 布尔值与已知 key。
+管理 API 返回每项 `env_enabled`、`tenant_enabled`、`rollout_percent`、`in_rollout`、`effective`、`source`（`env`/`tenant`/`default`）与 `status`；修改经 `ConfigService` 写 B12 审计。管理端系统配置页与公开 API 均校验 `feature.<key>.enabled` 布尔值与已知 key。
 
 ## 4. 应急流程与恢复
 

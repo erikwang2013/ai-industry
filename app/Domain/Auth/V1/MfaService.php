@@ -235,6 +235,40 @@ final class MfaService
         );
     }
 
+    /**
+     * Administrative reset: clears MFA enrollment so the user can re-enroll.
+     *
+     * @return array{enabled: bool, confirmed_at: string|null, recovery_codes_remaining: int}
+     */
+    public function resetForUser(SysUser $user, SysUser $actor, ?string $ip = null, string $terminal = 'api'): array
+    {
+        $wasEnabled = (bool) $user->mfa_enabled;
+
+        $user->mfa_enabled = false;
+        $user->mfa_secret = null;
+        $user->mfa_recovery_codes = null;
+        $user->mfa_confirmed_at = null;
+        $user->mfa_last_used_step = null;
+        $user->save();
+
+        $this->logger->log(
+            action: 'mfa.admin_reset',
+            objectType: 'sys_user',
+            objectId: (string) $user->id,
+            before: ['mfa_enabled' => $wasEnabled],
+            after: ['mfa_enabled' => false],
+            overrides: [
+                'tenant_id' => (int) $user->tenant_id,
+                'actor_type' => 'human',
+                'actor_id' => (int) $actor->id,
+                'terminal' => $terminal,
+                ...($ip !== null ? ['ip' => $ip] : []),
+            ],
+        );
+
+        return $this->status($user);
+    }
+
     private function verifyForLogin(SysUser $user, string $code): ?string
     {
         $secret = $user->mfa_secret;

@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\Admin\PackSwitchAdminController;
 use App\Http\Controllers\Api\V1\Admin\PackUpgradeAdminController;
 use App\Http\Controllers\Api\V1\Admin\PartnerAdminController;
 use App\Http\Controllers\Api\V1\Admin\TenantAdminController;
+use App\Http\Controllers\Api\V1\Admin\UserSecurityAdminController;
 use App\Http\Controllers\Api\V1\Admin\WorkCalendarAdminController;
 use App\Http\Controllers\Api\V1\Agent\AgentController;
 use App\Http\Controllers\Api\V1\Agent\AgentRunController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\Api\V1\Notification\AdminNotificationTemplateController
 use App\Http\Controllers\Api\V1\Notification\NotificationController;
 use App\Http\Controllers\Api\V1\Notification\NotificationPreferenceController;
 use App\Http\Controllers\Api\V1\Retention\RetentionController;
+use App\Http\Controllers\Api\V1\SessionController;
 use Illuminate\Support\Facades\Route;
 
 // API v1 routes; mounted under /api/v1 by routes/api.php.
@@ -51,6 +53,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/me/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware('tenant')->name('api.me.mfa.setup');
     Route::post('/me/mfa/enable', [AuthController::class, 'mfaEnable'])->middleware('tenant')->name('api.me.mfa.enable');
     Route::post('/me/mfa/disable', [AuthController::class, 'mfaDisable'])->middleware('tenant')->name('api.me.mfa.disable');
+    Route::get('/me/sessions', [SessionController::class, 'index'])->middleware('tenant')->name('api.me.sessions.index');
+    Route::delete('/me/sessions/{id}', [SessionController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.me.sessions.destroy');
+    Route::post('/me/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('tenant')->name('api.me.sessions.revoke-others');
 
     Route::get('/admin/llm/providers', [LlmAdminController::class, 'providers'])->middleware('tenant')->name('api.admin.llm.providers');
     Route::get('/admin/llm/config', [LlmAdminController::class, 'config'])->middleware('tenant')->name('api.admin.llm.config');
@@ -168,6 +173,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/admin/features/{key}', [FeatureFlagAdminController::class, 'update'])->middleware('tenant')->where('key', '[a-z][a-z0-9_]*')->name('api.admin.features.update');
     Route::get('/admin/ops/health', [OpsHealthAdminController::class, 'health'])->middleware('tenant')->name('api.admin.ops.health');
     Route::get('/admin/audit/export', [AuditExportController::class, 'export'])->middleware('tenant')->name('api.admin.audit.export');
+    Route::post('/admin/users/{id}/mfa/reset', [UserSecurityAdminController::class, 'resetMfa'])->middleware('tenant')->whereNumber('id')->name('api.admin.users.mfa.reset');
+    Route::get('/admin/users/{id}/sessions', [UserSecurityAdminController::class, 'sessions'])->middleware('tenant')->whereNumber('id')->name('api.admin.users.sessions.index');
+    Route::delete('/admin/users/{id}/sessions/{tokenId}', [UserSecurityAdminController::class, 'revokeSession'])->middleware('tenant')->whereNumber('id')->whereNumber('tokenId')->name('api.admin.users.sessions.destroy');
 
     // H5/PC business API (design 03 §3.1-§3.6): meta, dynamic entities, forms, attachments, approvals.
     Route::get('/meta/manifest', [MetaController::class, 'manifest'])->middleware('tenant')->name('api.meta.manifest');
