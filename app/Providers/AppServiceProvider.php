@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Approval\ApprovalSubjectStore;
+use App\Domain\Approval\RecordApprovalSubjectStore;
 use App\Domain\Audit\AuditContext;
 use App\Domain\Auth\Admin\AdminLoginService;
 use App\Domain\Partner\NullPartnerReferenceChecker;
@@ -35,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->scoped(TenantContext::class, fn (): TenantContext => new TenantContext);
         $this->app->scoped(EntityRegistry::class, fn (): EntityRegistry => new EntityRegistry);
         $this->app->singleton(PartnerReferenceChecker::class, NullPartnerReferenceChecker::class);
+        $this->app->bind(ApprovalSubjectStore::class, RecordApprovalSubjectStore::class);
     }
 
     /**
