@@ -4,17 +4,21 @@ FROM php:8.5-fpm-alpine
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # Runtime extensions: PostgreSQL, intl, zip, mbstring, opcache, bcmath, pcntl (queue worker signals).
-RUN apk add --no-cache --virtual .build-deps \
+# php:8.5 already bundles OPcache; only install the extra runtime extensions.
+RUN for i in 1 2 3 4 5; do apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS icu-dev libzip-dev libpq-dev oniguruma-dev linux-headers \
-    && apk add --no-cache icu-libs icu-data-full libzip libpq oniguruma \
-    && docker-php-ext-install -j"$(nproc)" pdo_pgsql intl zip mbstring opcache bcmath pcntl \
+    && break; [ "$i" = "5" ] && exit 1; sleep 3; done \
+    && for i in 1 2 3 4 5; do apk add --no-cache icu-libs icu-data-full libzip libpq oniguruma \
+    && break; [ "$i" = "5" ] && exit 1; sleep 3; done \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql intl zip mbstring bcmath pcntl \
     && apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY composer.json composer.lock ./
+COPY composer.json ./
+# composer.lock is not committed (.gitignore ignores *.lock); resolve dependencies at build time.
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --no-scripts
 
 COPY . .

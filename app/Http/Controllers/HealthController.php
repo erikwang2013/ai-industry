@@ -58,13 +58,33 @@ class HealthController extends Controller
 
             $queueConnection = $config['connection'] ?? null;
 
-            return $databaseAvailable
-                && DB::connection(is_string($queueConnection) ? $queueConnection : null)
-                    ->getSchemaBuilder()
-                    ->hasTable((string) ($config['table'] ?? 'jobs'));
+            return $databaseAvailable && $this->queueTableExists(
+                is_string($queueConnection) ? $queueConnection : null,
+                (string) ($config['table'] ?? 'jobs'),
+            );
         } catch (Throwable) {
             return false;
         }
+    }
+
+    private function queueTableExists(?string $connectionName, string $table): bool
+    {
+        $connection = DB::connection($connectionName);
+
+        if ($connection->getSchemaBuilder()->hasTable($table)) {
+            return true;
+        }
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            return false;
+        }
+
+        // hasTable() checks current_schema() only; the database queue table may
+        // live in public while DB_SEARCH_PATH is core,public. to_regclass()
+        // follows the session search_path, matching normal query resolution.
+        $row = $connection->selectOne('select to_regclass(?) as name', [$connection->getTablePrefix().$table]);
+
+        return is_object($row) && isset($row->name);
     }
 
     private function storageIsAvailable(): bool

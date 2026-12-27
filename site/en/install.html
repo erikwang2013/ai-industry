@@ -38,7 +38,7 @@
   "description": "AI Industry install guide: one-click installer, local run, Docker Compose deployment, key environment variables, LLM setup, backup/restore and operations notes.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.11.0",
+  "softwareVersion": "1.11.1",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -126,6 +126,7 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
   <table><thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead><tbody>
 <tr><td><code>--dir &lt;dir&gt;</code></td><td>current checkout or <code>./ai-industry</code></td><td>Install directory</td></tr>
 <tr><td><code>--port &lt;port&gt;</code></td><td><code>8000</code></td><td>Host HTTP port (written to <code>APP_PORT</code>)</td></tr>
+<tr><td><code>--oss-port &lt;port&gt;</code></td><td><code>9000</code></td><td>OSS/S3 host port (written to <code>OSS_PORT</code>; change on port conflict)</td></tr>
 <tr><td><code>--repo &lt;url&gt;</code> / <code>--branch &lt;branch&gt;</code></td><td>official repo / <code>main</code></td><td>Repository and branch for remote installs</td></tr>
 <tr><td><code>--admin-username</code> / <code>--admin-password</code></td><td><code>admin</code> / generated</td><td>Initial platform admin; password must satisfy the password policy (≥10 chars, at least 3 classes); explicitly passing it resets the existing admin password</td></tr>
 <tr><td><code>--platform-tenant &lt;code&gt;</code></td><td><code>platform</code></td><td>Platform tenant code</td></tr>
@@ -384,7 +385,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.11.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.11.1 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>
