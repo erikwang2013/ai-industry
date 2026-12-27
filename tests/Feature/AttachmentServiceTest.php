@@ -154,7 +154,7 @@ class AttachmentServiceTest extends TestCase
             ['zeros.pdf', '', [], 'VALIDATION_FAILED'],
             ['report.pdf', self::PDF, ['sensitivity' => 'topsecret'], 'VALIDATION_FAILED'],
             ['report.pdf', self::PDF, ['business_type' => 'bad type'], 'VALIDATION_FAILED'],
-            ['report.pdf', self::PDF, ['business_id' => 0], 'VALIDATION_FAILED'],
+            ['report.pdf', self::PDF, ['business_id' => -1], 'VALIDATION_FAILED'],
             ['report.pdf', self::PDF, ['field_code' => 'bad field'], 'VALIDATION_FAILED'],
         ];
 

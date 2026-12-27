@@ -380,7 +380,8 @@
       return highlight((start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : ""), terms);
     }
 
-    function loadIndex() {
+    function loadIndex(force) {
+      if (force) searchError = false;
       if (searchIndex || searchError) return Promise.resolve(searchIndex || []);
       sStatus.textContent = t.loading;
       return fetch(base + "search-index.json").then(function (r) {
@@ -397,6 +398,11 @@
     }
 
     function render() {
+      if (searchError) {
+        sResults.innerHTML = "";
+        sStatus.textContent = t.error + " · " + (isEn ? "reload to retry" : "刷新页面重试");
+        return;
+      }
       var q = sInput.value.trim();
       active = -1;
       if (!q) {
@@ -443,7 +449,8 @@
       sd.showModal();
       document.body.classList.add("search-open");
       sInput.focus();
-      if (!searchIndex && !searchError) loadIndex().then(render);
+      if (searchError) searchError = false;
+      if (!searchIndex) loadIndex().then(render);
       else render();
     }
     function closeSearch() {
@@ -456,6 +463,12 @@
       b.addEventListener("click", function () { lastTrigger = b; openSearch(); });
     });
     sClose.addEventListener("click", closeSearch);
+    sStatus.addEventListener("click", function () {
+      if (!searchError) return;
+      searchError = false;
+      loadIndex(true).then(render);
+    });
+    sStatus.style.cursor = "pointer";
     sd.addEventListener("click", function (e) { if (e.target === sd) closeSearch(); });
     sd.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); closeSearch(); }

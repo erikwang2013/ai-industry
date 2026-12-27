@@ -1,6 +1,6 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT5 确认安装</h3>
-    <div class="adm-hint" style="margin-top: 0;">确认后通过 TenantPackInstallService 创建 pending 安装操作、写入 pack.install.confirm 审计并派发 PackInstallJob 异步执行；相同幂等键会重放已有操作。</div>
+    <h3 class="adm-section-title">步骤 5 · 确认安装</h3>
+    <div class="adm-hint" style="margin-top: 0;">确认后将创建安装操作并异步执行，同时记录审计日志；相同幂等键会重放已有操作。</div>
 
     <div class="adm-grid" style="margin-top: 12px;">
         <div><div class="adm-muted">租户</div><div>{{ $tenant['name'] ?? '' }}（{{ $tenant['tenant_code'] ?? '' }}）</div></div>
@@ -15,7 +15,7 @@
         @foreach ($stepErrors['idempotency_key'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
         @foreach ($stepErrors['pack_id'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
         @foreach ($stepErrors['params'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
-        <div class="adm-hint">异步任务执行进度请在 INIT6 查看（可按刷新或自动轮询）。</div>
+        <div class="adm-hint">异步任务执行进度请在下一步（步骤 6）查看（可按刷新或自动轮询）。</div>
     </div>
 
     <div class="adm-row" style="margin-top: 14px;">

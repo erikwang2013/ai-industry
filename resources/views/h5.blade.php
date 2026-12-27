@@ -60,7 +60,7 @@
         @endforeach
         <script>
             window.__H5_CONFIG__ = {
-                apiBaseUrl: @json('/api/v1'),
+                apiBaseUrl: @json(config('app.h5_api_base_url', '/api/v1')),
                 version: @json(config('app.version', '1.0.0') ?? '1.0.0'),
                 submitStyle: 'flat'
             };

@@ -1,5 +1,5 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT9 激活与启动报告</h3>
+    <h3 class="adm-section-title">步骤 9 · 激活与启动报告</h3>
     <div class="adm-hint" style="margin-top: 0;">激活前会再次执行健康自检，失败时不会切换租户/绑定状态；启动报告聚合租户、行业包、绑定、安装操作、健康检查与脱敏参数。</div>
 
     <div class="adm-grid" style="margin-top: 12px;">

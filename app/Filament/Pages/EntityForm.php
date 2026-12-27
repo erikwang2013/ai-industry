@@ -413,7 +413,7 @@ class EntityForm extends AdminPage
         }
 
         $user = $this->user();
-        $tenantId = (int) $user->tenant_id;
+        $tenantId = $this->currentTenantId();
 
         if (! app(EntityCatalog::class)->can($user, $this->entity, 'transition')) {
             return;
@@ -422,7 +422,7 @@ class EntityForm extends AdminPage
         try {
             $schema = app(EntitySchemaLoader::class)->load($tenantId, $this->entity);
             $allowed = app(RecordRuntime::class)->allowedActions(
-                WriteContext::fromUser($user),
+                WriteContext::fromUser($user, $tenantId),
                 $schema,
                 $this->existingRecord,
             );
@@ -455,6 +455,7 @@ class EntityForm extends AdminPage
             $this->recordId,
             $this->schemaFields,
             $this->uploads,
+            $this->currentTenantId(),
         );
         $this->uploads = $result['remaining'];
 
@@ -464,7 +465,7 @@ class EntityForm extends AdminPage
     private function loadAttachments(): void
     {
         $this->attachments = $this->recordId > 0
-            ? app(EntityFormAttachments::class)->load((int) $this->user()->tenant_id, $this->entity, $this->recordId)
+            ? app(EntityFormAttachments::class)->load($this->currentTenantId(), $this->entity, $this->recordId)
             : [];
     }
 

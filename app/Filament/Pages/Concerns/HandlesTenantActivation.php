@@ -20,7 +20,7 @@ trait HandlesTenantActivation
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }
@@ -102,7 +102,7 @@ trait HandlesTenantActivation
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }
@@ -194,19 +194,25 @@ trait HandlesTenantActivation
         }
 
         if ($step === 1) {
-            $this->fail('租户创建后不能返回 INIT1。');
+            $this->fail('租户创建后不能返回步骤 1。');
 
             return;
         }
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }
 
-        if ($step === 3 && $this->packId === '') {
+        if (in_array($step, [3, 4, 5], true) && $this->packId === '') {
             $this->fail('请先选择行业包。');
+
+            return;
+        }
+
+        if (in_array($step, [6, 8, 9], true) && $this->operationId <= 0) {
+            $this->fail('请先确认并完成安装操作。');
 
             return;
         }

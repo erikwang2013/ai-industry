@@ -102,6 +102,10 @@ class SystemBootstrapTest extends TestCase
             $user->password_hash,
         ));
 
+        $this->actingAs($user, 'admin')->get('/admin')->assertRedirect('/admin/account-security');
+        $this->actingAs($user, 'admin')->get('/admin/account-security')->assertOk();
+
+        $user->forceFill(['must_change_password' => false])->save();
         $this->actingAs($user, 'admin')->get('/admin')->assertOk();
         $this->actingAs($user, 'admin')->get('/admin/tenant-wizard')->assertOk();
         $this->actingAs($user, 'admin')->get('/admin/packs')->assertOk();

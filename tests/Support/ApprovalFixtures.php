@@ -79,6 +79,7 @@ trait ApprovalFixtures
             'username' => 'approval_user_'.$seq,
             'name' => 'Approval User '.$seq,
             'password_hash' => 'hash',
+            'must_change_password' => false,
             'status' => 'active',
         ], $overrides));
     }

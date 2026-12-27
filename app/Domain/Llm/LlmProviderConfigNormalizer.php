@@ -47,8 +47,8 @@ final class LlmProviderConfigNormalizer
             $baseUrl = $existingBaseUrl ?? ($catalog['default_base_url'] ?? null);
         }
 
-        if (! is_string($baseUrl) || ! LlmConfigValidator::isValidBaseUrl($baseUrl)) {
-            $this->fail($id, 'base_url', 'base_url must be a valid http(s) URL (max 255 chars).');
+        if (! is_string($baseUrl) || ! LlmConfigValidator::isSafeBaseUrl($baseUrl, $id)) {
+            $this->fail($id, 'base_url', 'base_url must be a valid public http(s) URL (max 255 chars).');
         }
 
         $existingModel = is_string($existing['model'] ?? null) && $existing['model'] !== '' ? $existing['model'] : null;

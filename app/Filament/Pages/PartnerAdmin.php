@@ -66,6 +66,24 @@ class PartnerAdmin extends AdminPage
     /** @var array<string, string> */
     public array $maskedContacts = [];
 
+    public function updatedFilterType(): void
+    {
+        $this->page = 1;
+        $this->clearMessages();
+    }
+
+    public function updatedFilterStatus(): void
+    {
+        $this->page = 1;
+        $this->clearMessages();
+    }
+
+    public function updatedFilterQ(): void
+    {
+        $this->page = 1;
+        $this->clearMessages();
+    }
+
     public function resetFilters(): void
     {
         $this->clearMessages();
@@ -278,11 +296,20 @@ class PartnerAdmin extends AdminPage
 
         $loadError = null;
         $total = 0;
+        $totalPages = 1;
         $rows = [];
 
         try {
-            $result = app(PartnerMasterService::class)->list($tenantId, $filters, max(1, $this->page), self::PAGE_SIZE);
+            $page = max(1, $this->page);
+            $result = app(PartnerMasterService::class)->list($tenantId, $filters, $page, self::PAGE_SIZE);
             $total = $result['total'];
+            $totalPages = max(1, (int) ceil($total / self::PAGE_SIZE));
+            if ($page > $totalPages) {
+                $this->page = $totalPages;
+                $result = app(PartnerMasterService::class)->list($tenantId, $filters, $totalPages, self::PAGE_SIZE);
+                $total = $result['total'];
+                $totalPages = max(1, (int) ceil($total / self::PAGE_SIZE));
+            }
             $raw = [];
 
             foreach ($result['items'] as $row) {
@@ -314,8 +341,8 @@ class PartnerAdmin extends AdminPage
         return [
             'rows' => $rows,
             'total' => $total,
-            'page' => max(1, $this->page),
-            'totalPages' => max(1, (int) ceil($total / self::PAGE_SIZE)),
+            'page' => $this->page,
+            'totalPages' => $totalPages,
             'loadError' => $loadError,
             'canWrite' => $this->ctx()->can('admin:config:write', 'partner_master'),
         ];

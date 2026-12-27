@@ -60,8 +60,10 @@ class TenantWizard extends AdminPage
     /** @var list<array<string, mixed>> */
     public array $packs = [];
 
+    #[Url]
     public string $packId = '';
 
+    #[Url]
     public string $packVersion = '';
 
     /** @var array<string, mixed>|null */
@@ -147,6 +149,15 @@ class TenantWizard extends AdminPage
             }
 
             $this->loadLatestOperation();
+            $this->restoreWizardState();
+
+            if ($this->packId !== '' && $this->packDetail === null) {
+                try {
+                    $this->packDetail = app(PackCatalogService::class)->show($this->packId, $this->packVersion !== '' ? $this->packVersion : null);
+                } catch (Throwable) {
+                    $this->packDetail = null;
+                }
+            }
 
             if ($this->step === 3) {
                 $this->runPreview();
@@ -229,6 +240,79 @@ class TenantWizard extends AdminPage
         if ($this->paramsTimezone === '') {
             $this->paramsTimezone = (string) $tenant->timezone;
         }
+    }
+
+    public function dehydrate(): void
+    {
+        $this->persistWizardState();
+    }
+
+    protected function persistWizardState(): void
+    {
+        if ($this->tenantId <= 0) {
+            return;
+        }
+
+        session([$this->wizardStateKey() => [
+            'packId' => $this->packId,
+            'packVersion' => $this->packVersion,
+            'packDetail' => $this->packDetail,
+            'preview' => $this->preview,
+            'paramsTimezone' => $this->paramsTimezone,
+            'paramsJson' => $this->paramsJson,
+            'installParams' => $this->installParams,
+            'paramsEffective' => $this->paramsEffective,
+            'appliedParams' => $this->appliedParams,
+            'idempotencyKey' => $this->idempotencyKey,
+            'operationId' => $this->operationId,
+        ]]);
+    }
+
+    protected function restoreWizardState(): void
+    {
+        $state = session($this->wizardStateKey(), []);
+        if (! is_array($state)) {
+            return;
+        }
+
+        if ($this->packId === '' && is_string($state['packId'] ?? null)) {
+            $this->packId = $state['packId'];
+        }
+        if ($this->packVersion === '' && is_string($state['packVersion'] ?? null)) {
+            $this->packVersion = $state['packVersion'];
+        }
+        if (! is_array($this->packDetail) && is_array($state['packDetail'] ?? null)) {
+            $this->packDetail = $state['packDetail'];
+        }
+        if (! is_array($this->preview) && is_array($state['preview'] ?? null)) {
+            $this->preview = $state['preview'];
+        }
+        if ($this->paramsJson === '{}' && is_string($state['paramsJson'] ?? null)) {
+            $this->paramsJson = $state['paramsJson'];
+        }
+        if ($this->paramsTimezone === '' && is_string($state['paramsTimezone'] ?? null)) {
+            $this->paramsTimezone = $state['paramsTimezone'];
+        }
+        if ($this->installParams === [] && is_array($state['installParams'] ?? null)) {
+            $this->installParams = $state['installParams'];
+        }
+        if (! is_array($this->paramsEffective) && is_array($state['paramsEffective'] ?? null)) {
+            $this->paramsEffective = $state['paramsEffective'];
+        }
+        if ($this->appliedParams === [] && is_array($state['appliedParams'] ?? null)) {
+            $this->appliedParams = array_values(array_filter($state['appliedParams'], 'is_string'));
+        }
+        if ($this->idempotencyKey === '' && is_string($state['idempotencyKey'] ?? null)) {
+            $this->idempotencyKey = $state['idempotencyKey'];
+        }
+        if ($this->operationId <= 0 && is_numeric($state['operationId'] ?? null)) {
+            $this->operationId = (int) $state['operationId'];
+        }
+    }
+
+    protected function wizardStateKey(): string
+    {
+        return 'admin.tenant_wizard.'.(int) ($this->user()->id ?? 0).'.'.(int) $this->tenantId;
     }
 
     protected function visibleTenant(int $tenantId): ?SysTenant

@@ -14,7 +14,7 @@
             </div>
 
             <div class="adm-row" style="margin-top: 12px;">
-                @foreach ([1 => 'INIT1 基本信息', 2 => 'INIT2 选择行业包', 3 => 'INIT3 预览报告', 4 => 'INIT4 包参数', 5 => 'INIT5 确认安装', 6 => 'INIT6 安装进度', 8 => 'INIT8 健康检查', 9 => 'INIT9 激活与报告'] as $number => $label)
+                @foreach ([1 => '步骤 1 · 基本信息', 2 => '步骤 2 · 选择行业包', 3 => '步骤 3 · 预览报告', 4 => '步骤 4 · 包参数', 5 => '步骤 5 · 确认安装', 6 => '步骤 6 · 安装进度', 8 => '步骤 8 · 健康检查', 9 => '步骤 9 · 激活与报告'] as $number => $label)
                     <button
                         type="button"
                         class="adm-btn adm-btn-sm {{ $step === $number ? 'adm-btn-primary' : '' }}"
@@ -26,6 +26,14 @@
 
             @if ($notice)
                 <div class="adm-flash-ok" style="margin-top: 10px;">{{ $notice }}</div>
+            @endif
+            @if (! empty($provisioned))
+                <div class="adm-flash-ok" style="margin-top: 10px;">
+                    已创建租户 {{ $provisioned['tenant_code'] }}，管理员账号 {{ $provisioned['admin_username'] }}（角色 {{ $provisioned['admin_role'] }}）。
+                    @if (! empty($provisioned['admin_password']))
+                        <div style="margin-top: 6px; font-weight: 600;">管理员初始密码（仅显示一次，请立即保存）：<code>{{ $provisioned['admin_password'] }}</code></div>
+                    @endif
+                </div>
             @endif
             @if ($errorMessage)
                 <div class="adm-flash-err" style="margin-top: 10px;">{{ $errorMessage }}</div>

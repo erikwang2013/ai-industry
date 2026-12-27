@@ -57,6 +57,7 @@ trait HandlesTenantProvisioning
             'tenant_code' => (string) $tenant->tenant_code,
             'admin_username' => is_string($admin['username'] ?? null) ? $admin['username'] : 'admin',
             'admin_role' => is_string($role['role_code'] ?? null) ? $role['role_code'] : TenantProvisioningService::BASE_ROLE_CODE,
+            'admin_password' => is_string($result['generated_password'] ?? null) ? $result['generated_password'] : null,
         ];
         $this->info['admin_password'] = '';
         $this->step = 2;
@@ -69,7 +70,7 @@ trait HandlesTenantProvisioning
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }
@@ -96,7 +97,7 @@ trait HandlesTenantProvisioning
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }

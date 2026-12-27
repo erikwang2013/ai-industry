@@ -83,7 +83,7 @@ class AttachmentController extends Controller
         $validated = $request->validate([
             'file' => ['required', 'file', 'max:102400'],
             'business_type' => ['required', 'string', 'max:64'],
-            'business_id' => ['required', 'integer', 'min:1'],
+            'business_id' => ['required', 'integer', 'min:0'],
             'field_code' => ['nullable', 'string', 'max:64'],
             'sensitivity_level' => ['nullable', 'string', Rule::in(AttachmentPolicy::SENSITIVITY_LEVELS)],
             'watermark_flag' => ['nullable', 'boolean'],

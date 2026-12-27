@@ -174,6 +174,9 @@ class MetaApiTest extends TestCase
 
         $r1 = $this->data($this->asUser($this->r1)->getJson('/api/v1/meta/forms/F1?id='.$id));
         $this->assertSame($id, $r1['record']['id']);
+        $alias = $this->data($this->asUser($this->r1)->getJson('/api/v1/meta/forms/F1?record_id='.$id));
+        $this->assertSame($id, $alias['record']['id']);
+        $this->assertSame('表单标题', $alias['record']['title']);
         $this->assertSame('表单标题', $r1['record']['title']);
         $this->assertEquals(33.0, (float) $r1['record']['price']);
         $this->assertSame(1, $r1['record']['version']);

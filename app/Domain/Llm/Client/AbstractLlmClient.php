@@ -77,6 +77,7 @@ abstract class AbstractLlmClient implements LlmClientInterface
             $response = Http::withHeaders($headers)
                 ->timeout($timeout)
                 ->acceptJson()
+                ->withOptions(['allow_redirects' => false])
                 ->post($url, $body);
         } catch (ConnectionException $exception) {
             $message = $this->redact($exception->getMessage(), $apiKey);

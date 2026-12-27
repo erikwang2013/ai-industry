@@ -46,6 +46,7 @@ final class FormTestKit
             'username' => 'form_user_'.$suffix,
             'name' => 'Form User '.$suffix,
             'password_hash' => 'hash',
+            'must_change_password' => false,
             'status' => 'active',
         ], $overrides));
     }

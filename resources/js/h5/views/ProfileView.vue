@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
 import { api } from '../lib/client';
@@ -38,6 +38,7 @@ interface MfaSetup {
 }
 
 const mfa = reactive<MfaStatus>({ enabled: false, confirmed_at: null, recovery_codes_remaining: 0 });
+const mfaError = ref(false);
 const mfaLoading = ref(false);
 const mfaSetup = ref<MfaSetup | null>(null);
 const mfaCode = ref('');
@@ -45,13 +46,28 @@ const mfaPassword = ref('');
 const mfaMode = ref<'idle' | 'setup' | 'disable'>('idle');
 
 async function loadMfa(): Promise<void> {
+    mfaError.value = false;
     try {
         const data = await api.get<MfaStatus>('/me/mfa');
         if (data && typeof data === 'object') {
             Object.assign(mfa, data);
         }
     } catch {
-        // Non-blocking: MFA status is optional on profile render.
+        mfaError.value = true;
+    }
+}
+
+const otpauthLink = computed(() => {
+    const uri = mfaSetup.value?.otpauth_uri ?? '';
+    return uri.startsWith('otpauth://') ? uri : '';
+});
+
+async function copyText(text: string, label: string): Promise<void> {
+    try {
+        await navigator.clipboard.writeText(text);
+        toast.success(`${label}已复制`);
+    } catch {
+        toast.error('复制失败，请长按选择文本复制');
     }
 }
 
@@ -64,7 +80,7 @@ async function startMfaSetup(): Promise<void> {
         mfaSetup.value = data;
         mfaMode.value = 'setup';
         mfaCode.value = '';
-        toast.success('请使用认证器扫描或录入密钥');
+        toast.success('请用认证器录入密钥，或点击下方按钮打开认证器');
     } catch (err) {
         toast.error(errorMessage(err));
     } finally {
@@ -121,6 +137,20 @@ onMounted(() => {
 const refreshing = ref(false);
 const confirmAction = ref<'logout' | 'logout-all' | null>(null);
 const loggingOut = ref(false);
+const logoutSheet = ref<HTMLElement | null>(null);
+let lastFocused: HTMLElement | null = null;
+
+function openLogout(mode: 'logout' | 'logout-all'): void {
+    lastFocused = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
+    confirmAction.value = mode;
+    void nextTick(() => logoutSheet.value?.focus());
+}
+
+function closeLogout(): void {
+    if (loggingOut.value) return;
+    confirmAction.value = null;
+    void nextTick(() => lastFocused?.focus());
+}
 
 async function refresh(): Promise<void> {
     if (refreshing.value) return;
@@ -215,21 +245,37 @@ async function confirmLogout(): Promise<void> {
         <div class="card">
             <div class="row row-between">
                 <h2 class="card-title" style="margin: 0">双因子认证（MFA）</h2>
-                <span class="chip" :class="mfa.enabled ? 'chip-success' : 'chip-warning'">{{ mfa.enabled ? '已开启' : '未开启' }}</span>
+                <span class="chip" :class="mfaError ? 'chip-warning' : mfa.enabled ? 'chip-success' : 'chip-warning'">{{ mfaError ? '加载失败' : mfa.enabled ? '已开启' : '未开启' }}</span>
             </div>
             <p class="muted small">使用 TOTP 认证器（Google Authenticator / 微软 Authenticator 等）保护账号登录；开启后登录需额外输入 6 位动态码或恢复码。</p>
-
-            <template v-if="!mfa.enabled && mfaSetup === null">
+            <div v-if="mfaError" class="banner banner-warning" role="alert" style="margin-top: 10px">
+                <span>MFA 状态加载失败，无法确认当前状态。</span>
+                <button type="button" class="link-btn" @click="loadMfa">重试</button>
+            </div>
+            <template v-if="!mfaError && !mfa.enabled && mfaSetup === null">
                 <button type="button" class="btn btn-secondary btn-block" :disabled="mfaLoading" @click="startMfaSetup">
                     {{ mfaLoading ? '生成中…' : '开启双因子认证' }}
                 </button>
             </template>
 
-            <template v-if="mfaSetup !== null">
+            <template v-if="!mfaError && mfaSetup !== null">
                 <div class="kv-list" style="margin-top: 10px">
-                    <div><span class="muted small">手动录入密钥</span><div class="mono" style="word-break: break-all">{{ mfaSetup.secret }}</div></div>
-                    <div><span class="muted small">恢复码（仅显示一次，请妥善保存）</span><div class="mono" style="word-break: break-all">{{ mfaSetup.recovery_codes.join('  ') }}</div></div>
+                    <div>
+                        <span class="muted small">手动录入密钥</span>
+                        <div class="row" style="align-items: flex-start; gap: 8px;">
+                            <div class="mono" style="word-break: break-all; flex: 1">{{ mfaSetup.secret }}</div>
+                            <button type="button" class="btn btn-secondary btn-sm" @click="copyText(mfaSetup.secret, '密钥')">复制</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="muted small">恢复码（仅显示一次，请妥善保存）</span>
+                        <div class="row" style="align-items: flex-start; gap: 8px;">
+                            <div class="mono" style="word-break: break-all; flex: 1">{{ mfaSetup.recovery_codes.join('  ') }}</div>
+                            <button type="button" class="btn btn-secondary btn-sm" @click="copyText(mfaSetup.recovery_codes.join('  '), '恢复码')">复制</button>
+                        </div>
+                    </div>
                 </div>
+                <a v-if="otpauthLink" class="btn btn-secondary btn-block" style="margin-top: 10px" :href="otpauthLink">在认证器 App 中打开</a>
                 <div class="form-group" style="margin-top: 10px">
                     <label class="form-label" for="mfa-enable-code">认证器动态码</label>
                     <input id="mfa-enable-code" v-model="mfaCode" class="input" inputmode="numeric" autocomplete="one-time-code" placeholder="输入 6 位动态码" />
@@ -240,7 +286,7 @@ async function confirmLogout(): Promise<void> {
                 </div>
             </template>
 
-            <template v-if="mfa.enabled">
+            <template v-if="!mfaError && mfa.enabled">
                 <p class="muted small">剩余恢复码：{{ mfa.recovery_codes_remaining }} 个</p>
                 <button v-if="mfaMode !== 'disable'" type="button" class="btn btn-danger-outline btn-block" @click="mfaMode = 'disable'; mfaCode = ''; mfaPassword = ''">关闭双因子认证</button>
                 <template v-if="mfaMode === 'disable'">
@@ -281,15 +327,15 @@ async function confirmLogout(): Promise<void> {
         </div>
 
         <div class="btn-row" style="margin-top: 16px">
-            <button type="button" class="btn btn-secondary btn-block" @click="confirmAction = 'logout'">退出登录</button>
-            <button type="button" class="btn btn-danger-outline btn-block" @click="confirmAction = 'logout-all'">退出所有设备</button>
+            <button type="button" class="btn btn-secondary btn-block" @click="openLogout('logout')">退出登录</button>
+            <button type="button" class="btn btn-danger-outline btn-block" @click="openLogout('logout-all')">退出所有设备</button>
         </div>
         <p class="muted small" style="margin: 10px 2px 0">
             退出登录会清除本机当前账号的草稿与离线队列；未提交的离线表单请先联网提交。
         </p>
 
-        <div v-if="confirmAction !== null" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="logout-sheet-title" @click.self="loggingOut || (confirmAction = null)">
-            <div class="sheet">
+        <div v-if="confirmAction !== null" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="logout-sheet-title" @click.self="closeLogout">
+            <div ref="logoutSheet" class="sheet" tabindex="-1" @keydown.esc="closeLogout">
                 <h2 id="logout-sheet-title">{{ confirmAction === 'logout-all' ? '退出所有设备' : '退出登录' }}</h2>
                 <p v-if="confirmAction === 'logout-all'" class="banner banner-warning">
                     将注销当前账号在所有设备上的登录会话，包括本机；本机当前账号的草稿与离线队列也会被清除。
@@ -298,7 +344,7 @@ async function confirmLogout(): Promise<void> {
                     将退出当前登录并清除本机当前账号的草稿与离线队列，确定继续吗？
                 </p>
                 <div class="sheet-actions">
-                    <button type="button" class="btn btn-secondary" :disabled="loggingOut" @click="confirmAction = null">取消</button>
+                    <button type="button" class="btn btn-secondary" :disabled="loggingOut" @click="closeLogout">取消</button>
                     <button type="button" class="btn btn-danger" :disabled="loggingOut" @click="confirmLogout">
                         {{ loggingOut ? '退出中…' : '确认退出' }}
                     </button>

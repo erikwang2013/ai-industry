@@ -791,12 +791,12 @@ export function normalizeFormSchema(raw: unknown, codeFallback = ''): FormSchema
     const record = isRecord(data.record) ? data.record : null;
     const valuesSource = isRecord(data.values)
         ? data.values
-        : isRecord(data.initial_values)
-            ? data.initial_values
-            : isRecord(data.initialValues)
-                ? data.initialValues
-                : record
-                    ? record
+        : record
+            ? record
+            : isRecord(data.initial_values)
+                ? data.initial_values
+                : isRecord(data.initialValues)
+                    ? data.initialValues
                     : {};
     const values: Record<string, unknown> = { ...valuesSource };
 

@@ -12,7 +12,7 @@
 
         <div class="adm-card">
             <div class="adm-row adm-between">
-                <h2 class="adm-section-title" style="margin: 0;">审计日志 B12（共 {{ $total }} 条，显示最近 {{ $limit }} 条）</h2>
+                <h2 class="adm-section-title" style="margin: 0;">审计日志（共 {{ $total }} 条，显示最近 {{ $limit }} 条）</h2>
                 <button type="button" class="adm-btn adm-btn-sm" wire:click="resetFilters">重置筛选</button>
             </div>
             <div class="adm-toolbar" style="margin-top: 12px;">
@@ -34,7 +34,7 @@
                     </select>
                 </div>
             </div>
-            <div class="adm-hint">B12 审计仅追加；此处只读展示当前租户日志，敏感字段按审计脱敏规则显示为 [REDACTED]。导出 NDJSON 请使用 <code>/api/v1/admin/audit/export</code> 或 <code>php artisan audit:export</code>。</div>
+            <div class="adm-hint">审计日志仅追加；此处只读展示当前租户日志，敏感字段按审计脱敏规则显示为 [REDACTED]。导出 NDJSON 请使用 <code>/api/v1/admin/audit/export</code> 或 <code>php artisan audit:export</code>。</div>
         </div>
 
         <div class="adm-card">

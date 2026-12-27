@@ -19,6 +19,7 @@ class InstallScriptTest extends TestCase
         $output = $help->getOutput();
         $this->assertStringContainsString('AI Industry one-click installer', $output);
         $this->assertStringContainsString('--port PORT', $output);
+        $this->assertStringContainsString('--oss-port PORT', $output);
         $this->assertStringContainsString('--skip-storage', $output);
         $this->assertStringContainsString('--dry-run', $output);
         $this->assertStringContainsString('system:bootstrap', $output);
@@ -49,5 +50,10 @@ class InstallScriptTest extends TestCase
         $process->run();
         $this->assertNotSame(0, $process->getExitCode());
         $this->assertStringContainsString('--port must be an integer between 1 and 65535', $process->getErrorOutput());
+
+        $oss = new Process(['bash', base_path('install.sh'), '--oss-port', '0', '--dry-run'], base_path());
+        $oss->run();
+        $this->assertNotSame(0, $oss->getExitCode());
+        $this->assertStringContainsString('--oss-port must be an integer between 1 and 65535', $oss->getErrorOutput());
     }
 }

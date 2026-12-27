@@ -73,7 +73,7 @@
                     </select>
                 </div>
             </div>
-            <div class="adm-hint">只展示最近 100 条失败任务；重试会通过 <code>queue:retry</code> 重新入队并写入 B12 审计（<code>queue.retry</code>），不展示原始载荷与堆栈。</div>
+            <div class="adm-hint">只展示最近 100 条失败任务；重试会通过 <code>queue:retry</code> 重新入队并写入审计日志（<code>queue.retry</code>），不展示原始载荷与堆栈。</div>
             @if ($failed === [])
                 <div class="adm-empty">暂无失败任务。</div>
             @else

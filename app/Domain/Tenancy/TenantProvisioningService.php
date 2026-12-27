@@ -17,7 +17,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * INIT1 tenant provisioning: creates B1 tenant (status provisioning), its
  * initial BASE_TENANT_OWNER role and admin user in one transaction with B12
- * audit. Plaintext passwords are hashed immediately and never returned/logged.
+ * audit. Plaintext passwords are hashed immediately and never logged; a generated
+ * initial password is returned once to the provisioning caller.
  */
 final class TenantProvisioningService
 {
@@ -30,7 +31,7 @@ final class TenantProvisioningService
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{tenant: array<string, mixed>, admin: array<string, mixed>, role: array<string, mixed>}
+     * @return array{tenant: array<string, mixed>, admin: array<string, mixed>, role: array<string, mixed>, generated_password: string|null}
      *
      * @throws ValidationException
      */
@@ -72,6 +73,7 @@ final class TenantProvisioningService
         }
 
         $password = is_string($data['admin_password'] ?? null) ? $data['admin_password'] : '';
+        $generatedPassword = null;
 
         if ($password !== '') {
             try {
@@ -81,6 +83,7 @@ final class TenantProvisioningService
             }
         } else {
             $password = 'Aa1!'.bin2hex(random_bytes(12));
+            $generatedPassword = $password;
         }
 
         $passwordHash = Hash::make($password);
@@ -97,6 +100,7 @@ final class TenantProvisioningService
                 $locale,
                 $passwordHash,
                 $actorId,
+                $generatedPassword,
             ): array {
                 $tenant = SysTenant::create([
                     'tenant_code' => $tenantCode,
@@ -196,6 +200,7 @@ final class TenantProvisioningService
                     'tenant' => $tenantSummary,
                     'admin' => $adminSummary,
                     'role' => $roleSummary,
+                    'generated_password' => $generatedPassword,
                 ];
             });
         } catch (QueryException $exception) {

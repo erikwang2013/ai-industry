@@ -178,7 +178,7 @@
         </div>
 
         @if ($modalAction !== '')
-            <div class="adm-drawer" role="dialog" aria-label="执行操作">
+            <div class="adm-drawer" role="dialog" aria-modal="true" aria-label="执行操作">
                 <div class="adm-drawer-panel">
                     <div class="adm-drawer-header">
                         <div>

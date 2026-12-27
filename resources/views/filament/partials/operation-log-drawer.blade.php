@@ -2,7 +2,7 @@
     @php
         $logRows = $this->logRows();
     @endphp
-    <div class="adm-drawer" role="dialog" aria-label="操作日志">
+    <div class="adm-drawer" role="dialog" aria-modal="true" aria-label="操作日志">
         <div class="adm-drawer-panel">
             <div class="adm-drawer-header">
                 <div>

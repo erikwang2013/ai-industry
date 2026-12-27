@@ -38,7 +38,7 @@
   "description": "AI Industry install guide: one-click installer, local run, Docker Compose deployment, key environment variables, LLM setup, backup/restore and operations notes.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.11.1",
+  "softwareVersion": "1.12.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -63,17 +63,17 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="../index.html" aria-label="AI Industry home">
+    <a class="brand" href="index.html" aria-label="AI Industry home">
       <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="38" height="38">
       <span>AI Industry<small>MULTI-INDUSTRY</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span></button>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
-      <a href="../index.html">Home</a>
-      <a href="../intro.html">Overview</a>
-      <a href="../features.html">Features</a>
-      <a href="../install.html" aria-current="page">Install</a>
-      <a href="../usage.html">Usage</a>
+      <a href="index.html">Home</a>
+      <a href="intro.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="usage.html">Usage</a>
       <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
       <a class="nav-lang" href="../install.html" hreflang="zh-CN" lang="zh-CN">中文</a>
       <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
@@ -89,8 +89,8 @@
       <h1>One-click install, from local run to Docker Compose</h1>
       <p class="lead">This page covers one-click install, local run, Docker Compose deployment, key environment variables, LLM setup, backup/restore and operations notes.</p>
       <div class="doc-actions">
-        <a class="btn" href="../index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
-        <a class="btn btn--ghost" href="../usage.html">Usage guide</a>
+        <a class="btn" href="index.html#quickstart">Back to quick start <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost" href="usage.html">Usage guide</a>
       </div>
     </div>
     <div class="page-pet"><img src="../assets/img/en/pet/xiaoye-migrating.svg" alt="Xiaoye migrating state" width="512" height="512"></div>
@@ -133,7 +133,7 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
 <tr><td><code>--skip-storage</code> / <code>--no-build</code></td><td>off</td><td>Skip OSS bootstrap / reuse existing images</td></tr>
 <tr><td><code>--dry-run</code></td><td>off</td><td>Print the plan only; do not change files or start containers</td></tr>
   </tbody></table>
-  <p>After installation open the home page <code>http://127.0.0.1:8000/</code>, admin <code>/admin</code>, H5/PWA <code>/h5</code>, API docs <code>/apidoc</code> and health check <code>/healthz</code>. Sign in with the platform tenant code (default <code>platform</code>), username (default <code>admin</code>) and the initial password printed by the script, then use the tenant initialization wizard to create business tenants and install industry packs. The script is safe to rerun and preserves <code>.env</code>, Docker volumes and the admin password; production still needs an HTTPS reverse proxy, strong secrets and backup strategy.</p>
+  <p>After installation open the home page <code>http://127.0.0.1:8000/</code>, admin <code>/admin</code>, H5/PWA <code>/h5</code>, API docs <code>/apidoc</code> and health check <code>/healthz</code>. Sign in with the platform tenant code (default <code>platform</code>), username (default <code>admin</code>) and the initial password printed by the script, change the initial password on the Account Security page as prompted, then use the tenant initialization wizard to create business tenants and install industry packs (the wizard shows the generated tenant admin password once). The script is safe to rerun and preserves <code>.env</code>, Docker volumes and the admin password; production still needs an HTTPS reverse proxy, strong secrets and backup strategy.</p>
 
   <h2 id="clone">2. Get the repository</h2>
   <p>The repository contains the Laravel 13 application, pack definitions, documents and the bilingual static site (site source under <code>site/</code>):</p>
@@ -151,7 +151,7 @@ php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz</code></pre>
   <p>Run <code>php artisan queue:work</code> and <code>php artisan schedule:work</code> in separate terminals when needed; <code>php artisan test</code> runs the test suite (requires <code>pdo_pgsql</code>).</p>
-  <p><code>.env.example</code> provides templates for <code>DB_PREFIX=erik_</code>, <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code>, <code>APIDOC_*</code>, <code>RATE_LIMIT_*</code>, <code>API_SIGNATURE_*</code> / <code>API_PAYLOAD_*</code>, <code>CACHE_SAFE_*</code>, <code>LLM_*</code>, <code>BACKUP_*</code>, <code>BACKUP_ENABLED</code> and <code>FEATURE_*_ENABLED</code>; all physical tables use the <code>erik_</code> prefix (upgrade an existing database with <code>php artisan migrate --force</code>); <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code> and tenant contact fields at rest, so production must set its own key and never change it casually.</p>
+  <p><code>.env.example</code> provides templates for <code>DB_PREFIX=erik_</code>, <code>ENCRYPTION_KEY</code>, <code>SECURITY_SIGNING_KEY</code>, <code>SECURITY_STORAGE_PATH</code>, <code>SECURITY_LOG_PATH</code>, <code>APIDOC_*</code>, <code>RATE_LIMIT_*</code>, <code>API_SIGNATURE_*</code> / <code>API_PAYLOAD_*</code>, <code>CACHE_SAFE_*</code>, <code>LLM_*</code>, <code>BACKUP_*</code>, <code>BACKUP_ENABLED</code> and <code>FEATURE_*_ENABLED</code>; all physical tables use the <code>erik_</code> prefix (upgrade an existing database with <code>php artisan migrate --force</code>); <code>ENCRYPTION_KEY</code> encrypts <code>sys_user.mobile/email</code>, tenant contact fields and partner contact fields at rest, so production must set its own key and never change it casually.</p>
   <h3 id="prefix">Database table prefix and legacy upgrade (DB_PREFIX=erik_)</h3>
   <p>The default <code>DB_PREFIX=erik_</code> makes physical tables <code>core.erik_*</code>, <code>tenant_&lt;id&gt;.erik_*</code> and Laravel system tables <code>erik_*</code> (migrations recorded in <code>core.erik_migrations</code>); pack manifests keep logical <code>table_name</code> values, mapped automatically by the connection prefix and DDL. Upgrade an existing database with <code>php artisan migrate --force</code>: the precheck first renames <code>core.erik_migrations</code>, then compatibility migration <code>2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php</code> renames legacy core/tenant/archive tables in bulk. Back up first.</p>
   <pre><code>php artisan migrate --force
@@ -171,6 +171,7 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 <tr><td><code>LLM_PROVIDER</code></td><td>empty</td><td>Env fallback provider ID; leave empty to disable fallback</td></tr>
 <tr><td><code>LLM_PROTOCOL</code></td><td><code>openai</code></td><td>Fallback protocol: <code>openai</code> / <code>anthropic</code> / <code>gemini</code></td></tr>
 <tr><td><code>LLM_BASE_URL</code> / <code>LLM_MODEL</code> / <code>LLM_API_KEY</code></td><td>empty</td><td>Fallback base URL, model and key (first two required; plaintext key in <code>.env</code>, never commit it)</td></tr>
+<tr><td><code>LLM_ALLOW_PRIVATE_NETWORKS</code></td><td><code>false</code></td><td>Allow an LLM <code>base_url</code> targeting loopback/private/intranet hosts; loopback, private, link-local and cloud metadata hosts are rejected by default (local catalog providers such as Ollama may use loopback) and LLM HTTP clients disable automatic redirects</td></tr>
   </tbody></table>
   <p>Saving tenant configuration and keys through the admin API or CLI is recommended:</p>
   <pre><code># 1) Log in for a token (system_admin or an account with admin:config:*)
@@ -255,7 +256,7 @@ php artisan tenant:usage --tenant=demo --json
   <h3 id="feature-switches">Business kill switches (18)</h3>
   <p>The list lives in <code>config/features.php</code>: effective state = environment hard stop <code>FEATURE_&lt;KEY&gt;_ENABLED</code> (default <code>true</code>; false/0/off is a global emergency stop no tenant can override) AND tenant system configuration <code>feature.&lt;key&gt;.enabled</code> (default <code>true</code>, set via admin API <code>GET/PUT /api/v1/admin/features[/{key}]</code> or CLI, audited). Tenant-level rollout uses system configuration <code>feature.&lt;key&gt;.rollout_percent</code> (0..100, default 100, deterministic bucket by <code>sha256(key:tenant_id)</code>; API body accepts <code>rollout_percent</code>, CLI <code>feature:set ... --rollout=25</code>; precedence env hard stop → tenant switch → rollout miss → effective, <code>source</code> in <code>env/tenant/rollout/default</code>). Disabled modules return 503 <code>FEATURE_DISABLED</code> on API/H5/admin and skip service-layer CLI/queue/event paths; backup is controlled by <code>BACKUP_ENABLED</code>. See <code>docs/ops/feature-switches.md</code> for the full list and emergency procedure.</p>
   <h3 id="observability">Observability, MFA and attachment malware scanning </h3>
-  <p>Set <code>OPS_METRICS_TOKEN</code> and call <code>GET /metrics</code> with <code>Authorization: Bearer</code> or <code>X-Metrics-Token</code> (Prometheus text; <code>?format=json</code> returns JSON); the admin API <code>GET /api/v1/admin/ops/health</code> (<code>admin:config:read</code>) and Filament <code>/admin/ops-health</code> expose the same report. The scheduler records <code>ops:heartbeat</code> every minute, runs <code>ops:health-report --fail-on=critical</code> every 15 minutes and <code>maintenance:lifecycle-report --json</code> daily. MFA is managed via <code>GET /api/v1/me/mfa</code> and <code>POST /api/v1/me/mfa/setup|enable|disable</code>; login submits <code>mfa_code</code> (admin login and H5 login/profile are wired). Attachment scanning selects <code>signature</code> or <code>clamav</code> via <code>ATTACHMENT_SCANNER_DRIVER</code> (<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>), fails closed and writes audit on rejection. Monitoring/alerting templates live in <code>deploy/monitoring/</code> (Prometheus scrape, 8 alert rules, Grafana dashboard); restore-drill reports are written to <code>OPS_DRILL_REPORT_DIR</code> and checked for freshness/success; <code>/admin/account-security</code> provides admin MFA self-service; <code>audit:archive</code> writes NDJSON + SHA-256 manifest with a <code>--upload-command</code> WORM hook; <code>maintenance:prune</code> cleans expired terminal rows (dry-run by default); session management <code>/api/v1/me/sessions*</code>, admin session/MFA reset, feature rollout, <code>scripts/security/dast-smoke.sh</code>, admin audit log page <code>/admin/audit-logs</code>, fault-injection tests and <code>scripts/ops/scheduled-drill.sh</code>, queue/task monitor page <code>/admin/queue-monitor</code> (failed-job retry writes <code>queue.retry</code> audit) and tenant usage page <code>/admin/tenant-usage</code> (<code>tenant:usage --tenant=&lt;id|code&gt; [--json]</code>, system configuration <code>quota.&lt;metric&gt;</code>) are wired in; the forced MFA policy is configured via <code>security.mfa.require_all</code>/<code>required_roles</code> or <code>AUTH_MFA_REQUIRE_ALL</code>/<code>AUTH_MFA_REQUIRED_ROLES</code>, with unenrolled admins redirected to account security and <code>/api/v1/admin/*</code> returning 403 <code>MFA_SETUP_REQUIRED</code>; guides in <code>docs/ops/observability.md</code>, <code>security.md</code> and <code>data-lifecycle.md</code>.</p>
+  <p>Set <code>OPS_METRICS_TOKEN</code> and call <code>GET /metrics</code> with <code>Authorization: Bearer</code> or <code>X-Metrics-Token</code> (Prometheus text; <code>?format=json</code> returns JSON); the admin API <code>GET /api/v1/admin/ops/health</code> (<code>admin:config:read</code>) and Filament <code>/admin/ops-health</code> expose the same report. The scheduler records <code>ops:heartbeat</code> every minute, runs <code>ops:health-report --fail-on=critical</code> every 15 minutes and <code>maintenance:lifecycle-report --json</code> daily. MFA is managed via <code>GET /api/v1/me/mfa</code> and <code>POST /api/v1/me/mfa/setup|enable|disable</code>; login submits <code>mfa_code</code> (admin login and H5 login/profile are wired). Attachment scanning selects <code>signature</code> or <code>clamav</code> via <code>ATTACHMENT_SCANNER_DRIVER</code> (<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>), fails closed and writes audit on rejection. Monitoring/alerting templates live in <code>deploy/monitoring/</code> (Prometheus scrape, 8 alert rules, Grafana dashboard); restore-drill reports are written to <code>OPS_DRILL_REPORT_DIR</code> and checked for freshness/success; <code>/admin/account-security</code> provides admin password change and MFA self-service (first login or a reset password is forced to change: API returns 403 <code>PASSWORD_CHANGE_REQUIRED</code> and the admin panel redirects to account security; operators can reset with <code>php artisan user:reset-password --tenant=&lt;id|code&gt; --username=&lt;name&gt; [--password=]</code>); <code>audit:archive</code> writes NDJSON + SHA-256 manifest with a <code>--upload-command</code> WORM hook; <code>maintenance:prune</code> cleans expired terminal rows (dry-run by default); session management <code>/api/v1/me/sessions*</code>, admin session/MFA reset, feature rollout, <code>scripts/security/dast-smoke.sh</code>, admin audit log page <code>/admin/audit-logs</code>, fault-injection tests and <code>scripts/ops/scheduled-drill.sh</code>, queue/task monitor page <code>/admin/queue-monitor</code> (failed-job retry writes <code>queue.retry</code> audit) and tenant usage page <code>/admin/tenant-usage</code> (<code>tenant:usage --tenant=&lt;id|code&gt; [--json]</code>, system configuration <code>quota.&lt;metric&gt;</code>) are wired in; the forced MFA policy is configured via <code>security.mfa.require_all</code>/<code>required_roles</code> or <code>AUTH_MFA_REQUIRE_ALL</code>/<code>AUTH_MFA_REQUIRED_ROLES</code>, with unenrolled admins redirected to account security and <code>/api/v1/admin/*</code> returning 403 <code>MFA_SETUP_REQUIRED</code>; guides in <code>docs/ops/observability.md</code>, <code>security.md</code> and <code>data-lifecycle.md</code>.</p>
   <p><strong>Log partitioning</strong>: migration <code>2026_12_27_000000_partition_operation_log.php</code> converts <code>core.erik_operation_log</code> to monthly RANGE partitions (<code>core.erik_operation_log_YYYY_MM</code> + default, keeping primary key/indexes and the append-only trigger); <code>maintenance:partitions --archive-before=... --confirm</code> only <code>DETACH PARTITION</code> + <code>RENAME</code>s, never <code>DROP</code>s; <code>maintenance:storage-report</code> lists top tables/indexes with threshold alerts. See <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>.</p>
   <table><thead><tr><th>Variable</th><th>Default</th><th>Notes</th></tr></thead><tbody>
 <tr><td><code>FEATURE_&lt;KEY&gt;_ENABLED</code></td><td><code>true</code></td><td>Global hard stop for the 18 business kill switches (e.g. <code>FEATURE_LLM_ENABLED=false</code>); tenant switches live in system configuration <code>feature.&lt;key&gt;.enabled</code> and are set via <code>feature:set</code>/admin API</td></tr>
@@ -270,6 +271,7 @@ php artisan tenant:usage --tenant=demo --json
 <tr><td><code>TENANT_QUOTA_*</code></td><td><code>0</code> (unlimited)</td><td>Default tenant soft quotas (users/roles/attachments/attachments_mb/operation_logs/notification_outbox/agent_runs); override per tenant via configuration <code>quota.&lt;metric&gt;</code>, 80% warning</td></tr>
 <tr><td><code>OPS_AUDIT_ARCHIVE_DIR</code></td><td><code>storage/app/audit-archives</code></td><td>Default output directory for <code>audit:archive</code> (NDJSON + SHA-256 manifest)</td></tr>
 <tr><td><code>DB_PREFIX</code></td><td><code>erik_</code></td><td>Physical table prefix (<code>core.erik_*</code> / <code>tenant_&lt;id&gt;.erik_*</code> / Laravel system tables <code>erik_*</code>); manifests keep logical names; legacy upgrade runs <code>php artisan migrate --force</code></td></tr>
+<tr><td><code>H5_API_BASE_URL</code></td><td><code>/api/v1</code></td><td>H5/PWA client API base URL (injected as <code>window.__H5_CONFIG__.apiBaseUrl</code>); set an absolute URL (e.g. <code>https://api.example.com/api/v1</code>) when the client reaches the API through a separate domain</td></tr>
 <tr><td><code>BACKUP_PASSPHRASE</code></td><td>required (script-checked)</td><td>Encryption passphrase; the script fails when empty unless <code>BACKUP_ALLOW_PLAINTEXT=1</code> is set</td></tr>
 <tr><td><code>BACKUP_RETENTION_DAYS</code> / <code>BACKUP_MIN_KEEP</code> / <code>BACKUP_INTERVAL_SECONDS</code></td><td><code>30</code> / <code>3</code> / <code>86400</code></td><td>Batch retention days, minimum batches kept and container loop interval (seconds)</td></tr>
 <tr><td><code>BACKUP_ON_START</code> / <code>BACKUP_BASEBACKUP</code> / <code>BACKUP_VERIFY_AFTER</code></td><td><code>0</code> / <code>0</code> / <code>1</code></td><td>Backup on container start, extra <code>pg_basebackup</code> for PITR, verify after backup; also <code>BACKUP_DIR</code>, <code>BACKUP_OFFSITE_DIR</code>, <code>BACKUP_OFFSITE_COMMAND</code>, <code>BACKUP_ALLOW_PLAINTEXT</code></td></tr>
@@ -312,7 +314,7 @@ php artisan tenant:usage --tenant=demo --json
 <tr><td>PC admin</td><td>Filament (Livewire/Blade) + Widgets + ECharts</td></tr>
 <tr><td>Mobile</td><td>Vue 3 + TypeScript + Vite + PWA</td></tr>
 <tr><td>Database</td><td>PostgreSQL 16 (platform/tenant/read-only archive schemas with <code>erik_</code> table prefix)</td></tr>
-<tr><td>Object storage</td><td>oss or MinIO (S3 compatible); form attachments up to 20MB use local volume or object storage</td></tr>
+<tr><td>Object storage</td><td>oss or MinIO (S3 compatible); form attachments up to 20MB by default (configurable per tenant up to 100MB) use local volume or object storage</td></tr>
 <tr><td>Queue/schedule</td><td>database queue + Supervisor worker; Laravel Schedule runs automation scans, notification dispatch, retention scans, partition maintenance and patrols</td></tr>
 <tr><td>AI</td><td>Multi-provider LLM gateway (21 providers / three protocols) + Agent runtime, AI Q&amp;A, controlled tool gateway and safe queries</td></tr>
 <tr><td>Notifications</td><td>In-app / WeCom / WeChat / SMTP / SMS channels with templates, preferences, recipient resolution, retries and fallback</td></tr>
@@ -357,17 +359,17 @@ php artisan tenant:usage --tenant=demo --json
       <div>
         <h3>Project</h3>
         <ul class="footer-links">
-          <li><a href="../intro.html">Overview</a></li>
-          <li><a href="../features.html">Features</a></li>
-          <li><a href="../index.html#support">Support</a></li>
+          <li><a href="intro.html">Overview</a></li>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="index.html#support">Support</a></li>
           <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs</h3>
         <ul class="footer-links">
-          <li><a href="../install.html">Install</a></li>
-          <li><a href="../usage.html">Usage</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">Ops runbooks ↗</a></li>
         </ul>
@@ -385,7 +387,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.11.1 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.12.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

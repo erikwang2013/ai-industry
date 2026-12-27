@@ -67,6 +67,6 @@
             <span wire:loading wire:target="authenticate">登录中…</span>
         </button>
 
-        <p class="adm-hint">登录、登出与失败尝试均写入审计日志（B12）；连续失败 5 次将锁定账号 30 分钟。</p>
+        <p class="adm-hint">登录、登出与失败尝试均写入审计日志；连续失败 5 次将锁定账号 30 分钟。</p>
     </form>
 </x-filament-panels::page.simple>

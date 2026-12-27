@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/admin');
 });
 
 // H5/PWA SPA shell; built assets live in public/h5 (npm run build:h5) and is served at /h5/.

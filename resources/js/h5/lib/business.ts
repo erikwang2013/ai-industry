@@ -323,8 +323,10 @@ export async function lookupOne(entity: string, id: number): Promise<LookupOptio
 
 /* ----------------------------------- forms --------------------------------- */
 
-export async function getFormSchema(code: string): Promise<FormSchema> {
-    const raw = await api.get<unknown>(endpoints.formSchema(code));
+export async function getFormSchema(code: string, recordId?: number | null): Promise<FormSchema> {
+    const raw = await api.get<unknown>(endpoints.formSchema(code), {
+        query: recordId && recordId > 0 ? { id: recordId } : undefined,
+    });
     return normalizeFormSchema(raw, code);
 }
 
@@ -342,12 +344,12 @@ function normalizeAllowedActions(raw: unknown): { code: string; label: string; u
     const actions: { code: string; label: string; url?: string }[] = [];
     for (const item of raw) {
         if (typeof item === 'string') {
-            actions.push({ code: item, label: item });
+            actions.push({ code: item, label: actionLabel(item) });
         } else if (isRecord(item)) {
             const code = str(pick(item, 'code', 'action', 'key'), '');
             if (code === '') continue;
             const url = str(item.url ?? item.href ?? '', '');
-            actions.push({ code, label: str(pick(item, 'label', 'name', 'title'), code), ...(url ? { url } : {}) });
+            actions.push({ code, label: str(pick(item, 'label', 'name', 'title'), actionLabel(code)), ...(url ? { url } : {}) });
         }
     }
     return actions;
@@ -535,6 +537,10 @@ async function uploadViaPresign(
         ...(meta.fieldCode ? { field_code: meta.fieldCode } : {}),
         ...(meta.sensitivityLevel ? { sensitivity_level: meta.sensitivityLevel } : {}),
     });
+    if (presign.direct_upload === true) {
+        return uploadDirect(file, meta, onProgress);
+    }
+
     const uploadUrl = str(presign.upload_url ?? presign.url, '');
     const attachmentToken = str(presign.attachment_token ?? presign.token, '');
     if (uploadUrl === '' || attachmentToken === '' || !isSafeUploadUrl(uploadUrl)) {
@@ -582,7 +588,8 @@ export async function uploadAttachment(
     onProgress?: (percent: number) => void,
 ): Promise<AttachmentInfo> {
     if (!meta.businessType) throw new ApiError('VALIDATION_FAILED', '缺少业务类型，无法上传附件', 422);
-    if (meta.businessId > 0) {
+    const canHash = typeof crypto !== 'undefined' && !!crypto.subtle && typeof crypto.subtle.digest === 'function';
+    if (meta.businessId > 0 || !canHash) {
         return uploadDirect(file, meta, onProgress);
     }
     try {
@@ -598,6 +605,24 @@ export async function uploadAttachment(
 
 export async function deleteAttachment(id: number): Promise<void> {
     await api.delete(endpoints.attachmentDelete(id));
+}
+
+/** Execute a state-machine/business action on an existing entity record. */
+export async function executeEntityAction(
+    entity: string,
+    id: number,
+    action: string,
+    options: { version?: number | null; idempotencyKey?: string } = {},
+): Promise<SubmitResult & { idempotencyKey: string }> {
+    const key = options.idempotencyKey || newId('idem');
+    const body: Record<string, unknown> = {};
+    if (options.version !== null && options.version !== undefined) body.version = options.version;
+    const raw = await api.post<unknown>(
+        `/entities/${encodeURIComponent(entity)}/${id}/actions/${encodeURIComponent(action)}`,
+        body,
+        { idempotencyKey: key },
+    );
+    return { ...normalizeSubmitResult(raw), idempotencyKey: key };
 }
 
 /* -------------------------------- approvals -------------------------------- */

@@ -43,6 +43,10 @@ class AdminPanelContext
                 }
             }
 
+            if ((bool) $user->must_change_password && ! $this->isAccountSecurityRequest($request)) {
+                return redirect('/admin/account-security');
+            }
+
             if ($this->mfaSetupRequired($request, $user)) {
                 return redirect('/admin/account-security');
             }
@@ -69,16 +73,21 @@ class AdminPanelContext
             return false;
         }
 
+        return ! $this->isAccountSecurityRequest($request);
+    }
+
+    private function isAccountSecurityRequest(Request $request): bool
+    {
         if ($request->is('admin/account-security') || $request->is('admin/account-security/*') || $request->is('admin/logout')) {
-            return false;
+            return true;
         }
 
         if ($request->is('livewire/*')) {
             $referer = (string) $request->headers->get('referer', '');
 
-            return ! str_contains($referer, '/admin/account-security');
+            return str_contains($referer, '/admin/account-security');
         }
 
-        return true;
+        return false;
     }
 }

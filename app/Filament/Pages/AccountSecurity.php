@@ -3,16 +3,18 @@
 namespace App\Filament\Pages;
 
 use App\Domain\Auth\V1\AuthException;
+use App\Domain\Auth\V1\AuthService;
 use App\Domain\Auth\V1\MfaPolicyService;
 use App\Domain\Auth\V1\MfaService;
 use App\Domain\Auth\V1\SessionService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Support\Facades\Auth;
 use Throwable;
 
 /**
- * Self-service MFA/TOTP enrollment for the signed-in admin user. Uses the same
- * MfaService as the API and H5 profile; secrets and recovery codes are shown
- * once and audited without logging sensitive values.
+ * Self-service password change and MFA/TOTP enrollment for the signed-in admin
+ * user. Uses the same AuthService/MfaService as the API and H5 profile; secrets
+ * and recovery codes are shown once and audited without logging sensitive values.
  */
 class AccountSecurity extends AdminPage
 {
@@ -20,7 +22,7 @@ class AccountSecurity extends AdminPage
 
     protected static ?string $slug = 'account-security';
 
-    protected static ?string $title = '账号安全（MFA）';
+    protected static ?string $title = '账号安全';
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
 
@@ -36,6 +38,12 @@ class AccountSecurity extends AdminPage
 
     public string $password = '';
 
+    public string $currentPassword = '';
+
+    public string $newPassword = '';
+
+    public string $confirmPassword = '';
+
     /** @var array{secret: string, otpauth_uri: string, recovery_codes: list<string>}|null */
     public ?array $setup = null;
 
@@ -45,6 +53,39 @@ class AccountSecurity extends AdminPage
     public function mount(MfaService $mfa): void
     {
         $this->status = $mfa->status($this->user());
+    }
+
+    public function changePassword(): void
+    {
+        $this->clearMessages();
+
+        if ($this->currentPassword === '' || $this->newPassword === '' || $this->confirmPassword === '') {
+            $this->fail('请填写当前密码、新密码和确认密码。');
+
+            return;
+        }
+
+        if ($this->newPassword !== $this->confirmPassword) {
+            $this->fail('两次输入的新密码不一致。');
+
+            return;
+        }
+
+        try {
+            $user = $this->user();
+            app(AuthService::class)->changePassword($user, $this->currentPassword, $this->newPassword, request()->ip());
+            $user->refresh();
+            Auth::guard('admin')->login($user);
+            session()->regenerate();
+            $this->currentPassword = '';
+            $this->newPassword = '';
+            $this->confirmPassword = '';
+            $this->notify('登录密码已修改。');
+        } catch (AuthException $exception) {
+            $this->fail($exception->getMessage());
+        } catch (Throwable) {
+            $this->fail('修改密码失败，请稍后重试。');
+        }
     }
 
     public function startSetup(): void
@@ -148,12 +189,14 @@ class AccountSecurity extends AdminPage
     {
         $this->status = app(MfaService::class)->status($this->user());
 
+        $sessionsError = false;
+
         try {
             $sessions = app(SessionService::class)->list($this->user());
         } catch (Throwable) {
             $sessions = [];
+            $sessionsError = true;
         }
-
         $policyRequired = false;
 
         try {
@@ -165,7 +208,9 @@ class AccountSecurity extends AdminPage
         return [
             'status' => $this->status,
             'sessions' => $sessions,
+            'sessionsError' => $sessionsError,
             'policyRequired' => $policyRequired,
+            'mustChangePassword' => (bool) $this->user()->must_change_password,
         ];
     }
 }

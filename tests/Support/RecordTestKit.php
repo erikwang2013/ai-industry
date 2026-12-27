@@ -48,6 +48,7 @@ final class RecordTestKit
             'username' => 'rec_user_'.$suffix,
             'name' => 'Record User '.$suffix,
             'password_hash' => 'hash',
+            'must_change_password' => false,
             'status' => 'active',
         ], $overrides));
     }

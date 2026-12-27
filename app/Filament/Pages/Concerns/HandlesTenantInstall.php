@@ -82,7 +82,7 @@ trait HandlesTenantInstall
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成 INIT1 创建租户。');
+            $this->fail('请先完成步骤 1 创建租户。');
 
             return;
         }

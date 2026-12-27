@@ -114,6 +114,19 @@ describe('normalizeFormSchema', () => {
         expect(result.sections[0].title).toBe('申请信息');
     });
 
+    it('prefers edit record values over form initial values', () => {
+        const result = normalizeFormSchema({
+            code: 'leave',
+            fields: { title: { type: 'string' }, status: { type: 'string' } },
+            initial_values: { title: '默认标题', status: 'draft' },
+            record: { id: 8, version: 4, title: '已保存标题', status: 'approved' },
+        });
+        expect(result.recordId).toBe(8);
+        expect(result.version).toBe(4);
+        expect(result.values.title).toBe('已保存标题');
+        expect(result.values.status).toBe('approved');
+    });
+
     it('accepts array fields and defaults actions', () => {
         const result = normalizeFormSchema({
             fields: [

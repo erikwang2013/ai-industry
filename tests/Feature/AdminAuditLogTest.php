@@ -27,7 +27,7 @@ class AdminAuditLogTest extends TestCase
 
         $this->actingAs($admin, 'admin')->get('/admin/audit-logs')
             ->assertOk()
-            ->assertSee('审计日志 B12')
+            ->assertSee('审计日志')
             ->assertSee('config.set')
             ->assertDontSee('secret.action');
 
