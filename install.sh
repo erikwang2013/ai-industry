@@ -14,6 +14,7 @@ DEFAULT_PLATFORM_TENANT="platform"
 
 TARGET_DIR=""
 APP_PORT=""
+OSS_PORT=""
 REPO_URL="$DEFAULT_REPO"
 BRANCH="$DEFAULT_BRANCH"
 ADMIN_USERNAME="$DEFAULT_ADMIN_USERNAME"
@@ -39,6 +40,7 @@ Usage:
 Options:
   --dir DIR                Install/clone directory (default: current repo or ./ai-industry)
   --port PORT              Host HTTP port (default: 8000)
+  --oss-port PORT          Host OSS/S3 port (default: 9000)
   --repo URL               Git repository URL (default: https://github.com/erikwang2013/ai-industry.git)
   --branch BRANCH          Git branch (default: main)
   --admin-username NAME    Initial platform admin username (default: admin)
@@ -67,6 +69,8 @@ while [[ $# -gt 0 ]]; do
         --dir=*) TARGET_DIR="${1#*=}"; shift ;;
         --port) [[ $# -ge 2 ]] || die "--port requires a value"; APP_PORT="$2"; shift 2 ;;
         --port=*) APP_PORT="${1#*=}"; shift ;;
+        --oss-port) [[ $# -ge 2 ]] || die "--oss-port requires a value"; OSS_PORT="$2"; shift 2 ;;
+        --oss-port=*) OSS_PORT="${1#*=}"; shift ;;
         --repo) [[ $# -ge 2 ]] || die "--repo requires a value"; REPO_URL="$2"; shift 2 ;;
         --repo=*) REPO_URL="${1#*=}"; shift ;;
         --branch) [[ $# -ge 2 ]] || die "--branch requires a value"; BRANCH="$2"; shift 2 ;;
@@ -89,6 +93,9 @@ done
 
 if [[ -n "$APP_PORT" ]] && ! [[ "$APP_PORT" =~ ^[0-9]+$ && "$APP_PORT" -ge 1 && "$APP_PORT" -le 65535 ]]; then
     die "--port must be an integer between 1 and 65535"
+fi
+if [[ -n "$OSS_PORT" ]] && ! [[ "$OSS_PORT" =~ ^[0-9]+$ && "$OSS_PORT" -ge 1 && "$OSS_PORT" -le 65535 ]]; then
+    die "--oss-port must be an integer between 1 and 65535"
 fi
 
 SCRIPT_PATH="${BASH_SOURCE[0]:-}"
@@ -191,6 +198,9 @@ fi
 if [[ -n "$APP_PORT" ]]; then
     set_env APP_PORT "$APP_PORT"
 fi
+if [[ -n "$OSS_PORT" ]]; then
+    set_env OSS_PORT "$OSS_PORT"
+fi
 PORT_VALUE="$(get_env APP_PORT)"
 if [[ -z "$PORT_VALUE" ]]; then
     PORT_VALUE="8000"
@@ -198,6 +208,10 @@ if [[ -z "$PORT_VALUE" ]]; then
 fi
 if [[ "$CREATED_ENV" == "1" ]]; then
     set_env APP_URL "http://127.0.0.1:${PORT_VALUE}"
+    app_version="$(sed -n "s/.*'version' => env('APP_VERSION', '\([^']*\)').*/\1/p" config/app.php | head -n 1)"
+    if [[ -n "$app_version" ]]; then
+        set_env APP_VERSION "$app_version"
+    fi
 fi
 
 if is_unset_value "$(get_env APP_KEY)"; then
@@ -332,7 +346,7 @@ bootstrap_oss() {
     rm -f "$key_tmp"
     if [[ "$key_code" =~ ^20[01]$ || "$key_code" == "409" ]]; then
         log "OSS access key configured: ${oss_ak}"
-    elif printf '%s' "$key_body" | grep -qiE 'exist|already|duplicate|conflict'; then
+    elif printf '%s' "$key_body" | grep -qiE 'exist|already|duplicate|conflict|已存在|存在'; then
         log "OSS access key already exists: ${oss_ak}"
     else
         warn "OSS access key creation failed (HTTP ${key_code}): ${key_body}"

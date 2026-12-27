@@ -38,7 +38,7 @@
   "description": "AI Industry 安装文档：一键安装脚本、本地运行、Docker Compose 部署、关键环境变量、LLM 配置、备份恢复与运维说明。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.11.0",
+  "softwareVersion": "1.11.1",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -126,6 +126,7 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
   <table><thead><tr><th>参数</th><th>默认</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>--dir &lt;目录&gt;</code></td><td>当前仓库或 <code>./ai-industry</code></td><td>安装目录</td></tr>
 <tr><td><code>--port &lt;端口&gt;</code></td><td><code>8000</code></td><td>对外 HTTP 端口（写入 <code>APP_PORT</code>）</td></tr>
+<tr><td><code>--oss-port &lt;端口&gt;</code></td><td><code>9000</code></td><td>对象存储 OSS 端口（写入 <code>OSS_PORT</code>，端口冲突时修改）</td></tr>
 <tr><td><code>--repo &lt;地址&gt;</code> / <code>--branch &lt;分支&gt;</code></td><td>官方仓库 / <code>main</code></td><td>远程安装使用的仓库与分支</td></tr>
 <tr><td><code>--admin-username</code> / <code>--admin-password</code></td><td><code>admin</code> / 自动生成</td><td>初始平台管理员；密码需满足密码策略（≥10 位且至少 3 类字符），显式传入会重置已有管理员密码</td></tr>
 <tr><td><code>--platform-tenant &lt;编码&gt;</code></td><td><code>platform</code></td><td>平台租户编码</td></tr>
@@ -385,7 +386,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.11.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.11.1 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>

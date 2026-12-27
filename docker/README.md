@@ -36,9 +36,10 @@ The installer generates `.env` secrets, starts Compose, waits for `/healthz`, bo
 ## Quick start (local / dev)
 
 Prerequisites: Docker Engine with Compose v2 (`docker compose config` validates the file) and
-network access to build images. The `oss` service compiles a Rust workspace on first build
-(~10 minutes); to build from a local oss checkout instead, set
-`OSS_BUILD_CONTEXT=../oss` (or any path/git URL with the Dockerfile at its root) in `.env`.
+network access to build images. The `oss` service builds from the pinned oss release archive via
+`docker/oss/Dockerfile` (including Cargo vendor patches; first build compiles a Rust workspace,
+~10 minutes). Override the archive URL with `OSS_ARCHIVE_URL=<tar.gz-url>` when using a local
+mirror.
 
 1. Prepare environment (never commit `.env`):
 

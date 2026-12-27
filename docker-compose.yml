@@ -152,9 +152,12 @@ services:
     restart: unless-stopped
 
   oss:
-    # Built from the upstream oss repository (Dockerfile at its root) unless OSS_BUILD_CONTEXT overrides it.
+    # Built from the pinned oss release archive via our Dockerfile (includes vendor patches).
     build:
-      context: ${OSS_BUILD_CONTEXT:-https://github.com/erikwang2013/oss.git#v1.33.0}
+      context: docker/oss
+      dockerfile: Dockerfile
+      args:
+        OSS_ARCHIVE_URL: ${OSS_ARCHIVE_URL:-https://github.com/erikwang2013/oss/archive/refs/tags/v1.33.0.tar.gz}
     image: ai-industry-oss:local
     environment:
       OSS_ADMIN_USER: ${OSS_ADMIN_USER:-admin}
