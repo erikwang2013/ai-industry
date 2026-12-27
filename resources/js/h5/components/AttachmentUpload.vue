@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { uploadAttachment, deleteAttachment } from '../lib/business';
 import { newId } from '../lib/http';
 import { downloadAttachment } from '../lib/download';
@@ -121,13 +121,13 @@ function handleFiles(files: FileList | null): void {
     }
     for (const file of list) {
         if (props.maxCount === null && !props.multiple) break;
-        const task: UploadTask = {
+        const task: UploadTask = reactive({
             key: newId('up'),
             name: file.name || 'photo.jpg',
             percent: 0,
             status: 'uploading',
             file,
-        };
+        });
         tasks.value = [...tasks.value, task];
         void runTask(task);
     }

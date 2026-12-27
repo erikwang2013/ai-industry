@@ -1,5 +1,5 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT2 选择行业包</h3>
+    <h3 class="adm-section-title">步骤 2 · 选择行业包</h3>
     <div class="adm-hint" style="margin-top: 0;">列表由 PackCatalogService 排序（MOLD 排在最后）。选择后可查看清单摘要并生成安装预览。</div>
 
     @if ($packs === [])
@@ -97,7 +97,7 @@
 
     <div class="adm-row" style="margin-top: 14px;">
         <button type="button" class="adm-btn adm-btn-primary" wire:click="goToPreview" wire:loading.attr="disabled" @disabled($packId === '')>
-            下一步：生成预览报告（INIT3）
+            下一步：生成预览报告（步骤 3）
         </button>
     </div>
 </div>

@@ -123,7 +123,7 @@ class AdminPanelWizardTest extends TestCase
 
         Livewire::actingAs($admin, 'admin')
             ->test(TenantWizard::class)
-            ->assertSee('INIT1 租户基本信息')
+            ->assertSee('步骤 1 · 租户基本信息')
             ->set('info.tenant_code', '1bad')
             ->set('info.name', '宁波模具一厂')
             ->set('info.admin_name', '王管理')
@@ -193,7 +193,7 @@ class AdminPanelWizardTest extends TestCase
             ->withQueryParams(['tenantId' => $tenant->id])
             ->test(TenantWizard::class)
             ->assertSet('step', 2)
-            ->assertSee('INIT2 选择行业包')
+            ->assertSee('步骤 2 · 选择行业包')
             ->assertSee('MOLD')
             ->call('selectPack', 'MOLD', '1.0.0')
             ->assertSet('packId', 'MOLD')
@@ -229,7 +229,7 @@ class AdminPanelWizardTest extends TestCase
 
         $component->call('goToParams')
             ->assertSet('step', 4)
-            ->assertSee('INIT4 行业包参数')
+            ->assertSee('步骤 4 · 行业包参数')
             ->assertSee('当前生效配置摘要')
             ->set('paramsJson', '{invalid')
             ->call('saveParams')
@@ -271,7 +271,7 @@ class AdminPanelWizardTest extends TestCase
 
         $component->call('goToConfirm')
             ->assertSet('step', 5)
-            ->assertSee('INIT5 确认安装');
+            ->assertSee('步骤 5 · 确认安装');
         $this->assertNotSame('', (string) $component->get('idempotencyKey'));
     }
 
@@ -292,7 +292,7 @@ class AdminPanelWizardTest extends TestCase
             ->test(TenantWizard::class)
             ->assertSet('step', 2)
             ->call('setStep', 1)
-            ->assertSet('errorMessage', '租户创建后不能返回 INIT1。')
+            ->assertSet('errorMessage', '租户创建后不能返回步骤 1。')
             ->call('setStep', 99)
             ->assertSet('errorMessage', '无效步骤。')
             ->call('setStep', 3)

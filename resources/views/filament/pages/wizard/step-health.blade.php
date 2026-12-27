@@ -1,5 +1,5 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT8 健康检查报告</h3>
+    <h3 class="adm-section-title">步骤 8 · 健康检查报告</h3>
     <div class="adm-hint" style="margin-top: 0;">只读自检 schema、表、列、索引、约束、角色、定义、字典与配置；审计动作 pack.health。</div>
 
     @if (! is_array($health))
@@ -53,7 +53,7 @@
         <div class="adm-row" style="margin-top: 14px;">
             <button type="button" class="adm-btn" wire:click="runHealth" wire:loading.attr="disabled" @disabled(! $canRead)>重新检查</button>
             <button type="button" class="adm-btn adm-btn-primary" wire:click="goToActivation" wire:loading.attr="disabled" @disabled(! $canRead)>
-                下一步：激活与启动报告（INIT9）
+                下一步：激活与启动报告（步骤 9）
             </button>
         </div>
     @endif

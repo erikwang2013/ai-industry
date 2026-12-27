@@ -423,6 +423,36 @@ class LlmConfigTest extends TestCase
         $this->expectLlmError(fn () => $cipher->decrypt($first.'x'), 'LLM_CONFIG_INVALID', 500);
     }
 
+    public function test_base_url_rejects_private_loopback_and_metadata_hosts(): void
+    {
+        $tenant = $this->makeTenant();
+        foreach ([
+            'http://169.254.169.254/latest',
+            'http://127.0.0.1:8080/v1',
+            'http://10.0.0.5/v1',
+            'http://192.168.1.20/v1',
+            'http://[::1]/v1',
+            'http://metadata.google.internal/latest',
+        ] as $url) {
+            $error = $this->expectLlmError(fn () => $this->llm->saveConfig($tenant->id, [
+                'providers' => ['openai' => ['api_key' => 'sk-test-1234', 'base_url' => $url, 'model' => 'gpt-4o']],
+            ]), 'LLM_CONFIG_INVALID');
+            $this->assertArrayHasKey('providers.openai.base_url', $error->errors);
+        }
+
+        $local = $this->llm->saveConfig($tenant->id, [
+            'default_provider' => 'ollama',
+            'providers' => ['ollama' => ['model' => 'qwen2.5', 'base_url' => 'http://localhost:11434/v1']],
+        ]);
+        $this->assertSame('http://localhost:11434/v1', $local['providers']['ollama']['base_url']);
+
+        config(['llm.allow_private_networks' => true]);
+        $custom = $this->llm->saveConfig($tenant->id, [
+            'providers' => ['custom' => ['model' => 'x', 'base_url' => 'http://192.168.1.20/v1']],
+        ]);
+        $this->assertSame('http://192.168.1.20/v1', $custom['providers']['custom']['base_url']);
+    }
+
     private function providerRow(SysTenant $tenant): SysConfig
     {
         $row = $this->providerRowOrNull($tenant);

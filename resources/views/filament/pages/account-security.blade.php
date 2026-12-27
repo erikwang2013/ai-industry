@@ -9,6 +9,29 @@
         @if (($policyRequired ?? false) && ! $status['enabled'])
             <div class="adm-flash-err">安全策略要求当前账号开启双因子认证（MFA）；在完成绑定并启用前，管理端其他页面与管理 API 将被限制。</div>
         @endif
+        @if ($mustChangePassword ?? false)
+            <div class="adm-flash-err">当前账号仍使用初始密码，必须先修改登录密码后才能继续使用管理端。</div>
+        @endif
+
+        <div class="adm-card">
+            <h2 class="adm-section-title">修改登录密码</h2>
+            <div class="adm-hint" style="margin-top: 0;">修改后本账号将清除“首次登录强制改密”标记；至少 10 位，且包含大写字母、小写字母、数字、符号中的至少 3 类，不能与最近 3 次密码相同。</div>
+            <div class="adm-grid adm-grid-2" style="margin-top: 12px;">
+                <div class="adm-field">
+                    <label class="adm-label" for="adm-pw-current">当前密码</label>
+                    <input id="adm-pw-current" class="adm-input" type="password" wire:model="currentPassword" autocomplete="current-password">
+                </div>
+                <div class="adm-field">
+                    <label class="adm-label" for="adm-pw-new">新密码</label>
+                    <input id="adm-pw-new" class="adm-input" type="password" wire:model="newPassword" autocomplete="new-password">
+                </div>
+                <div class="adm-field">
+                    <label class="adm-label" for="adm-pw-confirm">确认新密码</label>
+                    <input id="adm-pw-confirm" class="adm-input" type="password" wire:model="confirmPassword" autocomplete="new-password">
+                </div>
+            </div>
+            <button type="button" class="adm-btn adm-btn-primary" wire:click="changePassword" wire:loading.attr="disabled">保存新密码</button>
+        </div>
 
         <div class="adm-card">
             <div class="adm-row adm-between">
@@ -39,11 +62,17 @@
                 <div class="adm-grid adm-grid-2" style="margin-top: 12px;">
                     <div>
                         <div class="adm-muted">手动录入密钥（base32）</div>
-                        <div class="adm-code" style="word-break: break-all;">{{ $setup['secret'] ?? '' }}</div>
+                        <div class="adm-row" style="align-items: flex-start;">
+                            <code id="adm-mfa-secret" class="adm-code" style="word-break: break-all; flex: 1;">{{ $setup['secret'] ?? '' }}</code>
+                            <button type="button" class="adm-btn adm-btn-sm" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('adm-mfa-secret').textContent)">复制密钥</button>
+                        </div>
                     </div>
                     <div>
                         <div class="adm-muted">otpauth URI</div>
-                        <div class="adm-code" style="word-break: break-all;">{{ $setup['otpauth_uri'] ?? '' }}</div>
+                        <div class="adm-row" style="align-items: flex-start;">
+                            <code class="adm-code" style="word-break: break-all; flex: 1;">{{ $setup['otpauth_uri'] ?? '' }}</code>
+                            <a class="adm-btn adm-btn-sm" href="{{ $setup['otpauth_uri'] ?? '#' }}">打开认证器</a>
+                        </div>
                     </div>
                 </div>
                 <div class="adm-field" style="margin-top: 12px;">
@@ -75,7 +104,9 @@
                 @endif
             </div>
             <div class="adm-hint">管理端浏览器会话请使用退出登录；此处管理 API/PWA 的 Sanctum 令牌会话，撤销后对应设备需重新登录。</div>
-            @if ($sessions === [])
+            @if ($sessionsError ?? false)
+                <div class="adm-empty">API 会话加载失败，请稍后刷新重试。</div>
+            @elseif ($sessions === [])
                 <div class="adm-empty">暂无有效 API 会话。</div>
             @else
                 <div class="adm-table-wrap">

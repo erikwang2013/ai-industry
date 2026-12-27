@@ -196,7 +196,7 @@ class MetaController extends Controller
         }
 
         $record = null;
-        $rawId = $request->query('id');
+        $rawId = $request->query('id', $request->query('record_id'));
         if ($rawId !== null && $rawId !== '') {
             if (! is_string($rawId) || ! ctype_digit($rawId) || (int) $rawId < 1) {
                 throw ValidationException::withMessages(['id' => ['Record id must be a positive integer.']]);

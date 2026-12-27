@@ -3,6 +3,7 @@
 namespace App\Domain\Attachment;
 
 use App\Domain\Auth\Rbac\PermissionService;
+use App\Domain\Tenancy\TenantAccess;
 use App\Models\Attachment;
 use App\Models\SysTenant;
 use App\Models\SysUser;
@@ -54,12 +55,13 @@ class AttachmentService
         UploadedFile $file,
         string $sensitivityLevel = 'internal',
         bool $watermarkFlag = false,
+        ?int $tenantIdOverride = null,
     ): Attachment {
-        $tenantId = $this->resolveTenantId($user);
+        $tenantId = $this->resolveTenantId($user, $tenantIdOverride);
         $this->assertWritable($user, $tenantId);
         $businessType = trim($businessType);
         $fieldCode = $fieldCode === null ? null : trim($fieldCode);
-        $this->policy->validateTarget($tenantId, $businessType, $businessId, $fieldCode, $sensitivityLevel);
+        $this->policy->validateTarget($tenantId, $businessType, $businessId, $fieldCode, $sensitivityLevel, $businessId === 0);
 
         $filename = $this->policy->normalizeFilename($file->getClientOriginalName());
         $extension = $this->policy->validateExtension($filename, $tenantId);
@@ -436,9 +438,16 @@ class AttachmentService
         }
     }
 
-    private function resolveTenantId(SysUser $user): int
+    private function resolveTenantId(SysUser $user, ?int $tenantIdOverride = null): int
     {
         $tenantId = (int) $user->tenant_id;
+
+        if ($tenantIdOverride !== null && $tenantIdOverride > 0 && $tenantIdOverride !== $tenantId) {
+            if (! TenantAccess::isPlatformAdmin($user)) {
+                throw new AttachmentException('FORBIDDEN', 403, '无权访问该租户的附件。');
+            }
+            $tenantId = $tenantIdOverride;
+        }
 
         if ($tenantId <= 0) {
             throw new AttachmentException('TENANT_NOT_FOUND', 404, '用户未关联租户。');

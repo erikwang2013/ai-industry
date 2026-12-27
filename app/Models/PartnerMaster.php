@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Erikwang2013\Encryptable\Encryptable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,8 @@ class PartnerMaster extends Model
     {
         return [
             'stats' => 'array',
+            'contact_phone' => Encryptable::class,
+            'contact_email' => Encryptable::class,
         ];
     }
 

@@ -22,7 +22,7 @@ final class EntityFormAttachments
      * @param  array<string, mixed>  $uploads
      * @return array{errors: array<string, list<string>>, remaining: array<string, mixed>}
      */
-    public function storeStaged(SysUser $user, string $entity, int $recordId, array $schemaFields, array $uploads): array
+    public function storeStaged(SysUser $user, string $entity, int $recordId, array $schemaFields, array $uploads, ?int $tenantId = null): array
     {
         $errors = [];
         $remaining = $uploads;
@@ -36,6 +36,7 @@ final class EntityFormAttachments
 
             $value = $uploads[$fieldKey];
             $files = is_array($value) ? $value : [$value];
+            $failed = [];
 
             foreach ($files as $file) {
                 if (! $file instanceof UploadedFile) {
@@ -43,15 +44,21 @@ final class EntityFormAttachments
                 }
 
                 try {
-                    $this->attachments->store($user, $entity, $recordId, $fieldKey, $file);
+                    $this->attachments->store($user, $entity, $recordId, $fieldKey, $file, 'internal', false, $tenantId);
                 } catch (AttachmentValidationException $exception) {
                     $errors[$fieldKey][] = $this->flattenErrors($exception->errors);
+                    $failed[] = $file;
                 } catch (AttachmentException $exception) {
                     $errors[$fieldKey][] = $exception->getMessage();
+                    $failed[] = $file;
                 }
             }
 
-            unset($remaining[$fieldKey]);
+            if ($failed === []) {
+                unset($remaining[$fieldKey]);
+            } else {
+                $remaining[$fieldKey] = is_array($value) ? $failed : $failed[0];
+            }
         }
 
         return ['errors' => $errors, 'remaining' => $remaining];

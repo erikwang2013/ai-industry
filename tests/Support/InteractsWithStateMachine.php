@@ -65,6 +65,7 @@ trait InteractsWithStateMachine
             'username' => 'state_'.Str::lower(Str::random(8)),
             'name' => 'State Tester',
             'password_hash' => 'x',
+            'must_change_password' => false,
             'status' => 'active',
         ]);
 

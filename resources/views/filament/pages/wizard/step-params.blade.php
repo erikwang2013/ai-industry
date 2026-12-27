@@ -1,6 +1,6 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT4 行业包参数</h3>
-    <div class="adm-hint" style="margin-top: 0;">参数通过 TenantPackParamsService 写入租户配置并记录 tenant.pack_params 审计。LLM 密钥请使用 llm.providers 结构，回显时会脱敏；INIT4 可跳过。</div>
+    <h3 class="adm-section-title">步骤 4 · 行业包参数</h3>
+    <div class="adm-hint" style="margin-top: 0;">参数将写入当前租户配置并记录审计日志。LLM 密钥请使用 llm.providers 结构，回显时会脱敏；本步骤可跳过。</div>
 
     <div class="adm-grid adm-grid-2" style="margin-top: 12px;">
         <div class="adm-field">
@@ -44,7 +44,7 @@
     <div class="adm-row" style="margin-top: 14px;">
         <button type="button" class="adm-btn" wire:click="saveParams" wire:loading.attr="disabled" @disabled(! $canInstall)>保存参数</button>
         <button type="button" class="adm-btn adm-btn-primary" wire:click="goToConfirm" wire:loading.attr="disabled">
-            下一步：确认安装（INIT5）
+            下一步：确认安装（步骤 5）
         </button>
     </div>
 </div>

@@ -38,7 +38,7 @@ class AdminPanelWizardInstallTest extends TestCase
             ->test(TenantWizard::class)
             ->call('selectPack', 'MOLD', '1.0.0')
             ->call('setStep', 5)
-            ->assertSee('INIT5 确认安装')
+            ->assertSee('步骤 5 · 确认安装')
             ->set('packId', 'MOLD')
             ->set('packVersion', '1.0.0')
             ->set('idempotencyKey', $key)
@@ -46,7 +46,7 @@ class AdminPanelWizardInstallTest extends TestCase
             ->assertSet('step', 6)
             ->assertSet('replayed', false)
             ->assertSet('operation.status', 'pending')
-            ->assertSee('INIT6 安装进度与日志')
+            ->assertSee('步骤 6 · 安装进度与日志')
             ->assertSee('wire:poll.3s="refreshOperation"', false)
             ->assertSee($key);
 

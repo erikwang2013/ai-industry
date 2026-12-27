@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
 import { auth } from '../lib/auth';
@@ -40,6 +40,15 @@ const sheetError = ref('');
 const submitting = ref(false);
 const sheetEl = ref<HTMLElement | null>(null);
 let sheetKey = '';
+let lastFocused: HTMLElement | null = null;
+
+function restoreFocus(): void {
+    const target = lastFocused;
+    lastFocused = null;
+    if (target && target.isConnected && typeof target.focus === 'function') {
+        target.focus();
+    }
+}
 
 const ACTION_META: Record<ApprovalActionCode, { label: string; title: string; confirm: string; danger?: boolean }> = {
     approve: { label: '通过', title: '通过审批', confirm: '确认通过' },
@@ -91,6 +100,7 @@ async function load(): Promise<void> {
 }
 
 function openAction(action: ApprovalActionCode): void {
+    lastFocused = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
     actionSheet.value = action;
     sheetComment.value = '';
     sheetTransferTo.value = '';
@@ -102,6 +112,7 @@ function openAction(action: ApprovalActionCode): void {
 function closeSheet(): void {
     if (submitting.value) return;
     actionSheet.value = null;
+    void nextTick(restoreFocus);
 }
 
 function isTransient(err: unknown): boolean {
@@ -142,6 +153,7 @@ async function submitAction(): Promise<void> {
         );
         toast.success(result.message || `${ACTION_META[action].label}成功`);
         actionSheet.value = null;
+        void nextTick(restoreFocus);
         await load();
     } catch (err) {
         if (isTransient(err)) {
@@ -154,6 +166,7 @@ async function submitAction(): Promise<void> {
             } else if (['INVALID_TRANSITION', 'APPROVAL_NOT_PENDING', 'APPROVAL_NOT_FOUND', 'CONFLICT'].includes(err.code) || err.status === 409) {
                 toast.error(errorMessage(err));
                 actionSheet.value = null;
+                void nextTick(restoreFocus);
                 await load();
                 return;
             } else {
@@ -182,6 +195,13 @@ async function download(att: unknown): Promise<void> {
         downloadingId.value = null;
     }
 }
+
+watch(
+    () => [route.params.businessType, route.params.businessId],
+    () => {
+        void load();
+    },
+);
 
 onMounted(() => {
     void load();

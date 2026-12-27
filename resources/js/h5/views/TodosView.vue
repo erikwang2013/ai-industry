@@ -35,6 +35,7 @@ const page = ref(1);
 const manifest = ref<Manifest | null>(null);
 const manifestLoading = ref(true);
 const manifestError = ref(false);
+let reqSeq = 0;
 
 const tabs: { key: TabKey; label: string }[] = [
     { key: 'inbox', label: '待我处理' },
@@ -80,6 +81,7 @@ function loadErrorText(err: unknown): string {
 }
 
 async function load(reset = false): Promise<void> {
+    const requestId = ++reqSeq;
     if (reset) {
         loading.value = true;
         error.value = '';
@@ -92,11 +94,13 @@ async function load(reset = false): Promise<void> {
     try {
         if (tab.value === 'inbox') {
             const res = await listInbox({ page: targetPage, perPage: 20 });
+            if (requestId !== reqSeq) return;
             result.value = reset || !result.value ? res : mergePage(result.value, res);
             page.value = res.page;
         } else {
             const key = tab.value;
             const res = await listOutbox({ page: targetPage, perPage: 20 });
+            if (requestId !== reqSeq) return;
             if (reset || !outbox.value) {
                 outbox.value = res;
             } else {
@@ -105,10 +109,12 @@ async function load(reset = false): Promise<void> {
             page.value = res[key].page;
         }
     } catch (err) {
-        error.value = loadErrorText(err);
+        if (requestId === reqSeq) error.value = loadErrorText(err);
     } finally {
-        loading.value = false;
-        loadingMore.value = false;
+        if (requestId === reqSeq) {
+            loading.value = false;
+            loadingMore.value = false;
+        }
     }
 }
 

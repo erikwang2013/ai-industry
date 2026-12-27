@@ -72,7 +72,7 @@
                                     <td>
                                         <div class="adm-row">
                                             <button type="button" class="adm-btn adm-btn-sm" wire:click="edit({{ $row['id'] }})">编辑</button>
-                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:click="delete({{ $row['id'] }})" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
+                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:confirm="确定删除该日历槽位吗？" wire:click="delete({{ $row['id'] }})" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
                                         </div>
                                     </td>
                                 </tr>

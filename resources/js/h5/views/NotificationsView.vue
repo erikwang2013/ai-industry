@@ -37,7 +37,7 @@ const unreadOnly = ref(false);
 const loading = ref(true);
 const loadingMore = ref(false);
 const error = ref('');
-const markingId = ref<number | null>(null);
+const markingIds = ref<number[]>([]);
 const markingAll = ref(false);
 let reqSeq = 0;
 
@@ -121,8 +121,8 @@ function targetFor(item: NotificationItem): NotificationTarget {
 }
 
 async function markOne(item: NotificationItem): Promise<void> {
-    if (!item.isUnread || markingId.value !== null) return;
-    markingId.value = item.id;
+    if (!item.isUnread || markingIds.value.includes(item.id)) return;
+    markingIds.value = [...markingIds.value, item.id];
     try {
         const res = await markNotificationRead(item.id);
         item.readAt = res.readAt;
@@ -133,7 +133,7 @@ async function markOne(item: NotificationItem): Promise<void> {
     } catch (err) {
         toast.error(errorMessage(err));
     } finally {
-        markingId.value = null;
+        markingIds.value = markingIds.value.filter((id) => id !== item.id);
     }
 }
 
@@ -166,17 +166,21 @@ async function openNotification(item: NotificationItem): Promise<void> {
         toast.error('消息链接不受信任，已阻止跳转');
         return;
     }
+    if (target?.type === 'external') {
+        // Open before any await so the browser keeps the click's user activation.
+        const win = window.open(target.url, '_blank', 'noopener,noreferrer');
+        if (win) win.opener = null;
+        if (item.isUnread) void markOne(item);
+        return;
+    }
     if (item.isUnread) await markOne(item);
     if (!target) {
         toast.info('该消息暂无关联业务');
         return;
     }
-    if (target.type === 'external') {
-        const win = window.open(target.url, '_blank', 'noopener,noreferrer');
-        if (win) win.opener = null;
-        return;
+    if (target.type === 'internal') {
+        await router.push(target.path);
     }
-    await router.push(target.path);
 }
 
 onMounted(() => {
@@ -248,10 +252,10 @@ onMounted(() => {
                             v-if="item.isUnread"
                             type="button"
                             class="btn btn-secondary btn-sm"
-                            :disabled="markingId === item.id"
+                            :disabled="markingIds.includes(item.id)"
                             @click="markOne(item)"
                         >
-                            {{ markingId === item.id ? '处理中…' : '标为已读' }}
+                            {{ markingIds.includes(item.id) ? '处理中…' : '标为已读' }}
                         </button>
                     </div>
                 </div>

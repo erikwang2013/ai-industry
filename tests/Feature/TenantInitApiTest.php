@@ -177,7 +177,7 @@ class TenantInitApiTest extends TestCase
         $this->assertStringNotContainsString('StrongPass1!', (string) json_encode([$log->before_json, $log->after_json]));
     }
 
-    public function test_init1_generates_admin_password_without_exposing_it(): void
+    public function test_init1_generates_r_one_time_admin_password_for_login(): void
     {
         $admin = $this->platformAdmin();
         $response = $this->asUser($admin)->postJson('/api/v1/admin/tenants', [
@@ -193,19 +193,29 @@ class TenantInitApiTest extends TestCase
             ->assertJsonPath('data.admin.must_change_password', true);
         $tenantId = (int) $response->json('data.admin.tenant_id');
         $this->trackWizardTenant($tenantId);
+        $generated = $response->json('data.generated_password');
+        $this->assertIsString($generated);
+        $this->assertNotSame('', $generated);
         $body = (string) $response->getContent();
-        $this->assertStringNotContainsString('Aa1!', $body);
         $this->assertStringNotContainsString('password_hash', $body);
-        $this->assertStringNotContainsString('admin_password', $body);
+        $this->assertArrayNotHasKey('password', $response->json('data.admin'));
 
         $user = SysUser::query()->where('tenant_id', $tenantId)->firstOrFail();
         $this->assertSame('Admin', $user->name);
         $this->assertTrue($user->must_change_password);
-        $this->assertNotSame('', $user->password_hash);
+        $this->assertTrue(Hash::check($generated, $user->password_hash));
         $log = $this->lastLog('tenant.provision');
         $encoded = (string) json_encode([$log->after_json, $log->before_json]);
-        $this->assertStringNotContainsString('Aa1!', $encoded);
+        $this->assertStringNotContainsString($generated, $encoded);
         $this->assertSame($tenantId, $log->tenant_id);
+
+        $tenant = SysTenant::query()->findOrFail($tenantId);
+        $tenant->update(['status' => 'active']);
+        $this->postJson('/api/v1/auth/login', [
+            'tenant_code' => $tenant->tenant_code,
+            'username' => 'admin',
+            'password' => $generated,
+        ])->assertOk()->assertJsonPath('data.must_change_password', true);
     }
 
     public function test_init1_rejects_duplicate_code_and_invalid_fields(): void

@@ -1,5 +1,5 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT3 安装预览报告</h3>
+    <h3 class="adm-section-title">步骤 3 · 安装预览报告</h3>
     <div class="adm-hint" style="margin-top: 0;">预览通过 PackInstaller 在临时 schema 中校验 DDL，不产生持久化副作用；审计动作 pack.preview。</div>
 
     @if (! is_array($preview))
@@ -72,7 +72,7 @@
         <div class="adm-row" style="margin-top: 14px;">
             <button type="button" class="adm-btn" wire:click="runPreview" wire:loading.attr="disabled" @disabled(! $canRead)>重新预览</button>
             <button type="button" class="adm-btn adm-btn-primary" wire:click="goToParams" wire:loading.attr="disabled" @disabled(! $compatible)>
-                下一步：配置包参数（INIT4）
+                下一步：配置包参数（步骤 4）
             </button>
         </div>
     @endif

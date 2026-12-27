@@ -1,6 +1,6 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT6 安装进度与日志</h3>
-    <div class="adm-hint" style="margin-top: 0;">通过 PackOperationService 读取当前租户可见的 B6 操作记录，路径已由服务层脱敏；失败时展示回滚日志。</div>
+    <h3 class="adm-section-title">步骤 6 · 安装进度与日志</h3>
+    <div class="adm-hint" style="margin-top: 0;">读取当前租户可见的安装操作记录，路径已由服务层脱敏；失败时展示回滚日志。</div>
 
     @if (! is_array($operation))
         <div class="adm-row" style="margin-top: 12px;">
@@ -76,7 +76,7 @@
         <div class="adm-row" style="margin-top: 14px;">
             <button type="button" class="adm-btn" wire:click="refreshOperation" wire:loading.attr="disabled" @disabled(! $canRead)>刷新进度</button>
             <button type="button" class="adm-btn adm-btn-primary" wire:click="goToHealth" wire:loading.attr="disabled" @disabled(! $canRead)>
-                下一步：健康检查（INIT8）
+                下一步：健康检查（步骤 8）
             </button>
         </div>
     @endif

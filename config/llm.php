@@ -19,6 +19,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Custom endpoint network safety
+    |--------------------------------------------------------------------------
+    |
+    | Base URLs are validated to avoid server-side requests to loopback,
+    | private, link-local and cloud metadata addresses. Local catalog
+    | providers (e.g. Ollama) are allowed to use loopback endpoints by default;
+    | set LLM_ALLOW_PRIVATE_NETWORKS=true to explicitly allow private/custom
+    | intranet endpoints.
+    |
+    */
+
+    'allow_private_networks' => (bool) env('LLM_ALLOW_PRIVATE_NETWORKS', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Environment fallback
     |--------------------------------------------------------------------------
     |

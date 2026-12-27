@@ -50,6 +50,48 @@ final class LlmConfigValidator
         $this->fail($key, 'Unknown llm config key; allowed: llm.default_provider, llm.providers, llm.redaction.');
     }
 
+    public static function isSafeBaseUrl(mixed $value, ?string $providerId = null): bool
+    {
+        if (! self::isValidBaseUrl($value)) {
+            return false;
+        }
+
+        if ((bool) config('llm.allow_private_networks', false)) {
+            return true;
+        }
+
+        $host = strtolower(trim((string) (parse_url((string) $value, PHP_URL_HOST) ?? ''), '[]'));
+        if ($host === '') {
+            return false;
+        }
+
+        $isLocalCatalogProvider = $providerId !== null
+            && ProviderCatalog::get($providerId) !== null
+            && ProviderCatalog::get($providerId)['category'] === 'local';
+
+        if ($isLocalCatalogProvider && ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1')) {
+            return true;
+        }
+
+        if (in_array($host, ['localhost', 'metadata.google.internal', 'metadata', 'instance-data'], true)
+            || str_ends_with($host, '.localhost')
+            || str_ends_with($host, '.internal')) {
+            return false;
+        }
+
+        $ip = filter_var($host, FILTER_VALIDATE_IP);
+        if ($ip !== false) {
+            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+                return false;
+            }
+            if (str_starts_with($ip, '169.254.')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function isValidBaseUrl(mixed $value): bool
     {
         if (! is_string($value) || $value === '' || strlen($value) > 255) {
@@ -106,8 +148,8 @@ final class LlmConfigValidator
                 $this->fail($key, "llm.providers.{$id}.protocol must be one of: ".implode(', ', ProviderCatalog::protocols()).'.');
             }
 
-            if (array_key_exists('base_url', $provider) && ! self::isValidBaseUrl($provider['base_url'])) {
-                $this->fail($key, "llm.providers.{$id}.base_url must be a valid http(s) URL (max 255 chars).");
+            if (array_key_exists('base_url', $provider) && ! self::isSafeBaseUrl($provider['base_url'], $id)) {
+                $this->fail($key, "llm.providers.{$id}.base_url must be a valid public http(s) URL (max 255 chars).");
             }
 
             if (array_key_exists('model', $provider)

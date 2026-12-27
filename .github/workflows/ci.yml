@@ -56,3 +56,27 @@ jobs:
 
       - name: Route smoke check
         run: php artisan route:list --path=healthz
+
+  h5:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install H5 dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck H5
+        run: npm run typecheck:h5
+
+      - name: Test H5
+        run: npm run test:h5
+
+      - name: Build H5
+        run: npm run build:h5

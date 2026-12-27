@@ -342,7 +342,7 @@ class LlmConfigService
         $baseUrl = $fallback['base_url'];
         $model = $fallback['model'];
 
-        if ($baseUrl === null || $model === null || ! LlmConfigValidator::isValidBaseUrl($baseUrl)) {
+        if ($baseUrl === null || $model === null || ! LlmConfigValidator::isSafeBaseUrl($baseUrl, $id)) {
             throw new LlmException('LLM_NOT_CONFIGURED', 'No LLM provider is configured for this tenant.', 422);
         }
 

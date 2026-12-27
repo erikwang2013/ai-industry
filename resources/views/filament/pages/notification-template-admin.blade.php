@@ -163,7 +163,7 @@
                 @foreach ($formErrors['vars'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
             </div>
             <button type="button" class="adm-btn adm-btn-primary" wire:click="sendTest" wire:loading.attr="disabled" @disabled(! $canWrite)>发送测试通知</button>
-            <div class="adm-hint">测试通知会写入当前租户的 NotificationOutbox 并记录 B12 审计 notification_template.test；变量值不会出现在审计或页面结果中。</div>
+            <div class="adm-hint">测试通知会写入当前租户的 NotificationOutbox 并记录审计日志 notification_template.test；变量值不会出现在审计或页面结果中。</div>
 
             @if (is_array($testResult))
                 <div class="adm-card" style="margin-top: 12px;">

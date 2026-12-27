@@ -42,6 +42,14 @@ const formNames = computed<Record<string, string>>(() => {
 
 const formOptions = computed(() => manifest.value?.forms ?? []);
 
+const entityLabels = computed<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const form of manifest.value?.forms ?? []) {
+        if (form.entity && !map[form.entity]) map[form.entity] = form.name;
+    }
+    return map;
+});
+
 const supplementTargets = computed(() => {
     const entities = new Set<string>();
     for (const form of manifest.value?.forms ?? []) {
@@ -240,7 +248,7 @@ onMounted(() => {
         <!-- supplement upload -->
         <div class="section-title">
             <span>补充材料 / 现场拍照</span>
-            <small>F26</small>
+            <small>现场补充</small>
         </div>
         <div class="card">
             <div v-if="manifestError" class="banner banner-warning" style="margin-bottom: 10px">
@@ -251,7 +259,7 @@ onMounted(() => {
                 <label class="form-label" for="supp-type">业务类型</label>
                 <select id="supp-type" v-model="supplementType" class="select" :disabled="manifestLoading || supplementTargets.length === 0">
                     <option v-if="supplementTargets.length === 0" value="">暂无可选业务类型</option>
-                    <option v-for="target in supplementTargets" :key="target" :value="target">{{ labelForForm(target) === target ? target : target }}</option>
+                    <option v-for="target in supplementTargets" :key="target" :value="target">{{ entityLabels[target] ?? formNames[target] ?? target }}</option>
                 </select>
             </div>
             <div class="form-group">

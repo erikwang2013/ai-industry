@@ -26,6 +26,15 @@ class H5ShellTest extends TestCase
         }
     }
 
+    public function test_h5_shell_api_base_url_is_configurable(): void
+    {
+        config()->set('app.h5_api_base_url', 'https://api.example.com/api/v1');
+
+        $this->get('/h5')
+            ->assertOk()
+            ->assertSee('apiBaseUrl: '.json_encode('https://api.example.com/api/v1'), false);
+    }
+
     public function test_h5_shell_references_built_assets_or_shows_build_hint(): void
     {
         $response = $this->get('/h5/todos');
@@ -43,7 +52,7 @@ class H5ShellTest extends TestCase
 
     public function test_h5_route_only_matches_h5_prefix_and_keeps_root_route(): void
     {
-        $this->get('/')->assertOk();
+        $this->get('/')->assertRedirect('/admin');
 
         $h5 = app('router')->getRoutes()->match(Request::create('/h5/approvals/leave/9'));
         $this->assertSame('h5.shell', $h5->getName());

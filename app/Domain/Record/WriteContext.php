@@ -27,9 +27,11 @@ final class WriteContext
         public readonly ?string $requestId = null,
     ) {}
 
-    public static function fromUser(SysUser $user): self
+    public static function fromUser(SysUser $user, ?int $tenantId = null): self
     {
-        return new self((int) $user->tenant_id, 'human', (int) $user->id, $user);
+        $resolvedTenantId = $tenantId !== null && $tenantId > 0 ? $tenantId : (int) $user->tenant_id;
+
+        return new self($resolvedTenantId, 'human', (int) $user->id, $user);
     }
 
     /**

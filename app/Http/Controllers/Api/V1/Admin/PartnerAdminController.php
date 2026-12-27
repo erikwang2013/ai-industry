@@ -161,7 +161,8 @@ class PartnerAdminController extends AdminController
             'updated_at' => $partner->updated_at->toIso8601String(),
         ];
 
-        // shortcut: contact columns are too narrow for encryptable ciphertext (no new migration allowed), so masking happens on output and Redactor scrubs B12 snapshots; upgrade when columns widen to encrypt at rest.
+        // Contact columns are encrypted at rest via Encryptable and masked on output;
+        // Redactor scrubs B12 snapshots as an additional safeguard.
         /** @var array<string, mixed> $masked */
         $masked = $this->masker->mask($user, 'partner_master', $data);
 

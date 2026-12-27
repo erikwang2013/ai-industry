@@ -197,7 +197,7 @@ class AttachmentApiTest extends TestCase
 
         $badBiz = $this->asUser($this->uploader)->post('/api/v1/attachments', [
             'file' => UploadedFile::fake()->createWithContent('report.pdf', self::PDF),
-            'business_type' => 'invoice', 'business_id' => 0,
+            'business_type' => 'invoice', 'business_id' => -1,
         ]);
         $badBiz->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
         $this->assertArrayHasKey('business_id', $this->errors($badBiz));

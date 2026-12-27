@@ -34,9 +34,9 @@ class Dashboard extends FilamentDashboard
      */
     protected function getViewData(): array
     {
-        // Dashboards read business data with the user's own tenant id.
-        $user = app(AdminContext::class)->requireUser();
-        $tenantId = (int) $user->tenant_id;
+        $ctx = app(AdminContext::class);
+        $user = $ctx->requireUser();
+        $tenantId = $ctx->tenantId($user);
         $service = app(DashboardQueryService::class);
 
         $dashboards = [];

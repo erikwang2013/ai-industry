@@ -1,12 +1,6 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">INIT1 租户基本信息</h3>
-    <div class="adm-hint" style="margin-top: 0;">创建租户、初始租户管理员与 BASE_TENANT_OWNER 角色。管理员初始密码不会回显。</div>
-
-    @if (! empty($provisioned))
-        <div class="adm-flash-ok" style="margin-top: 10px;">
-            已创建租户 {{ $provisioned['tenant_code'] }}，管理员账号 {{ $provisioned['admin_username'] }}（角色 {{ $provisioned['admin_role'] }}）。
-        </div>
-    @endif
+    <h3 class="adm-section-title">步骤 1 · 租户基本信息</h3>
+    <div class="adm-hint" style="margin-top: 0;">创建租户、初始租户管理员与 BASE_TENANT_OWNER 角色。留空密码时生成的一次性初始密码仅显示一次，请立即保存。</div>
 
     <div class="adm-grid adm-grid-2" style="margin-top: 12px;">
         <div class="adm-field">
@@ -30,7 +24,7 @@
             @foreach ($stepErrors['admin_username'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
         </div>
         <div class="adm-field">
-            <label class="adm-label" for="wz-admin-password">管理员初始密码（留空自动生成）</label>
+            <label class="adm-label" for="wz-admin-password">管理员初始密码（留空自动生成并仅显示一次）</label>
             <input id="wz-admin-password" class="adm-input" type="password" wire:model="info.admin_password" autocomplete="new-password">
             @foreach ($stepErrors['admin_password'] ?? [] as $message)<div class="adm-error">{{ $message }}</div>@endforeach
         </div>
@@ -82,7 +76,7 @@
 
     <div class="adm-row" style="margin-top: 12px;">
         <button type="button" class="adm-btn adm-btn-primary" wire:click="provisionTenant" wire:loading.attr="disabled" @disabled(! $canCreate)>
-            创建租户并进入 INIT2
+            创建租户并进入下一步
         </button>
     </div>
 </div>

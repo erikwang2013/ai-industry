@@ -206,12 +206,13 @@ if [[ -z "$PORT_VALUE" ]]; then
     PORT_VALUE="8000"
     set_env APP_PORT "$PORT_VALUE"
 fi
-if [[ "$CREATED_ENV" == "1" ]]; then
+current_app_url="$(get_env APP_URL)"
+if [[ "$CREATED_ENV" == "1" ]] || { [[ -n "$APP_PORT" ]] && [[ -z "$current_app_url" || "$current_app_url" == http://127.0.0.1:* || "$current_app_url" == http://localhost:* ]]; }; then
     set_env APP_URL "http://127.0.0.1:${PORT_VALUE}"
-    app_version="$(sed -n "s/.*'version' => env('APP_VERSION', '\([^']*\)').*/\1/p" config/app.php | head -n 1)"
-    if [[ -n "$app_version" ]]; then
-        set_env APP_VERSION "$app_version"
-    fi
+fi
+app_version="$(sed -n "s/.*'version' => env('APP_VERSION', '\([^']*\)').*/\1/p" config/app.php | head -n 1)"
+if [[ -n "$app_version" ]]; then
+    set_env APP_VERSION "$app_version"
 fi
 
 if is_unset_value "$(get_env APP_KEY)"; then

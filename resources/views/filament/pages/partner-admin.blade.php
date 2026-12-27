@@ -83,7 +83,7 @@
                                             @else
                                                 <button type="button" class="adm-btn adm-btn-sm" wire:click="toggleStatus({{ $row['id'] }}, 'enabled')" wire:loading.attr="disabled" @disabled(! $canWrite)>启用</button>
                                             @endif
-                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:click="delete({{ $row['id'] }})" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
+                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:confirm="确定删除该往来单位吗？" wire:click="delete({{ $row['id'] }})" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
                                         </div>
                                     </td>
                                 </tr>

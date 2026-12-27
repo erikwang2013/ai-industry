@@ -55,6 +55,7 @@ trait RbacFixtures
             'username' => 'rbac_user_'.$seq,
             'name' => 'Rbac User '.$seq,
             'password_hash' => 'hash',
+            'must_change_password' => false,
             'status' => 'active',
         ], $overrides));
     }

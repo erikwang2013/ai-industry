@@ -25,7 +25,20 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.11.1'),
+    'version' => env('APP_VERSION', '1.12.0'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | H5 API Base URL
+    |--------------------------------------------------------------------------
+    |
+    | API base URL injected into the H5/PWA client. Defaults to the same-origin
+    | prefix; set to an absolute URL when the client reaches the API through
+    | another domain (e.g. https://api.example.com/api/v1).
+    |
+    */
+
+    'h5_api_base_url' => env('H5_API_BASE_URL', '/api/v1'),
 
     /*
     |--------------------------------------------------------------------------

@@ -66,7 +66,7 @@
                                             @if ($item['status'] === 'enabled')
                                                 <button type="button" class="adm-btn adm-btn-sm" wire:click="disableItem('{{ $item['item_code'] }}')" wire:loading.attr="disabled" @disabled(! $canWrite)>停用</button>
                                             @endif
-                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:click="deleteItem('{{ $item['item_code'] }}')" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
+                                            <button type="button" class="adm-btn adm-btn-sm adm-btn-danger" wire:confirm="确定删除该字典项吗？" wire:click="deleteItem('{{ $item['item_code'] }}')" wire:loading.attr="disabled" @disabled(! $canWrite)>删除</button>
                                         </div>
                                     </td>
                                 </tr>

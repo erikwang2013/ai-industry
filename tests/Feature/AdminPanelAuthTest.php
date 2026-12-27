@@ -17,6 +17,7 @@ class AdminPanelAuthTest extends TestCase
 
     public function test_guest_is_redirected_to_login_page_and_login_page_renders(): void
     {
+        $this->get('/')->assertRedirect('/admin');
         $this->get('/admin')->assertRedirect('/admin/login');
 
         $this->get('/admin/login')

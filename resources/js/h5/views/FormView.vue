@@ -6,6 +6,7 @@ import StateBlock from '../components/StateBlock.vue';
 import { auth } from '../lib/auth';
 import {
     buildSubmitBody,
+    executeEntityAction,
     getFormSchema,
     lookupEntity,
     submitForm,
@@ -33,6 +34,7 @@ interface SuccessState {
     kind: 'submitted' | 'queued';
     message: string;
     recordId: number | null;
+    version: number | null;
     allowedActions: { code: string; label: string; url?: string }[];
     redirect: string | null;
     queueItemId: string | null;
@@ -62,6 +64,7 @@ const draftRestoredAt = ref<number | null>(null);
 const draftSavedAt = ref<number | null>(null);
 const scanNotice = ref<{ type: 'success' | 'warning'; text: string } | null>(null);
 const successState = ref<SuccessState | null>(null);
+const actionBusy = ref('');
 const renderer = ref<InstanceType<typeof FormRenderer> | null>(null);
 
 let ready = false;
@@ -179,7 +182,7 @@ async function load(): Promise<void> {
     }
 
     try {
-        const loaded = await getFormSchema(code);
+        const loaded = await getFormSchema(code, routeRecordId.value);
         if (routeRecordId.value && loaded.recordId !== routeRecordId.value) {
             loaded.recordId = routeRecordId.value;
         }
@@ -322,6 +325,7 @@ async function queueOffline(actionCode: string, key: string, customMessage?: str
             kind: 'queued',
             message: customMessage || '当前无网络，已保存到离线待提交队列，联网后将自动提交',
             recordId: sch.recordId,
+            version: sch.version,
             allowedActions: [],
             redirect: null,
             queueItemId: item.id,
@@ -412,12 +416,16 @@ async function handleSubmit(actionCode: string): Promise<void> {
 
         const message = result.message || '提交成功';
         const redirect = resolveInternalRedirect(result.redirect);
+        const recordId = result.recordId ?? sch.recordId;
+        const rawVersion = result.record?.version;
+        const version = typeof rawVersion === 'number' ? rawVersion : (typeof rawVersion === 'string' && rawVersion !== '' && Number.isFinite(Number(rawVersion)) ? Number(rawVersion) : sch.version);
         toast.success(message);
         if (redirect) {
             successState.value = {
                 kind: 'submitted',
                 message,
-                recordId: result.recordId,
+                recordId,
+                version,
                 allowedActions: result.allowedActions,
                 redirect,
                 queueItemId: null,
@@ -428,7 +436,8 @@ async function handleSubmit(actionCode: string): Promise<void> {
         successState.value = {
             kind: 'submitted',
             message,
-            recordId: result.recordId,
+            recordId,
+            version,
             allowedActions: result.allowedActions,
             redirect: null,
             queueItemId: null,
@@ -454,6 +463,7 @@ async function retryQueued(): Promise<void> {
                 kind: 'submitted',
                 message: '离线表单已提交成功',
                 recordId: state.recordId,
+                version: state.version,
                 allowedActions: [],
                 redirect: null,
                 queueItemId: null,
@@ -503,10 +513,44 @@ function goTodos(): void {
     void router.push('/todos');
 }
 
-function openAllowedAction(action: { code: string; label: string; url?: string }): void {
+async function openAllowedAction(action: { code: string; label: string; url?: string }): Promise<void> {
     const target = action.url ? resolveInternalRedirect(action.url) : null;
-    if (target) void router.push(target);
+    if (target) {
+        void router.push(target);
+        return;
+    }
+
+    const state = successState.value;
+    const entity = schema.value?.entity ?? '';
+    if (!state || state.kind !== 'submitted' || !state.recordId || entity === '' || actionBusy.value !== '') return;
+
+    actionBusy.value = action.code;
+    try {
+        const result = await executeEntityAction(entity, state.recordId, action.code, { version: state.version });
+        const rawVersion = result.record?.version;
+        const version = typeof rawVersion === 'number' ? rawVersion : state.version;
+        successState.value = {
+            ...state,
+            message: result.message || `已执行：${action.label}`,
+            version,
+            allowedActions: result.allowedActions,
+        };
+        toast.success(result.message || `${action.label}成功`);
+    } catch (error) {
+        toast.error(errorMessage(error));
+    } finally {
+        actionBusy.value = '';
+    }
 }
+
+watch(
+    () => [route.params.code, route.query.record_id, route.query.scan_value, route.query.scan_field],
+    () => {
+        if (route.name === 'form') {
+            void load();
+        }
+    },
+);
 
 onMounted(() => {
     void load();
@@ -587,13 +631,14 @@ onBeforeUnmount(() => {
 
                     <div v-if="successState.kind === 'submitted' && successState.allowedActions.length > 0" class="btn-row" style="margin-top: 16px">
                         <button
-                            v-for="action in successState.allowedActions.filter((item) => Boolean(item.url))"
+                            v-for="action in successState.allowedActions"
                             :key="action.code"
                             type="button"
                             class="btn btn-secondary"
+                            :disabled="actionBusy !== ''"
                             @click="openAllowedAction(action)"
                         >
-                            {{ action.label }}
+                            {{ actionBusy === action.code ? '处理中…' : action.label }}
                         </button>
                     </div>
 

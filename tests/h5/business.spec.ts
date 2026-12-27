@@ -23,6 +23,7 @@ import {
     updateNotificationPreferences,
     performApprovalAction,
     uploadAttachment,
+    getFormSchema,
     endpoints,
 } from '@h5/lib/business';
 import { normalizeFormSchema } from '@h5/lib/form';
@@ -98,7 +99,7 @@ describe('normalizers', () => {
 
         const flat = normalizeSubmitResult({ record_id: 5, next_actions: ['approve'], message: null });
         expect(flat.recordId).toBe(5);
-        expect(flat.allowedActions).toEqual([{ code: 'approve', label: 'approve' }]);
+        expect(flat.allowedActions).toEqual([{ code: 'approve', label: '通过' }]);
         expect(flat.message).toBeNull();
     });
 
@@ -401,6 +402,39 @@ describe('API client business calls', () => {
             code: 'UPLOAD_INVALID_RESPONSE',
         });
         expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('falls back to direct multipart when presign returns direct_upload=true', async () => {
+        fetchMock.mockResolvedValueOnce(envelope({
+            direct_upload: true,
+            upload_url: '/api/v1/attachments',
+            attachment_token: null,
+            method: 'POST',
+            field: 'file',
+        }));
+        fetchMock.mockResolvedValueOnce(envelope({ id: 77, filename: 'photo.jpg' }));
+        const originalXhr = globalThis.XMLHttpRequest;
+        vi.stubGlobal('XMLHttpRequest', undefined);
+        const file = new File(['abcd'], 'photo.jpg', { type: 'image/jpeg' });
+        try {
+            const result = await uploadAttachment(file, { businessType: 'leave_request', businessId: 0 });
+            expect(result.id).toBe(77);
+            const directCall = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+            expect(directCall[0]).toBe(`/api/v1${endpoints.attachments}`);
+            expect((directCall[1].body as FormData).get('business_id')).toBe('0');
+        } finally {
+            globalThis.XMLHttpRequest = originalXhr;
+        }
+    });
+
+    it('loads form schema with record id query', async () => {
+        fetchMock.mockResolvedValueOnce(envelope({ code: 'F1', entity: 'demo_item', record: { id: 9, version: 3, title: '已存在' }, initial_values: { title: '默认值' }, fields: [] }));
+        const schema = await getFormSchema('F1', 9);
+        const [url] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+        expect(url).toBe('/api/v1/meta/forms/F1?id=9');
+        expect(schema.recordId).toBe(9);
+        expect(schema.version).toBe(3);
+        expect(schema.values).toMatchObject({ title: '已存在' });
     });
 
     it('falls back to direct multipart upload when presign is unavailable', async () => {

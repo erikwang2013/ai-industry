@@ -8,6 +8,7 @@ use App\Models\PartnerMaster;
 use App\Models\SysTenant;
 use App\Models\SysUser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\RbacFixtures;
 use Tests\TestCase;
 
@@ -95,6 +96,17 @@ class PartnerMasterAdminApiTest extends TestCase
         $this->assertStringNotContainsString('bob@example.test', (string) $created->getContent());
         $partnerId = $created->json('data.id');
         $this->assertIsInt($partnerId);
+
+        $rawPartner = DB::selectOne(
+            'select contact_phone, contact_email from core.erik_partner_master where id = ?',
+            [$partnerId],
+        );
+        $this->assertNotNull($rawPartner);
+        $this->assertIsString($rawPartner->contact_phone);
+        $this->assertIsString($rawPartner->contact_email);
+        $this->assertNotSame('13800138000', $rawPartner->contact_phone);
+        $this->assertNotSame('bob@example.test', $rawPartner->contact_email);
+        $this->assertSame('13800138000', PartnerMaster::query()->findOrFail($partnerId)->contact_phone);
 
         $createAudit = OperationLog::query()->where('action', 'partner.create')->firstOrFail();
         $this->assertSame($tenant->id, $createAudit->tenant_id);

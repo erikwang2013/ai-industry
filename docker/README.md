@@ -101,11 +101,10 @@ mirror.
   no network call). Large design files use `App\Domain\Storage\ObjectStorage`
   (bound to `OssObjectStorage` on the `oss` disk) for upload and signed temporary URLs.
 - **MinIO alternative**: both `erikwang2013/oss` and MinIO expose a S3-compatible API. To use MinIO instead of the bundled `oss` service, replace the `oss` service with `minio/minio` (port 9000), set `OBJECT_STORAGE_DISK=minio` (and `FILESYSTEM_DISK=minio` if `/healthz` should verify it), and configure `MINIO_ENDPOINT=http://minio:9000`, `MINIO_ACCESS_KEY_ID`, `MINIO_SECRET_ACCESS_KEY`, `MINIO_BUCKET`, `MINIO_REGION`, `MINIO_USE_PATH_STYLE=true`. `config/filesystems.php` has matching `oss` and `minio` S3 disks; no application code changes are required.
-- **OSS endpoint**: Compose sets `OSS_ENDPOINT=http://oss:9000` inside the app containers.
-  Presigned URLs are signed for that host, so they are only reachable inside the Compose
-  network (or via whatever public endpoint/reverse proxy terminates to `oss:9000`, whose
-  `Host` must match the signed host). Configure a public oss endpoint when exposing signed
-  downloads to browsers.
+- **OSS endpoint**: Compose defaults `OSS_ENDPOINT` to `http://oss:9000` inside the app containers;
+  override it in `.env` when browsers must reach presigned URLs directly. Presigned URLs are
+  signed for that host, so the default value is only reachable inside the Compose network (or
+  through a reverse proxy whose `Host` matches the signed host).
 - **Code changes**: the app code is baked into the image and opcache does
   not revalidate timestamps; rebuild with `docker compose up -d --build` after edits.
 - **Worker/scheduler** share the app image and `attachments` volume; they start after `app` is
