@@ -84,3 +84,10 @@ BASE_URL=http://127.0.0.1:8000 METRICS_TOKEN=... bash scripts/security/dast-smok
 - [ ] 独立 SAST/DAST 与渗透测试（P6-SEC-04 任务），高危问题清零；本地 DAST 冒烟已提供 `scripts/security/dast-smoke.sh`。
 - [ ] 审计导出/WORM 归档、备份/PITR 恢复演练与密钥轮换（KMS/Vault）流程演练通过。
 - [ ] 生产管理员账号 MFA 强制策略、SSO/OIDC（如需要）按 P1 任务完成。
+
+## 6. 强制改密、LLM 端点安全与联系方式加密
+
+- **强制改密**：用户 `must_change_password=true` 时，API 由 `EnsurePasswordChanged` 拦截并返回 403 `PASSWORD_CHANGE_REQUIRED`（仅放行 `GET /api/v1/me`、`PUT /api/v1/me/password` 与登出接口）；管理端由 `AdminPanelContext` 重定向到 `/admin/account-security`，该页现支持修改密码与 MFA 绑定。`php artisan user:reset-password --tenant=<id|code> --username=<name> [--password=] [--json]` 可重置租户用户密码、解除锁定并重新开启强制改密（省略密码时生成一次性密码并仅打印一次）；租户初始化向导一次性展示生成的初始管理员密码。
+- **LLM 端点安全**：`LlmConfigValidator::isSafeBaseUrl` 默认拒绝回环、私网、链路本地与云元数据主机名/地址（`localhost`、`*.internal`、`169.254.*` 等）；本地目录 Provider（如 Ollama）允许回环地址；设置 `LLM_ALLOW_PRIVATE_NETWORKS=true` 可显式放开私网/内网端点。LLM HTTP 客户端禁用自动重定向。
+- **往来主数据联系方式加密**：B17 `PartnerMaster.contact_phone` / `contact_email` 通过 Encryptable 落库加密（迁移 `2026_12_27_000000_widen_partner_master_encrypted_columns.php` 将列加宽为 `varchar(255)` / `varchar(512)`），接口输出继续掩码并经 Redactor 清理审阅快照。
+- **H5 客户端 API 域名**：`H5_API_BASE_URL`（默认 `/api/v1`）注入 `window.__H5_CONFIG__.apiBaseUrl`；跨域名部署时需同时配置反向代理、CORS 与 HTTPS。

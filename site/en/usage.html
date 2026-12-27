@@ -38,7 +38,7 @@
   "description": "AI Industry usage guide: roles and entry points, industry onboarding, daily operations, automation and notifications, AI and dashboards, account security, operations monitoring and tips.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.11.1",
+  "softwareVersion": "1.12.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -63,17 +63,17 @@
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="../index.html" aria-label="AI Industry home">
+    <a class="brand" href="index.html" aria-label="AI Industry home">
       <img src="../assets/img/en/pet/xiaoye-head.svg" alt="" width="38" height="38">
       <span>AI Industry<small>MULTI-INDUSTRY</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation"><span></span></button>
     <nav class="nav" id="site-nav" aria-label="Main navigation">
-      <a href="../index.html">Home</a>
-      <a href="../intro.html">Overview</a>
-      <a href="../features.html">Features</a>
-      <a href="../install.html">Install</a>
-      <a href="../usage.html" aria-current="page">Usage</a>
+      <a href="index.html">Home</a>
+      <a href="intro.html">Overview</a>
+      <a href="features.html">Features</a>
+      <a href="install.html">Install</a>
+      <a href="usage.html" aria-current="page">Usage</a>
       <button class="nav-search" type="button" data-search-open aria-haspopup="dialog">Search</button>
       <a class="nav-lang" href="../usage.html" hreflang="zh-CN" lang="zh-CN">中文</a>
       <a class="nav-ext" href="https://github.com/erikwang2013/ai-industry" target="_blank" rel="noopener">GitHub ↗</a>
@@ -105,7 +105,7 @@
 <tr><td><strong>Observer</strong></td><td>View business data, reports and dashboards within granted scope</td></tr>
 <tr><td><strong>System admin</strong></td><td>Manage tenants, users/roles, industry packs, system settings, audit and operations</td></tr>
   </tbody></table>
-  <p>PC admin is at <code>/admin</code>, mobile H5/PWA at <code>/h5</code> and business APIs at <code>/api/v1</code>. Both UIs share the same service layer and authorization checks; authorization is enforced at the API layer, not hidden in the UI.</p>
+  <p>PC admin is at <code>/admin</code>, mobile H5/PWA at <code>/h5</code> and business APIs at <code>/api/v1</code>. Both UIs share the same service layer and authorization checks; authorization is enforced at the API layer, not hidden in the UI. The H5 client API base URL defaults to <code>/api/v1</code> and can be set to a cross-domain absolute URL (e.g. <code>https://api.example.com/api/v1</code>) via <code>H5_API_BASE_URL</code>.</p>
 
   <h2 id="onboarding">2. Choosing an industry and onboarding</h2>
   <p>Platform admins complete new tenant onboarding in the admin "Tenant Initialization Wizard":</p>
@@ -141,6 +141,7 @@
 
   <h2 id="security">5. Account security and permissions</h2>
   <ul>
+    <li><strong>Forced password change</strong>: after first login or an admin password reset (<code>must_change_password=true</code>), APIs return 403 <code>PASSWORD_CHANGE_REQUIRED</code> and the admin panel redirects to <code>/admin/account-security</code> to change the password; operators can reset a password, clear lockout and force a change with <code>php artisan user:reset-password --tenant=&lt;id|code&gt; --username=&lt;name&gt; [--password=]</code>.</li>
     <li><strong>MFA/TOTP</strong>: API <code>GET /api/v1/me/mfa</code> and <code>POST /api/v1/me/mfa/setup|enable|disable</code>; login submits <code>mfa_code</code>; recovery codes are single-use, TOTP steps cannot be replayed and attempts are throttled; admin and H5 support enrollment and recovery codes.</li>
     <li><strong>API sessions</strong>: <code>GET /api/v1/me/sessions</code> lists active sessions, <code>DELETE /api/v1/me/sessions/{id}</code> revokes one, <code>POST /api/v1/me/sessions/revoke-others</code> revokes other devices; admins can view/revoke tenant user sessions and reset MFA.</li>
     <li><strong>Forced MFA policy</strong>: MFA can be required by tenant or role; unenrolled admins are redirected to account security and admin APIs return <code>MFA_SETUP_REQUIRED</code>.</li>
@@ -162,7 +163,7 @@
   <ul>
     <li>Production must enable HTTPS and restrict admin/API exposure through a reverse proxy.</li>
     <li>Keep <code>APP_KEY</code>, <code>ENCRYPTION_KEY</code> and <code>BACKUP_PASSPHRASE</code> from <code>.env</code> safe; losing the encryption key makes sensitive data and stored LLM keys unrecoverable.</li>
-    <li>Change the initial admin password after first login; admins should enable MFA/TOTP and configure forced MFA policy as needed.</li>
+    <li>The system forces an initial password change at first login; admins should enable MFA/TOTP and configure the forced MFA policy as needed.</li>
     <li>Run restore drills periodically and review ops health to keep backup, restore drill, queue and storage healthy.</li>
   </ul>
 </article></div>
@@ -180,17 +181,17 @@
       <div>
         <h3>Project</h3>
         <ul class="footer-links">
-          <li><a href="../intro.html">Overview</a></li>
-          <li><a href="../features.html">Features</a></li>
-          <li><a href="../index.html#support">Support</a></li>
+          <li><a href="intro.html">Overview</a></li>
+          <li><a href="features.html">Features</a></li>
+          <li><a href="index.html#support">Support</a></li>
           <li><a href="../index.html" hreflang="zh-CN" lang="zh-CN">中文</a></li>
         </ul>
       </div>
       <div>
         <h3>Docs</h3>
         <ul class="footer-links">
-          <li><a href="../install.html">Install</a></li>
-          <li><a href="../usage.html">Usage</a></li>
+          <li><a href="install.html">Install</a></li>
+          <li><a href="usage.html">Usage</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/blob/main/README.md" target="_blank" rel="noopener">README ↗</a></li>
           <li><a href="https://github.com/erikwang2013/ai-industry/tree/main/docs/ops" target="_blank" rel="noopener">Ops runbooks ↗</a></li>
         </ul>
@@ -208,7 +209,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.11.1 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.12.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
     </div>
   </div>

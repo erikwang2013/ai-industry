@@ -112,7 +112,7 @@
   <line x1="490.0" y1="490.0" x2="490.0" y2="500.0" stroke="#1F6F86" stroke-width="2.6" stroke-linecap="round"/>
   <polygon points="490.0,508.0 485.5,500.0 494.5,500.0" fill="#1F6F86"/>
   <rect x="28" y="508" width="924" height="204" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
-  <text x="48" y="534" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Domain services (delivered · backend · v1.11.1)</text>
+  <text x="48" y="534" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">Domain services (delivered · backend · v1.12.0)</text>
   <text x="932" y="534" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="600" fill="#6B5A45" text-anchor="end">Single write entry · transaction boundary · append-only B12 audit · B18 idempotency</text>
   <rect x="44" y="548" width="216" height="42" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
   <rect x="44" y="548" width="6" height="42" rx="3" fill="#2E8FA8"/>
@@ -169,8 +169,8 @@
   <polygon points="572.0,1144.0 567.5,1134.0 576.5,1134.0" fill="#1F6F86"/>
   <polygon points="835.0,1144.0 830.5,1134.0 839.5,1134.0" fill="#1F6F86"/>
   <rect x="48" y="724" width="884" height="220" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2.5"/>
-  <text x="68" y="748" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">New domain and ops capabilities (v1.11.1 · backend delivered)</text>
-  <text x="912" y="748" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">All delivered in v1.11.1 · see docs/design and docs/ops</text>
+  <text x="68" y="748" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="800" fill="#2E2114" text-anchor="start">New domain and ops capabilities (v1.12.0 · backend delivered)</text>
+  <text x="912" y="748" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10" font-weight="600" fill="#6B5A45" text-anchor="end">All delivered in v1.12.0 · see docs/design and docs/ops</text>
   <rect x="64" y="764" width="205" height="68" rx="8" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="1.6"/>
   <rect x="64" y="764" width="6" height="68" rx="3" fill="#FFC12B"/>
   <text x="78" y="784" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="800" fill="#2E2114" text-anchor="start">Automation · Notification</text>

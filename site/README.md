@@ -28,6 +28,6 @@
 
 - 中英文页面与图片分开维护：英文页面引用 `assets/img/en/`，中文页面引用 `assets/img/zh/`
 - 修改内容后同步更新 `search-index.json` 与 `sitemap.xml` 的日期
-- 站点图表 `assets/img/{zh,en}/diagrams/*.svg` 与 `docs/diagrams/` 独立维护；v1.11.1 已更新 `docs/diagrams/` 的 8 张图表版本标签，并同步站点 `architecture.svg`；运维手册（备份/PITR、日志分区、业务关停开关、可观测性、安全、数据生命周期、运行手册、性能与 UAT）位于 `docs/ops/`
+- 站点图表 `assets/img/{zh,en}/diagrams/*.svg` 与 `docs/diagrams/` 独立维护；v1.12.0 已更新 `docs/diagrams/` 的 8 张图表版本标签，并同步站点 `architecture.svg`；运维手册（备份/PITR、日志分区、业务关停开关、可观测性、安全、数据生命周期、运行手册、性能与 UAT）位于 `docs/ops/`
 - 返回顶部按钮只放宠物图片 `xiaoye-onduty.svg`，不放文字
 - 公开站点不发布版本日志/发布历史、开发任务清单、开发功能规划/路线图、内部设计文档链接及内部模块编号；仅保留公开产品介绍、功能特性、安装/使用说明与公开运维入口

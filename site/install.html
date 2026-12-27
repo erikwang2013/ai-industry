@@ -38,7 +38,7 @@
   "description": "AI Industry 安装文档：一键安装脚本、本地运行、Docker Compose 部署、关键环境变量、LLM 配置、备份恢复与运维说明。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.11.1",
+  "softwareVersion": "1.12.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -133,7 +133,7 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
 <tr><td><code>--skip-storage</code> / <code>--no-build</code></td><td>关闭</td><td>跳过 OSS 自动初始化 / 复用已构建镜像</td></tr>
 <tr><td><code>--dry-run</code></td><td>关闭</td><td>仅打印执行计划，不修改文件或启动容器</td></tr>
   </tbody></table>
-  <p>安装完成后访问：首页 <code>http://127.0.0.1:8000/</code>、管理端 <code>/admin</code>、H5/PWA <code>/h5</code>、API 文档 <code>/apidoc</code>、健康检查 <code>/healthz</code>；使用平台租户编码（默认 <code>platform</code>）与用户名（默认 <code>admin</code>）及脚本输出的初始密码登录管理端，在「租户初始化向导」中创建业务租户并安装行业包。脚本可安全重跑，保留已有 <code>.env</code>、数据卷与管理员密码；生产环境仍需配置 HTTPS 反向代理、强口令与备份策略。</p>
+  <p>安装完成后访问：首页 <code>http://127.0.0.1:8000/</code>、管理端 <code>/admin</code>、H5/PWA <code>/h5</code>、API 文档 <code>/apidoc</code>、健康检查 <code>/healthz</code>；使用平台租户编码（默认 <code>platform</code>）与用户名（默认 <code>admin</code>）及脚本输出的初始密码登录管理端，按页面提示在「账号安全」修改初始密码，再在「租户初始化向导」中创建业务租户并安装行业包（向导会一次性展示生成的租户管理员初始密码）。脚本可安全重跑，保留已有 <code>.env</code>、数据卷与管理员密码；生产环境仍需配置 HTTPS 反向代理、强口令与备份策略。</p>
 
   <h2 id="clone">2. 获取仓库</h2>
   <p>仓库包含 Laravel 13 应用、行业包定义、文档与中英双语静态站点（站点源码在 <code>site/</code>）：</p>
@@ -151,7 +151,7 @@ php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
 curl -fsS http://127.0.0.1:8000/healthz</code></pre>
   <p>本地可另开终端运行 <code>php artisan queue:work</code> 与 <code>php artisan schedule:work</code>；<code>php artisan test</code> 运行测试套件（需要 <code>pdo_pgsql</code>）。</p>
-  <p><code>.env.example</code> 提供 <code>DB_PREFIX=erik_</code>、<code>ENCRYPTION_KEY</code>、<code>SECURITY_SIGNING_KEY</code>、<code>SECURITY_STORAGE_PATH</code>、<code>SECURITY_LOG_PATH</code>、<code>APIDOC_*</code>、<code>RATE_LIMIT_*</code>、<code>API_SIGNATURE_*</code> / <code>API_PAYLOAD_*</code>、<code>CACHE_SAFE_*</code>、<code>LLM_*</code>、<code>BACKUP_*</code>、<code>BACKUP_ENABLED</code> 与 <code>FEATURE_*_ENABLED</code> 配置模板；所有物理表使用 <code>erik_</code> 前缀（旧库升级执行 <code>php artisan migrate --force</code>）；<code>ENCRYPTION_KEY</code> 用于 <code>sys_user.mobile/email</code> 与租户联系方式的落库加密，生产环境必须独立配置且不可随意更换。</p>
+  <p><code>.env.example</code> 提供 <code>DB_PREFIX=erik_</code>、<code>ENCRYPTION_KEY</code>、<code>SECURITY_SIGNING_KEY</code>、<code>SECURITY_STORAGE_PATH</code>、<code>SECURITY_LOG_PATH</code>、<code>APIDOC_*</code>、<code>RATE_LIMIT_*</code>、<code>API_SIGNATURE_*</code> / <code>API_PAYLOAD_*</code>、<code>CACHE_SAFE_*</code>、<code>LLM_*</code>、<code>BACKUP_*</code>、<code>BACKUP_ENABLED</code> 与 <code>FEATURE_*_ENABLED</code> 配置模板；所有物理表使用 <code>erik_</code> 前缀（旧库升级执行 <code>php artisan migrate --force</code>）；<code>ENCRYPTION_KEY</code> 用于 <code>sys_user.mobile/email</code>、租户联系方式与往来主数据联系方式的落库加密，生产环境必须独立配置且不可随意更换。</p>
   <h3 id="prefix">数据库表前缀与旧库升级（DB_PREFIX=erik_）</h3>
   <p>默认 <code>DB_PREFIX=erik_</code>，物理表为 <code>core.erik_*</code>、<code>tenant_&lt;id&gt;.erik_*</code> 与 Laravel 系统表 <code>erik_*</code>（迁移记录在 <code>core.erik_migrations</code>）；行业包 manifest 的 <code>table_name</code> 仍写逻辑名，由连接前缀与 DDL 自动映射。已有旧库升级直接执行 <code>php artisan migrate --force</code>：预检先重命名 <code>core.erik_migrations</code>，兼容迁移 <code>2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php</code> 批量重命名旧 core/tenant/archive 表。升级前请先备份。</p>
   <pre><code>php artisan migrate --force
@@ -171,6 +171,7 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 <tr><td><code>LLM_PROVIDER</code></td><td>空</td><td>环境回退 Provider ID；留空关闭回退</td></tr>
 <tr><td><code>LLM_PROTOCOL</code></td><td><code>openai</code></td><td>回退协议：<code>openai</code> / <code>anthropic</code> / <code>gemini</code></td></tr>
 <tr><td><code>LLM_BASE_URL</code> / <code>LLM_MODEL</code> / <code>LLM_API_KEY</code></td><td>空</td><td>回退 Provider 的地址、模型与 Key（前两项必填；Key 明文放 <code>.env</code>，勿提交）</td></tr>
+<tr><td><code>LLM_ALLOW_PRIVATE_NETWORKS</code></td><td><code>false</code></td><td>是否允许 LLM <code>base_url</code> 指向回环/私网/内网地址；默认拒绝回环、私网、链路本地与云元数据主机（本地目录 Provider 如 Ollama 允许回环），LLM HTTP 客户端禁用自动重定向</td></tr>
   </tbody></table>
   <p>推荐通过管理端 API 或 CLI 保存租户级配置与 Key：</p>
   <pre><code># 1) 登录获取令牌（system_admin 或具备 admin:config:* 权限的账号）
@@ -255,7 +256,7 @@ php artisan tenant:usage --tenant=demo --json
   <h3 id="feature-switches">业务关停开关（18 项）</h3>
   <p>开关清单与生效值定义在 <code>config/features.php</code>：生效值 = 环境急停 <code>FEATURE_&lt;KEY&gt;_ENABLED</code>（默认 <code>true</code>，设为 false/0/off 仅全站急停、租户不可覆盖）AND 租户系统配置 <code>feature.&lt;key&gt;.enabled</code>（默认 <code>true</code>，管理 API <code>GET/PUT /api/v1/admin/features[/{key}]</code> 或 CLI 修改，写审计日志）。支持租户级灰度 系统配置 <code>feature.&lt;key&gt;.rollout_percent</code>（0..100，默认 100，按 <code>sha256(key:tenant_id)</code> 确定性分桶；API body 可传 <code>rollout_percent</code>，CLI <code>feature:set ... --rollout=25</code>，生效顺序：环境急停 → 租户关闭 → 灰度未命中 → 生效，<code>source</code> 可为 <code>env/tenant/rollout/default</code>）。关闭后 API/H5/管理端返回 503 <code>FEATURE_DISABLED</code>，命令/队列/事件在服务层跳过；备份脚本由 <code>BACKUP_ENABLED</code> 控制。完整清单、应急流程与恢复步骤见 <code>docs/ops/feature-switches.md</code>。</p>
   <h3 id="observability">可观测性、MFA 与附件安全扫描</h3>
-  <p>设置 <code>OPS_METRICS_TOKEN</code> 后可通过 <code>Authorization: Bearer</code> 或 <code>X-Metrics-Token</code> 访问 <code>GET /metrics</code>（Prometheus 文本；<code>?format=json</code> 返回 JSON）；管理 API <code>GET /api/v1/admin/ops/health</code>（<code>admin:config:read</code>）与 Filament <code>/admin/ops-health</code> 查看同一健康报告。调度器每分钟写入 <code>ops:heartbeat</code>，每 15 分钟运行 <code>ops:health-report --fail-on=critical</code>，每日运行 <code>maintenance:lifecycle-report --json</code>。MFA 通过 <code>GET /api/v1/me/mfa</code>、<code>POST /api/v1/me/mfa/setup|enable|disable</code> 管理，登录时提交 <code>mfa_code</code>（管理端登录与 H5 登录/个人中心已接入）。附件扫描由 <code>ATTACHMENT_SCANNER_DRIVER</code> 选择 <code>signature</code> 或 <code>clamav</code>（<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>）；扫描失败按 fail-closed 拒绝并写审计。监控告警资产模板位于 <code>deploy/monitoring/</code>（Prometheus 抓取、8 条告警规则、Grafana 仪表盘）；恢复演练报告写入 <code>OPS_DRILL_REPORT_DIR</code> 并由健康检查校验；管理端 <code>/admin/account-security</code> 可自助绑定/关闭 MFA；<code>audit:archive</code> 生成 NDJSON + SHA-256 manifest 并支持 <code>--upload-command</code> 接 WORM；<code>maintenance:prune</code> 默认 dry-run 清理终态超期行；会话管理 <code>/api/v1/me/sessions*</code>、管理员会话查询/撤销与 MFA 重置、功能开关灰度、<code>scripts/security/dast-smoke.sh</code>、管理端审计日志只读页 <code>/admin/audit-logs</code>、故障注入测试与 <code>scripts/ops/scheduled-drill.sh</code>、队列/任务监控页 <code>/admin/queue-monitor</code>（失败任务重试写 <code>queue.retry</code> 审计）与租户用量页 <code>/admin/tenant-usage</code>（<code>tenant:usage --tenant=&lt;id|code&gt; [--json]</code>、系统配置 <code>quota.&lt;metric&gt;</code>）已接入；强制 MFA 策略通过 <code>security.mfa.require_all</code>/<code>required_roles</code> 或 <code>AUTH_MFA_REQUIRE_ALL</code>/<code>AUTH_MFA_REQUIRED_ROLES</code> 配置，未绑定用户管理端重定向账号安全页、<code>/api/v1/admin/*</code> 返回 403 <code>MFA_SETUP_REQUIRED</code>；监控/安全/清理手册见 <code>docs/ops/observability.md</code>、<code>security.md</code>、<code>data-lifecycle.md</code>。</p>
+  <p>设置 <code>OPS_METRICS_TOKEN</code> 后可通过 <code>Authorization: Bearer</code> 或 <code>X-Metrics-Token</code> 访问 <code>GET /metrics</code>（Prometheus 文本；<code>?format=json</code> 返回 JSON）；管理 API <code>GET /api/v1/admin/ops/health</code>（<code>admin:config:read</code>）与 Filament <code>/admin/ops-health</code> 查看同一健康报告。调度器每分钟写入 <code>ops:heartbeat</code>，每 15 分钟运行 <code>ops:health-report --fail-on=critical</code>，每日运行 <code>maintenance:lifecycle-report --json</code>。MFA 通过 <code>GET /api/v1/me/mfa</code>、<code>POST /api/v1/me/mfa/setup|enable|disable</code> 管理，登录时提交 <code>mfa_code</code>（管理端登录与 H5 登录/个人中心已接入）。附件扫描由 <code>ATTACHMENT_SCANNER_DRIVER</code> 选择 <code>signature</code> 或 <code>clamav</code>（<code>CLAMAV_HOST</code>/<code>CLAMAV_PORT</code>/<code>CLAMAV_TIMEOUT_SECONDS</code>）；扫描失败按 fail-closed 拒绝并写审计。监控告警资产模板位于 <code>deploy/monitoring/</code>（Prometheus 抓取、8 条告警规则、Grafana 仪表盘）；恢复演练报告写入 <code>OPS_DRILL_REPORT_DIR</code> 并由健康检查校验；管理端 <code>/admin/account-security</code> 可自助修改密码与绑定/关闭 MFA（首次登录或密码被重置后强制改密：API 返回 403 <code>PASSWORD_CHANGE_REQUIRED</code>，管理端重定向到账号安全页；运维可用 <code>php artisan user:reset-password --tenant=&lt;id|code&gt; --username=&lt;name&gt; [--password=]</code> 重置密码并解锁）；<code>audit:archive</code> 生成 NDJSON + SHA-256 manifest 并支持 <code>--upload-command</code> 接 WORM；<code>maintenance:prune</code> 默认 dry-run 清理终态超期行；会话管理 <code>/api/v1/me/sessions*</code>、管理员会话查询/撤销与 MFA 重置、功能开关灰度、<code>scripts/security/dast-smoke.sh</code>、管理端审计日志只读页 <code>/admin/audit-logs</code>、故障注入测试与 <code>scripts/ops/scheduled-drill.sh</code>、队列/任务监控页 <code>/admin/queue-monitor</code>（失败任务重试写 <code>queue.retry</code> 审计）与租户用量页 <code>/admin/tenant-usage</code>（<code>tenant:usage --tenant=&lt;id|code&gt; [--json]</code>、系统配置 <code>quota.&lt;metric&gt;</code>）已接入；强制 MFA 策略通过 <code>security.mfa.require_all</code>/<code>required_roles</code> 或 <code>AUTH_MFA_REQUIRE_ALL</code>/<code>AUTH_MFA_REQUIRED_ROLES</code> 配置，未绑定用户管理端重定向账号安全页、<code>/api/v1/admin/*</code> 返回 403 <code>MFA_SETUP_REQUIRED</code>；监控/安全/清理手册见 <code>docs/ops/observability.md</code>、<code>security.md</code>、<code>data-lifecycle.md</code>。</p>
   <p><strong>日志分区</strong>：迁移 <code>2026_12_27_000000_partition_operation_log.php</code> 将 <code>core.erik_operation_log</code> 改为按月 RANGE 分区（<code>core.erik_operation_log_YYYY_MM</code> + default，保留主键/索引与 append-only 触发器）；<code>maintenance:partitions --archive-before=... --confirm</code> 仅做 <code>DETACH PARTITION</code> + <code>RENAME</code> 归档，绝不 <code>DROP</code>；<code>maintenance:storage-report</code> 输出 Top 表/索引体积与阈值告警。详见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/partitioning.md" target="_blank" rel="noopener">docs/ops/partitioning.md</a>。</p>
   <table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>FEATURE_&lt;KEY&gt;_ENABLED</code></td><td><code>true</code></td><td>18 项业务关停开关的全局急停（如 <code>FEATURE_LLM_ENABLED=false</code>）；租户开关保存在系统配置 <code>feature.&lt;key&gt;.enabled</code>，可用 <code>feature:set</code>/管理 API 修改</td></tr>
@@ -270,6 +271,7 @@ php artisan tenant:usage --tenant=demo --json
 <tr><td><code>TENANT_QUOTA_*</code></td><td><code>0</code>（不限）</td><td>租户软配额默认值（users/roles/attachments/attachments_mb/operation_logs/notification_outbox/agent_runs）；可在系统配置以 <code>quota.&lt;metric&gt;</code> 覆盖，80% 告警</td></tr>
 <tr><td><code>OPS_AUDIT_ARCHIVE_DIR</code></td><td><code>storage/app/audit-archives</code></td><td><code>audit:archive</code> 审计归档默认输出目录（NDJSON + SHA-256 manifest）</td></tr>
 <tr><td><code>DB_PREFIX</code></td><td><code>erik_</code></td><td>物理表前缀（<code>core.erik_*</code> / <code>tenant_&lt;id&gt;.erik_*</code> / Laravel 系统表 <code>erik_*</code>）；manifest 保持逻辑名，旧库升级执行 <code>php artisan migrate --force</code></td></tr>
+<tr><td><code>H5_API_BASE_URL</code></td><td><code>/api/v1</code></td><td>H5/PWA 客户端 API 基础地址（注入 <code>window.__H5_CONFIG__.apiBaseUrl</code>）；客户端经独立域名访问 API 时设为绝对地址（如 <code>https://api.example.com/api/v1</code>）</td></tr>
 <tr><td><code>BACKUP_PASSPHRASE</code></td><td>必填（脚本校验）</td><td>加密口令；为空且未设置 <code>BACKUP_ALLOW_PLAINTEXT=1</code> 时脚本失败退出</td></tr>
 <tr><td><code>BACKUP_RETENTION_DAYS</code> / <code>BACKUP_MIN_KEEP</code> / <code>BACKUP_INTERVAL_SECONDS</code></td><td><code>30</code> / <code>3</code> / <code>86400</code></td><td>批次保留天数、最小保留份数与容器循环间隔（秒）</td></tr>
 <tr><td><code>BACKUP_ON_START</code> / <code>BACKUP_BASEBACKUP</code> / <code>BACKUP_VERIFY_AFTER</code></td><td><code>0</code> / <code>0</code> / <code>1</code></td><td>启动即备份、额外产出 <code>pg_basebackup</code>（PITR）与备份后校验；另有 <code>BACKUP_DIR</code>、<code>BACKUP_OFFSITE_DIR</code>、<code>BACKUP_OFFSITE_COMMAND</code>、<code>BACKUP_ALLOW_PLAINTEXT</code></td></tr>
@@ -314,7 +316,7 @@ php artisan tenant:usage --tenant=demo --json
 <tr><td>PC 管理端</td><td>Filament（Livewire/Blade）+ Widgets + ECharts</td></tr>
 <tr><td>移动端</td><td>Vue 3 + TypeScript + Vite + PWA</td></tr>
 <tr><td>数据库</td><td>PostgreSQL 16（平台/租户/只读归档 schema，物理表统一 <code>erik_</code> 前缀）</td></tr>
-<tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）；表单附件 ≤20MB 可走本地卷或对象存储</td></tr>
+<tr><td>对象存储</td><td>oss 或 MinIO（S3 兼容）；表单附件默认 ≤20MB（可按租户配置至 100MB）可走本地卷或对象存储</td></tr>
 <tr><td>队列/调度</td><td>database queue + Supervisor 常驻 worker；Laravel Schedule 执行自动化扫描、通知派发、留存扫描、分区维护与巡检</td></tr>
 <tr><td>AI</td><td>多厂商 LLM 网关（21 个 Provider / 三协议）+ Agent 运行时、AI 问答、受控工具网关与安全查询</td></tr>
 <tr><td>通知</td><td>站内信 / 企业微信 / 微信 / SMTP / 短信五通道，模板/偏好/收件人解析与重试降级</td></tr>
@@ -386,7 +388,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.11.1 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.12.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
       <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
     </div>
   </div>
