@@ -21,7 +21,8 @@ final class AgentRunJobDispatcher implements AgentRunDispatcher
             ? $context['request_id']
             : null;
 
-        RunAgentJob::dispatch($tenantId, trim($agentCode), $trigger, $context, null, $requestId);
+        // Automation calls this inside its DB transaction; dispatch only after commit.
+        RunAgentJob::dispatch($tenantId, trim($agentCode), $trigger, $context, null, $requestId)->afterCommit();
 
         return [
             'status' => 'queued',

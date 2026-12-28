@@ -3,8 +3,6 @@
 
 declare(strict_types=1);
 
-use App\Support\Copyright;
-
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
@@ -203,9 +201,6 @@ try {
         'php_version' => PHP_VERSION,
         'files' => $manifestFiles,
         'obfuscated_php_files' => $obfuscatedCount,
-        'watermark' => Copyright::watermark(),
-        'sealed_copyright' => Copyright::sealed(),
-        'copyright_sha256' => hash('sha256', Copyright::url()),
     ];
 
     file_put_contents(
@@ -217,7 +212,6 @@ try {
         'output' => $output,
         'files' => count($manifestFiles),
         'obfuscated_php_files' => $obfuscatedCount,
-        'watermark' => $manifest['watermark'],
     ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n");
     exit(0);
 } catch (Throwable $exception) {

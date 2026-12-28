@@ -232,8 +232,8 @@ class NotificationService
             }
 
             $recipientKey = $type === 'user' ? (string) $recipientId : $type.'-'.$recipientId;
-            $dedupeKey = NotificationSupport::dedupeKey($context, $ruleNode, $object['id'], $object['date_or_trigger'], $recipientKey);
-            $existing = NotificationOutbox::query()->where('dedupe_key', $dedupeKey)->first();
+            $dedupeKey = NotificationSupport::dedupeKey($tenantId, $context, $ruleNode, $object['id'], $object['date_or_trigger'], $recipientKey);
+            $existing = NotificationOutbox::query()->where('tenant_id', $tenantId)->where('dedupe_key', $dedupeKey)->first();
 
             if ($existing instanceof NotificationOutbox) {
                 $deduped[] = NotificationSupport::outboxEntry($existing);
@@ -308,7 +308,7 @@ class NotificationService
                 });
             } catch (QueryException $exception) {
                 if (NotificationSupport::isUniqueViolation($exception)) {
-                    $existing = NotificationOutbox::query()->where('dedupe_key', $dedupeKey)->first();
+                    $existing = NotificationOutbox::query()->where('tenant_id', $tenantId)->where('dedupe_key', $dedupeKey)->first();
 
                     if ($existing instanceof NotificationOutbox) {
                         $deduped[] = NotificationSupport::outboxEntry($existing);

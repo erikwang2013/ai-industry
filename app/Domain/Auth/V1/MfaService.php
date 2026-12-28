@@ -4,8 +4,8 @@ namespace App\Domain\Auth\V1;
 
 use App\Domain\Audit\OperationLogger;
 use App\Models\SysUser;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * TOTP multi-factor authentication enrollment, login verification, replay
@@ -97,9 +97,23 @@ final class MfaService
             throw new AuthException('MFA_NOT_CONFIGURED', 'Run MFA setup before enabling.', 422);
         }
 
+        if ($this->hasTooManyFailures($user, $ip)) {
+            $this->logger->denied(
+                action: 'mfa.enable',
+                objectType: 'sys_user',
+                reason: 'mfa_rate_limited',
+                objectId: (string) $user->id,
+                overrides: $this->auditOverrides($user, $ip, $terminal),
+            );
+
+            throw new AuthException('MFA_LOCKED', 'Too many invalid MFA attempts. Try again later.', 423);
+        }
+
         $step = $this->totp->verify($secret, $code);
 
         if ($step === null) {
+            $this->recordFailure($user, $ip);
+
             $this->logger->denied(
                 action: 'mfa.enable',
                 objectType: 'sys_user',
@@ -112,6 +126,8 @@ final class MfaService
                 'code' => ['Invalid multi-factor authentication code.'],
             ]);
         }
+
+        $this->clearFailures($user, $ip);
 
         $user->mfa_enabled = true;
         $user->mfa_confirmed_at = now();
@@ -154,9 +170,7 @@ final class MfaService
             throw new AuthException('MFA_REQUIRED', 'Multi-factor authentication code is required.', 401);
         }
 
-        $failureKey = $this->failureKey($user);
-
-        if ((int) Cache::get($failureKey, 0) >= self::MAX_FAILURES) {
+        if ($this->hasTooManyFailures($user, $ip)) {
             $this->logger->denied(
                 action: 'login',
                 objectType: 'sys_user',
@@ -171,7 +185,7 @@ final class MfaService
         $method = $this->verifyForLogin($user, $code);
 
         if ($method === null) {
-            Cache::put($failureKey, (int) Cache::get($failureKey, 0) + 1, now()->addMinutes(5));
+            $this->recordFailure($user, $ip);
 
             $this->logger->denied(
                 action: 'login',
@@ -184,7 +198,7 @@ final class MfaService
             throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 401);
         }
 
-        Cache::forget($failureKey);
+        $this->clearFailures($user, $ip);
 
         return $method;
     }
@@ -205,18 +219,28 @@ final class MfaService
             ]);
         }
 
+        if ($this->hasTooManyFailures($user, $ip)) {
+            $this->logger->denied('mfa.disable', 'sys_user', 'mfa_rate_limited', (string) $user->id, overrides: $overrides);
+
+            throw new AuthException('MFA_LOCKED', 'Too many invalid MFA attempts. Try again later.', 423);
+        }
+
         $secret = $user->mfa_secret;
         $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
         $validTotp = $step !== null;
         $validRecovery = ! $validTotp && $this->consumeRecoveryCode($user, $code);
 
         if (! $validTotp && ! $validRecovery) {
+            $this->recordFailure($user, $ip);
+
             $this->logger->denied('mfa.disable', 'sys_user', 'invalid_mfa_code', (string) $user->id, overrides: $overrides);
 
             throw new AuthException('MFA_INVALID_CODE', 'Invalid multi-factor authentication code.', 422, [
                 'code' => ['Invalid multi-factor authentication code.'],
             ]);
         }
+
+        $this->clearFailures($user, $ip);
 
         $user->mfa_enabled = false;
         $user->mfa_secret = null;
@@ -352,9 +376,24 @@ final class MfaService
         return $user->username;
     }
 
-    private function failureKey(SysUser $user): string
+    private function throttleKey(SysUser $user, ?string $ip): string
     {
-        return 'mfa:fail:'.(int) $user->id;
+        return 'mfa:fail:'.(int) $user->id.':'.sha1((string) ($ip ?? 'unknown'));
+    }
+
+    private function hasTooManyFailures(SysUser $user, ?string $ip): bool
+    {
+        return RateLimiter::tooManyAttempts($this->throttleKey($user, $ip), self::MAX_FAILURES);
+    }
+
+    private function recordFailure(SysUser $user, ?string $ip): void
+    {
+        RateLimiter::hit($this->throttleKey($user, $ip), 300);
+    }
+
+    private function clearFailures(SysUser $user, ?string $ip): void
+    {
+        RateLimiter::clear($this->throttleKey($user, $ip));
     }
 
     /**

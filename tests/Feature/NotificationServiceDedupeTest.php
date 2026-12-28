@@ -61,7 +61,7 @@ class NotificationServiceDedupeTest extends TestCase
         $this->assertSame(1, NotificationOutbox::query()->count());
 
         $row = NotificationOutbox::query()->firstOrFail();
-        $this->assertSame('order.approve:42:submitted:'.$user->id, $row->dedupe_key);
+        $this->assertSame($tenant->id.':order.approve:42:submitted:'.$user->id, $row->dedupe_key);
         $this->assertSame('***', $row->payload['vars']['password'] ?? null);
         $this->assertSame('***', $row->payload['vars']['api_key'] ?? null);
         $this->assertSame('***', $row->payload['vars']['nested']['token'] ?? null);
@@ -87,7 +87,7 @@ class NotificationServiceDedupeTest extends TestCase
             ['title' => 'Approval', 'order_no' => 'SO-8'],
             ['template_code' => 'order.approve.pending', 'dedupe_key' => 'custom-key'],
         );
-        $this->assertSame('custom-key:'.$user->id, NotificationOutbox::query()->findOrFail($explicit['outbox_ids'][0] ?? 0)->dedupe_key);
+        $this->assertSame($tenant->id.':custom-key:'.$user->id, NotificationOutbox::query()->findOrFail($explicit['outbox_ids'][0] ?? 0)->dedupe_key);
 
         $placeholder = $this->notifications->notify(
             $tenant->id,
@@ -96,7 +96,7 @@ class NotificationServiceDedupeTest extends TestCase
             ['title' => 'Approval', 'order_no' => 'SO-9'],
             ['template_code' => 'order.approve.pending', 'dedupe_key' => 'custom-key-{recipient}-{recipient_id}'],
         );
-        $this->assertSame('custom-key-'.$user->id.'-'.$user->id, NotificationOutbox::query()->findOrFail($placeholder['outbox_ids'][0] ?? 0)->dedupe_key);
+        $this->assertSame($tenant->id.':custom-key-'.$user->id.'-'.$user->id, NotificationOutbox::query()->findOrFail($placeholder['outbox_ids'][0] ?? 0)->dedupe_key);
     }
 
     public function test_notify_reports_template_and_variable_errors_with_audit(): void

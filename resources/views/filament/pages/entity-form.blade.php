@@ -164,15 +164,13 @@
                                 class="adm-btn adm-btn-sm"
                                 wire:click="openActionModal('{{ $transition }}')"
                                 wire:loading.attr="disabled"
-                            >{{ $transition }}</button>
+                            >{{ $this->transitionLabel($transition) }}</button>
                         @endforeach
                     </div>
                 @endif
             </div>
 
-            @if ($isEdit && $stateActions !== [])
-                <div class="adm-hint" style="margin-top: 8px;">allowed_actions：{{ implode(', ', $stateActions) }}</div>
-            @elseif (! $isEdit)
+            @if (! $isEdit)
                 <div class="adm-hint" style="margin-top: 8px;">保存成功后可执行状态流转操作。</div>
             @endif
         </div>

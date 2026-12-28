@@ -50,9 +50,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/me', [AuthController::class, 'me'])->middleware('tenant')->name('api.me');
     Route::put('/me/password', [AuthController::class, 'changePassword'])->middleware('tenant')->name('api.me.password');
     Route::get('/me/mfa', [AuthController::class, 'mfaStatus'])->middleware('tenant')->name('api.me.mfa');
-    Route::post('/me/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware('tenant')->name('api.me.mfa.setup');
-    Route::post('/me/mfa/enable', [AuthController::class, 'mfaEnable'])->middleware('tenant')->name('api.me.mfa.enable');
-    Route::post('/me/mfa/disable', [AuthController::class, 'mfaDisable'])->middleware('tenant')->name('api.me.mfa.disable');
+    Route::post('/me/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware(['tenant', 'throttle:mfa'])->name('api.me.mfa.setup');
+    Route::post('/me/mfa/enable', [AuthController::class, 'mfaEnable'])->middleware(['tenant', 'throttle:mfa'])->name('api.me.mfa.enable');
+    Route::post('/me/mfa/disable', [AuthController::class, 'mfaDisable'])->middleware(['tenant', 'throttle:mfa'])->name('api.me.mfa.disable');
     Route::get('/me/sessions', [SessionController::class, 'index'])->middleware('tenant')->name('api.me.sessions.index');
     Route::delete('/me/sessions/{id}', [SessionController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.me.sessions.destroy');
     Route::post('/me/sessions/revoke-others', [SessionController::class, 'revokeOthers'])->middleware('tenant')->name('api.me.sessions.revoke-others');

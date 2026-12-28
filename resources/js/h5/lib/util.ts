@@ -143,6 +143,8 @@ export const APPROVAL_STATUS_LABELS: Record<string, string> = {
     approved: '已通过',
     rejected: '已驳回',
     withdrawn: '已撤回',
+    transferred: '已转交',
+    processed: '已处理',
     expired: '已过期',
 };
 

@@ -90,8 +90,9 @@ final class ApprovalActionRecorder
      * request_id is unseen. Reusing a request_id for a different business,
      * action or actor raises APPROVAL_CONFLICT (409).
      *
-     * shortcut: replay is an application-level lookup; B11 has no unique index
-     * on request_id, so concurrent duplicate callbacks are not serialized.
+     * ApprovalService calls this while holding the subject row lock, so
+     * concurrent callbacks on the same business record are serialized; B11
+     * still has no unique index on request_id.
      */
     public function replay(
         int $tenantId,

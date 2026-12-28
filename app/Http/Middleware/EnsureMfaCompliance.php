@@ -34,8 +34,11 @@ class EnsureMfaCompliance
 
         try {
             $required = app(MfaPolicyService::class)->setupRequired($user);
-        } catch (Throwable) {
-            $required = false;
+        } catch (Throwable $exception) {
+            // Fail closed: a policy lookup outage must not silently disable forced MFA.
+            report($exception);
+
+            return $this->unavailable($request);
         }
 
         if (! $required) {
@@ -55,5 +58,16 @@ class EnsureMfaCompliance
             'errors' => ['mfa' => ['Enroll MFA via /api/v1/me/mfa/setup and enable before calling admin APIs.']],
             'request_id' => is_string($requestId) ? $requestId : null,
         ], 403);
+    }
+
+    private function unavailable(Request $request): JsonResponse
+    {
+        $requestId = $request->attributes->get(RequestId::ATTRIBUTE) ?? Context::get(RequestId::ATTRIBUTE);
+
+        return response()->json([
+            'code' => 'MFA_POLICY_UNAVAILABLE',
+            'message' => 'Unable to evaluate multi-factor authentication policy.',
+            'request_id' => is_string($requestId) ? $requestId : null,
+        ], 503);
     }
 }

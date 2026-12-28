@@ -161,7 +161,11 @@ export const auth = {
 
     async logoutAll(): Promise<void> {
         const scope = userScope(authState.user);
-        await api.post('/auth/logout-all');
+        try {
+            await api.post('/auth/logout-all');
+        } catch {
+            // Local session must still be cleared when the server is unreachable.
+        }
         clearScope(scope);
         auth.clearLocal();
     },

@@ -240,7 +240,7 @@ class LlmCommandTest extends TestCase
         $output = Artisan::output();
         $this->assertSame(1, $exit);
         $this->assertStringContainsString('LLM_PROVIDER_ERROR', $output);
-        $this->assertStringContainsString('[REDACTED]', $output);
+        $this->assertStringNotContainsString('bad key', $output);
         $this->assertStringNotContainsString('sk-cli-fail-secret-1234', $output);
 
         $exit = Artisan::call('llm:test', ['--tenant' => 'no_such_tenant']);

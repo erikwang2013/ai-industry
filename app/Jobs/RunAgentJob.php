@@ -21,6 +21,11 @@ class RunAgentJob implements ShouldQueue
 
     public int $tries = 1;
 
+    /** Long multi-round LLM runs must finish well below the worker timeout (950s). */
+    public int $timeout = 900;
+
+    public bool $failOnTimeout = true;
+
     /**
      * @param  array<string, mixed>  $context
      */

@@ -48,7 +48,7 @@ final class PackInstallFailureHandler
                 }
 
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
                     ->lockForUpdate()
                     ->first();
 

@@ -344,9 +344,9 @@ class CoreSchemaTest extends TestCase
             ['sys_user', 'tenant_id, username'],
             ['sys_role', 'tenant_id, role_code'],
             ['pack_registry', 'pack_id, version'],
-            ['pack_operation_record', 'idempotency_key'],
+            ['pack_operation_record', 'tenant_id, idempotency_key'],
             ['notification_template', 'tenant_id, template_code, channel, version'],
-            ['notification_outbox', 'dedupe_key'],
+            ['notification_outbox', 'tenant_id, dedupe_key'],
             ['notification_preference', 'tenant_id, user_id, rule_node'],
         ];
 

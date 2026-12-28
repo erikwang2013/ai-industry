@@ -50,22 +50,22 @@ class ApprovalService
         $this->assertActiveUser($submitter);
         $this->assertIdentity($businessType, $businessId);
         $comment = ApprovalActionRecorder::normalizeComment($comment, false);
-        $subject = $this->loadSubject($tenantId, $businessType, $businessId);
-        $status = $subject['approval_status'];
-
-        if (in_array($status, ['pending', 'approved'], true)) {
-            throw ApprovalException::conflict(
-                "Approval is already {$status}.",
-                ['current_status' => $status],
-            );
-        }
-
-        $route = $this->router->resolve($tenantId, $businessType, $context);
-        $resolved = $this->router->resolveApprover($submitter, $route);
         $requestId = ApprovalActionRecorder::normalizeRequestId(null);
         $now = CarbonImmutable::now();
 
-        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $subject, $submitter, $resolved, $route, $comment, $requestId, $now): array {
+        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $submitter, $context, $comment, $requestId, $now): array {
+            $subject = $this->lockSubject($tenantId, $businessType, $businessId);
+            $status = $subject['approval_status'];
+
+            if (in_array($status, ['pending', 'approved'], true)) {
+                throw ApprovalException::conflict(
+                    "Approval is already {$status}.",
+                    ['current_status' => $status],
+                );
+            }
+
+            $route = $this->router->resolve($tenantId, $businessType, $context);
+            $resolved = $this->router->resolveApprover($submitter, $route);
             $before = ApprovalActionRecorder::snapshot($subject);
             $this->subjects->setPending($tenantId, $businessType, $businessId, $resolved['approver_id'], $now);
             $afterSubject = $this->subjects->get($tenantId, $businessType, $businessId) ?? $subject;
@@ -140,36 +140,36 @@ class ApprovalService
         $this->assertActiveUser($approver);
         $this->assertIdentity($businessType, $businessId);
         $comment = ApprovalActionRecorder::normalizeComment($comment, false);
-        $subject = $this->loadSubject($tenantId, $businessType, $businessId);
-
-        if ($requestId !== null) {
-            $requestId = ApprovalActionRecorder::normalizeRequestId($requestId);
-            $replay = $this->recorder->replay($tenantId, $requestId, $businessType, $businessId, 'transfer', (int) $approver->id);
-
-            if ($replay !== null) {
-                return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
-            }
-        }
-
-        $status = $subject['approval_status'];
-
-        if ($status !== 'pending') {
-            throw ApprovalException::notPending($status);
-        }
-
-        if ((int) $subject['approver_id'] !== (int) $approver->id) {
-            throw ApprovalException::forbidden('Only the assigned approver can transfer this approval.');
-        }
-
-        if (! $this->router->routeConfig($tenantId, $businessType)['allow_transfer']) {
-            throw ApprovalException::transferNotAllowed();
-        }
-
-        $target = $this->router->resolveTransferTarget($tenantId, $transferToUserId, (int) $approver->id, $subject['submitter_id']);
-        $requestId ??= ApprovalActionRecorder::normalizeRequestId(null);
+        $normalizedRequestId = $requestId !== null ? ApprovalActionRecorder::normalizeRequestId($requestId) : null;
         $now = CarbonImmutable::now();
 
-        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $subject, $approver, $target, $comment, $requestId, $now): array {
+        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $approver, $transferToUserId, $comment, $normalizedRequestId, $now): array {
+            $subject = $this->lockSubject($tenantId, $businessType, $businessId);
+
+            if ($normalizedRequestId !== null) {
+                $replay = $this->recorder->replay($tenantId, $normalizedRequestId, $businessType, $businessId, 'transfer', (int) $approver->id);
+
+                if ($replay !== null) {
+                    return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
+                }
+            }
+
+            $status = $subject['approval_status'];
+
+            if ($status !== 'pending') {
+                throw ApprovalException::notPending($status);
+            }
+
+            if ((int) $subject['approver_id'] !== (int) $approver->id) {
+                throw ApprovalException::forbidden('Only the assigned approver can transfer this approval.');
+            }
+
+            if (! $this->router->routeConfig($tenantId, $businessType)['allow_transfer']) {
+                throw ApprovalException::transferNotAllowed();
+            }
+
+            $target = $this->router->resolveTransferTarget($tenantId, $transferToUserId, (int) $approver->id, $subject['submitter_id']);
+            $requestIdValue = $normalizedRequestId ?? ApprovalActionRecorder::normalizeRequestId(null);
             $before = ApprovalActionRecorder::snapshot($subject);
             $related = ['from_approver_id' => (int) $approver->id, 'to_approver_id' => (int) $target->id];
             $record = $this->recorder->record(
@@ -179,7 +179,7 @@ class ApprovalService
                 (int) $approver->id,
                 'transfer',
                 $comment,
-                $requestId,
+                $requestIdValue,
                 (int) $approver->id,
                 $related,
                 $now,
@@ -195,7 +195,7 @@ class ApprovalService
                 (int) $approver->id,
                 $before,
                 $after,
-                $requestId,
+                $requestIdValue,
                 (int) $record->id,
             );
             $this->recorder->emitAction(
@@ -204,7 +204,7 @@ class ApprovalService
                 $businessType,
                 $businessId,
                 (int) $approver->id,
-                $requestId,
+                $requestIdValue,
                 $comment,
                 (int) $record->id,
                 $afterSubject,
@@ -230,39 +230,39 @@ class ApprovalService
         $this->assertActiveUser($submitter);
         $this->assertIdentity($businessType, $businessId);
         $comment = ApprovalActionRecorder::normalizeComment($comment, false);
-        $subject = $this->loadSubject($tenantId, $businessType, $businessId);
-
-        if ($subject['submitter_id'] !== (int) $submitter->id) {
-            throw ApprovalException::forbidden('Only the submitter can withdraw this approval.');
-        }
-
-        if ($requestId !== null) {
-            $requestId = ApprovalActionRecorder::normalizeRequestId($requestId);
-            $replay = $this->recorder->replay($tenantId, $requestId, $businessType, $businessId, 'withdraw', (int) $submitter->id);
-
-            if ($replay !== null) {
-                return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
-            }
-        }
-
-        $status = $subject['approval_status'];
-
-        if ($status === 'withdrawn') {
-            return ['subject' => $subject, 'record' => null, 'idempotent' => true];
-        }
-
-        if ($status !== 'pending') {
-            throw ApprovalException::notPending($status);
-        }
-
-        if (! $this->router->routeConfig($tenantId, $businessType)['allow_withdraw']) {
-            throw ApprovalException::withdrawNotAllowed();
-        }
-
-        $requestId ??= ApprovalActionRecorder::normalizeRequestId(null);
+        $normalizedRequestId = $requestId !== null ? ApprovalActionRecorder::normalizeRequestId($requestId) : null;
         $now = CarbonImmutable::now();
 
-        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $subject, $submitter, $comment, $requestId, $now): array {
+        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $submitter, $comment, $normalizedRequestId, $now): array {
+            $subject = $this->lockSubject($tenantId, $businessType, $businessId);
+
+            if ($subject['submitter_id'] !== (int) $submitter->id) {
+                throw ApprovalException::forbidden('Only the submitter can withdraw this approval.');
+            }
+
+            if ($normalizedRequestId !== null) {
+                $replay = $this->recorder->replay($tenantId, $normalizedRequestId, $businessType, $businessId, 'withdraw', (int) $submitter->id);
+
+                if ($replay !== null) {
+                    return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
+                }
+            }
+
+            $status = $subject['approval_status'];
+
+            if ($status === 'withdrawn') {
+                return ['subject' => $subject, 'record' => null, 'idempotent' => true];
+            }
+
+            if ($status !== 'pending') {
+                throw ApprovalException::notPending($status);
+            }
+
+            if (! $this->router->routeConfig($tenantId, $businessType)['allow_withdraw']) {
+                throw ApprovalException::withdrawNotAllowed();
+            }
+
+            $requestIdValue = $normalizedRequestId ?? ApprovalActionRecorder::normalizeRequestId(null);
             $before = ApprovalActionRecorder::snapshot($subject);
             $related = $subject['approver_id'] === null ? null : ['current_approver_id' => $subject['approver_id']];
             $record = $this->recorder->record(
@@ -272,7 +272,7 @@ class ApprovalService
                 (int) $submitter->id,
                 'withdraw',
                 $comment,
-                $requestId,
+                $requestIdValue,
                 null,
                 $related,
                 $now,
@@ -288,7 +288,7 @@ class ApprovalService
                 (int) $submitter->id,
                 $before,
                 $after,
-                $requestId,
+                $requestIdValue,
                 (int) $record->id,
             );
             $this->recorder->emitAction(
@@ -297,7 +297,7 @@ class ApprovalService
                 $businessType,
                 $businessId,
                 (int) $submitter->id,
-                $requestId,
+                $requestIdValue,
                 $comment,
                 (int) $record->id,
                 $afterSubject,
@@ -372,45 +372,45 @@ class ApprovalService
         $this->assertActiveUser($actor);
         $this->assertIdentity($businessType, $businessId);
         $comment = ApprovalActionRecorder::normalizeComment($comment, $action === 'reject');
-        $subject = $this->loadSubject($tenantId, $businessType, $businessId);
+        $normalizedRequestId = $requestId !== null ? ApprovalActionRecorder::normalizeRequestId($requestId) : null;
+        $now = CarbonImmutable::now();
+        $newStatus = $action === 'approve' ? 'approved' : 'rejected';
 
-        if ($subject['submitter_id'] === (int) $actor->id) {
-            throw ApprovalException::selfApprovalForbidden();
-        }
+        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $actor, $action, $comment, $normalizedRequestId, $now, $newStatus): array {
+            $subject = $this->lockSubject($tenantId, $businessType, $businessId);
 
-        if ($requestId !== null) {
-            $requestId = ApprovalActionRecorder::normalizeRequestId($requestId);
-            $replay = $this->recorder->replay($tenantId, $requestId, $businessType, $businessId, $action, (int) $actor->id);
-
-            if ($replay !== null) {
-                return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
+            if ($subject['submitter_id'] === (int) $actor->id) {
+                throw ApprovalException::selfApprovalForbidden();
             }
-        }
 
-        $status = $subject['approval_status'];
-        $isApprover = $subject['approver_id'] === (int) $actor->id;
+            if ($normalizedRequestId !== null) {
+                $replay = $this->recorder->replay($tenantId, $normalizedRequestId, $businessType, $businessId, $action, (int) $actor->id);
 
-        if ($status !== 'pending') {
+                if ($replay !== null) {
+                    return ['subject' => $subject, 'record' => ApprovalActionRecorder::serializeRecord($replay), 'idempotent' => true];
+                }
+            }
+
+            $status = $subject['approval_status'];
+            $isApprover = $subject['approver_id'] === (int) $actor->id;
+
+            if ($status !== 'pending') {
+                if (! $isApprover) {
+                    throw ApprovalException::forbidden('Only the assigned approver can act on this approval.');
+                }
+
+                if ($status === $newStatus) {
+                    return ['subject' => $subject, 'record' => null, 'idempotent' => true];
+                }
+
+                throw ApprovalException::notPending($status);
+            }
+
             if (! $isApprover) {
                 throw ApprovalException::forbidden('Only the assigned approver can act on this approval.');
             }
 
-            if ($status === ($action === 'approve' ? 'approved' : 'rejected')) {
-                return ['subject' => $subject, 'record' => null, 'idempotent' => true];
-            }
-
-            throw ApprovalException::notPending($status);
-        }
-
-        if (! $isApprover) {
-            throw ApprovalException::forbidden('Only the assigned approver can act on this approval.');
-        }
-
-        $requestId ??= ApprovalActionRecorder::normalizeRequestId(null);
-        $now = CarbonImmutable::now();
-        $newStatus = $action === 'approve' ? 'approved' : 'rejected';
-
-        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $subject, $actor, $action, $comment, $requestId, $now, $newStatus): array {
+            $requestIdValue = $normalizedRequestId ?? ApprovalActionRecorder::normalizeRequestId(null);
             $before = ApprovalActionRecorder::snapshot($subject);
             $record = $this->recorder->record(
                 $tenantId,
@@ -419,7 +419,7 @@ class ApprovalService
                 (int) $actor->id,
                 $action,
                 $comment,
-                $requestId,
+                $requestIdValue,
                 null,
                 null,
                 $now,
@@ -435,7 +435,7 @@ class ApprovalService
                 (int) $actor->id,
                 $before,
                 $after,
-                $requestId,
+                $requestIdValue,
                 (int) $record->id,
             );
             $this->recorder->emitAction(
@@ -444,7 +444,7 @@ class ApprovalService
                 $businessType,
                 $businessId,
                 (int) $actor->id,
-                $requestId,
+                $requestIdValue,
                 $comment,
                 (int) $record->id,
                 $afterSubject,
@@ -486,9 +486,9 @@ class ApprovalService
     /**
      * @return ApprovalSubject
      */
-    private function loadSubject(int $tenantId, string $businessType, int $businessId): array
+    private function lockSubject(int $tenantId, string $businessType, int $businessId): array
     {
-        $subject = $this->subjects->get($tenantId, $businessType, $businessId);
+        $subject = $this->subjects->lock($tenantId, $businessType, $businessId);
 
         if ($subject === null) {
             throw ApprovalException::notFound($businessType, $businessId);

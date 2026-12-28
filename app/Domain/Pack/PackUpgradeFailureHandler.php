@@ -34,7 +34,7 @@ final class PackUpgradeFailureHandler
         try {
             $record = DB::transaction(function () use ($tenantId, $idempotencyKey, $run, $message): PackOperationRecord {
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
                     ->lockForUpdate()
                     ->first();
                 $attributes = [

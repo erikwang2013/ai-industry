@@ -54,7 +54,7 @@
                     <label class="adm-label" for="adm-mfa-disable-code">动态码或恢复码</label>
                     <input id="adm-mfa-disable-code" class="adm-input" type="text" wire:model="code" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位动态码或恢复码">
                 </div>
-                <button type="button" class="adm-btn adm-btn-danger" wire:click="disable" wire:loading.attr="disabled">确认关闭</button>
+                <button type="button" class="adm-btn adm-btn-danger" wire:click="disable" wire:confirm="确认关闭双因子认证？" wire:loading.attr="disabled">确认关闭</button>
             </div>
         @elseif ($setup !== null)
             <div class="adm-card">
@@ -100,7 +100,7 @@
             <div class="adm-row adm-between">
                 <h2 class="adm-section-title" style="margin: 0;">API 会话（最多保留最近设备）</h2>
                 @if (count($sessions) > 1)
-                    <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeOtherSessions" wire:loading.attr="disabled">撤销全部 API 会话</button>
+                    <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeOtherSessions" wire:confirm="确认撤销全部 API 会话？" wire:loading.attr="disabled">撤销全部 API 会话</button>
                 @endif
             </div>
             <div class="adm-hint">管理端浏览器会话请使用退出登录；此处管理 API/PWA 的 Sanctum 令牌会话，撤销后对应设备需重新登录。</div>
@@ -128,7 +128,7 @@
                                     <td>{{ $session['last_used_at'] ?? '-' }}</td>
                                     <td>{{ $session['expires_at'] ?? '-' }}</td>
                                     <td>
-                                        <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeSession({{ $session['id'] }})" wire:loading.attr="disabled">撤销</button>
+                                        <button type="button" class="adm-btn adm-btn-sm" wire:click="revokeSession({{ $session['id'] }})" wire:confirm="确认撤销该 API 会话？" wire:loading.attr="disabled">撤销</button>
                                     </td>
                                 </tr>
                             @endforeach

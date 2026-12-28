@@ -14,9 +14,9 @@
 | 数据库全量 | `pg_dump -Fc` 整库（含全部 schema） | 每日 `backup.sh`（自动循环由 `backup` 容器执行） | 默认 30 天，至少保留 3 份（`BACKUP_MIN_KEEP`） |
 | 单租户/单 schema | 每个 `core`、`tenant_*`、`archive_*` 独立 `pg_dump -Fc --schema` | 每次全量备份同时产出，便于单租户恢复 | 随批次留存 |
 | 角色/全局对象 | `pg_dumpall --globals-only` | 每次全量备份；非超级用户无权读取 `pg_authid` 时告警跳过（`manifest.globals=false`） | 随批次留存 |
-| WAL / PITR | `wal_level=replica`、`archive_mode=on`、`archive_timeout=60`，归档到 `/wal-archive` | 持续归档（Compose 卷 `postgres-wal-archive`）；生产建议外置对象存储 | 按 PITR 窗口（建议 ≥7 天，与全量备份保留对齐） |
+| WAL / PITR | `wal_level=replica`、`archive_mode=on`、`archive_timeout=60`，归档到 `/wal-archive` | 持续归档（Compose 卷 `postgres-wal-archive`）；backup 循环按 `WAL_RETENTION_DAYS`（默认 30 天）清理过期 WAL 与残留 `.partial` 文件；生产建议外置对象存储 | 按 PITR 窗口（建议 ≥7 天，与全量备份保留对齐） |
 | 物理基准备份 | `pg_basebackup -Ft -z -X stream` | `BACKUP_BASEBACKUP=1` 时随每日批次产出（加密为 `basebackup/*.enc`） | 随批次留存，支持基于时间点回放 |
-| 附件与对象存储 | `attachments` 卷、OSS/MinIO 桶（`oss-data`） | 对象存储开启版本化；每日同步/复制到异机或异地桶 | 版本化 + 生命周期策略，默认 30 天（按 B14 留存配置调整） |
+| 附件与对象存储 | `attachments` 卷、OSS/MinIO 桶（`oss-data`） | Compose 的 backup 容器通过 `BACKUP_EXTRA_DIRS=attachments=/attachments` 将附件卷归档为 `attachments.tar.gz`（可扩展 `oss-secrets` 等）；对象存储建议开启版本化 + 复制 | 版本化 + 生命周期策略，默认 30 天 |
 | 配置与提示词 | `.env`（密钥走密钥管理）、B14 配置、行业包定义/提示词 | Git 版本化（`config/`、`packs/`、部署编排）；密钥不进 Git | Git 历史 + 发布标签 |
 | 运行态表 | `sessions`、`cache`、`jobs`、`failed_jobs`、`notification_outbox`、调度锁等 | 随全量 `pg_dump` 覆盖；恢复后按需清理会话/缓存 | 随批次留存 |
 
@@ -72,7 +72,11 @@
 | `BACKUP_OFFSITE_COMMAND` | 空 | 外部上传命令；批次目录作为参数追加执行 |
 | `BACKUP_VERIFY_AFTER` | `1` | 发布/清理前执行完整校验（含解密校验）；`0` 时仍做哈希校验 |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | `docker/backup/entrypoint.sh` 循环间隔（秒） |
-| `BACKUP_ON_START` | `0` | `1` 时容器启动立即执行一次备份 |
+| `BACKUP_ON_START` | `1`（Compose 默认） | `1` 时容器启动立即执行一次备份 |
+| `WAL_RETENTION_DAYS` | `30` | 备份循环清理超过该天数的 WAL 归档段与残留 `.partial` 文件（`0` 关闭） |
+| `DRILL_INTERVAL_SECONDS` | `604800` | 备份循环自动执行恢复演练的间隔（秒，默认每周一次） |
+| `BACKUP_EXTRA_DIRS` | 空（Compose 默认 `attachments=/attachments`） | 额外归档目录列表（`name=path,...`），每个目录压缩为 `<name>.tar.gz` 并加密写入批次 |
+| `BACKUP_HEALTH_MAX_AGE_SECONDS` | `172800` | 备份容器健康检查允许的最大无成功备份时长（秒） |
 
 ### backup.sh
 
@@ -231,8 +235,9 @@ export BACKUP_PASSPHRASE=...
 ## 5. Docker Compose 部署说明与生产加固
 
 - `postgres` 服务通过 `command` 启用 `wal_level=replica`、`archive_mode=on`、`archive_timeout=60`、幂等 `archive_command`（先写 `.partial` 再 `mv` 到 `/wal-archive/%f`，已存在则跳过）；`docker/postgres/entrypoint.sh` 在官方 entrypoint 之前修正 `/wal-archive` 命名卷属主（`postgres`）。
-- `backup` 服务由 `docker/backup/entrypoint.sh` 按 `BACKUP_INTERVAL_SECONDS` 循环执行 `backup.sh`，`BACKUP_ON_START=1` 可立即执行，`SIGTERM`/`SIGINT` 优雅退出；`BACKUP_VERIFY_AFTER=1` 时执行 `backup-verify.sh --latest`。
+- `backup` 服务由 `docker/backup/entrypoint.sh` 按 `BACKUP_INTERVAL_SECONDS` 循环执行 `backup.sh`，默认启动即执行一次（`BACKUP_ON_START=1`），`SIGTERM`/`SIGINT` 优雅退出；`BACKUP_VERIFY_AFTER=1` 时完整解密校验在发布与清理之前执行；成功写 `/backups/.backup-state/last_success_epoch`，失败写 `last_failure_epoch`，`backup-healthcheck.sh` 据此报告容器健康；成功后按 `WAL_RETENTION_DAYS` 清理 WAL 归档，并按 `DRILL_INTERVAL_SECONDS` 自动运行 `scheduled-drill.sh --latest`（报告写入 `/backups/drills`，app 以只读方式挂载 `backup-data:/backups` 供 `ops:health-report` 读取）
 - `.env` 必须设置强随机 `BACKUP_PASSPHRASE`（不要提交），生产可改用 Docker Secret/外部密钥注入；`backup-data` 卷仅备份容器可写；`postgres-wal-archive` 对 backup 只读挂载。
+- Compose 为 postgres 挂载 `docker/postgres/pg_hba.conf`（`hba_file`）并允许 `replication` 使用 SCRAM-SHA-256，`BACKUP_BASEBACKUP=1` 可在同一 Compose 网络内使用备份账号完成 `pg_basebackup`；备份服务使用 schema owner 凭据（`DB_SCHEMA_ADMIN_USERNAME/PASSWORD`）。
 - 限制：Compose 默认的 `postgres-wal-archive` 与 `backup-data` 位于同一主机/同一 Docker 主机磁盘，无法防御主机/磁盘丢失；生产按第 2 节外置异地对象存储，并接入 pgBackRest/WAL-G/S3 或异机归档与对象锁。
 - 镜像构建：`docker compose build backup`（`docker/backup/Dockerfile` 基于 `postgres:16-alpine`，安装 `bash openssl jq coreutils util-linux`）。
 
@@ -269,6 +274,6 @@ export BACKUP_PASSPHRASE=...
 ## 恢复演练报告与健康检查（v1.6.0）
 
 - `scripts/ops/restore-drill.sh --latest --report storage/app/drills/latest.json`（或导出 `DRILL_REPORT_DIR=...` 自动写入带时间戳的报告）输出结构化 JSON 报告。
-- 定期演练包装脚本：`bash scripts/ops/scheduled-drill.sh`（默认 `DRILL_REPORT_DIR=storage/app/drills`，失败返回非零；建议 cron `15 3 * * 0` 每周一次）。
+- 定期演练包装脚本：`bash scripts/ops/scheduled-drill.sh`（默认 `DRILL_REPORT_DIR=storage/app/drills`，失败返回非零）；Compose 的 backup 服务默认按 `DRILL_INTERVAL_SECONDS=604800` 每周自动执行并写入 `/backups/drills`（`DRILL_REPORT_DIR`），也可保留手工 cron 执行。
 - 建议每周执行一次恢复演练并保留报告；`ops:health-report` / `/metrics` 的 `restore_drill` 检查会读取 `OPS_DRILL_REPORT_DIR`（默认 `storage/app/drills`）最新报告，校验 `success=true` 且年龄不超过 `OPS_DRILL_MAX_AGE_HOURS`（默认 192 小时）。
 - `OPS_DRILL_REQUIRED` 默认生产为 `true`，缺失或失败会给出 warn；演练与 RPO/RTO 记录纳入发布/合规证据。

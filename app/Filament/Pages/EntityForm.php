@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Flow\InvalidTransitionException;
+use App\Domain\Flow\StateDefinitionLoader;
 use App\Domain\Form\ActionRegistry;
 use App\Domain\Form\FormException;
 use App\Domain\Form\FormService;
@@ -404,6 +405,44 @@ class EntityForm extends AdminPage
         }
     }
 
+    /**
+     * Human label for a state transition: form action label, then target state label, then code.
+     */
+    public function transitionLabel(string $code): string
+    {
+        foreach ($this->formActions as $action) {
+            if ($action['code'] === $code && $action['label'] !== '') {
+                return $action['label'];
+            }
+        }
+
+        try {
+            $definition = app(StateDefinitionLoader::class)->load($this->currentTenantId(), $this->entity);
+            $target = null;
+
+            foreach ($definition['transitions'] as $transition) {
+                if ($transition['code'] === $code) {
+                    $target = $transition['to'];
+                    break;
+                }
+            }
+
+            if ($target !== null) {
+                $state = $definition['states'][$target] ?? null;
+
+                if ($state !== null && is_string($state['label'] ?? null) && $state['label'] !== '') {
+                    return $state['label'];
+                }
+            }
+        } catch (Throwable) {
+            // Fall back to the action/code label below.
+        }
+
+        $label = EntityFormSchema::actionLabel($code);
+
+        return $label === $code ? str_replace('_', ' ', $code) : $label;
+    }
+
     private function refreshAllowedActions(): void
     {
         $this->transitions = [];
@@ -465,7 +504,7 @@ class EntityForm extends AdminPage
     private function loadAttachments(): void
     {
         $this->attachments = $this->recordId > 0
-            ? app(EntityFormAttachments::class)->load($this->currentTenantId(), $this->entity, $this->recordId)
+            ? app(EntityFormAttachments::class)->load($this->currentTenantId(), $this->entity, $this->recordId, $this->user())
             : [];
     }
 

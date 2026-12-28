@@ -60,7 +60,7 @@ final class PackUpgradeService
         $toVersion = $toVersion !== null && trim($toVersion) !== '' ? trim($toVersion) : null;
         $actor = $actorId ?? 0;
 
-        $existing = PackOperationRecord::query()->where('idempotency_key', $idempotencyKey)->first();
+        $existing = PackOperationRecord::query()->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)->first();
         if ($existing instanceof PackOperationRecord) {
             return $this->resolveExisting($existing, $tenantId, $toVersion);
         }
@@ -72,7 +72,7 @@ final class PackUpgradeService
                 DB::select('select pg_advisory_xact_lock(hashtext(?))', ['pack_upgrade:'.$tenantId]);
 
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
                     ->lockForUpdate()
                     ->first();
                 if ($existing instanceof PackOperationRecord) {
@@ -275,7 +275,7 @@ final class PackUpgradeService
             });
         } catch (QueryException $error) {
             if (! $run->executionStarted && $this->support->isUniqueViolation($error)) {
-                $existing = PackOperationRecord::query()->where('idempotency_key', $idempotencyKey)->first();
+                $existing = PackOperationRecord::query()->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)->first();
                 if ($existing instanceof PackOperationRecord) {
                     return $this->resolveExisting($existing, $tenantId, $toVersion);
                 }

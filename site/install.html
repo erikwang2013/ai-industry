@@ -38,7 +38,7 @@
   "description": "AI Industry 安装文档：一键安装脚本、本地运行、Docker Compose 部署、关键环境变量、LLM 配置、备份恢复与运维说明。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.12.0",
+  "softwareVersion": "1.13.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -118,7 +118,7 @@ bash install.sh
 curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash -s -- --dir /opt/ai-industry --port 8080</code></pre>
   <ol>
     <li><strong>环境检查与获取代码</strong>：检测 <code>docker compose</code>、<code>curl</code> 与 <code>openssl</code>；不在仓库中时自动克隆到 <code>./ai-industry</code>（支持 <code>--repo</code>、<code>--branch</code>、<code>--dir</code>）。</li>
-    <li><strong>生成 <code>.env</code></strong>：从 <code>.env.example</code> 创建并写入 <code>APP_KEY</code>、<code>ENCRYPTION_KEY</code>、<code>DB_PASSWORD</code>、<code>OSS_ACCESS_KEY_ID</code>/<code>OSS_SECRET_ACCESS_KEY</code>、<code>OSS_BUCKET</code>、<code>BACKUP_PASSPHRASE</code> 与 <code>APP_PORT</code>；已有 <code>.env</code> 时保留原值，仅补齐缺失项。</li>
+    <li><strong>生成 <code>.env</code></strong>：从 <code>.env.example</code> 创建并写入 <code>APP_KEY</code>、<code>ENCRYPTION_KEY</code>、数据库 owner/运行角色凭据（<code>DB_SCHEMA_ADMIN_*</code> / <code>DB_RUNTIME_*</code> / <code>DB_SCHEMA_RUNTIME_ROLE</code>）、<code>OPS_METRICS_TOKEN</code>、<code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>（启用 <code>APIDOC_AUTH_ENABLE=true</code>）、<code>OSS_ACCESS_KEY_ID</code>/<code>OSS_SECRET_ACCESS_KEY</code>、<code>OSS_BUCKET</code>、<code>BACKUP_PASSPHRASE</code> 与 <code>APP_PORT</code>；全新安装强制 <code>APP_ENV=production</code>、<code>APP_DEBUG=false</code>、<code>LOG_LEVEL=info</code>，HTTPS 时设置 <code>SESSION_SECURE_COOKIE=true</code>；已有 <code>.env</code> 时保留原值，仅补齐缺失项。</li>
     <li><strong>构建并启动</strong>：执行 <code>docker compose up -d --build</code> 启动 nginx、app、worker、scheduler、backup、postgres 与 oss，并轮询 <code>http://127.0.0.1:&lt;port&gt;/healthz</code> 直到就绪。</li>
     <li><strong>初始化对象存储</strong>：读取 oss 管理密码并创建 S3 访问密钥与 bucket；使用 MinIO 或已有 OSS 时可加 <code>--skip-storage</code> 跳过。</li>
     <li><strong>首次平台初始化</strong>：执行 <code>php artisan system:bootstrap</code>，创建平台租户与 <code>BASE_PLATFORM_ADMIN</code> 平台管理员，并发布 7 个内置行业包（MOLD 最后）；初始密码仅首次打印一次。</li>
@@ -127,13 +127,14 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
 <tr><td><code>--dir &lt;目录&gt;</code></td><td>当前仓库或 <code>./ai-industry</code></td><td>安装目录</td></tr>
 <tr><td><code>--port &lt;端口&gt;</code></td><td><code>8000</code></td><td>对外 HTTP 端口（写入 <code>APP_PORT</code>）</td></tr>
 <tr><td><code>--oss-port &lt;端口&gt;</code></td><td><code>9000</code></td><td>对象存储 OSS 端口（写入 <code>OSS_PORT</code>，端口冲突时修改）</td></tr>
+<tr><td><code>--oss-endpoint &lt;URL&gt;</code></td><td><code>http://127.0.0.1:&lt;OSS_PORT&gt;</code></td><td>浏览器访问预签名 URL 的 OSS 端点（写入 <code>OSS_ENDPOINT</code>）</td></tr>
 <tr><td><code>--repo &lt;地址&gt;</code> / <code>--branch &lt;分支&gt;</code></td><td>官方仓库 / <code>main</code></td><td>远程安装使用的仓库与分支</td></tr>
 <tr><td><code>--admin-username</code> / <code>--admin-password</code></td><td><code>admin</code> / 自动生成</td><td>初始平台管理员；密码需满足密码策略（≥10 位且至少 3 类字符），显式传入会重置已有管理员密码</td></tr>
 <tr><td><code>--platform-tenant &lt;编码&gt;</code></td><td><code>platform</code></td><td>平台租户编码</td></tr>
 <tr><td><code>--skip-storage</code> / <code>--no-build</code></td><td>关闭</td><td>跳过 OSS 自动初始化 / 复用已构建镜像</td></tr>
 <tr><td><code>--dry-run</code></td><td>关闭</td><td>仅打印执行计划，不修改文件或启动容器</td></tr>
   </tbody></table>
-  <p>安装完成后访问：首页 <code>http://127.0.0.1:8000/</code>、管理端 <code>/admin</code>、H5/PWA <code>/h5</code>、API 文档 <code>/apidoc</code>、健康检查 <code>/healthz</code>；使用平台租户编码（默认 <code>platform</code>）与用户名（默认 <code>admin</code>）及脚本输出的初始密码登录管理端，按页面提示在「账号安全」修改初始密码，再在「租户初始化向导」中创建业务租户并安装行业包（向导会一次性展示生成的租户管理员初始密码）。脚本可安全重跑，保留已有 <code>.env</code>、数据卷与管理员密码；生产环境仍需配置 HTTPS 反向代理、强口令与备份策略。</p>
+  <p>安装完成后访问：首页 <code>http://127.0.0.1:8000/</code>、管理端 <code>/admin</code>、H5/PWA <code>/h5</code>、API 文档 <code>/apidoc</code>、健康检查 <code>/healthz</code>；使用平台租户编码（默认 <code>platform</code>）与用户名（默认 <code>admin</code>）及脚本输出的初始密码登录管理端，按页面提示在「账号安全」修改初始密码，再在「租户初始化向导」中创建业务租户并安装行业包（向导会一次性展示生成的租户管理员初始密码）。脚本可安全重跑，保留已有 <code>.env</code>、数据卷与管理员密码；生成的 <code>APIDOC_PASSWORD</code>、<code>OPS_METRICS_TOKEN</code> 与数据库运行角色凭据保存在 <code>.env</code>（权限 600）；<code>/apidoc</code> 默认开启鉴权。生产环境仍需配置 HTTPS 反向代理、强口令与备份策略。</p>
 
   <h2 id="clone">2. 获取仓库</h2>
   <p>仓库包含 Laravel 13 应用、行业包定义、文档与中英双语静态站点（站点源码在 <code>site/</code>）：</p>
@@ -159,7 +160,7 @@ curl -fsS http://127.0.0.1:8000/healthz</code></pre>
 
   <ul>
 <li>认证接口：<code>POST /api/v1/auth/login</code>、<code>POST /api/v1/auth/logout</code>、<code>POST /api/v1/auth/logout-all</code>、<code>GET /api/v1/me</code>、<code>PUT /api/v1/me/password</code>；API 按版本目录组织（<code>routes/api/v1.php</code>、<code>App\Http\Controllers\Api\V1</code>）。</li>
-<li>接口文档（apidoc）：默认挂在 <code>/apidoc</code>（如 <code>GET /apidoc/config</code>、<code>GET /apidoc/apiMenus?appKey=v1</code>）。生产环境必须设置 <code>APIDOC_AUTH_ENABLE=true</code> 与强 <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>，或在网关拦截 <code>/apidoc</code>。</li>
+<li>接口文档（apidoc）：挂载在 <code>/apidoc</code>；默认 <code>APIDOC_AUTH_ENABLE=true</code>，安装脚本生成强 <code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>（也可在网关拦截 <code>/apidoc</code>）。</li>
 <li>安全中间件：security-php 默认启用攻击检测与安全响应头；生产可配置 <code>SECURITY_SIGNING_KEY</code>、<code>SECURITY_TRUSTED_PROXIES</code> 与 <code>SECURITY_WHITELIST_IPS</code>。</li>
   </ul>
 
@@ -200,7 +201,7 @@ php artisan llm:providers --json</code></pre>
   </ul>
 
   <h2 id="backup">5. 备份/PITR、日志分区与运行配置</h2>
-  <p><strong>备份与 PITR</strong>：<code>docker/backup</code> 服务循环执行 <code>scripts/ops/backup.sh</code>，配合 <code>backup-verify.sh</code>、<code>restore.sh</code>、<code>restore-drill.sh</code>；支持持续 WAL 归档、加密基线备份（<code>BACKUP_PASSPHRASE</code> 必填，未设置且未显式允许明文时脚本失败退出）、按保留策略与最小份数清理、异地副本/命令、备份后校验，以及基础备份 + WAL 回放至时间点。恢复演练在本地 PostgreSQL 验证（独立脚本测试 5 项 / 209 断言通过）。详见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>。</p>
+  <p><strong>备份与 PITR</strong>：<code>docker/backup</code> 服务执行 <code>scripts/ops/backup.sh</code>（默认启动即备份），配合 <code>backup-verify.sh</code>、<code>restore.sh</code>、<code>restore-drill.sh</code>；支持持续 WAL 归档并按 <code>WAL_RETENTION_DAYS</code> 清理、加密基线备份（<code>BACKUP_PASSPHRASE</code> 必填）、保留/最小份数清理（含异地副本）、完整校验先于发布与清理、备份健康检查、按 <code>DRILL_INTERVAL_SECONDS</code> 自动恢复演练、<code>BACKUP_EXTRA_DIRS</code> 归档附件卷；<code>restore.sh</code> 负责逻辑备份恢复，基础备份 + WAL 回放按手册执行。详见 <a href="https://github.com/erikwang2013/ai-industry/blob/main/docs/ops/backup-restore.md" target="_blank" rel="noopener">docs/ops/backup-restore.md</a>。</p>
   <pre><code># 手动备份 / 校验 / 恢复 / 演练（生产必须使用 BACKUP_PASSPHRASE）
 php scripts/ops/backup.sh
 php scripts/ops/backup-verify.sh --latest
@@ -261,7 +262,9 @@ php artisan tenant:usage --tenant=demo --json
   <table><thead><tr><th>变量</th><th>默认</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>FEATURE_&lt;KEY&gt;_ENABLED</code></td><td><code>true</code></td><td>18 项业务关停开关的全局急停（如 <code>FEATURE_LLM_ENABLED=false</code>）；租户开关保存在系统配置 <code>feature.&lt;key&gt;.enabled</code>，可用 <code>feature:set</code>/管理 API 修改</td></tr>
 <tr><td><code>BACKUP_ENABLED</code></td><td><code>1</code></td><td>备份脚本总开关；<code>0/false/off</code> 时记录 <code>backup skipped</code> 并正常退出</td></tr>
-<tr><td><code>OPS_METRICS_TOKEN</code></td><td>空</td><td><code>/metrics</code> 访问令牌（Bearer 或 <code>X-Metrics-Token</code>）；为空时端点禁用返回 403</td></tr>
+<tr><td><code>OPS_METRICS_TOKEN</code></td><td>空（安装脚本生成）</td><td><code>/metrics</code> 访问令牌（Bearer 或 <code>X-Metrics-Token</code>）；为空时端点禁用返回 403</td></tr>
+<tr><td><code>CORS_ALLOWED_ORIGINS</code></td><td>空</td><td>允许跨域访问 <code>api/*</code> 的源列表（逗号分隔）；使用跨域名 <code>H5_API_BASE_URL</code> 时必须配置</td></tr>
+<tr><td><code>DB_RUNTIME_USERNAME</code> / <code>DB_RUNTIME_PASSWORD</code> / <code>DB_SCHEMA_RUNTIME_ROLE</code></td><td>安装脚本生成</td><td>Compose 首次初始化创建非超级用户运行角色；应用连接使用该角色，<code>DB_SCHEMA_ADMIN_*</code> 负责迁移与 DDL</td></tr>
 <tr><td><code>OPS_HEARTBEAT_REQUIRED</code> / <code>OPS_BACKUP_REQUIRED</code> / <code>OPS_BACKUP_AGE_WARN_HOURS</code></td><td><code>true</code> / 生产 <code>true</code> / <code>36</code></td><td>调度心跳与备份新鲜度检查开关及备份过期阈值（小时）</td></tr>
 <tr><td><code>OPS_QUEUE_BACKLOG_WARN</code> / <code>OPS_QUEUE_OLDEST_WARN_SECONDS</code> / <code>OPS_FAILED_JOBS_WARN</code> / <code>OPS_OUTBOX_BACKLOG_WARN</code> / <code>OPS_OUTBOX_OLDEST_WARN_SECONDS</code></td><td><code>500</code> / <code>600</code> / <code>10</code> / <code>500</code> / <code>900</code></td><td>队列与通知发件箱积压/失败告警阈值；<code>OPS_HEARTBEAT_STALE_SECONDS</code>（180）与 <code>OPS_DISK_FREE_PERCENT_WARN</code>（10）同理</td></tr>
 <tr><td><code>ATTACHMENT_SCANNER_DRIVER</code> / <code>CLAMAV_HOST</code> / <code>CLAMAV_PORT</code> / <code>CLAMAV_TIMEOUT_SECONDS</code></td><td><code>signature</code> / <code>127.0.0.1</code> / <code>3310</code> / <code>5</code></td><td>附件恶意文件扫描驱动（<code>signature</code>/<code>clamav</code>/<code>noop</code>）与 clamd 连接配置；生产建议 <code>clamav</code></td></tr>
@@ -271,10 +274,11 @@ php artisan tenant:usage --tenant=demo --json
 <tr><td><code>TENANT_QUOTA_*</code></td><td><code>0</code>（不限）</td><td>租户软配额默认值（users/roles/attachments/attachments_mb/operation_logs/notification_outbox/agent_runs）；可在系统配置以 <code>quota.&lt;metric&gt;</code> 覆盖，80% 告警</td></tr>
 <tr><td><code>OPS_AUDIT_ARCHIVE_DIR</code></td><td><code>storage/app/audit-archives</code></td><td><code>audit:archive</code> 审计归档默认输出目录（NDJSON + SHA-256 manifest）</td></tr>
 <tr><td><code>DB_PREFIX</code></td><td><code>erik_</code></td><td>物理表前缀（<code>core.erik_*</code> / <code>tenant_&lt;id&gt;.erik_*</code> / Laravel 系统表 <code>erik_*</code>）；manifest 保持逻辑名，旧库升级执行 <code>php artisan migrate --force</code></td></tr>
-<tr><td><code>H5_API_BASE_URL</code></td><td><code>/api/v1</code></td><td>H5/PWA 客户端 API 基础地址（注入 <code>window.__H5_CONFIG__.apiBaseUrl</code>）；客户端经独立域名访问 API 时设为绝对地址（如 <code>https://api.example.com/api/v1</code>）</td></tr>
+<tr><td><code>H5_API_BASE_URL</code> / <code>CORS_ALLOWED_ORIGINS</code></td><td><code>/api/v1</code> / 空</td><td>H5/PWA 客户端 API 基础地址（注入 <code>window.__H5_CONFIG__.apiBaseUrl</code>）；经独立域名访问时设为绝对地址，并在 <code>CORS_ALLOWED_ORIGINS</code> 配置允许的精确源</td></tr>
 <tr><td><code>BACKUP_PASSPHRASE</code></td><td>必填（脚本校验）</td><td>加密口令；为空且未设置 <code>BACKUP_ALLOW_PLAINTEXT=1</code> 时脚本失败退出</td></tr>
 <tr><td><code>BACKUP_RETENTION_DAYS</code> / <code>BACKUP_MIN_KEEP</code> / <code>BACKUP_INTERVAL_SECONDS</code></td><td><code>30</code> / <code>3</code> / <code>86400</code></td><td>批次保留天数、最小保留份数与容器循环间隔（秒）</td></tr>
-<tr><td><code>BACKUP_ON_START</code> / <code>BACKUP_BASEBACKUP</code> / <code>BACKUP_VERIFY_AFTER</code></td><td><code>0</code> / <code>0</code> / <code>1</code></td><td>启动即备份、额外产出 <code>pg_basebackup</code>（PITR）与备份后校验；另有 <code>BACKUP_DIR</code>、<code>BACKUP_OFFSITE_DIR</code>、<code>BACKUP_OFFSITE_COMMAND</code>、<code>BACKUP_ALLOW_PLAINTEXT</code></td></tr>
+<tr><td><code>BACKUP_ON_START</code> / <code>BACKUP_BASEBACKUP</code> / <code>BACKUP_VERIFY_AFTER</code></td><td><code>1</code> / <code>0</code> / <code>1</code></td><td>启动即备份、额外产出 <code>pg_basebackup</code>（PITR）与备份后完整校验；另有 <code>BACKUP_DIR</code>、<code>BACKUP_OFFSITE_DIR</code>、<code>BACKUP_OFFSITE_COMMAND</code>、<code>BACKUP_ALLOW_PLAINTEXT</code></td></tr>
+<tr><td><code>WAL_RETENTION_DAYS</code> / <code>DRILL_INTERVAL_SECONDS</code> / <code>BACKUP_EXTRA_DIRS</code></td><td><code>30</code> / <code>604800</code> / 空（Compose 默认 <code>attachments=/attachments</code>）</td><td>WAL 归档保留天数、自动恢复演练周期（秒）与随批次归档的额外目录（<code>name=path,...</code>）</td></tr>
 <tr><td><code>NOTIFICATION_LEASE_MINUTES</code> / <code>NOTIFICATION_MAX_RETRIES</code> / <code>NOTIFICATION_FAILURE_THRESHOLD</code> / <code>NOTIFICATION_ESCALATION_WINDOW_DAYS</code></td><td><code>5</code> / <code>5</code> / <code>5</code> / <code>7</code></td><td>通知发送租约、最大重试、通道连续失败告警阈值与升级窗口；退避固定 1/5/15/60/240 分钟、批大小 100、每日 08:30 汇总</td></tr>
 <tr><td><code>WECOM_WEBHOOK_URL</code> / <code>WECOM_WEBHOOK_SECRET</code> / <code>WECOM_TIMEOUT_SECONDS</code>；<code>WECHAT_APP_ID</code> / <code>WECHAT_APP_SECRET</code> / <code>WECHAT_TEMPLATE_ID</code> / <code>WECHAT_API_BASE</code> / <code>WECHAT_TOKEN_TTL</code> / <code>WECHAT_TIMEOUT_SECONDS</code>；<code>NOTIFICATION_SMS_DRIVER</code> / <code>NOTIFICATION_SMS_ENDPOINT</code> / <code>NOTIFICATION_SMS_API_KEY</code> / <code>NOTIFICATION_SMS_SIGN</code> / <code>NOTIFICATION_SMS_TIMEOUT_SECONDS</code></td><td>空 / 默认值（<code>config/notification.php</code>）</td><td>企业微信 webhook、微信服务号模板消息与短信通道配置；未配置时通道降级并按失败阈值告警</td></tr>
 <tr><td><code>IMPORT_MAX_BYTES</code> / <code>IMPORT_MAX_ROWS</code> / <code>IMPORT_TOKEN_TTL_MINUTES</code> / <code>IMPORT_PREVIEW_ROWS</code></td><td><code>5242880</code>（5MB） / <code>5000</code> / <code>15</code> / <code>5</code></td><td>CSV 导入上限、预览批次令牌有效期与预览返回行数；XLSX 不支持</td></tr>
@@ -388,8 +392,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.12.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
-      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.13.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

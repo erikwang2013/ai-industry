@@ -558,6 +558,11 @@ async function uploadViaPresign(
     const sameOrigin = uploadUrl.startsWith('/') || uploadUrl.startsWith(window.location.origin);
     if (sameOrigin && token) headers.Authorization = `Bearer ${token}`;
 
+    const sha256 = await sha256Hex(file);
+    if (!sha256) {
+        throw new ApiError('UPLOAD_HASH_UNAVAILABLE', '无法计算文件校验值，改用直传上传', 0, {}, undefined, true);
+    }
+
     onProgress?.(0);
     let response: Response;
     try {
@@ -570,11 +575,10 @@ async function uploadViaPresign(
     }
     onProgress?.(90);
 
-    const sha256 = await sha256Hex(file);
     const raw = await api.post<unknown>(endpoints.attachmentComplete, {
-        attachment_token: attachmentToken,
+        token: attachmentToken,
+        sha256,
         size_bytes: file.size,
-        ...(sha256 ? { sha256 } : {}),
     });
     onProgress?.(100);
     const attachment = normalizeAttachment(raw);
@@ -595,8 +599,8 @@ export async function uploadAttachment(
     try {
         return await uploadViaPresign(file, meta, onProgress);
     } catch (error) {
-        // Backend without presign routes yet: fall through to direct multipart.
-        if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
+        // Backend without presign routes yet (or hash unavailable): fall through to direct multipart.
+        if (error instanceof ApiError && (error.status === 404 || error.status === 405 || error.code === 'UPLOAD_HASH_UNAVAILABLE')) {
             return uploadDirect(file, meta, onProgress);
         }
         throw error;
@@ -695,7 +699,16 @@ export function normalizeApprovalItem(
     const merged = { ...subject, ...obj };
     const businessType = str(pick(merged, 'business_type', 'businessType', 'object_type', 'entity'), 'unknown');
     const businessId = num(pick(merged, 'business_id', 'businessId', 'object_id', 'record_id', 'id'), 0);
-    const status = str(pick(merged, 'approval_status', 'status', 'state'), 'pending');
+    let status = str(pick(merged, 'approval_status', 'status', 'state'), '');
+    if (status === '' && source === 'processed') {
+        const acted = str(pick(merged, 'action', 'action_code'), '').toLowerCase();
+        status = acted === 'approve' ? 'approved'
+            : acted === 'reject' ? 'rejected'
+                : acted === 'transfer' ? 'transferred'
+                    : acted === 'withdraw' ? 'withdrawn'
+                        : 'processed';
+    }
+    if (status === '') status = 'pending';
     const timeoutState = str(pick(merged, 'timeout_state', 'timeoutState'), 'ok');
     const cardType = classifyCardType(merged);
     const submitter = isRecord(merged.submitter) ? merged.submitter : {};
@@ -770,8 +783,8 @@ export async function listOutbox(params: ListParams = {}): Promise<OutboxResult>
     const obj = isRecord(raw) ? raw : {};
 
     const map = (item: unknown, source: ApprovalCardItem['source']) => normalizeApprovalItem(item, source);
-    const hasSplit = 'submitted' in obj || 'processed' in obj;
-    const submittedRaw = hasSplit ? obj.submitted : Array.isArray(raw) ? raw : obj;
+    const hasSplit = 'processed' in obj || 'submitted' in obj;
+    const submittedRaw = hasSplit ? (obj.submitted ?? obj.items) : Array.isArray(raw) ? raw : obj;
     const processedRaw = hasSplit ? obj.processed : [];
 
     const submitted = normalizePage(submittedRaw, (item) => map(item, 'submitted'), page, perPage);
@@ -821,6 +834,7 @@ export interface ApprovalDetail {
     subject: ApprovalSubject;
     history: HistoryItem[];
     availableActions: string[];
+    availableActionsProvided: boolean;
     allowTransfer: boolean;
     allowWithdraw: boolean;
     diff: DiffRow[];
@@ -855,9 +869,10 @@ function normalizeDiff(raw: Record<string, unknown>, subject: Record<string, unk
         }
     };
 
+    const beforeAfter = isRecord(raw.before_after) ? raw.before_after : null;
     fromPairs(
-        raw.before ?? raw.before_data ?? raw.old_values ?? raw.old,
-        raw.after ?? raw.after_data ?? raw.new_values ?? raw.new,
+        raw.before ?? raw.before_data ?? raw.old_values ?? raw.old ?? beforeAfter?.before,
+        raw.after ?? raw.after_data ?? raw.new_values ?? raw.new ?? beforeAfter?.after,
     );
     if (rows.length === 0) {
         fromPairs(subject.before ?? subject.before_data, subject.after ?? subject.after_data);
@@ -936,7 +951,9 @@ export function normalizeApprovalDetail(raw: unknown, fallbackType = '', fallbac
     const businessType = str(pick(subjectRaw, 'business_type', 'businessType'), fallbackType || 'unknown');
     const businessId = num(pick(subjectRaw, 'business_id', 'businessId', 'id'), fallbackId);
     const status = str(pick(subjectRaw, 'approval_status', 'status', 'state'), 'pending');
-    const available = normalizeActionCodes(detail.available_actions ?? detail.availableActions ?? detail.actions);
+    const rawAvailable = detail.available_actions ?? detail.availableActions ?? detail.actions;
+    const availableProvided = Array.isArray(rawAvailable);
+    const available = normalizeActionCodes(rawAvailable);
     const allowTransfer = typeof detail.allow_transfer === 'boolean'
         ? detail.allow_transfer
         : available.includes('transfer');
@@ -971,9 +988,11 @@ export function normalizeApprovalDetail(raw: unknown, fallbackType = '', fallbac
             ? detail.record
             : isRecord(detail.business)
                 ? detail.business
-                : isRecord(detail.business_data)
-                    ? detail.business_data
-                    : null;
+                : isRecord(detail.business_summary)
+                    ? detail.business_summary
+                    : isRecord(detail.business_data)
+                        ? detail.business_data
+                        : null;
     const info: Record<string, unknown> = {};
     if (infoSource) {
         for (const [key, value] of Object.entries(infoSource)) {
@@ -988,6 +1007,7 @@ export function normalizeApprovalDetail(raw: unknown, fallbackType = '', fallbac
         subject,
         history: normalizeHistory(detail.history ?? detail.records ?? detail.logs ?? detail.timeline ?? []),
         availableActions: available,
+        availableActionsProvided: availableProvided,
         allowTransfer,
         allowWithdraw,
         diff: normalizeDiff(detail, subject.raw),
@@ -1013,6 +1033,9 @@ export interface ApprovalActionPayload {
 }
 
 export function canPerform(detail: ApprovalDetail, action: ApprovalActionCode): boolean {
+    if (detail.availableActionsProvided) {
+        return detail.availableActions.includes(action);
+    }
     if (detail.availableActions.length > 0) {
         return detail.availableActions.includes(action)
             || (action === 'transfer' && detail.allowTransfer)

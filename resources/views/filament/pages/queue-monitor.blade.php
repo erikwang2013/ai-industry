@@ -97,7 +97,7 @@
                                     <td>{{ $row['exception'] ?: '-' }}</td>
                                     <td>
                                         @if ($canRetry)
-                                            <button type="button" class="adm-btn adm-btn-sm" wire:click="retryFailedJob('{{ $row['uuid'] }}')">重试</button>
+                                            <button type="button" class="adm-btn adm-btn-sm" wire:click="retryFailedJob('{{ $row['uuid'] }}')" wire:confirm="确认重试该失败任务？">重试</button>
                                         @else
                                             <span class="adm-muted">只读</span>
                                         @endif

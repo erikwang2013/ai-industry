@@ -44,7 +44,7 @@ final class PackInstallExecutor
 
         $pendingId = null;
         $existing = PackOperationRecord::query()
-            ->where('idempotency_key', $idempotencyKey)
+            ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
             ->first();
 
         if ($existing !== null) {
@@ -65,7 +65,7 @@ final class PackInstallExecutor
 
                 $pendingRecord = null;
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
                     ->lockForUpdate()
                     ->first();
 
@@ -254,7 +254,7 @@ final class PackInstallExecutor
 
             if ($error instanceof QueryException && $this->support->isUniqueViolation($error)) {
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenantId)->where('idempotency_key', $idempotencyKey)
                     ->first();
 
                 if ($existing !== null) {

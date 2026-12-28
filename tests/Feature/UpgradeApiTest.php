@@ -147,10 +147,12 @@ class UpgradeApiTest extends TestCase
         $this->asUser($admin)->postJson($url, ['to' => '1.0.0', 'idempotency_key' => $key])
             ->assertStatus(409)->assertJsonPath('code', 'IDEMPOTENCY_CONFLICT');
         $otherTenant = $this->wizardTenant(['status' => 'active']);
+        // Idempotency keys are tenant-scoped: reusing the key for another tenant is
+        // not a conflict; the request proceeds to that tenant's binding check.
         $this->asUser($admin)->postJson("/api/v1/admin/tenants/{$otherTenant->id}/pack-upgrade", [
             'to' => '1.1.0',
             'idempotency_key' => $key,
-        ])->assertStatus(409)->assertJsonPath('code', 'IDEMPOTENCY_CONFLICT');
+        ])->assertStatus(422)->assertJsonPath('code', 'PACK_UPGRADE_NOT_ALLOWED');
 
         // Rollback endpoint: RBAC, visibility and response shape.
         $rollbackUrl = "/api/v1/admin/pack-operations/{$opId}/rollback";

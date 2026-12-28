@@ -52,7 +52,7 @@ final class TenantPackInstallService
         }
 
         $existing = PackOperationRecord::query()
-            ->where('idempotency_key', $idempotencyKey)
+            ->where('tenant_id', $tenant->id)->where('idempotency_key', $idempotencyKey)
             ->first();
 
         if ($existing instanceof PackOperationRecord) {
@@ -100,7 +100,45 @@ final class TenantPackInstallService
         $confirmedAt = Carbon::now();
 
         try {
-            $record = DB::transaction(function () use ($tenant, $row, $params, $idempotencyKey, $actorId, $confirmedAt): PackOperationRecord {
+            $replayed = false;
+            $record = DB::transaction(function () use ($tenant, $row, $params, $idempotencyKey, $actorId, $confirmedAt, &$replayed): PackOperationRecord {
+                $lockedTenant = SysTenant::query()->whereKey($tenant->id)->lockForUpdate()->first();
+
+                if (! $lockedTenant instanceof SysTenant || $lockedTenant->status !== 'provisioning') {
+                    $current = $lockedTenant instanceof SysTenant ? $lockedTenant->status : 'missing';
+                    throw new PackInstallException(
+                        PackInstallException::PACK_TENANT_NOT_PROVISIONING,
+                        "Tenant [{$tenant->id}] is not in provisioning status (current: {$current}).",
+                        409,
+                    );
+                }
+
+                $existing = PackOperationRecord::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->where('idempotency_key', $idempotencyKey)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($existing instanceof PackOperationRecord) {
+                    $replayed = true;
+
+                    return $existing;
+                }
+
+                $lockedBinding = TenantPackBinding::query()
+                    ->where('tenant_id', $tenant->id)
+                    ->whereIn('binding_status', PackInstallSupport::ACTIVE_BINDING_STATUSES)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($lockedBinding !== null) {
+                    throw new PackInstallException(
+                        PackInstallException::PACK_ALREADY_BOUND,
+                        "Tenant [{$tenant->id}] already has a pack binding in status [{$lockedBinding->binding_status}].",
+                        409,
+                    );
+                }
+
                 $record = PackOperationRecord::create([
                     'tenant_id' => $tenant->id,
                     'op_type' => 'install',
@@ -158,7 +196,7 @@ final class TenantPackInstallService
         } catch (QueryException $exception) {
             if ($this->support->isUniqueViolation($exception)) {
                 $existing = PackOperationRecord::query()
-                    ->where('idempotency_key', $idempotencyKey)
+                    ->where('tenant_id', $tenant->id)->where('idempotency_key', $idempotencyKey)
                     ->first();
 
                 if ($existing instanceof PackOperationRecord) {
@@ -170,6 +208,13 @@ final class TenantPackInstallService
             }
 
             throw $exception;
+        }
+
+        if ($replayed) {
+            return [
+                'operation' => $this->support->resolveExisting($record, $tenant->id, $packId, $version),
+                'replayed' => true,
+            ];
         }
 
         PackInstallJob::dispatch(

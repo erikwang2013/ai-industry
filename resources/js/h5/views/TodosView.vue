@@ -31,6 +31,7 @@ const outbox = ref<OutboxResult | null>(null);
 const loading = ref(true);
 const loadingMore = ref(false);
 const error = ref('');
+const loadMoreError = ref('');
 const page = ref(1);
 const manifest = ref<Manifest | null>(null);
 const manifestLoading = ref(true);
@@ -65,10 +66,21 @@ const displayItems = computed(() => {
 
 const emptyText = computed(() => {
     if (!networkState.online) return '当前处于离线状态，待办列表需要联网获取';
-    if (cardType.value !== 'all' && (currentData.value?.items.length ?? 0) > 0) return '当前类型下暂无事项，可切换类型查看';
+    if (cardType.value !== 'all' && (currentData.value?.items.length ?? 0) > 0) {
+        return currentData.value?.hasMore
+            ? '当前已加载页中暂无该类型，请点击“加载更多”继续查找'
+            : '当前类型下暂无事项，可切换类型查看';
+    }
     if (tab.value === 'inbox') return '暂无待处理事项';
     if (tab.value === 'submitted') return '暂无我提交的事项';
     return '暂无已处理事项';
+});
+
+const totalLabel = computed(() => {
+    const data = currentData.value;
+    if (!data) return '';
+    if (cardType.value === 'all') return `共 ${data.total} 条`;
+    return `当前类型已加载 ${displayItems.value.length} 条 / 共 ${data.total} 条`;
 });
 
 function mergePage<T>(previous: PageResult<T>, incoming: PageResult<T>): PageResult<T> {
@@ -85,9 +97,11 @@ async function load(reset = false): Promise<void> {
     if (reset) {
         loading.value = true;
         error.value = '';
+        loadMoreError.value = '';
     } else {
         if (loadingMore.value) return;
         loadingMore.value = true;
+        loadMoreError.value = '';
     }
     const targetPage = reset ? 1 : page.value + 1;
     if (reset) page.value = 1;
@@ -109,7 +123,13 @@ async function load(reset = false): Promise<void> {
             page.value = res[key].page;
         }
     } catch (err) {
-        if (requestId === reqSeq) error.value = loadErrorText(err);
+        if (requestId === reqSeq) {
+            if (reset) {
+                error.value = loadErrorText(err);
+            } else {
+                loadMoreError.value = loadErrorText(err);
+            }
+        }
     } finally {
         if (requestId === reqSeq) {
             loading.value = false;
@@ -195,7 +215,7 @@ onMounted(() => {
 
         <div class="section-title">
             <span>我的事项</span>
-            <small v-if="currentData">共 {{ currentData.total }} 条</small>
+            <small v-if="currentData">{{ totalLabel }}</small>
         </div>
 
         <div class="tabs" role="tablist" aria-label="事项分类">
@@ -242,6 +262,10 @@ onMounted(() => {
                 :timezone="timezone"
                 @open="openDetail"
             />
+            <p v-if="loadMoreError" class="banner banner-danger" role="alert" style="margin: 10px 0 0">
+                {{ loadMoreError }}
+                <button type="button" class="link-btn" @click="loadMore">重试</button>
+            </p>
             <div v-if="currentData && currentData.hasMore" style="text-align: center; margin: 12px 0">
                 <button type="button" class="btn btn-secondary" :disabled="loadingMore" @click="loadMore">
                     {{ loadingMore ? '加载中…' : '加载更多' }}

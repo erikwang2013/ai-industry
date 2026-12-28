@@ -4,7 +4,7 @@ namespace App\Domain\Notification;
 
 /**
  * Deterministic dedupe key with a hard length fit (`notification_outbox.dedupe_key`
- * is varchar(160) and globally unique).
+ * is varchar(160), unique per tenant together with tenant_id).
  */
 final class DedupeKey
 {

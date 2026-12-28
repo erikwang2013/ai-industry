@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Domain\Attachment\AttachmentPolicy;
 use App\Domain\Query\QueryException;
 use App\Domain\Query\QueryService;
 use App\Domain\Record\EntitySchema;
@@ -93,7 +94,7 @@ class EntityDetail extends AdminPage
         $this->record = $result['record'];
         $this->fieldDefs = $this->buildFieldDefs($schema, $this->record);
         $this->relations = $this->buildRelations($schema, $tenantId, $user, $keys);
-        $this->attachments = $this->loadAttachments($tenantId);
+        $this->attachments = $this->loadAttachments($tenantId, $user);
         $this->recordTitle = $this->titleOf($this->record, '#'.$this->recordId);
         $this->canEdit = ($this->record['record_status'] ?? 'active') === 'active'
             && $catalog->can($user, $this->entity, 'update');
@@ -191,9 +192,10 @@ class EntityDetail extends AdminPage
     /**
      * @return list<array<string, mixed>>
      */
-    private function loadAttachments(int $tenantId): array
+    private function loadAttachments(int $tenantId, SysUser $user): array
     {
         $rows = [];
+        $policy = app(AttachmentPolicy::class);
 
         $attachments = Attachment::query()
             ->where('tenant_id', $tenantId)
@@ -205,6 +207,10 @@ class EntityDetail extends AdminPage
             ->get();
 
         foreach ($attachments as $attachment) {
+            if (! $policy->canReadAttachment($user, $tenantId, $attachment)) {
+                continue;
+            }
+
             $rows[] = [
                 'id' => (int) $attachment->id,
                 'field_code' => $attachment->field_code,

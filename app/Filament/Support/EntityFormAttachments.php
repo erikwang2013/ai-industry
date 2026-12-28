@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Domain\Attachment\AttachmentException;
+use App\Domain\Attachment\AttachmentPolicy;
 use App\Domain\Attachment\AttachmentService;
 use App\Domain\Attachment\AttachmentValidationException;
 use App\Models\Attachment;
@@ -67,9 +68,10 @@ final class EntityFormAttachments
     /**
      * @return array<string, list<array<string, mixed>>>
      */
-    public function load(int $tenantId, string $entity, int $recordId): array
+    public function load(int $tenantId, string $entity, int $recordId, ?SysUser $user = null): array
     {
         $attachments = [];
+        $policy = app(AttachmentPolicy::class);
 
         $rows = Attachment::query()
             ->where('tenant_id', $tenantId)
@@ -80,6 +82,10 @@ final class EntityFormAttachments
             ->get();
 
         foreach ($rows as $row) {
+            if ($user !== null && ! $policy->canReadAttachment($user, $tenantId, $row)) {
+                continue;
+            }
+
             $fieldKey = (string) ($row->field_code ?? '');
             $attachments[$fieldKey][] = [
                 'id' => (int) $row->id,

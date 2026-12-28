@@ -48,6 +48,26 @@ class RecordApprovalSubjectStore implements ApprovalSubjectStore
         return $row === null ? null : $this->hydrate($schema, $businessType, (array) $row);
     }
 
+    public function lock(int $tenantId, string $businessType, int $businessId): ?array
+    {
+        if ($businessId <= 0) {
+            return null;
+        }
+
+        $schema = $this->resolveSchema($tenantId, $businessType);
+
+        if ($schema === null) {
+            return null;
+        }
+
+        $row = $this->baseQuery($schema, $tenantId)
+            ->where($schema->primaryKey, $businessId)
+            ->lockForUpdate()
+            ->first();
+
+        return $row === null ? null : $this->hydrate($schema, $businessType, (array) $row);
+    }
+
     public function setPending(int $tenantId, string $businessType, int $businessId, int $approverId, CarbonInterface $submittedAt): void
     {
         $schema = $this->requireSchema($tenantId, $businessType);

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Support\Copyright;
 use FilesystemIterator;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -30,7 +29,7 @@ class ReleaseObfuscationTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_release_obfuscation_strips_comments_and_writes_encrypted_watermark_manifest(): void
+    public function test_release_obfuscation_strips_comments_and_writes_manifest(): void
     {
         $this->output = sys_get_temp_dir().'/ai-industry-obfuscated-'.bin2hex(random_bytes(4));
         $script = base_path('scripts/obfuscate-release.php');
@@ -41,16 +40,14 @@ class ReleaseObfuscationTest extends TestCase
 
         $this->assertSame(0, $status, implode("\n", $lines));
         $this->assertFileExists($this->output.'/build-manifest.json');
-        $this->assertFileExists($this->output.'/app/Support/Copyright.php');
+        $this->assertFileExists($this->output.'/app/Providers/AppServiceProvider.php');
 
         $manifest = json_decode((string) file_get_contents($this->output.'/build-manifest.json'), true, 512, JSON_THROW_ON_ERROR);
-        $this->assertSame(Copyright::watermark(), $manifest['watermark']);
-        $this->assertSame(Copyright::sealed(), $manifest['sealed_copyright']);
-        $this->assertSame(hash('sha256', Copyright::url()), $manifest['copyright_sha256']);
+        $this->assertArrayHasKey('generated_at', $manifest);
+        $this->assertArrayHasKey('files', $manifest);
         $this->assertGreaterThan(0, $manifest['obfuscated_php_files']);
 
-        $obfuscated = (string) file_get_contents($this->output.'/app/Support/Copyright.php');
-        $this->assertStringNotContainsString('https://', $obfuscated);
+        $obfuscated = (string) file_get_contents($this->output.'/app/Providers/AppServiceProvider.php');
 
         foreach (token_get_all($obfuscated) as $token) {
             if (is_array($token)) {

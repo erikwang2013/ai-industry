@@ -75,6 +75,18 @@ class ApprovalSubjectStoreFake implements ApprovalSubjectStore
         return $row === null ? null : $this->hydrate($row);
     }
 
+    public function lock(int $tenantId, string $businessType, int $businessId): ?array
+    {
+        $row = DB::table($this->table)
+            ->where('tenant_id', $tenantId)
+            ->where('business_type', $businessType)
+            ->where('business_id', $businessId)
+            ->lockForUpdate()
+            ->first();
+
+        return $row === null ? null : $this->hydrate($row);
+    }
+
     public function setPending(int $tenantId, string $businessType, int $businessId, int $approverId, CarbonInterface $submittedAt): void
     {
         $this->updateRow($tenantId, $businessType, $businessId, [

@@ -2,11 +2,16 @@
 
 namespace App\Domain\Attachment;
 
+use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Config\ConfigService;
+use App\Domain\Query\QueryService;
+use App\Domain\Record\EntitySchemaLoader;
+use App\Models\Attachment;
 use App\Models\SysTenant;
 use App\Models\SysUser;
 use App\Models\TenantPackBinding;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Attachment configuration (B14 attachment.*, tenant > active pack > defaults)
@@ -72,7 +77,12 @@ class AttachmentPolicy
         'pptx' => 'ppt/',
     ];
 
-    public function __construct(private readonly ConfigService $configs) {}
+    public function __construct(
+        private readonly ConfigService $configs,
+        private readonly EntitySchemaLoader $schemas,
+        private readonly QueryService $queries,
+        private readonly PermissionService $permissions,
+    ) {}
 
     public function maxMb(int $tenantId): float
     {
@@ -399,6 +409,62 @@ class AttachmentPolicy
         }
 
         return null;
+    }
+
+    public function downloadPermissionFor(string $sensitivity): ?string
+    {
+        return match ($sensitivity) {
+            'confidential' => 'attachment.download_sensitive',
+            'secret' => 'attachment.download_secret',
+            default => null,
+        };
+    }
+
+    /**
+     * When the attachment is linked to a manifest-backed business entity,
+     * require record read permission + DataScope for that record. Business
+     * types that are not entity keys keep the tenant-level attachment policy.
+     */
+    public function businessRecordReadable(SysUser $user, int $tenantId, string $businessType, int $businessId): bool
+    {
+        if ($businessId <= 0 || preg_match('/^[a-z][a-z0-9_]{0,63}$/', $businessType) !== 1) {
+            return true;
+        }
+
+        try {
+            $this->schemas->load($tenantId, $businessType);
+        } catch (Throwable) {
+            return true;
+        }
+
+        try {
+            $this->queries->findOne($tenantId, $businessType, $businessId, [
+                'user' => $user,
+                'authorize' => true,
+            ]);
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * Whether the user may see/download this attachment (used by admin lists).
+     */
+    public function canReadAttachment(SysUser $user, int $tenantId, Attachment $attachment): bool
+    {
+        if ($this->readDeniedReason($user, $tenantId) !== null) {
+            return false;
+        }
+
+        $required = $this->downloadPermissionFor((string) $attachment->sensitivity_level);
+
+        if ($required !== null && ! $this->permissions->can($user, $required, 'attachment')) {
+            return false;
+        }
+
+        return $this->businessRecordReadable($user, $tenantId, (string) $attachment->business_type, (int) $attachment->business_id);
     }
 
     private function looksLikeOoxml(string $contents, string $extension): bool

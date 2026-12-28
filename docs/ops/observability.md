@@ -16,16 +16,18 @@
 | `php artisan ops:health-report [--json] [--fail-on=warn\|critical\|never]` | CLI | 输出健康报告并按阈值设置退出码（默认 `critical`） |
 | `php artisan maintenance:lifecycle-report [--json] [--fail-on=warn\|never]` | CLI | 高增长表估算行数/体积与留存建议，详见 `docs/ops/data-lifecycle.md` |
 
+Prometheus 抓取配置 `deploy/monitoring/prometheus.yml` 的目标为 `nginx:80`（`/metrics` 由 nginx 转发到 Laravel；php-fpm 容器自身不监听 HTTP），令牌文件与 `OPS_METRICS_TOKEN` 保持一致；`install.sh` 会在全新 `.env` 中生成该令牌。
+
 调度器已在 `routes/console.php` 配置：`ops:heartbeat` 每分钟、`ops:health-report --fail-on=critical` 每 15 分钟、`maintenance:lifecycle-report --json` 每日调度。生产需确保 `schedule:work` 或 cron 运行。
 
 ## 2. 配置项（`config/ops.php`）
 
 | 环境变量 | 默认 | 说明 |
 |----------|------|------|
-| `OPS_METRICS_TOKEN` | 空 | `/metrics` 访问令牌；为空时端点禁用并返回 403（安全默认） |
+| `OPS_METRICS_TOKEN` | 空（`install.sh` 生成） | `/metrics` 访问令牌；为空时端点禁用并返回 403（安全默认） |
 | `OPS_HEARTBEAT_REQUIRED` | `true` | 是否要求调度心跳；关闭后缺失心跳为 `skipped` 而非 `warn` |
 | `OPS_BACKUP_REQUIRED` | 生产 `true`，其他 `false` | 是否检查备份批次新鲜度 |
-| `BACKUP_DIR` | `storage/app/backups` | 备份批次目录（与备份脚本一致） |
+| `BACKUP_DIR` | `storage/app/backups`（Compose 为 `/backups`） | 备份批次目录（与备份脚本一致；Compose 的 app 只读挂载 `backup-data:/backups`） |
 | `OPS_QUEUE_BACKLOG_WARN` | `500` | 队列待处理任务数告警阈值 |
 | `OPS_QUEUE_OLDEST_WARN_SECONDS` | `600` | 队首任务等待时长告警阈值（秒） |
 | `OPS_FAILED_JOBS_WARN` | `10` | 近 24 小时失败任务数告警阈值 |
@@ -33,7 +35,7 @@
 | `OPS_OUTBOX_OLDEST_WARN_SECONDS` | `900` | 发件箱最老待发时长告警阈值（秒） |
 | `OPS_HEARTBEAT_STALE_SECONDS` | `180` | 调度心跳过期阈值（秒） |
 | `OPS_BACKUP_AGE_WARN_HOURS` | `36` | 最新备份批次过期阈值（小时） |
-| `OPS_DRILL_REPORT_DIR` | `storage/app/drills` | 恢复演练 JSON 报告目录（`restore-drill.sh` 设置 `DRILL_REPORT_DIR` 或 `--report` 写入） |
+| `OPS_DRILL_REPORT_DIR` | `storage/app/drills`（Compose 为 `/backups/drills`） | 恢复演练 JSON 报告目录（`restore-drill.sh` 设置 `DRILL_REPORT_DIR` 或 `--report` 写入；backup 服务自动演练写入该目录） |
 | `OPS_DRILL_REQUIRED` / `OPS_DRILL_MAX_AGE_HOURS` | 生产 `true` / `192` | 是否要求恢复演练报告新鲜且成功，以及过期阈值（小时，默认 8 天） |
 | `OPS_DISK_FREE_PERCENT_WARN` | `10` | 存储目录剩余空间百分比告警阈值 |
 | `OPS_LIFECYCLE_WARN_TABLE_MB` | `1024` | 生命周期报告单表体积告警阈值（MB） |
