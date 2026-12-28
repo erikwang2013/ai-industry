@@ -286,6 +286,10 @@ class LlmConfigService
             throw new LlmException('LLM_CONFIG_INVALID', "LLM provider [{$id}] is missing base_url or model.", 500);
         }
 
+        if (! LlmConfigValidator::isSafeBaseUrl($baseUrl, $id)) {
+            throw new LlmException('LLM_CONFIG_INVALID', "LLM provider [{$id}] has a disallowed base_url.", 500);
+        }
+
         $storedKey = is_string($entry['api_key'] ?? null) ? $entry['api_key'] : '';
         $apiKey = '';
 

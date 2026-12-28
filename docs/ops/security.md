@@ -91,3 +91,13 @@ BASE_URL=http://127.0.0.1:8000 METRICS_TOKEN=... bash scripts/security/dast-smok
 - **LLM 端点安全**：`LlmConfigValidator::isSafeBaseUrl` 默认拒绝回环、私网、链路本地与云元数据主机名/地址（`localhost`、`*.internal`、`169.254.*` 等）；本地目录 Provider（如 Ollama）允许回环地址；设置 `LLM_ALLOW_PRIVATE_NETWORKS=true` 可显式放开私网/内网端点。LLM HTTP 客户端禁用自动重定向。
 - **往来主数据联系方式加密**：B17 `PartnerMaster.contact_phone` / `contact_email` 通过 Encryptable 落库加密（迁移 `2026_12_27_000000_widen_partner_master_encrypted_columns.php` 将列加宽为 `varchar(255)` / `varchar(512)`），接口输出继续掩码并经 Redactor 清理审阅快照。
 - **H5 客户端 API 域名**：`H5_API_BASE_URL`（默认 `/api/v1`）注入 `window.__H5_CONFIG__.apiBaseUrl`；跨域名部署时需同时配置反向代理、CORS 与 HTTPS。
+
+
+## v1.13.0 安全加固补充
+
+- **附件下载记录级授权**：`AttachmentService::assertCanDownload` 在敏感级别权限之外，对属于 manifest 实体的 `business_type/business_id` 调用 `QueryService::findOne(..., authorize=true)` 校验实体读权限与 DataScope；管理端附件列表使用 `AttachmentPolicy::canReadAttachment` 过滤。
+- **LLM SSRF 复检**：`LlmConfigValidator::isSafeBaseUrl` 拒绝短写/八进制/十六进制 IP（如 `127.1`、`2130706433`）与解析到回环/私网/链路本地/元数据地址的主机名；`LlmConfigService::resolveStored` 读取已存配置时复检；上游错误响应正文不再回显给调用方。
+- **登录与 MFA**：未知租户/未知用户/重名未给租户编码/密码错误统一 401 `INVALID_CREDENTIALS`；账号锁定只在密码正确后返回 423 `ACCOUNT_LOCKED`；强制 MFA 策略查询异常 fail-closed（管理 API 503 `MFA_POLICY_UNAVAILABLE`，管理端按需重定向）；`/me/mfa/*` 独立限流（`RATE_LIMIT_MFA_PER_MINUTE`，默认 10），MFA 失败计数原子化并按用户+IP 计；修改密码后撤销除当前令牌外的其他 Sanctum 令牌。
+- **接口文档与跨域**：`.env.example` 默认 `APIDOC_AUTH_ENABLE=true`，`install.sh` 生成 `APIDOC_PASSWORD`/`APIDOC_SECRET_KEY`；新增 `config/cors.php`，仅在 `CORS_ALLOWED_ORIGINS` 显式配置源时放行 `api/*` 跨域请求。
+- **安装与数据库权限**：全新 Compose 安装由 `docker/postgres/init-runtime-role.sh` 创建非超级用户运行角色并授予 core/public DML；应用连接使用运行角色，迁移/DDL 使用 schema owner；安装脚本强制生产环境/关闭调试并生成 `OPS_METRICS_TOKEN`。
+- **并发与租户隔离**：通知 outbox 去重键、行业包操作幂等键的唯一约束改为 `(tenant_id, key)` 且查询带租户过滤；审批 decide/transfer/withdraw/submit 与超时处理在事务内 `FOR UPDATE` 锁定 subject 后重新校验状态。

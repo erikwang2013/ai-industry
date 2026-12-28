@@ -112,12 +112,15 @@ class TenantPackInstallApiTest extends TestCase
             'idempotency_key' => $key,
         ])->assertStatus(409)->assertJsonPath('code', 'IDEMPOTENCY_CONFLICT');
 
+        // Idempotency keys are scoped per tenant: another tenant can reuse the same key.
         $other = $this->wizardTenant();
         $this->asUser($admin)->postJson("/api/v1/admin/tenants/{$other->id}/pack-install", [
             'pack_id' => 'MOLD',
             'idempotency_key' => $key,
-        ])->assertStatus(409)->assertJsonPath('code', 'IDEMPOTENCY_CONFLICT');
-        Queue::assertPushed(PackInstallJob::class, 1);
+            'confirmed' => true,
+        ])->assertOk()->assertJsonPath('data.replayed', false);
+        $this->assertSame(1, PackOperationRecord::query()->where('tenant_id', $other->id)->where('idempotency_key', $key)->count());
+        Queue::assertPushed(PackInstallJob::class, 2);
     }
 
     public function test_init5_confirm_validates_payload_and_guards_preconditions(): void

@@ -165,7 +165,7 @@ final class NotificationSupport
     /**
      * @param  array<string, mixed>  $context
      */
-    public static function dedupeKey(array $context, string $ruleNode, string $objectId, string $dateOrTrigger, string $recipientKey): string
+    public static function dedupeKey(int $tenantId, array $context, string $ruleNode, string $objectId, string $dateOrTrigger, string $recipientKey): string
     {
         $explicit = $context['dedupe_key'] ?? null;
 
@@ -178,10 +178,12 @@ final class NotificationSupport
                 $key .= ':'.$recipientKey;
             }
 
-            return DedupeKey::fit($key);
+            $scoped = str_starts_with($key, $tenantId.':') ? $key : $tenantId.':'.$key;
+
+            return DedupeKey::fit($scoped);
         }
 
-        return DedupeKey::fit($ruleNode.':'.$objectId.':'.$dateOrTrigger.':'.$recipientKey);
+        return DedupeKey::fit($tenantId.':'.$ruleNode.':'.$objectId.':'.$dateOrTrigger.':'.$recipientKey);
     }
 
     /**

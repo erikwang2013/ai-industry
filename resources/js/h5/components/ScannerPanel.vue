@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapCameraError, parseScanInput } from '../lib/barcode';
 import { isSecureCameraContext } from '../lib/util';
 
@@ -206,7 +206,20 @@ async function onPhotoChange(event: Event): Promise<void> {
     }
 }
 
-onBeforeUnmount(stopCamera);
+function handleVisibilityChange(): void {
+    if (document.visibilityState === 'hidden' && cameraActive.value) {
+        stopCamera();
+    }
+}
+
+onMounted(() => {
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+});
+
+onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    stopCamera();
+});
 </script>
 
 <template>

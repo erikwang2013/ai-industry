@@ -39,6 +39,14 @@ interface ApprovalSubjectStore
     public function get(int $tenantId, string $businessType, int $businessId): ?array;
 
     /**
+     * Return the subject row locked FOR UPDATE so concurrent approval actions
+     * on the same business record are serialized inside the caller's transaction.
+     *
+     * @return ApprovalSubject|null
+     */
+    public function lock(int $tenantId, string $businessType, int $businessId): ?array;
+
+    /**
      * Mark the subject pending with the resolved approver and submission time
      * (clears decided_at, bumps version).
      */

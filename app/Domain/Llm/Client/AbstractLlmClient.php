@@ -90,7 +90,7 @@ abstract class AbstractLlmClient implements LlmClientInterface
         }
 
         if (! $response->successful()) {
-            $this->failFromResponse($response, $apiKey, $providerId);
+            $this->failFromResponse($response, $providerId);
         }
 
         try {
@@ -148,42 +148,15 @@ abstract class AbstractLlmClient implements LlmClientInterface
         return trim($text);
     }
 
-    private function failFromResponse(Response $response, string $apiKey, string $providerId): never
+    private function failFromResponse(Response $response, string $providerId): never
     {
+        // Never echo the upstream body back to callers; it may contain internal
+        // details or attacker-controlled text from an SSRF-probed endpoint.
         $status = $response->status();
-        $detail = '';
-
-        try {
-            $decoded = $response->json();
-        } catch (\Throwable) {
-            $decoded = null;
-        }
-
-        if (is_array($decoded)) {
-            $error = $decoded['error'] ?? null;
-
-            if (is_array($error) && is_string($error['message'] ?? null)) {
-                $detail = $error['message'];
-            } elseif (is_string($error)) {
-                $detail = $error;
-            } elseif (is_string($decoded['message'] ?? null)) {
-                $detail = $decoded['message'];
-            }
-        }
-
-        if (trim($detail) === '') {
-            $detail = $response->body();
-        }
-
-        if (trim($detail) === '') {
-            $detail = 'Unknown provider error';
-        }
-
-        $detail = $this->redact(mb_substr($detail, 0, 300), $apiKey);
 
         throw new LlmException(
             'LLM_PROVIDER_ERROR',
-            "LLM provider [{$providerId}] returned HTTP {$status}: {$detail}",
+            "LLM provider [{$providerId}] returned HTTP {$status}.",
             502,
         );
     }

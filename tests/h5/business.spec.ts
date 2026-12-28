@@ -18,6 +18,7 @@ import {
     submitForm,
     validateQuietHours,
     listNotifications,
+    listOutbox,
     markAllNotificationsRead,
     markNotificationRead,
     updateNotificationPreferences,
@@ -392,7 +393,7 @@ describe('API client business calls', () => {
 
         const completeCall = fetchMock.mock.calls[2] as unknown as [string, RequestInit];
         expect(completeCall[0]).toBe(`/api/v1${endpoints.attachmentComplete}`);
-        expect(JSON.parse(String(completeCall[1].body))).toMatchObject({ attachment_token: 'att-token', size_bytes: 4 });
+        expect(JSON.parse(String(completeCall[1].body))).toMatchObject({ token: 'att-token', size_bytes: 4, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
     });
 
     it('rejects unsafe presign upload urls without sending credentials', async () => {
@@ -457,5 +458,33 @@ describe('API client business calls', () => {
         } finally {
             globalThis.XMLHttpRequest = originalXhr;
         }
+    });
+
+    it('reads backend outbox split shape, business_summary, before_after and empty available_actions', async () => {
+        fetchMock.mockResolvedValueOnce(envelope({
+            items: [{ business_type: 'leave_request', business_id: 9, approval_status: 'pending', title: '请假' }],
+            total: 1,
+            page: 1,
+            page_size: 20,
+            processed: [{ business_type: 'leave_request', business_id: 8, action: 'approve', acted_at: '2026-01-01T09:00:00Z' }],
+        }));
+
+        const outbox = await listOutbox({ page: 1, perPage: 20 });
+        expect(outbox.submitted.items).toHaveLength(1);
+        expect(outbox.submitted.items[0].title).toBe('请假');
+        expect(outbox.processed.items).toHaveLength(1);
+        expect(outbox.processed.items[0].status).toBe('approved');
+        expect(outbox.processed.items[0].statusLabel).toBe('已通过');
+
+        const detail = normalizeApprovalDetail({
+            subject: { business_type: 'leave_request', business_id: 9, approval_status: 'pending' },
+            business_summary: { title: '请假', days: 3, reason: '年假' },
+            before_after: { before: { days: 2 }, after: { days: 3 } },
+            available_actions: [],
+        });
+        expect(detail.info).toMatchObject({ days: 3, reason: '年假' });
+        expect(detail.diff).toEqual([{ field: 'days', label: 'days', before: 2, after: 3 }]);
+        expect(detail.availableActionsProvided).toBe(true);
+        expect(canPerform(detail, 'approve')).toBe(false);
     });
 });

@@ -114,27 +114,37 @@ mirror.
   named volumes; `docker compose down` keeps them, `docker compose down -v` deletes them.
 - **Schema admin / archive role separation**: `SchemaManager` runs tenant/archive DDL on the
   `schema_admin` connection (`DB_SCHEMA_ADMIN_CONNECTION` defaults to it; `DB_SCHEMA_ADMIN_*`
-  credentials fall back to `DB_*`). In production set `DB_USERNAME`/`DB_PASSWORD` to a non-owner
-  runtime role, set `DB_SCHEMA_RUNTIME_ROLE` to that same role name, and set
-  `DB_SCHEMA_ADMIN_USERNAME`/`DB_SCHEMA_ADMIN_PASSWORD` to a schema owner login with `CREATEROLE`
-  and `CREATE` on the database. Leave `DB_SCHEMA_ADMIN_HOST` unset in Compose so it inherits
-  `DB_HOST=postgres`. Production archive rename asserts the default connection user matches
-  `DB_SCHEMA_RUNTIME_ROLE` (or `SET ROLE` to it) and otherwise refuses to archive.
+  credentials fall back to `DB_*`). Fresh `install.sh` installs use separate roles: the schema
+  owner (`DB_SCHEMA_ADMIN_*` / `POSTGRES_USER`) runs migrations and DDL, while the app connects as
+  the non-superuser runtime role (`DB_USERNAME`/`DB_PASSWORD` = `DB_RUNTIME_*`, role name in
+  `DB_SCHEMA_RUNTIME_ROLE`) created on first init by `docker/postgres/init-runtime-role.sh` with
+  DML/default privileges on `core`/`public`. Existing installs can keep the owner fallback or
+  switch manually; leave `DB_SCHEMA_ADMIN_HOST` unset in Compose so it inherits `DB_HOST=postgres`.
+  Production archive rename asserts the default connection user matches `DB_SCHEMA_RUNTIME_ROLE`
+  (or `SET ROLE` to it) and otherwise refuses to archive.
 - **Security**: host ports bind to `127.0.0.1` only. Terminate TLS (mandatory for H5 camera
   access) and access control at a reverse proxy in front of `nginx` for production. Rotate the
   generated OSS admin password / access keys and set strong DB credentials before exposing the
   host.
 - **Backups and PITR**: set `BACKUP_PASSPHRASE` in `.env` (required; keep it outside
   `backup-data`, e.g. a secret manager). The `backup` service runs `backup.sh` every
-  `BACKUP_INTERVAL_SECONDS` (default 86400; `BACKUP_ON_START=1` runs immediately) and writes
-  UTC-stamped encrypted batches (`full`, per-schema `core`/`tenant_*`/`archive_*`, `globals`,
-  optional `pg_basebackup`) to the `backup-data` volume at `/backups`, verified by
-  `backup-verify.sh` (`BACKUP_VERIFY_AFTER=1`). Old batches are pruned after a successful,
-  verified backup (retention `BACKUP_RETENTION_DAYS`, minimum `BACKUP_MIN_KEEP`).
-  `postgres` runs with `wal_level=replica`, `archive_mode=on`, `archive_timeout=60` and an
+  `BACKUP_INTERVAL_SECONDS` (default 86400; `BACKUP_ON_START=1` by default runs immediately on
+  start) and writes UTC-stamped encrypted batches (`full`, per-schema `core`/`tenant_*`/`archive_*`,
+  `globals`, optional `pg_basebackup`, and extra directories such as `attachments.tar.gz` via
+  `BACKUP_EXTRA_DIRS`) to the `backup-data` volume at `/backups`. `backup.sh` fully decrypt-verifies
+  the new batch before publishing and pruning (`BACKUP_VERIFY_AFTER=1`); old local and offsite
+  batches are pruned after a successful backup (retention `BACKUP_RETENTION_DAYS`, minimum
+  `BACKUP_MIN_KEEP`). The container writes `/backups/.backup-state/last_success_epoch` /
+  `last_failure_epoch` and runs `backup-healthcheck.sh` as its Compose healthcheck; after each
+  successful backup it prunes WAL segments older than `WAL_RETENTION_DAYS` (default 30) and runs
+  `scheduled-drill.sh --latest` at most once per `DRILL_INTERVAL_SECONDS` (default 604800), writing
+  reports to `/backups/drills`. All Compose services use json-file logging with `max-size: 10m`
+  and `max-file: 5`.
+  `postgres` runs with `wal_level=replica`, `archive_mode=on`, `archive_timeout=60`, an
   idempotent `archive_command` writing WAL segments to the `postgres-wal-archive` volume
-  (`/wal-archive`); `docker/postgres/entrypoint.sh` fixes the named-volume ownership before
-  handing off to the official entrypoint. Useful commands:
+  (`/wal-archive`), and a mounted `pg_hba.conf` that permits SCRAM-SHA-256 `replication`
+  connections so `BACKUP_BASEBACKUP=1` works inside the Compose network; `docker/postgres/entrypoint.sh`
+  fixes the named-volume ownership before handing off to the official entrypoint. Useful commands:
 
   ```bash
   docker compose exec backup backup.sh                  # run a backup now

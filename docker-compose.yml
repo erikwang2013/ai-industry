@@ -1,5 +1,11 @@
 name: ai-industry
 
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 x-app: &app
   build:
     context: .
@@ -26,10 +32,14 @@ x-app: &app
     OSS_BUCKET: ${OSS_BUCKET:-ai-industry}
     OSS_REGION: ${OSS_REGION:-us-east-1}
     OSS_USE_PATH_STYLE: ${OSS_USE_PATH_STYLE:-true}
+    BACKUP_DIR: /backups
+    OPS_DRILL_REPORT_DIR: /backups/drills
   volumes:
     - attachments:/var/www/html/storage/app/attachments
+    - backup-data:/backups:ro
   networks:
     - app
+  logging: *default-logging
 
 services:
   nginx:
@@ -50,6 +60,7 @@ services:
       start_period: 10s
     networks:
       - app
+    logging: *default-logging
     restart: unless-stopped
 
   app:
@@ -67,6 +78,7 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
+    logging: *default-logging
     restart: unless-stopped
 
   worker:
@@ -75,6 +87,7 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    stop_grace_period: 60s
     restart: unless-stopped
 
   scheduler:
@@ -83,6 +96,7 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    stop_grace_period: 30s
     restart: unless-stopped
 
   postgres:
@@ -97,23 +111,30 @@ services:
       - -c
       - archive_timeout=60
       - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+      - -c
       - "archive_command=test -f /wal-archive/%f || (cp %p /wal-archive/%f.partial && mv /wal-archive/%f.partial /wal-archive/%f)"
     environment:
       POSTGRES_DB: ${DB_DATABASE:-ai_industry}
-      POSTGRES_USER: ${DB_USERNAME:-ai_industry}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-ai_industry}
+      POSTGRES_USER: ${DB_SCHEMA_ADMIN_USERNAME:-ai_industry}
+      POSTGRES_PASSWORD: ${DB_SCHEMA_ADMIN_PASSWORD:-ai_industry}
+      DB_RUNTIME_USERNAME: ${DB_RUNTIME_USERNAME:-ai_industry_app}
+      DB_RUNTIME_PASSWORD: ${DB_RUNTIME_PASSWORD:-}
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - postgres-wal-archive:/wal-archive
+      - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./docker/postgres/init-runtime-role.sh:/docker-entrypoint-initdb.d/10-runtime-role.sh:ro
       - ./docker/postgres/entrypoint.sh:/usr/local/bin/wal-archive-entrypoint:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-ai_industry} -d ${DB_DATABASE:-ai_industry}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_SCHEMA_ADMIN_USERNAME:-ai_industry} -d ${DB_DATABASE:-ai_industry}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
     networks:
       - app
+    logging: *default-logging
     restart: unless-stopped
 
   backup:
@@ -129,26 +150,41 @@ services:
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_DATABASE: ${DB_DATABASE:-ai_industry}
-      DB_USERNAME: ${DB_USERNAME:-ai_industry}
-      DB_PASSWORD: ${DB_PASSWORD:-ai_industry}
+      # Backup/restore needs schema-owner privileges (pg_dump of every schema, basebackup, temp DB drills).
+      DB_USERNAME: ${DB_SCHEMA_ADMIN_USERNAME:-ai_industry}
+      DB_PASSWORD: ${DB_SCHEMA_ADMIN_PASSWORD:-ai_industry}
       BACKUP_DIR: /backups
       BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       BACKUP_MIN_KEEP: ${BACKUP_MIN_KEEP:-3}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
-      BACKUP_ON_START: ${BACKUP_ON_START:-0}
+      BACKUP_ON_START: ${BACKUP_ON_START:-1}
       BACKUP_BASEBACKUP: ${BACKUP_BASEBACKUP:-0}
       BACKUP_VERIFY_AFTER: ${BACKUP_VERIFY_AFTER:-1}
       BACKUP_OFFSITE_DIR: ${BACKUP_OFFSITE_DIR:-}
       BACKUP_OFFSITE_COMMAND: ${BACKUP_OFFSITE_COMMAND:-}
+      BACKUP_EXTRA_DIRS: ${BACKUP_EXTRA_DIRS:-attachments=/attachments}
+      WAL_ARCHIVE_DIR: /wal-archive
+      WAL_RETENTION_DAYS: ${WAL_RETENTION_DAYS:-30}
+      DRILL_REPORT_DIR: /backups/drills
+      DRILL_INTERVAL_SECONDS: ${DRILL_INTERVAL_SECONDS:-604800}
+      BACKUP_HEALTH_MAX_AGE_SECONDS: ${BACKUP_HEALTH_MAX_AGE_SECONDS:-172800}
     volumes:
       - backup-data:/backups
-      - postgres-wal-archive:/wal-archive:ro
+      - postgres-wal-archive:/wal-archive
+      - attachments:/attachments:ro
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "backup-healthcheck.sh"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 60s
     networks:
       - app
+    logging: *default-logging
     restart: unless-stopped
 
   oss:
@@ -179,6 +215,7 @@ services:
       start_period: 10s
     networks:
       - app
+    logging: *default-logging
     restart: unless-stopped
 
 volumes:

@@ -41,10 +41,8 @@ final class AdminLoginService
             if (! $tenant instanceof SysTenant) {
                 $this->logDenied(null, null, 'tenant_not_found', $username, $ip, $terminal);
 
-                throw new AuthException('TENANT_NOT_FOUND', 'Tenant not found.', 403);
+                throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
             }
-
-            $this->assertTenantActive($tenant, $ip, $terminal);
 
             $user = SysUser::query()
                 ->where('tenant_id', $tenant->id)
@@ -56,11 +54,7 @@ final class AdminLoginService
             if ($matches->count() > 1) {
                 $this->logDenied(null, null, 'tenant_required', $username, $ip, $terminal);
 
-                throw new AuthException(
-                    'TENANT_REQUIRED',
-                    'Tenant code is required when the username exists in multiple tenants.',
-                    422,
-                );
+                throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
             }
 
             $candidate = $matches->first();
@@ -72,10 +66,8 @@ final class AdminLoginService
                 if (! $tenant instanceof SysTenant) {
                     $this->logDenied(null, null, 'tenant_not_found', $username, $ip, $terminal);
 
-                    throw new AuthException('TENANT_NOT_FOUND', 'Tenant not found.', 403);
+                    throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
                 }
-
-                $this->assertTenantActive($tenant, $ip, $terminal);
             }
         }
 
@@ -91,15 +83,25 @@ final class AdminLoginService
             throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
         }
 
-        if ($user->locked_until !== null && $user->locked_until->isFuture()) {
+        $locked = $user->locked_until !== null && $user->locked_until->isFuture();
+
+        if (! Hash::check($password, $user->getAuthPassword())) {
+            if ($locked) {
+                $this->logDenied($user, $tenant, 'account_locked', $username, $ip, $terminal);
+            } else {
+                $this->handleFailedPassword($user, $tenant, $username, $ip, $terminal);
+            }
+
+            throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
+        }
+
+        if ($locked) {
             $this->logDenied($user, $tenant, 'account_locked', $username, $ip, $terminal);
 
             throw new AuthException('ACCOUNT_LOCKED', 'Account is locked due to too many failed login attempts.', 423);
         }
 
-        if (! Hash::check($password, $user->getAuthPassword())) {
-            $this->handleFailedPassword($user, $tenant, $username, $ip, $terminal);
-        }
+        $this->assertTenantActive($tenant, $ip, $terminal);
 
         $mfaMethod = $this->mfa->assertLoginCode($user, $mfaCode, $ip, $terminal);
 
@@ -139,19 +141,19 @@ final class AdminLoginService
 
     private function handleFailedPassword(SysUser $user, SysTenant $tenant, string $username, ?string $ip, string $terminal): never
     {
-        $outcome = DB::transaction(function () use ($user, $tenant, $username, $ip, $terminal): string {
+        DB::transaction(function () use ($user, $tenant, $username, $ip, $terminal): void {
             $locked = SysUser::query()->lockForUpdate()->find($user->id);
 
             if (! $locked instanceof SysUser) {
                 $this->logDenied($user, $tenant, 'user_not_found', $username, $ip, $terminal);
 
-                return 'failed';
+                return;
             }
 
             if ($locked->locked_until !== null && $locked->locked_until->isFuture()) {
                 $this->logDenied($locked, $tenant, 'account_locked', $username, $ip, $terminal);
 
-                return 'locked';
+                return;
             }
 
             if ($locked->locked_until !== null) {
@@ -183,13 +185,7 @@ final class AdminLoginService
                     overrides: $this->userOverrides($locked, $ip, $terminal),
                 );
             }
-
-            return $triggered ? 'locked' : 'failed';
         });
-
-        if ($outcome === 'locked') {
-            throw new AuthException('ACCOUNT_LOCKED', 'Account is locked due to too many failed login attempts.', 423);
-        }
 
         throw new AuthException('INVALID_CREDENTIALS', 'Invalid username or password.', 401);
     }

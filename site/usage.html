@@ -38,7 +38,7 @@
   "description": "AI Industry 使用说明：角色与入口、选择行业初始化、日常操作、自动化与通知、AI 与看板、账号安全、运维监控与常用提示。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.12.0",
+  "softwareVersion": "1.13.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -152,7 +152,7 @@
   <ul>
     <li><strong>一键安装</strong>：<code>bash install.sh</code> 或 <code>curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash</code>，详见 <a href="install.html#oneclick">安装文档</a>。</li>
     <li><strong>健康与指标</strong>：<code>GET /healthz</code> 存活探针；<code>GET /metrics</code> Prometheus/JSON 指标（需 <code>OPS_METRICS_TOKEN</code>）；<code>php artisan ops:health-report</code> 与管理员端运维健康页。</li>
-    <li><strong>备份与恢复</strong>：<code>docker/backup</code> 持续 WAL 归档与加密备份；<code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code> 支持校验、时间点恢复与恢复演练。</li>
+    <li><strong>备份与恢复</strong>：<code>docker/backup</code> 默认启动即备份，持续 WAL 归档（按 <code>WAL_RETENTION_DAYS</code> 清理）与加密备份，带健康检查与按 <code>DRILL_INTERVAL_SECONDS</code> 自动恢复演练，并归档附件卷；<code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code> 支持完整校验、逻辑恢复与演练，PITR 回放按运维手册执行。</li>
     <li><strong>队列与用量</strong>：管理端「队列与任务监控」查看积压与失败任务并按需重试；「租户用量」查看用户、附件、审计与 Agent 运行；CLI <code>php artisan tenant:usage --tenant=&lt;id|code&gt;</code>。</li>
     <li><strong>业务关停开关</strong>：18 项功能支持环境急停、租户开关与灰度比例；<code>php artisan feature:list</code> / <code>feature:set</code> 或管理 API 维护，关闭后返回 <code>FEATURE_DISABLED</code>。</li>
     <li><strong>审计与清理</strong>：管理端审计日志页只读查看；<code>audit:export</code> / <code>audit:archive</code> 导出归档；<code>maintenance:lifecycle-report</code> 与 <code>maintenance:prune</code> 管理高增长表生命周期。</li>
@@ -209,8 +209,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.12.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
-      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">阅读</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">次 👀</span></span></div>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.13.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

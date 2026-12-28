@@ -17,8 +17,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
 
-COPY composer.json ./
-# composer.lock is not committed (.gitignore ignores *.lock); resolve dependencies at build time.
+COPY composer.json composer.lock ./
+# composer.lock is committed for reproducible builds; resolve dependencies at build time.
 RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --no-scripts
 
 COPY . .

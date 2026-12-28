@@ -123,7 +123,7 @@ class ToolGatewayDetailTest extends RecordServiceTestCase
 
         // Other tenant cannot read this record; mismatched user tenant is rejected outright.
         $tenant2 = $this->createSecondTenant();
-        $tenant2User = $this->makeUser($tenant2);
+        $tenant2User = RecordTestKit::createEntityAdmin($tenant2);
         $crossTenant = $this->gateway->invoke('get_record_detail', [
             'entity' => 'demo_item',
             'id' => $childId,

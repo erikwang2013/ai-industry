@@ -107,7 +107,7 @@ class AuthTest extends TestCase
         $betaUser = $this->makeUser($beta);
 
         $this->postJson('/api/v1/auth/login', ['username' => 'alice', 'password' => self::INITIAL])
-            ->assertStatus(422)->assertJsonPath('code', 'TENANT_REQUIRED');
+            ->assertStatus(401)->assertJsonPath('code', 'INVALID_CREDENTIALS');
 
         $this->postJson('/api/v1/auth/login', ['tenant_code' => 'beta', 'username' => 'alice', 'password' => self::INITIAL])
             ->assertOk()->assertJsonPath('data.user.id', $betaUser->id);
@@ -129,7 +129,7 @@ class AuthTest extends TestCase
         }
 
         $this->postJson('/api/v1/auth/login', ['tenant_code' => 'acme', 'username' => 'alice', 'password' => 'WrongPassw0rd!'])
-            ->assertStatus(423)->assertJsonPath('code', 'ACCOUNT_LOCKED');
+            ->assertStatus(401)->assertJsonPath('code', 'INVALID_CREDENTIALS');
 
         $user->refresh();
         $this->assertSame(5, $user->failed_attempts);
@@ -209,7 +209,7 @@ class AuthTest extends TestCase
             'tenant_code' => 'nope',
             'username' => 'alice',
             'password' => self::INITIAL,
-        ])->assertStatus(403)->assertJsonPath('code', 'TENANT_NOT_FOUND');
+        ])->assertStatus(401)->assertJsonPath('code', 'INVALID_CREDENTIALS');
 
         $tenant = $this->makeTenant();
         $this->makeUser($tenant);

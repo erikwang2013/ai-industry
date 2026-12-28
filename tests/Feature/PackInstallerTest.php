@@ -248,17 +248,20 @@ class PackInstallerTest extends TestCase
         $otherTenant = $this->createTenant('active');
         $this->expectInstallError('PACK_TENANT_NOT_PROVISIONING', 409, fn () => $installer->install($otherTenant->id, 'MOLD', null, [], 'idem-3'));
         $freshTenant = $this->createTenant();
-        $this->expectInstallError('IDEMPOTENCY_CONFLICT', 409, fn () => $installer->install($freshTenant->id, 'MOLD', null, [], 'idem-1'));
+        // Idempotency keys are tenant-scoped: the same key is valid for another tenant.
+        $freshRecord = $installer->install($freshTenant->id, 'MOLD', null, [], 'idem-1');
+        $this->assertSame('succeeded', $freshRecord->status);
+        $this->assertNotSame($tenant->id, (int) $freshRecord->tenant_id);
         $this->expectInstallError('IDEMPOTENCY_KEY_INVALID', 422, fn () => $installer->install($freshTenant->id, 'MOLD', null, [], ''));
         $this->expectInstallError('IDEMPOTENCY_KEY_INVALID', 422, fn () => $installer->install($freshTenant->id, 'MOLD', null, [], str_repeat('k', 129)));
         $this->assertSame(0, PackOperationRecord::query()->where('idempotency_key', 'idem-3')->count());
-        $this->assertSame(1, PackOperationRecord::query()->count());
+        $this->assertSame(2, PackOperationRecord::query()->count());
         PackOperationRecord::create([
             'tenant_id' => $freshTenant->id, 'op_type' => 'install', 'to_pack_id' => 'MOLD',
             'to_version' => '1.0.0', 'status' => 'running', 'requested_by' => 0, 'idempotency_key' => 'idem-running',
         ]);
         $this->expectInstallError('IDEMPOTENCY_IN_PROGRESS', 409, fn () => $installer->install($freshTenant->id, 'MOLD', null, [], 'idem-running'));
-        $this->assertSame($counts['b6'] + 1, PackOperationRecord::query()->count());
+        $this->assertSame($counts['b6'] + 2, PackOperationRecord::query()->count());
     }
 
     public function test_failed_install_compensates_schema_binding_and_persists_failed_operation(): void

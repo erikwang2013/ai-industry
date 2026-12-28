@@ -343,7 +343,7 @@ class NotificationSender
 
         $fallbackKey = DedupeKey::fit($row->dedupe_key.':fallback');
 
-        if (NotificationOutbox::query()->where('dedupe_key', $fallbackKey)->exists()) {
+        if (NotificationOutbox::query()->where('tenant_id', $row->tenant_id)->where('dedupe_key', $fallbackKey)->exists()) {
             return;
         }
 

@@ -471,8 +471,6 @@ body.lightbox-open { overflow: hidden; }
   color: #bfae93;
 }
 .footer-bottom a { color: var(--honey); }
-#busuanzi { font-family: var(--mono); font-size: 12px; color: #c9baa2; }
-#busuanzi b { color: var(--honey); }
 
 @media (max-width: 960px) {
   .intro-grid, .quick-grid, .mood-layout { grid-template-columns: 1fr; }

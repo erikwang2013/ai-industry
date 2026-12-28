@@ -22,6 +22,7 @@ import {
 import { ApiError, newId, normalizeFieldErrors } from '../lib/http';
 import {
     enqueueOfflineSubmission,
+    flushState,
     networkState,
     removeQueuedItem,
     retryQueuedItem,
@@ -229,14 +230,28 @@ async function load(): Promise<void> {
 
 /* ---------------------------------- drafts --------------------------------- */
 
+function flushDraft(): void {
+    if (!ready || !schema.value || successState.value) return;
+    saveDraft(scope.value, formCode.value, schema.value.recordId, values.value);
+    draftSavedAt.value = Date.now();
+}
+
+function handleVisibilityChange(): void {
+    if (document.visibilityState === 'hidden') {
+        if (saveTimer !== null) {
+            window.clearTimeout(saveTimer);
+            saveTimer = null;
+        }
+        flushDraft();
+    }
+}
+
 watch(values, () => {
     if (!ready || !schema.value || successState.value) return;
     if (saveTimer !== null) window.clearTimeout(saveTimer);
     saveTimer = window.setTimeout(() => {
         saveTimer = null;
-        if (!ready || !schema.value || successState.value) return;
-        saveDraft(scope.value, formCode.value, schema.value.recordId, values.value);
-        draftSavedAt.value = Date.now();
+        flushDraft();
     }, 500);
 }, { deep: true });
 
@@ -453,6 +468,10 @@ async function handleSubmit(actionCode: string): Promise<void> {
 async function retryQueued(): Promise<void> {
     const state = successState.value;
     if (!state || state.kind !== 'queued' || !state.queueItemId || retrying) return;
+    if (flushState.running) {
+        toast.info('正在自动同步离线队列，请稍候');
+        return;
+    }
     const id = state.queueItemId;
     retrying = true;
     try {
@@ -475,7 +494,8 @@ async function retryQueued(): Promise<void> {
             removeQueuedItem(scope.value, id);
             const mapped: Record<string, string[]> = {};
             for (const [key, list] of Object.entries(remaining.fieldErrors ?? {})) {
-                if (schema.value?.fields[key]) mapped[key] = list;
+                const cleanKey = key.replace(/^(data|values|payload)\./, '');
+                if (schema.value?.fields[cleanKey]) mapped[cleanKey] = list;
             }
             successState.value = null;
             errors.value = mapped;
@@ -553,12 +573,20 @@ watch(
 );
 
 onMounted(() => {
+    window.addEventListener('pagehide', flushDraft);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     void load();
 });
 
 onBeforeUnmount(() => {
+    flushDraft();
+    window.removeEventListener('pagehide', flushDraft);
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     ready = false;
-    if (saveTimer !== null) window.clearTimeout(saveTimer);
+    if (saveTimer !== null) {
+        window.clearTimeout(saveTimer);
+        saveTimer = null;
+    }
 });
 </script>
 

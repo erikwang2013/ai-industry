@@ -51,5 +51,15 @@ class RateLimitServiceProvider extends ServiceProvider
         // Route middleware uses throttle:login-ip while the config/limiter name is login_ip.
         RateLimiter::for('login_ip', $loginIp);
         RateLimiter::for('login-ip', $loginIp);
+
+        RateLimiter::for('mfa', function (Request $request): Limit {
+            $identifier = Auth::guard('sanctum')->user()?->getAuthIdentifier();
+            $actor = is_int($identifier) || is_string($identifier)
+                ? 'user:'.$identifier
+                : 'ip:'.($request->ip() ?? '');
+
+            return Limit::perMinute(max(1, (int) config('rate_limit.mfa.per_minute', 10)))
+                ->by('mfa:'.$actor);
+        });
     }
 }

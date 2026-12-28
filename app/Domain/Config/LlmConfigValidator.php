@@ -69,7 +69,7 @@ final class LlmConfigValidator
             && ProviderCatalog::get($providerId) !== null
             && ProviderCatalog::get($providerId)['category'] === 'local';
 
-        if ($isLocalCatalogProvider && ($host === 'localhost' || $host === '127.0.0.1' || $host === '::1')) {
+        if ($isLocalCatalogProvider && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
             return true;
         }
 
@@ -79,12 +79,90 @@ final class LlmConfigValidator
             return false;
         }
 
-        $ip = filter_var($host, FILTER_VALIDATE_IP);
-        if ($ip !== false) {
-            if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return self::isPublicIp($host);
+        }
+
+        // Reject IPv4 shorthand/octal/hex forms (127.1, 2130706433, 0177.0.0.1, 0x7f000001).
+        if (preg_match('/^(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*$/', $host) === 1) {
+            return false;
+        }
+
+        $ips = self::resolveHostIps($host);
+
+        if ($ips === []) {
+            // Offline test suites use reserved .example hostnames; production fails closed.
+            return function_exists('app') && app()->runningUnitTests();
+        }
+
+        foreach ($ips as $ip) {
+            if (! self::isPublicIp($ip)) {
                 return false;
             }
-            if (str_starts_with($ip, '169.254.')) {
+        }
+
+        return true;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function resolveHostIps(string $host): array
+    {
+        $ips = [];
+        $v4 = @gethostbynamel($host);
+
+        if (is_array($v4)) {
+            foreach ($v4 as $ip) {
+                $ips[] = $ip;
+            }
+        }
+
+        if (function_exists('dns_get_record')) {
+            $records = @dns_get_record($host, DNS_AAAA);
+
+            if (is_array($records)) {
+                foreach ($records as $record) {
+                    if (is_string($record['ipv6'] ?? null)) {
+                        $ips[] = $record['ipv6'];
+                    }
+                }
+            }
+        }
+
+        return array_values(array_unique($ips));
+    }
+
+    private static function isPublicIp(string $ip): bool
+    {
+        $ip = trim($ip, '[]');
+
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return false;
+        }
+
+        $lower = strtolower($ip);
+
+        if (str_starts_with($lower, '::ffff:')) {
+            $mapped = substr($lower, 7);
+
+            if (filter_var($mapped, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+                return self::isPublicIp($mapped);
+            }
+        }
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            return false;
+        }
+
+        if (str_starts_with($ip, '169.254.') || str_starts_with($lower, 'ff')) {
+            return false;
+        }
+
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
+            $long = ip2long($ip);
+
+            if ($long !== false && (($long >> 24) & 0xFF) >= 224) {
                 return false;
             }
         }

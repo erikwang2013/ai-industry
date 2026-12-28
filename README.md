@@ -15,7 +15,7 @@
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
 - **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.12.0，2026-12-27）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
+- **状态（v1.13.0，2026-12-28）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
 - **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **v1.7.0 延续批次（P0 生产/安全/运维）**：`deploy/monitoring/`（Prometheus 抓取、8 条告警规则、Grafana 仪表盘与接入文档）；恢复演练证据链（`restore-drill.sh` 自动报告目录 + `ops:health-report` 的 `restore_drill` 新鲜度/成功检查）；`audit:archive`（NDJSON + SHA-256 manifest + WORM 上传钩子）；`maintenance:prune`（高增长表终态行 dry-run/确认清理与审计）；管理端「账号安全（MFA）」页 `/admin/account-security`；`docs/ops/{runbooks,performance,uat}.md`、`scripts/perf/k6-smoke.js`。
 - **v1.8.0 安全会话增量（已发布）**：API 会话管理（`/me/sessions*` 列表/撤销/撤销其他，管理端会话管理，`session.revoke*` 审计）；管理员 MFA 重置 API（`POST /api/v1/admin/users/{id}/mfa/reset`，`mfa.admin_reset` 审计）与管理端账号安全页 API 会话区；功能开关租户级灰度 `feature.<key>.rollout_percent`（API/CLI/Validator，确定性分桶）；`scripts/security/dast-smoke.sh` 未认证 DAST 冒烟脚本；商业授权联系 `erik@erik.xyz`。
@@ -24,6 +24,7 @@
 - **v1.11.0 一键安装与静态站点公开边界（已发布）**：新增根目录 `install.sh` 一键安装脚本（自动检测 Docker Compose 环境、克隆仓库、生成 `.env` 密钥与配置、构建启动、等待 `/healthz`、初始化 OSS 访问密钥与 bucket）与 `php artisan system:bootstrap` 初始化命令（创建平台租户与 `BASE_PLATFORM_ADMIN` 管理员、幂等发布 7 个内置行业包）；README/静态站点补充一键安装教程；静态站点移除版本日志与开发任务清单/开发功能规划/内部设计文档等敏感内容，仅保留公开产品介绍、安装与使用说明；GitHub Actions CI 保持仅 `workflow_dispatch` 手动触发、不随 push/PR 自动执行。
 - **v1.11.1 一键安装与 Docker 构建修复（已发布）**：修复全新 Docker 构建与一键安装阻塞问题——`docker/Dockerfile` 不再依赖未提交的 `composer.lock` 并移除 PHP 8.5 已内置的 OPcache 重复安装；新增 `docker/oss/Dockerfile` 从固定 oss 发行包构建并复制 Cargo `vendor/` 补丁，同步更新 `docker-compose.yml`/`docker/oss/oss.toml`/`docker/README.md`；修复全新安装 `/healthz` 在 `core,public` 搜索路径下找不到 `public.erik_jobs` 的问题（`HealthController` 增加 PostgreSQL `to_regclass()` 回退）；`install.sh` 增加 `--oss-port`、按 `config/app.php` 对齐 `APP_VERSION`、识别 OSS 访问密钥已存在的中文响应；完成隔离环境端到端安装、健康检查、OSS bucket 初始化、平台管理员创建、7 包发布、API 登录与幂等重跑验证。
 - **v1.12.0 安全加固、H5 修复与客户端 API 域名配置（已发布）**：强制改密（API `EnsurePasswordChanged` 返回 403 `PASSWORD_CHANGE_REQUIRED`，管理端重定向 `/admin/account-security` 并新增页面改密；新增 `php artisan user:reset-password` 重置租户用户密码、解除锁定并强制下次登录改密；租户初始化向导一次性展示生成的初始密码）；LLM 端点安全（`base_url` 默认拒绝回环/私网/链路本地/云元数据地址，本地目录 Provider 允许回环，`LLM_ALLOW_PRIVATE_NETWORKS=true` 显式放开私网，LLM HTTP 客户端禁用重定向）；B17 往来主数据联系方式经 Encryptable 落库加密并加宽列（`contact_phone` 255 / `contact_email` 512）；H5 客户端 API 基础地址可配置（`H5_API_BASE_URL` → `window.__H5_CONFIG__.apiBaseUrl`，默认 `/api/v1`，支持跨域名绝对 URL）；H5 修复（按 `record_id` 加载表单、允许动作直接执行、附件上传/分片直传与失败保留、站内消息并发已读、外链打开、焦点恢复、离线队列版本保留）；管理端修复（租户向导会话恢复与步骤校验、往来主数据分页/筛选、当前租户上下文）；根路径 `/` 重定向 `/admin`；CI 增加 H5 类型检查/测试/构建任务；Docker Nginx/PHP 上传限制放宽至 100MB（内存 512M），`OSS_ENDPOINT` 可由 `.env` 覆盖，`install.sh` 可对齐既有 `APP_URL`/`APP_VERSION`；静态站点英文内链与搜索重试修复。
+- **v1.13.0 安全加固、运维加固与 H5 修复（已发布）**：一键安装默认 `APP_ENV=production` / `APP_DEBUG=false` / `LOG_LEVEL=info`，Docker 首次初始化创建非超级用户数据库运行角色（`DB_RUNTIME_*` / `DB_SCHEMA_RUNTIME_ROLE`），迁移/DDL 使用 schema owner；默认 `APIDOC_AUTH_ENABLE=true`，安装脚本生成 `APIDOC_PASSWORD` / `APIDOC_SECRET_KEY` / `OPS_METRICS_TOKEN`；附件下载按业务记录校验读权限与 DataScope；LLM `base_url` 拒绝短写/八进制/十六进制 IP 及解析到私网的域名并在读取已存配置时复检、错误不回显上游正文；通知 outbox 去重键与行业包幂等键改为按租户唯一；审批动作在事务内锁定 subject 并条件更新状态；MFA 策略查询 fail-closed、MFA 失败计数原子化与独立限流、改密撤销其他会话、登录错误统一；WAL 归档按 `WAL_RETENTION_DAYS` 清理并增加容器日志轮转；备份默认启动即跑、失败写状态并带健康检查、自动执行恢复演练、完整校验先于发布/清理、支持附件卷归档与异地保留；Prometheus 抓取目标改为 `nginx:80`；worker/job 超时与 `retry_after` 对齐、`RunAgentJob` 事务提交后派发；新增 `config/cors.php` 与 `CORS_ALLOWED_ORIGINS`；提交 `composer.lock`、补齐 `.dockerignore`；H5 审批中心字段/空状态/分页修复、预签名上传字段修复、草稿落盘、加载更多保留列表、iOS 扫码提示、静态站点移除第三方统计；新增跨租户唯一约束与回归测试。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
 ## 架构设计
@@ -39,7 +40,7 @@
 - **存储与异步**：PostgreSQL 16（业务 + B12 + B18 + 领域事件同一事务提交，核心表与租户表统一 `erik_` 前缀；`core.erik_operation_log` 按 `created_at` 月度 RANGE 分区）；附件表单文件（默认 ≤20MB，可按租户配置至 100MB）存本地挂载卷，设计/大文件走 [oss](https://github.com/erikwang2013/oss) 或 [MinIO](https://github.com/minio/minio)（S3 兼容，预签名下载、版本可追溯）；Queue Worker / Laravel Schedule 承担定时扫描、通知发送与升级、留存扫描、分区维护与存储巡检；备份服务 `docker/backup` 负责持续 WAL 归档、加密基线备份、校验与恢复演练（PITR）。
 - **部署**：Docker Compose（nginx + php-fpm + queue worker + scheduler + backup + postgres + oss/MinIO），单机 4C8G / 100GB 起步，HTTPS 必须开启（H5 相机扫码依赖安全上下文）；备份/PITR、日志分区与存储巡检见 `docs/ops/backup-restore.md` 与 `docs/ops/partitioning.md`。
 - **运行态与一致性**：任务锁用数据库锁，不引入 Redis；每个写命令只有一个 PostgreSQL 事务边界（业务表 + B12 审计 + B9 发件箱 + B18 幂等记录 + 队列任务同事务提交），事务内禁止外部网络调用；写接口支持 `Idempotency-Key` 幂等重放，队列与发件箱用租约抢占和过期回收，外部副作用按 at-least-once 处理，长流程失败按补偿清单回滚。
-- **安全与平台组件**：erikwang2013/security-php（WAF 与安全响应头）、encryptable（敏感字段加密）、encryption（`App\Support\Copyright` 与 LLM API Key 加密使用）、apidoc-php（`/apidoc`）；`App\Support\Copyright` 以 AES-256-GCM 保存加密版权水印（非注释代码），LLM `api_key` 以 `enc:v1:` 密文存储并只回显掩码，`scripts/obfuscate-release.php` 负责发布构建混淆。
+- **安全与平台组件**：erikwang2013/security-php（WAF 与安全响应头）、encryptable（敏感字段加密）、encryption（LLM API Key 加密使用）、apidoc-php（`/apidoc`）；LLM `api_key` 以 `enc:v1:` 密文存储并只回显掩码，`scripts/obfuscate-release.php` 负责发布构建混淆。
 
 ### 技术选型
 
@@ -62,7 +63,7 @@
 
 <img src="docs/diagrams/zh/features.svg" alt="AI Industry 功能设计图：基础后端能力、v1.4.0/1.5.0 新增能力（自动化、通知、管理配置 API、导入与数据治理、工具网关与看板、选行业初始化、Agent 运行时/问答、升级与受控切换、业务 API、管理端/H5、关停开关、备份/PITR、分区与 erik_ 前缀）与 P2-P6 剩余路线图" width="980">
 
-**已落地（后端服务层 / 管理端 / H5 / 行业包）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台安全组件与版权保护（security-php、encryptable、encryption、apidoc-php、`App\Support\Copyright`、`scripts/obfuscate-release.php`）。
+**已落地（后端服务层 / 管理端 / H5 / 行业包）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台组件（security-php、encryptable、encryption、apidoc-php、`scripts/obfuscate-release.php`）。
 
 **推进中 / 规划（7 项）**：INIT7 初始数据导入向导（CSV 导入 API 已提供）与受控切换/升级/回滚（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）；Filament 管理端（PC 界面）；Vue 3 H5/PWA 消息中心与业务表单；Agent 运行时与 AI 问答界面（LLM 网关、工具网关、看板查询服务已落地）；模具包剩余扩展（P2-PACK-MOLD-02）与其余 6 个行业包（P5 已落地完整声明式配置）；租户覆盖层 B20 写入流程（B20 读取合并已用于看板）；P6 联调试运行与安全验收。
 
@@ -99,11 +100,11 @@
 | 400 | `PAYLOAD_INVALID` | 解密后的明文不是 JSON 对象/数组 |
 | 500 | `PAYLOAD_ENCRYPTION_MISCONFIGURED` | 开启了报文加密但 key 非法或 cipher 不支持（fail-closed） |
 | 401 | `UNAUTHENTICATED` | `auth:sanctum` 未认证或令牌失效 |
-| 403 | `TENANT_TERMINATED` / `TENANT_NOT_FOUND` | 租户已终止 / 租户不存在 |
+| 403 | `TENANT_TERMINATED` / `TENANT_INACTIVE` | 租户已终止 / 未激活（仅在用户名与密码校验通过后返回） |
 | 423 | `TENANT_FROZEN` | 冻结租户发起写操作（`/api/v1/auth/*` 豁免） |
 | 403 | `FORBIDDEN` | RBAC / 数据范围越权（同时写入拒绝审计） |
 | 422 | `VALIDATION_FAILED` | 请求校验失败，`errors` 给出字段明细 |
-| 401 / 422 / 423 | `INVALID_CREDENTIALS` / `PASSWORD_POLICY_VIOLATION` / `PASSWORD_REUSED` / `INVALID_OLD_PASSWORD` / `ACCOUNT_LOCKED` / `TENANT_INACTIVE` 等 | 认证与账号安全业务错误（`AuthException` 统一渲染） |
+| 401 / 422 / 423 / 503 | `INVALID_CREDENTIALS` / `PASSWORD_POLICY_VIOLATION` / `PASSWORD_REUSED` / `INVALID_OLD_PASSWORD` / `ACCOUNT_LOCKED` / `MFA_LOCKED` / `MFA_POLICY_UNAVAILABLE` 等 | 认证与账号安全业务错误（`AuthException` 统一渲染）；未知租户、用户名不存在、重名未提供租户编码与密码错误统一返回 401 `INVALID_CREDENTIALS`；账号锁定只在密码正确后返回 423 `ACCOUNT_LOCKED`；强制 MFA 策略查询异常 fail-closed 返回 503；启用 MFA 后登录需 `mfa_code` |
 | 403 | `PASSWORD_CHANGE_REQUIRED` | 用户 `must_change_password=true` 时调用业务 API（仅放行 `/api/v1/me`、`/api/v1/me/password` 与登出） |
 
 ### 统一响应 envelope
@@ -199,7 +200,7 @@ v1.4.0 补齐了 P2/P3/P4 的后端闭环，全部能力沿用 `auth:sanctum` + 
 
 ### 运维治理（备份/PITR、分区、表前缀）
 
-- **备份与 PITR**：`docker/backup` 服务 + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh`；持续 WAL 归档、加密基线备份（`BACKUP_PASSPHRASE`）、按保留策略与最小份数清理、可选异地副本与备份后校验；恢复脚本支持基础备份 + WAL 回放至时间点；恢复演练脚本在本地 PostgreSQL 验证（独立脚本测试 5 项 / 209 断言通过）。详见 `docs/ops/backup-restore.md`。
+- **备份与 PITR**：`docker/backup` 服务 + `scripts/ops/{backup,backup-verify,restore,restore-drill}.sh`；持续 WAL 归档并按 `WAL_RETENTION_DAYS` 清理、加密基线备份（`BACKUP_PASSPHRASE`）、按保留策略与最小份数清理（含异地副本）、完整解密校验先于发布/清理、默认启动即备份（`BACKUP_ON_START=1`）与失败状态健康检查、备份循环内按 `DRILL_INTERVAL_SECONDS` 自动执行恢复演练；`BACKUP_EXTRA_DIRS` 默认将附件卷归档为 `attachments.tar.gz`；`restore.sh` 负责逻辑备份恢复，基础备份 + WAL 回放按 `docs/ops/backup-restore.md` 手册执行。详见 `docs/ops/backup-restore.md`。
 - **日志分区与存储巡检**：迁移 `2026_12_27_000000_partition_operation_log.php` 将 `core.erik_operation_log` 改为按月 RANGE 分区（`core.erik_operation_log_YYYY_MM` + default，保留主键/索引与 append-only 触发器）；`PartitionManager` 提供 `maintenance:partitions`（默认报告、`--ensure` 幂等建未来分区、`--archive-before ... --confirm` 安全摘除归档不 DROP）与 `maintenance:storage-report`（Top 表/索引体积与阈值告警），每日调度。详见 `docs/ops/partitioning.md`。
 - **`erik_` 表前缀与旧库升级**：默认 `DB_PREFIX=erik_`，物理表为 `core.erik_*`、`tenant_<id>.erik_*` 与 Laravel 系统表 `erik_*`；manifest `table_name` 保持逻辑名；旧库执行 `php artisan migrate --force`，预检先重命名 `core.erik_migrations`，再由兼容迁移 `2026_12_26_235000_rename_legacy_tables_to_erik_prefix.php` 批量重命名旧表。
 
@@ -341,7 +342,6 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - **缓存防护 SafeCache**：`SafeCache::remember($key, $loader, $options)` 封装 Cache Aside；每键互斥锁（`lock_prefix + key`）+ 双重检查；锁等待超时先复查主缓存，再回退过期副本，否则 `fail_open=true` 直算或抛出 `CacheLockTimeoutException`；空值负缓存（默认 30 秒）；TTL 抖动（默认 60 秒）与过期副本（默认 300 秒）；锁 10 秒、等待 3 秒；支持 `ttl/jitter/negative_ttl/stale_ttl/lock_seconds/lock_wait_seconds/store/fail_open` 选项，配置见 `config/cache_safe.php`。
 - **敏感数据与接口文档**：encryptable 加密 `SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 与 B17 `PartnerMaster.contact_phone/contact_email`（列加宽迁移 + `ENCRYPTION_KEY`）；security-php 安全响应头；apidoc-php 挂在 `/apidoc`，生产必须开启鉴权或网关拦截。
 - **LLM 密钥保护**：`llm.providers` 中的 `api_key` 以 AES-256-GCM（`enc:v1:`，密钥由 `APP_KEY` 派生）加密落库；API 仅回显 `api_key_masked`（`****` + 末 4 位）；错误信息中的 Key 脱敏为 `[REDACTED]`；B12 配置审计与 `llm.chat` / `llm.test` 运行日志均不含明文 Key、密文或对话正文；权限收口为 `admin:config:*`（配置/测试）与 `ai.ask`（对话）。
-- **版权保护**：`App\Support\Copyright` 代码层 AES-256-GCM 加密水印（非注释）与 `scripts/obfuscate-release.php` 发布构建混淆，详见[版权与许可](#版权与许可)与[代码混淆与发布构建](#代码混淆与发布构建)。
 - **供应链**：`composer audit --no-dev` 纳入 CI 与本地检查。
 
 ### 当前实现进度（v1.5.0）
@@ -373,7 +373,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - 大模型网关：`ProviderCatalog`（21 个 Provider：国际 6 / 国内 13 / 本地与自定义 2）、`OpenAiCompatibleClient` / `AnthropicClient` / `GeminiClient` 三协议适配、`LlmManager::chat()` / `test()` 统一调用与错误归一化；`LlmConfigService`（B14 `llm.default_provider` / `llm.providers`、AES-256-GCM `enc:v1:` Key 加密与掩码、`LlmConfigValidator`）；管理端 API（providers / config / test）与 `POST /api/v1/llm/chat`（`admin:config:*` / `ai.ask`，越权 403 审计）；CLI `llm:providers` / `llm:configure` / `llm:test`；环境变量回退（`config/llm.php`）。
 - API 安全加固：命名限流（`api` / `login` / `login-ip`）、HMAC-SHA256 接口签名与 nonce 防重放（默认关闭）、报文加解密（默认关闭，支持 AES-256-GCM / AES-256-CBC-HMAC / SM4-CBC / ZUC-128 / sodium-xchacha20）、租户终止/冻结/缺失闸门（403/423）与拒绝审计、异常响应统一补 `request_id` 并按加密请求加密。
 - 缓存防护：`SafeCache`（互斥锁 + 双重检查 + 过期回退、负缓存、TTL 抖动、过期副本、可配置选项）。
-- 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）；`App\Support\Copyright` 加密版权水印与 `scripts/obfuscate-release.php` 发布混淆构建；根目录 `NOTICE` 与 `composer.json` homepage/authors 元数据。
+- 平台增强：security-php 安全中间件与安全响应头、encryptable 敏感字段加密（`SysUser.mobile/email`、`SysTenant.contact_phone/contact_email` 及列加宽迁移）、apidoc-php 接口文档（`/apidoc`）；API 版本化目录（`routes/api/v1.php`、`app/Http/Controllers/Api/V1`、`app/Domain/Auth/V1`）；发布混淆构建 `scripts/obfuscate-release.php`；根目录 `NOTICE` 与 `composer.json` homepage/authors 元数据。
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
@@ -425,7 +425,6 @@ ai-industry/
 │   ├── Jobs/                    # RunAgentJob / SendNotificationJob / PackInstallJob 等
 │   ├── Models/                  # B1-B20 通用表与平台 Eloquent 模型
 │   ├── Providers/               # App / Authorization / RateLimit / Automation / Notification / Attachment 服务提供者
-│   └── Support/Copyright.php    # AES-256-GCM 加密版权水印（非注释代码）
 ├── bootstrap/                   # 应用引导：中间件优先级/别名、异常渲染、服务提供者
 ├── config/                      # api_security、rate_limit、cache_safe、security、apidoc、audit、pack、rbac、database、encryptable、llm、notification、import、data_request、maintenance 等
 ├── database/migrations/         # core B1-B20（erik_ 前缀）、Sanctum、密码历史、加密列加宽、旧表前缀升级、operation_log 分区
@@ -514,7 +513,7 @@ bash install.sh
 脚本自动完成：
 
 1. 检测 `docker compose`、`curl` 与 `openssl`；不在仓库内运行时自动克隆到 `./ai-industry`（可用 `--repo` / `--branch` / `--dir` 指定）。
-2. 从 `.env.example` 生成 `.env`（已存在时保留原配置）：写入 `APP_KEY`、`ENCRYPTION_KEY`、`DB_PASSWORD`、`OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`、`OSS_BUCKET`、`BACKUP_PASSPHRASE` 与 `APP_PORT`。
+2. 从 `.env.example` 生成 `.env`（已存在时保留原配置）：写入 `APP_KEY`、`ENCRYPTION_KEY`、数据库 owner/运行角色凭据（`DB_SCHEMA_ADMIN_*` / `DB_RUNTIME_*` / `DB_SCHEMA_RUNTIME_ROLE`）、`OPS_METRICS_TOKEN`、`APIDOC_PASSWORD` / `APIDOC_SECRET_KEY`（并启用 `APIDOC_AUTH_ENABLE=true`）、`OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`、`OSS_BUCKET`、`BACKUP_PASSPHRASE` 与 `APP_PORT`；全新安装强制 `APP_ENV=production` / `APP_DEBUG=false` / `LOG_LEVEL=info`，HTTPS `APP_URL` 时自动设置 `SESSION_SECURE_COOKIE=true`。
 3. 执行 `docker compose up -d --build` 启动 nginx、app、worker、scheduler、backup、postgres 与 oss，并等待 `http://127.0.0.1:8000/healthz` 就绪。
 4. 通过 oss 管理接口自动创建 `.env` 中的 S3 访问密钥与 bucket（`--skip-storage` 可跳过）。
 5. 执行 `php artisan system:bootstrap`：创建平台租户与平台管理员、发布 7 个内置行业包（MOLD 最后）；初始管理员密码仅在首次创建时打印一次。
@@ -526,6 +525,7 @@ bash install.sh
 | `--dir <目录>` | 当前仓库或 `./ai-industry` | 安装目录 |
 | `--port <端口>` | `8000` | 对外 HTTP 端口（写入 `APP_PORT`） |
 | `--oss-port <端口>` | `9000` | 对象存储 OSS 端口（写入 `OSS_PORT`，端口冲突时修改） |
+| `--oss-endpoint <URL>` | `http://127.0.0.1:<OSS_PORT>` | 浏览器访问预签名 URL 的 OSS 端点（写入 `OSS_ENDPOINT`） |
 | `--repo <地址>` / `--branch <分支>` | 官方仓库 / `main` | 远程安装使用的仓库与分支 |
 | `--admin-username <名称>` / `--admin-password <密码>` | `admin` / 自动生成 | 初始平台管理员；密码必须满足密码策略（≥10 位且含至少 3 类字符），显式传入时会重置已有管理员密码 |
 | `--platform-tenant <编码>` | `platform` | 平台租户编码 |
@@ -538,6 +538,7 @@ bash install.sh
 - 访问首页 `http://127.0.0.1:8000/`、管理端 `http://127.0.0.1:8000/admin`、H5/PWA `http://127.0.0.1:8000/h5`、API 文档 `/apidoc`、健康检查 `/healthz`。
 - 在管理端登录页填写平台租户编码（默认 `platform`）与用户名（默认 `admin`），输入脚本输出的初始密码；登录后按页面提示在「账号安全」修改初始密码，再在「租户初始化向导」中创建业务租户并安装行业包。
 - 脚本可安全重跑：保留已有 `.env`、Docker 数据卷与管理员密码（仅在显式传入 `--admin-password` 时重置），行业包发布幂等。
+- 安装脚本生成的 `APIDOC_PASSWORD`、`OPS_METRICS_TOKEN` 与数据库运行角色凭据保存在 `.env`（权限 600）；`/apidoc` 默认开启鉴权，请使用生成的凭据或改由网关拦截。
 - 生产环境仍需配置 HTTPS 反向代理、强数据库/备份口令、MinIO 或外部对象存储与监控告警，详见下文 Docker Compose 手动步骤、`docker/README.md` 与 `docs/ops/`。
 
 ### Docker Compose 手动启动
@@ -548,6 +549,10 @@ bash install.sh
 cp .env.example .env
 sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
 sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
+# 生成接口文档登录密码/签名密钥与 /metrics 令牌
+sed -i "s|^APIDOC_PASSWORD=.*|APIDOC_PASSWORD=$(openssl rand -hex 12)|" .env
+sed -i "s|^APIDOC_SECRET_KEY=.*|APIDOC_SECRET_KEY=$(openssl rand -hex 24)|" .env
+sed -i "s|^OPS_METRICS_TOKEN=.*|OPS_METRICS_TOKEN=$(openssl rand -hex 24)|" .env
 # 在 .env 中填写 OSS_ACCESS_KEY_ID、OSS_SECRET_ACCESS_KEY
 ```
 
@@ -568,6 +573,10 @@ cp .env.example .env
 php artisan key:generate
 # 生成敏感字段加密密钥（32 字节，AES-256-GCM）
 sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" .env
+# 生成接口文档登录密码/签名密钥与 /metrics 令牌
+sed -i "s|^APIDOC_PASSWORD=.*|APIDOC_PASSWORD=$(openssl rand -hex 12)|" .env
+sed -i "s|^APIDOC_SECRET_KEY=.*|APIDOC_SECRET_KEY=$(openssl rand -hex 24)|" .env
+sed -i "s|^OPS_METRICS_TOKEN=.*|OPS_METRICS_TOKEN=$(openssl rand -hex 24)|" .env
 # 按 .env 准备 PostgreSQL 数据库（默认 ai_industry / ai_industry）
 php artisan migrate --force
 php artisan serve --host=127.0.0.1 --port=8000
@@ -584,7 +593,10 @@ curl -fsS http://127.0.0.1:8000/healthz
 |------|--------|------|
 | `FEATURE_<KEY>_ENABLED` | `true` | 业务关停开关全局急停（如 `FEATURE_LLM_ENABLED=false` 强制关闭且租户不可覆盖）；也可通过 B14 `feature.<key>.enabled` 按租户关闭；详见 `docs/ops/feature-switches.md` |
 | `BACKUP_ENABLED` | `1` | 备份脚本/`backup` 服务开关；`0/false/off` 时跳过备份并正常退出 |
-| `OPS_METRICS_TOKEN` | 空 | `/metrics` 访问令牌（`Authorization: Bearer` 或 `X-Metrics-Token`）；为空时禁用返回 403 |
+| `OPS_METRICS_TOKEN` | 空（安装脚本生成） | `/metrics` 访问令牌（`Authorization: Bearer` 或 `X-Metrics-Token`）；为空时禁用返回 403 |
+| `CORS_ALLOWED_ORIGINS` | 空 | 允许跨域访问 `api/*` 的精确源列表（逗号分隔）；H5 使用跨域名 `H5_API_BASE_URL` 时必须配置，空值表示不开放跨域 |
+| `RATE_LIMIT_MFA_PER_MINUTE` | `10` | `/me/mfa/*` 管理端点每用户/IP 每分钟限流 |
+| `DB_RUNTIME_USERNAME` / `DB_RUNTIME_PASSWORD` / `DB_SCHEMA_RUNTIME_ROLE` | 安装脚本生成 | Docker Compose 首次初始化创建非超级用户运行角色；应用连接使用该角色，`DB_SCHEMA_ADMIN_*` 作为 schema owner 负责迁移与租户/归档 DDL |
 | `OPS_HEARTBEAT_REQUIRED` / `OPS_BACKUP_REQUIRED` | `true` / 生产 `true` | 是否要求调度心跳与备份新鲜度检查 |
 | `OPS_QUEUE_BACKLOG_WARN` / `OPS_QUEUE_OLDEST_WARN_SECONDS` / `OPS_FAILED_JOBS_WARN` | `500` / `600` / `10` | 队列积压、队首等待与近 24h 失败任务告警阈值 |
 | `OPS_OUTBOX_BACKLOG_WARN` / `OPS_OUTBOX_OLDEST_WARN_SECONDS` | `500` / `900` | 通知发件箱积压与最老待发告警阈值 |
@@ -621,7 +633,8 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY` | 空 | 回退 Provider 的地址、模型与 Key（`LLM_BASE_URL` 与 `LLM_MODEL` 必填；Key 明文放 `.env`，勿提交） |
 | `BACKUP_PASSPHRASE` | 必填（脚本校验） | 备份加密口令（GPG 对称加密）；同时配置 `BACKUP_DIR` / `BACKUP_OFFSITE_DIR` 等脚本变量，详见 `.env.example` 与 `docs/ops/backup-restore.md` |
 | `BACKUP_RETENTION_DAYS` / `BACKUP_MIN_KEEP` / `BACKUP_INTERVAL_SECONDS` | `30` / `3` / `86400` | 备份保留天数、最小保留份数与备份循环周期（秒）；`BACKUP_BASEBACKUP` 控制是否使用 pg_basebackup |
-| `BACKUP_ON_START` / `BACKUP_BASEBACKUP` / `BACKUP_VERIFY_AFTER` / `BACKUP_OFFSITE_COMMAND` | `0` / `0` / `1` / 空 | 容器启动是否立即备份、是否启用 pg_basebackup、备份后是否校验、异地副本命令；`BACKUP_OFFSITE_DIR` 为异地目录；`BACKUP_ALLOW_PLAINTEXT`、`BACKUP_DIR`、`PG_BIN` 见 `.env.example` 注释 |
+| `BACKUP_ON_START` / `BACKUP_BASEBACKUP` / `BACKUP_VERIFY_AFTER` / `BACKUP_OFFSITE_COMMAND` | `1` / `0` / `1` / 空 | 容器启动是否立即备份、是否启用 pg_basebackup、备份后是否校验、异地副本命令；`BACKUP_OFFSITE_DIR` 为异地目录；`BACKUP_ALLOW_PLAINTEXT`、`BACKUP_DIR`、`PG_BIN` 见 `.env.example` 注释 |
+| `WAL_RETENTION_DAYS` / `DRILL_INTERVAL_SECONDS` / `BACKUP_EXTRA_DIRS` | `30` / `604800` / 空（Compose 默认 `attachments=/attachments`） | WAL 归档保留天数、自动恢复演练周期（秒）、随批次归档的额外目录（`name=path,...`，压缩为 `<name>.tar.gz`） |
 | `NOTIFICATION_LEASE_MINUTES` / `NOTIFICATION_MAX_RETRIES` / `NOTIFICATION_FAILURE_THRESHOLD` / `NOTIFICATION_ESCALATION_WINDOW_DAYS` | `5` / `5` / `5` / `7`（`config/notification.php` 默认） | 通知发送租约时长、最大重试次数（1-5）、通道连续失败告警阈值与升级窗口天数；退避 `1/5/15/60/240` 分钟、批大小 100、每日 08:30 汇总（该组变量仅由 `config/notification.php` 读取，`.env.example` 未列出） |
 | `WECOM_WEBHOOK_URL` / `WECOM_WEBHOOK_SECRET` / `WECOM_TIMEOUT_SECONDS`；`WECHAT_APP_ID` / `WECHAT_APP_SECRET` / `WECHAT_TEMPLATE_ID` / `WECHAT_API_BASE` / `WECHAT_TOKEN_TTL` / `WECHAT_TIMEOUT_SECONDS`；`NOTIFICATION_SMS_DRIVER` / `NOTIFICATION_SMS_ENDPOINT` / `NOTIFICATION_SMS_API_KEY` / `NOTIFICATION_SMS_SIGN` / `NOTIFICATION_SMS_TIMEOUT_SECONDS` | 空 / 默认（超时 5 秒、`WECHAT_TOKEN_TTL=7000`、`NOTIFICATION_SMS_DRIVER=http`，`config/notification.php`） | 企业微信 webhook、微信服务号模板消息、短信通道配置；未配置时通道降级并按失败阈值告警 |
 | `IMPORT_MAX_BYTES` / `IMPORT_MAX_ROWS` / `IMPORT_TOKEN_TTL_MINUTES` / `IMPORT_PREVIEW_ROWS` | `5242880`（5MB） / `5000` / `15` / `5`（`config/import.php`） | CSV 导入大小/行数上限、预览批次令牌有效期与预览返回行数；XLSX 不支持（仅由 `config/import.php` 读取，`.env.example` 未列出） |
@@ -634,7 +647,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 - `API_SIGNATURE_SECRET` 至少 16 字符（建议 32 字节以上随机值）；`API_PAYLOAD_KEY` 必须解析为 32 字节；配置错误一律 fail-closed（500），不会降级放行。`API_PAYLOAD_KEY` 与 `ENCRYPTION_KEY` 相互独立，均不可随意更换。
 - nonce 防重放依赖缓存 `Cache::add`：多节点/多实例必须共享同一缓存存储（当前默认 `CACHE_STORE=database`，或统一改用共享存储）并保持节点时钟同步；建议 nonce TTL 不小于时间戳容忍窗口（默认 600 ≥ 300）。
 - SafeCache 的互斥锁依赖实现了 `LockProvider` 的缓存存储（array / file / database / redis）；多节点部署需共享 store 与锁前缀，并统一配置 `CACHE_SAFE_*`。锁等待超时默认回退过期副本，无副本且 `fail_open=true` 时直算，接受短时击穿风险。
-- `/apidoc` 生产保护：设置 `APIDOC_AUTH_ENABLE=true` 并使用强 `APIDOC_PASSWORD` 与 `APIDOC_SECRET_KEY`（或在网关拦截 `/apidoc`），禁止匿名暴露在生产公网。
+- `/apidoc` 生产保护：默认 `APIDOC_AUTH_ENABLE=true`，安装脚本会生成强 `APIDOC_PASSWORD` 与 `APIDOC_SECRET_KEY`（或在网关拦截 `/apidoc`）；禁止使用空凭据匿名暴露在生产公网。
 - 敏感字段加密依赖 `ENCRYPTION_KEY`（32 字节，`base64:` 前缀）；限流、签名、加解密、LLM 与缓存防护的 `.env` 变量请参考 `.env.example`，不要提交真实密钥。
 - LLM 租户级 `api_key` 依赖 `APP_KEY` 派生密钥加密（`enc:v1:`）：更换 `APP_KEY` 会使已存 Key 无法解密并报 500 `LLM_CONFIG_INVALID`，需在轮换前通过管理端/CLI 重新录入 Key；生产建议使用管理端或 CLI 保存 Key 而非 `.env` 回退，环境变量回退仅用于本地/演示。
 
@@ -670,12 +683,12 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `php artisan test` | 运行测试套件（与 `composer test` 等价） |
 | `php artisan route:list` | 查看已注册路由（含 `/api/v1` 全部业务接口与 `/apidoc`） |
 | `composer analyse` / `composer lint` | PHPStan 静态分析与 Pint 代码风格检查 |
-| `composer validate` | 校验 `composer.json` 元数据与依赖声明（全新克隆没有入库的 `composer.lock`） |
+| `composer validate` | 校验 `composer.json` 元数据与依赖声明（`composer.lock` 已入库，构建可复现） |
 | `php scripts/obfuscate-release.php [output-dir]` | 生成发布构建目录（默认 `build/obfuscated`）与 `build-manifest.json` |
 | `curl http://127.0.0.1:8000/healthz` | 存活探针（database / queue / storage）；详细健康用 `ops:health-report` 或 `/metrics` |
 | `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus 运行指标（需 `OPS_METRICS_TOKEN`；`?format=json` 返回 JSON） |
 
-> 当前版本 v1.12.0：强制改密与 `user:reset-password` 运维命令、LLM `base_url` 私网/元数据地址防护与禁用重定向、B17 往来主数据联系方式落库加密、H5 客户端 API 域名可配置（`H5_API_BASE_URL`）与 H5/管理端多项修复、CI 增加 H5 类型检查/测试/构建任务；`install.sh` + `php artisan system:bootstrap` 一键安装与平台初始化保持可用，README 与静态站点同步更新；静态站点仅保留公开产品介绍、功能特性、安装与使用说明。
+> 当前版本 v1.13.0：安全与运维修复批次（安装默认生产配置与数据库运行角色分离、附件记录级授权、LLM SSRF 加固、/apidoc 默认鉴权、租户级通知/行业包幂等、审批并发锁、MFA/登录会话加固、WAL 保留与日志轮转、备份健康检查与自动演练、Prometheus 目标修复、CORS 配置、H5 审批中心与预签名上传修复、构建可复现）；上一版 v1.12.0：强制改密与 `user:reset-password` 运维命令、LLM `base_url` 私网/元数据地址防护与禁用重定向、B17 往来主数据联系方式落库加密、H5 客户端 API 域名可配置（`H5_API_BASE_URL`）与 H5/管理端多项修复、CI 增加 H5 类型检查/测试/构建任务；`install.sh` + `php artisan system:bootstrap` 一键安装与平台初始化保持可用，README 与静态站点同步更新；静态站点仅保留公开产品介绍、功能特性、安装与使用说明。
 
 ## 代码注释与质量约定
 
@@ -683,8 +696,6 @@ curl -fsS http://127.0.0.1:8000/healthz
 - **风格**：`composer lint` 运行 Laravel Pint 检查；命名、数组短语法与导入顺序与现有代码保持一致。
 - **测试**：PHPUnit 12，`tests/Unit` 与 `tests/Feature` 分层；改代码需补对应测试，不修改既有测试来规避失败。
 - **注释原则**：只写「为什么」——约束、边界、非显然决策与 `shortcut:` 限制说明；不复述代码。注释里不写密钥、口令、明文版权 URL 或其他敏感信息。
-- **不写版权注释头**：任何 PHP 文件都不添加版权注释头；版权水印放在代码层（`App\Support\Copyright`），不放在注释里，避免被简单注释剥离或通过 grep 明文获取。
-- **`App\Support\Copyright` 设计**：使用 erikwang2013/encryption 的 AES-256-GCM（密钥由固定上下文经 SHA-256 派生）解密常量密文 `SEALED_URL`；`url()` 返回明文版权地址，`watermark()` 返回 `ai-industry-copyright:` + URL 的 SHA-256 前 16 位十六进制，`sealed()` 返回密文，`verify($candidate)` 以 `hash_equals` 常量时间比对。源码与注释中不出现明文 URL 与 `Copyright (c)` 标记；`tests/Unit/CopyrightTest.php` 验证解码结果、水印格式、常量时间校验与源码无明文 URL。
 - **发布构建测试**：`tests/Feature/ReleaseObfuscationTest.php` 调用 `scripts/obfuscate-release.php` 输出到临时目录，校验 `build-manifest.json` 字段与混淆后 PHP 无注释残留。
 
 ## 代码混淆与发布构建
@@ -693,12 +704,11 @@ curl -fsS http://127.0.0.1:8000/healthz
 php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated；--help 查看用法
 ```
 
-- **只读源码**：脚本只读取源码树，仅写入输出目录；输出目录为源码根目录或非空目录时直接拒绝执行。运行前需安装 Composer 依赖（脚本通过 `vendor/autoload.php` 加载 `App\Support\Copyright`）。
+- **只读源码**：脚本只读取源码树，仅写入输出目录；输出目录为源码根目录或非空目录时直接拒绝执行。运行前需安装 Composer 依赖（脚本通过 `vendor/autoload.php` 加载依赖）。
 - **复制范围**：`app`、`bootstrap`、`config`、`database`、`public`、`resources`、`routes`、`artisan`、`composer.json`（若存在则含 `composer.lock`）、`README.md`、`README.en.md`、`LICENSE`、`NOTICE`；不包含 `tests`、`docs`、`site`、`vendor`、`.env`、`docker` 与构建产物。输出目录不含 `vendor`，部署时另行 `composer install --no-dev`。
 - **混淆方式**：对 `app`、`bootstrap`、`config`、`database`、`routes` 下的 PHP 文件用 tokenizer 剥离 `T_COMMENT` / `T_DOC_COMMENT` 并折叠空白，逐个执行 `php -l` 语法校验；其余文件原样复制。
-- **构建清单 `build-manifest.json`**：记录 `generated_at`、`php_version`、每个文件的 `source_sha256` / `output_sha256` / `obfuscated`、`obfuscated_php_files` 计数，以及 `watermark`、`sealed_copyright`、`copyright_sha256`（`App\Support\Copyright` 生成，不含明文 URL）。
+- **构建清单 `build-manifest.json`**：记录 `generated_at`、`php_version`、每个文件的 `source_sha256` / `output_sha256` / `obfuscated`、`obfuscated_php_files` 计数。
 - **强度边界**：这是轻量混淆（去注释、去空白），不是强加密或 DRM。需要更强保护时，可在发布流程接入 ionCube Loader、Swoole Compiler 或 YakPro-PO，或直接部署编译产物；本项目开源代码仍适用 Apache-2.0，混淆不改变许可证义务。
-- **版权不在注释里**：混淆会剥离注释，因此版权信息只由 `App\Support\Copyright` 代码层密文与 `build-manifest.json` 携带，并由 `CopyrightTest` / `ReleaseObfuscationTest` 保障。
 
 ## 版权与许可
 
@@ -710,7 +720,6 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 - 仓库内容（`app/`、`packs/`、`docs/`、`site/`、`tests/` 等）遵循 Apache-2.0（除非文件另有说明）。
 - 根目录 [`NOTICE`](NOTICE) 声明项目名称、`Copyright (c) 2026 erik`、<https://erik.xyz> 与 Apache-2.0 许可声明，随发布构建一并复制。
 - `composer.json` 的 `homepage` 与 `authors`（erik <erik@erik.xyz>）同步项目归属信息。
-- 代码层加密版权水印（`App\Support\Copyright`）与发布混淆脚本（`scripts/obfuscate-release.php`）用于标识项目归属，不改变 Apache-2.0 许可条款；详见上文两节。
 - 第三方依赖遵循各自许可证；three.js 许可证见 `site/assets/js/THREE-LICENSE.txt`。
 
 ## 文档

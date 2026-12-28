@@ -38,7 +38,7 @@
   "description": "AI Industry features: a common core plus pluggable industry packs covering multi-tenant isolation, dynamic forms and workflows, automation and notifications, AI Agents and Q&amp;A, dashboards, data governance, admin and H5/PWA, security and operations.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.12.0",
+  "softwareVersion": "1.13.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -107,8 +107,8 @@
 <tr><td><strong>Dashboards &amp; queries</strong></td><td>Allowlisted, parameterized query layer, dashboard query service, caching and drill-down combined with tenant overrides.</td></tr>
 <tr><td><strong>Import &amp; data governance</strong></td><td>CSV templates, preview and transactional import; data requests with timelines; retention scans, archive export and masking checks.</td></tr>
 <tr><td><strong>Admin &amp; mobile H5/PWA</strong></td><td>Filament admin at <code>/admin</code> and Vue 3 H5/PWA at <code>/h5</code> covering dynamic forms, approvals, message center, scan/photo capture, account security and weak-network retries.</td></tr>
-<tr><td><strong>Security &amp; permissions</strong></td><td>RBAC, row-level data scope, field masking, MFA/TOTP, API session management, forced password change and reset command, sensitive-field encryption at rest (including partner contacts), LLM endpoint private/metadata address guard, attachment malware scanning, append-only audit logs and login protection.</td></tr>
-<tr><td><strong>Observability &amp; operations</strong></td><td>Health checks and Prometheus metrics, queue/task monitor, tenant usage and quotas, backup/PITR, restore drills, log partitioning, audit archive and business kill switches.</td></tr>
+<tr><td><strong>Security &amp; permissions</strong></td><td>RBAC, row-level data scope, field masking, MFA/TOTP (fail-closed policy and dedicated rate limit), API session management, forced password change and reset command, revoking other sessions on password change, uniform login errors and lockout protection, sensitive-field encryption at rest (including partner contacts), LLM endpoint private/metadata address guard (including DNS resolution and shorthand IPs), attachment malware scanning with record-level download authorization, authenticated API docs by default, CORS allowlist and append-only audit logs.</td></tr>
+<tr><td><strong>Observability &amp; operations</strong></td><td>Health checks and Prometheus metrics (installer-generated token), queue/task monitor, tenant usage and quotas, backup/PITR (WAL retention pruning, container log rotation, backup healthcheck and scheduled restore drills, attachments volume archive), log partitioning, audit archive and business kill switches.</td></tr>
   </tbody></table>
 
   <h2 id="packs">2. Seven industry packs</h2>
@@ -174,8 +174,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.12.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
-      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.13.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

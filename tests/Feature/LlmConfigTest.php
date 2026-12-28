@@ -432,6 +432,9 @@ class LlmConfigTest extends TestCase
             'http://10.0.0.5/v1',
             'http://192.168.1.20/v1',
             'http://[::1]/v1',
+            'http://127.1/v1',
+            'http://2130706433/v1',
+            'http://0177.0.0.1/v1',
             'http://metadata.google.internal/latest',
         ] as $url) {
             $error = $this->expectLlmError(fn () => $this->llm->saveConfig($tenant->id, [

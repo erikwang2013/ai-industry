@@ -58,15 +58,17 @@ class AdminPanelContext
     /**
      * Forced MFA policy applies to admin panel sessions too: unenrolled users
      * may only reach account security (self-enrollment), logout and Livewire
-     * calls originating from account security. Fail open on policy/infra
-     * errors so a config table outage cannot lock every admin out.
+     * calls targeting the account security component. Fail closed on policy
+     * lookup errors so a config outage cannot disable forced MFA.
      */
     private function mfaSetupRequired(Request $request, SysUser $user): bool
     {
         try {
             $required = app(MfaPolicyService::class)->setupRequired($user);
-        } catch (Throwable) {
-            return false;
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return true;
         }
 
         if (! $required) {
@@ -83,9 +85,47 @@ class AdminPanelContext
         }
 
         if ($request->is('livewire/*')) {
-            $referer = (string) $request->headers->get('referer', '');
+            return $this->livewireTargetsAccountSecurity($request);
+        }
 
-            return str_contains($referer, '/admin/account-security');
+        return false;
+    }
+
+    /**
+     * Allow Livewire updates only when the requested component is the account
+     * security page; Referer alone is client-controlled and not trusted.
+     */
+    private function livewireTargetsAccountSecurity(Request $request): bool
+    {
+        $referer = (string) $request->headers->get('referer', '');
+        $path = parse_url($referer, PHP_URL_PATH);
+
+        if (! is_string($path) || ($path !== '/admin/account-security' && ! str_starts_with($path, '/admin/account-security/'))) {
+            return false;
+        }
+
+        $payload = json_decode((string) $request->getContent(), true);
+
+        if (! is_array($payload) || ! is_array($payload['components'] ?? null)) {
+            return false;
+        }
+
+        foreach ($payload['components'] as $component) {
+            if (! is_array($component)) {
+                continue;
+            }
+
+            $snapshot = $component['snapshot'] ?? null;
+
+            if (is_string($snapshot)) {
+                $snapshot = json_decode($snapshot, true);
+            }
+
+            $name = is_array($snapshot) ? ($snapshot['memo']['name'] ?? null) : null;
+
+            if (is_string($name) && str_contains($name, 'account-security')) {
+                return true;
+            }
         }
 
         return false;

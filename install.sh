@@ -15,6 +15,7 @@ DEFAULT_PLATFORM_TENANT="platform"
 TARGET_DIR=""
 APP_PORT=""
 OSS_PORT=""
+OSS_ENDPOINT_ARG=""
 REPO_URL="$DEFAULT_REPO"
 BRANCH="$DEFAULT_BRANCH"
 ADMIN_USERNAME="$DEFAULT_ADMIN_USERNAME"
@@ -41,6 +42,7 @@ Options:
   --dir DIR                Install/clone directory (default: current repo or ./ai-industry)
   --port PORT              Host HTTP port (default: 8000)
   --oss-port PORT          Host OSS/S3 port (default: 9000)
+  --oss-endpoint URL       Browser-reachable OSS endpoint for presigned URLs (default: http://127.0.0.1:OSS_PORT)
   --repo URL               Git repository URL (default: https://github.com/erikwang2013/ai-industry.git)
   --branch BRANCH          Git branch (default: main)
   --admin-username NAME    Initial platform admin username (default: admin)
@@ -71,6 +73,8 @@ while [[ $# -gt 0 ]]; do
         --port=*) APP_PORT="${1#*=}"; shift ;;
         --oss-port) [[ $# -ge 2 ]] || die "--oss-port requires a value"; OSS_PORT="$2"; shift 2 ;;
         --oss-port=*) OSS_PORT="${1#*=}"; shift ;;
+        --oss-endpoint) [[ $# -ge 2 ]] || die "--oss-endpoint requires a value"; OSS_ENDPOINT_ARG="$2"; shift 2 ;;
+        --oss-endpoint=*) OSS_ENDPOINT_ARG="${1#*=}"; shift ;;
         --repo) [[ $# -ge 2 ]] || die "--repo requires a value"; REPO_URL="$2"; shift 2 ;;
         --repo=*) REPO_URL="${1#*=}"; shift ;;
         --branch) [[ $# -ge 2 ]] || die "--branch requires a value"; BRANCH="$2"; shift 2 ;;
@@ -201,6 +205,9 @@ fi
 if [[ -n "$OSS_PORT" ]]; then
     set_env OSS_PORT "$OSS_PORT"
 fi
+if [[ -n "$OSS_ENDPOINT_ARG" ]]; then
+    set_env OSS_ENDPOINT "$OSS_ENDPOINT_ARG"
+fi
 PORT_VALUE="$(get_env APP_PORT)"
 if [[ -z "$PORT_VALUE" ]]; then
     PORT_VALUE="8000"
@@ -210,9 +217,20 @@ current_app_url="$(get_env APP_URL)"
 if [[ "$CREATED_ENV" == "1" ]] || { [[ -n "$APP_PORT" ]] && [[ -z "$current_app_url" || "$current_app_url" == http://127.0.0.1:* || "$current_app_url" == http://localhost:* ]]; }; then
     set_env APP_URL "http://127.0.0.1:${PORT_VALUE}"
 fi
+current_app_url="$(get_env APP_URL)"
+if [[ "$current_app_url" == https://* ]]; then
+    set_env SESSION_SECURE_COOKIE true
+fi
 app_version="$(sed -n "s/.*'version' => env('APP_VERSION', '\([^']*\)').*/\1/p" config/app.php | head -n 1)"
 if [[ -n "$app_version" ]]; then
     set_env APP_VERSION "$app_version"
+fi
+
+# Fresh installs are production deployments; never ship debug/local defaults.
+if [[ "$CREATED_ENV" == "1" ]]; then
+    set_env APP_ENV production
+    set_env APP_DEBUG false
+    set_env LOG_LEVEL info
 fi
 
 if is_unset_value "$(get_env APP_KEY)"; then
@@ -223,23 +241,59 @@ if is_unset_value "$(get_env ENCRYPTION_KEY)"; then
     set_env ENCRYPTION_KEY "base64:$(openssl rand -base64 32)"
     log "Generated ENCRYPTION_KEY"
 fi
-if [[ "$CREATED_ENV" == "1" ]] || is_unset_value "$(get_env DB_PASSWORD)"; then
-    set_env DB_PASSWORD "$(openssl rand -hex 16)"
-    log "Generated DB_PASSWORD"
-fi
-DB_PASSWORD_VALUE="$(get_env DB_PASSWORD)"
-DB_USERNAME_VALUE="$(get_env DB_USERNAME)"
-[[ -z "$DB_USERNAME_VALUE" ]] && DB_USERNAME_VALUE="ai_industry"
 DB_DATABASE_VALUE="$(get_env DB_DATABASE)"
 [[ -z "$DB_DATABASE_VALUE" ]] && DB_DATABASE_VALUE="ai_industry"
-if is_unset_value "$(get_env DB_SCHEMA_ADMIN_USERNAME)"; then
-    set_env DB_SCHEMA_ADMIN_USERNAME "$DB_USERNAME_VALUE"
-fi
-if is_unset_value "$(get_env DB_SCHEMA_ADMIN_PASSWORD)"; then
-    set_env DB_SCHEMA_ADMIN_PASSWORD "$DB_PASSWORD_VALUE"
+if [[ "$CREATED_ENV" == "1" ]] && [[ -z "$(get_env DB_SCHEMA_ADMIN_PASSWORD)" ]]; then
+    # Fresh Compose install: schema owner (POSTGRES_USER) runs migrations/DDL; the
+    # unprivileged runtime role serves app traffic (DB_SCHEMA_RUNTIME_ROLE).
+    DB_OWNER_USER="$(get_env DB_USERNAME)"
+    [[ -z "$DB_OWNER_USER" || "$DB_OWNER_USER" == "ai_industry_app" ]] && DB_OWNER_USER="ai_industry"
+    DB_RUNTIME_USER="$(get_env DB_RUNTIME_USERNAME)"
+    [[ -z "$DB_RUNTIME_USER" ]] && DB_RUNTIME_USER="ai_industry_app"
+    DB_RUNTIME_PASS="$(openssl rand -hex 16)"
+    set_env DB_SCHEMA_ADMIN_USERNAME "$DB_OWNER_USER"
+    set_env DB_SCHEMA_ADMIN_PASSWORD "$(openssl rand -hex 16)"
+    set_env DB_SCHEMA_ADMIN_DATABASE "$DB_DATABASE_VALUE"
+    set_env DB_RUNTIME_USERNAME "$DB_RUNTIME_USER"
+    set_env DB_RUNTIME_PASSWORD "$DB_RUNTIME_PASS"
+    set_env DB_SCHEMA_RUNTIME_ROLE "$DB_RUNTIME_USER"
+    set_env DB_USERNAME "$DB_RUNTIME_USER"
+    set_env DB_PASSWORD "$DB_RUNTIME_PASS"
+    log "Generated schema owner and runtime DB credentials (runtime role: $DB_RUNTIME_USER)"
+else
+    if [[ "$CREATED_ENV" == "1" ]] || is_unset_value "$(get_env DB_PASSWORD)"; then
+        set_env DB_PASSWORD "$(openssl rand -hex 16)"
+        log "Generated DB_PASSWORD"
+    fi
+    DB_PASSWORD_VALUE="$(get_env DB_PASSWORD)"
+    DB_USERNAME_VALUE="$(get_env DB_USERNAME)"
+    [[ -z "$DB_USERNAME_VALUE" ]] && DB_USERNAME_VALUE="ai_industry"
+    if is_unset_value "$(get_env DB_SCHEMA_ADMIN_USERNAME)"; then
+        set_env DB_SCHEMA_ADMIN_USERNAME "$DB_USERNAME_VALUE"
+    fi
+    if is_unset_value "$(get_env DB_SCHEMA_ADMIN_PASSWORD)"; then
+        set_env DB_SCHEMA_ADMIN_PASSWORD "$DB_PASSWORD_VALUE"
+    fi
 fi
 if is_unset_value "$(get_env DB_SCHEMA_ADMIN_DATABASE)"; then
     set_env DB_SCHEMA_ADMIN_DATABASE "$DB_DATABASE_VALUE"
+fi
+if is_unset_value "$(get_env OPS_METRICS_TOKEN)"; then
+    set_env OPS_METRICS_TOKEN "$(openssl rand -hex 24)"
+    log "Generated OPS_METRICS_TOKEN"
+fi
+APIDOC_GENERATED_PASSWORD=""
+if is_unset_value "$(get_env APIDOC_PASSWORD)"; then
+    APIDOC_GENERATED_PASSWORD="$(openssl rand -hex 12)"
+    set_env APIDOC_PASSWORD "$APIDOC_GENERATED_PASSWORD"
+    log "Generated APIDOC_PASSWORD"
+fi
+if is_unset_value "$(get_env APIDOC_SECRET_KEY)"; then
+    set_env APIDOC_SECRET_KEY "$(openssl rand -hex 24)"
+    log "Generated APIDOC_SECRET_KEY"
+fi
+if [[ -n "$APIDOC_GENERATED_PASSWORD" ]]; then
+    set_env APIDOC_AUTH_ENABLE true
 fi
 if is_unset_value "$(get_env OSS_ACCESS_KEY_ID)"; then
     set_env OSS_ACCESS_KEY_ID "ai$(openssl rand -hex 8)"
@@ -432,7 +486,7 @@ Install dir:  ${TARGET_DIR}
 
 Platform tenant: ${PLATFORM_TENANT}
 Admin username:  ${ADMIN_USERNAME}
-The initial admin password (when generated) is printed once above.
+$(if [[ -n "$APIDOC_GENERATED_PASSWORD" ]]; then printf 'API docs password: %s\n' "$APIDOC_GENERATED_PASSWORD"; fi)The initial admin password (when generated) is printed once above.
 Sign in at /admin with the platform tenant code and create your business
 tenants with the tenant initialization wizard; built-in industry packs are
 already published. Change the initial password after first login.

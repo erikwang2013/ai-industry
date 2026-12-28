@@ -38,7 +38,7 @@
   "description": "AI Industry usage guide: roles and entry points, industry onboarding, daily operations, automation and notifications, AI and dashboards, account security, operations monitoring and tips.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.12.0",
+  "softwareVersion": "1.13.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -152,7 +152,7 @@
   <ul>
     <li><strong>One-click install</strong>: <code>bash install.sh</code> or <code>curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash</code>; see the <a href="install.html#oneclick">install guide</a>.</li>
     <li><strong>Health &amp; metrics</strong>: <code>GET /healthz</code> liveness probe; <code>GET /metrics</code> Prometheus/JSON metrics (requires <code>OPS_METRICS_TOKEN</code>); <code>php artisan ops:health-report</code> and the admin ops health page.</li>
-    <li><strong>Backup &amp; restore</strong>: <code>docker/backup</code> provides continuous WAL archiving and encrypted backups; <code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code> support verification, PITR and restore drills.</li>
+    <li><strong>Backup &amp; restore</strong>: <code>docker/backup</code> backs up on start by default with continuous WAL archiving (pruned by <code>WAL_RETENTION_DAYS</code>), encrypted backups, healthcheck, scheduled restore drills (<code>DRILL_INTERVAL_SECONDS</code>) and attachments volume archiving; <code>scripts/ops/{backup,backup-verify,restore,restore-drill}.sh</code> provide full verification, logical restore and drills, with PITR replay following the runbook.</li>
     <li><strong>Queue &amp; usage</strong>: admin queue/task monitor shows backlog and failed jobs with retry; tenant usage shows users, attachments, audit and Agent runs; CLI <code>php artisan tenant:usage --tenant=&lt;id|code&gt;</code>.</li>
     <li><strong>Business kill switches</strong>: 18 features support global hard stops, tenant switches and rollout percentages; manage via <code>feature:list</code> / <code>feature:set</code> or admin API, returning <code>FEATURE_DISABLED</code> when off.</li>
     <li><strong>Audit &amp; lifecycle</strong>: read-only audit log page; <code>audit:export</code> / <code>audit:archive</code>; <code>maintenance:lifecycle-report</code> and <code>maintenance:prune</code> for high-growth tables.</li>
@@ -209,8 +209,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.12.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
-      <div class="footer-info" id="busuanzi"><script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> <span id="busuanzi_container_page_pv"><span data-i18n="post.readA">Views</span> <b id="busuanzi_value_page_pv">0</b> <span data-i18n="post.readB">views 👀</span></span></div>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.13.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

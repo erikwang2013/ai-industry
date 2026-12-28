@@ -25,6 +25,8 @@ class PackInstallJob implements ShouldQueue
 
     public int $timeout = 300;
 
+    public bool $failOnTimeout = true;
+
     /**
      * @param  array<string, mixed>  $params
      */

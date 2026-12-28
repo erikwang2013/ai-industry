@@ -21,7 +21,8 @@ BACKUP_ALLOW_PLAINTEXT=1 is set explicitly without BACKUP_PASSPHRASE.
 Environment: PG_BIN, PGHOST/PGPORT/PGUSER/PGPASSWORD/PGDATABASE (or DB_*),
 BACKUP_DIR, BACKUP_PASSPHRASE, BACKUP_ALLOW_PLAINTEXT, BACKUP_RETENTION_DAYS
 (default 30), BACKUP_MIN_KEEP (default 3), BACKUP_BASEBACKUP (0/1),
-BACKUP_OFFSITE_DIR, BACKUP_OFFSITE_COMMAND, BACKUP_VERIFY_AFTER (default 1).
+BACKUP_OFFSITE_DIR, BACKUP_OFFSITE_COMMAND, BACKUP_VERIFY_AFTER (default 1),
+BACKUP_EXTRA_DIRS (comma-separated name=path list archived as name.tar.gz).
 EOF
 }
 
@@ -61,6 +62,7 @@ BACKUP_OFFSITE_DIR="${BACKUP_OFFSITE_DIR:-}"
 BACKUP_OFFSITE_COMMAND="${BACKUP_OFFSITE_COMMAND:-}"
 BACKUP_VERIFY_AFTER="${BACKUP_VERIFY_AFTER:-1}"
 BACKUP_ALLOW_PLAINTEXT="${BACKUP_ALLOW_PLAINTEXT:-0}"
+BACKUP_EXTRA_DIRS="${BACKUP_EXTRA_DIRS:-}"
 
 case "$BACKUP_RETENTION_DAYS" in ''|*[!0-9]*) die "BACKUP_RETENTION_DAYS must be a non-negative integer" 2 ;; esac
 case "$BACKUP_MIN_KEEP" in ''|*[!0-9]*) die "BACKUP_MIN_KEEP must be a non-negative integer" 2 ;; esac
@@ -232,6 +234,26 @@ if [ "$BACKUP_BASEBACKUP" = "1" ]; then
     BASEBACKUP_INCLUDED=true
 fi
 
+if [ -n "$BACKUP_EXTRA_DIRS" ]; then
+    IFS=',' read -r -a EXTRA_SPECS <<< "$BACKUP_EXTRA_DIRS"
+    for spec in "${EXTRA_SPECS[@]}"; do
+        [ -n "$spec" ] || continue
+        extra_name="${spec%%=*}"
+        extra_dir="${spec#*=}"
+        if ! [[ "$extra_name" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+            die "invalid BACKUP_EXTRA_DIRS name: $extra_name" 2
+        fi
+        if [ -z "$extra_dir" ] || [ ! -d "$extra_dir" ]; then
+            die "BACKUP_EXTRA_DIRS path missing for $extra_name: $extra_dir" 1
+        fi
+        log "archiving extra volume $extra_name from $extra_dir"
+        if ! ( cd "$extra_dir" && tar -cf - . ) | gzip -c >"$WORK_DIR/${extra_name}.tar.gz"; then
+            die "failed to archive extra volume $extra_name ($extra_dir)" 1
+        fi
+        store_file "$WORK_DIR/${extra_name}.tar.gz" "${extra_name}.tar.gz" extra "$extra_name"
+    done
+fi
+
 SCHEMAS_JSON=""
 for schema in "${SCHEMAS[@]}"; do
     if [ -n "$SCHEMAS_JSON" ]; then
@@ -336,13 +358,15 @@ if [ -n "$BACKUP_OFFSITE_COMMAND" ]; then
 fi
 
 prune_old_batches() {
+    local target_dir="$1"
     local now retention_seconds min_keep idx name dir epoch
     local candidate
     local batches=()
+    [ -d "$target_dir" ] || return 0
     now="$(date -u +%s)"
     retention_seconds=$((BACKUP_RETENTION_DAYS * 86400))
     min_keep="$BACKUP_MIN_KEEP"
-    for candidate in "$BACKUP_DIR"/backup_*; do
+    for candidate in "$target_dir"/backup_*; do
         [ -d "$candidate" ] || continue
         batches+=("$(basename -- "$candidate")")
     done
@@ -353,7 +377,7 @@ prune_old_batches() {
         idx=$((idx + 1))
         [ "$name" = "$BATCH_NAME" ] && continue
         [ "$idx" -le "$min_keep" ] && continue
-        dir="$BACKUP_DIR/$name"
+        dir="$target_dir/$name"
         epoch=""
         if [ -f "$dir/manifest.json" ]; then
             epoch="$(sed -n 's/.*"created_epoch":[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$dir/manifest.json" | head -n 1)"
@@ -362,12 +386,15 @@ prune_old_batches() {
             epoch="$(stat -c %Y "$dir" 2>/dev/null || echo "$now")"
         fi
         if [ $((now - epoch)) -gt "$retention_seconds" ]; then
-            log "retention: removing expired batch $name (keep >= $min_keep, retention ${BACKUP_RETENTION_DAYS}d)"
+            log "retention: removing expired batch $name from $target_dir (keep >= $min_keep, retention ${BACKUP_RETENTION_DAYS}d)"
             rm -rf -- "$dir"
         fi
     done
 }
-prune_old_batches
+prune_old_batches "$BACKUP_DIR"
+if [ -n "$BACKUP_OFFSITE_DIR" ] && [ -d "$BACKUP_OFFSITE_DIR" ]; then
+    prune_old_batches "$BACKUP_OFFSITE_DIR"
+fi
 
 log "backup complete: $FINAL_DIR"
 printf '%s\n' "$FINAL_DIR"

@@ -251,12 +251,13 @@ class LlmManagerTest extends TestCase
 
         $first = $this->expectLlmError(fn () => $this->manager->chat($tenant->id, $messages), 'LLM_PROVIDER_ERROR', 502);
         $this->assertStringContainsString('HTTP 401', $first->getMessage());
-        $this->assertStringContainsString('[REDACTED]', $first->getMessage());
+        $this->assertStringNotContainsString('[REDACTED]', $first->getMessage());
+        $this->assertStringNotContainsString('Incorrect API key', $first->getMessage());
         $this->assertStringNotContainsString($secret, $first->getMessage());
         $this->assertLessThan(360, strlen($first->getMessage()));
 
         $second = $this->expectLlmError(fn () => $this->manager->chat($tenant->id, $messages), 'LLM_PROVIDER_ERROR', 502);
-        $this->assertStringContainsString('gateway failure', $second->getMessage());
+        $this->assertStringNotContainsString('gateway failure', $second->getMessage());
         $this->assertStringContainsString('HTTP 500', $second->getMessage());
 
         $this->expectLlmError(fn () => $this->manager->chat($tenant->id, $messages), 'LLM_INVALID_RESPONSE', 502);

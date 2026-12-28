@@ -85,7 +85,7 @@ final class PackSwitchService
         $key = trim($key);
         $this->support->assertIdempotencyKey($key);
 
-        $existing = PackOperationRecord::query()->where('idempotency_key', $key)->first();
+        $existing = PackOperationRecord::query()->where('tenant_id', $tenantId)->where('idempotency_key', $key)->first();
         if ($existing instanceof PackOperationRecord) {
             return $this->resolveExisting($existing, $tenantId, $packId, $version);
         }
@@ -96,7 +96,7 @@ final class PackSwitchService
             $result = DB::transaction(function () use ($tenantId, $packId, $version, $reason, $mapping, $key, $requesterId, $actorId): array {
                 DB::select('select pg_advisory_xact_lock(hashtext(?))', ['pack_switch:'.$tenantId]);
 
-                $existing = PackOperationRecord::query()->where('idempotency_key', $key)->first();
+                $existing = PackOperationRecord::query()->where('tenant_id', $tenantId)->where('idempotency_key', $key)->first();
                 if ($existing instanceof PackOperationRecord) {
                     return $this->resolveExisting($existing, $tenantId, $packId, $version);
                 }
@@ -225,7 +225,7 @@ final class PackSwitchService
                 throw $exception;
             }
 
-            $existing = PackOperationRecord::query()->where('idempotency_key', $key)->first();
+            $existing = PackOperationRecord::query()->where('tenant_id', $tenantId)->where('idempotency_key', $key)->first();
             if ($existing instanceof PackOperationRecord) {
                 return $this->resolveExisting($existing, $tenantId, $packId, $version);
             }

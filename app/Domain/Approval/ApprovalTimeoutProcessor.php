@@ -61,65 +61,68 @@ class ApprovalTimeoutProcessor
             throw ApprovalException::validation('business_id must be positive.', ['business_id' => 'invalid']);
         }
 
-        $subject = $this->subjects->get($tenantId, $businessType, $businessId);
-
-        if ($subject === null) {
-            throw ApprovalException::notFound($businessType, $businessId);
-        }
-
-        $noop = fn (string $reason): array => [
-            'subject' => $subject,
-            'records' => [],
-            'reminded' => false,
-            'escalated' => false,
-            'reason' => $reason,
-        ];
-
-        if ($subject['approval_status'] !== 'pending') {
-            return $noop('not_pending');
-        }
-
-        $submittedAt = $this->parseTime($subject['submitted_at']);
         $current = $now === null ? CarbonImmutable::now() : CarbonImmutable::instance($now);
 
-        if ($submittedAt === null || ! $current->greaterThan($submittedAt)) {
-            return $noop('not_due');
-        }
+        return DB::transaction(function () use ($operator, $tenantId, $businessType, $businessId, $current): array {
+            $subject = $this->subjects->lock($tenantId, $businessType, $businessId);
 
-        $timeout = $this->router->routeConfig($tenantId, $businessType)['timeout'];
-        $elapsed = (float) $submittedAt->diffInMinutes($current);
-        $escalateAt = $timeout['escalate_after_minutes'];
-        $remindAt = $timeout['remind_after_minutes'];
-        $escalateDue = $escalateAt !== null && $elapsed >= (float) $escalateAt;
-        $remindDue = $remindAt !== null && $elapsed >= (float) $remindAt;
+            if ($subject === null) {
+                throw ApprovalException::notFound($businessType, $businessId);
+            }
 
-        if (! $escalateDue && ! $remindDue) {
-            return $noop('not_due');
-        }
+            $noop = fn (string $reason): array => [
+                'subject' => $subject,
+                'records' => [],
+                'reminded' => false,
+                'escalated' => false,
+                'reason' => $reason,
+            ];
 
-        $existing = ApprovalRecord::query()
-            ->where('tenant_id', $tenantId)
-            ->where('business_type', $businessType)
-            ->where('business_id', $businessId)
-            ->where('action', 'timeout_remind')
-            ->orderBy('id')
-            ->get();
-        $escalated = $existing->contains(fn (ApprovalRecord $record): bool => $this->kind($record) === 'escalate');
-        $day = $this->localDay($current, $tenantId);
-        $notifiedToday = $existing->contains(
-            fn (ApprovalRecord $record): bool => is_array($record->related_ids) && ($record->related_ids['date'] ?? null) === $day,
-        );
-        $requestId = ApprovalActionRecorder::normalizeRequestId(null);
+            if ($subject['approval_status'] !== 'pending') {
+                return $noop('not_pending');
+            }
 
-        if ($escalateDue && ! $escalated) {
-            return $this->escalate($operator, $tenantId, $businessType, $businessId, $subject, $timeout['escalate_to'], $day, $requestId, $current);
-        }
+            $submittedAt = $this->parseTime($subject['submitted_at']);
 
-        if ($remindDue && ! $notifiedToday) {
-            return $this->remind($operator, $tenantId, $businessType, $businessId, $subject, $remindAt, $day, $requestId, $current);
-        }
+            if ($submittedAt === null || ! $current->greaterThan($submittedAt)) {
+                return $noop('not_due');
+            }
 
-        return $noop($escalated ? 'already_escalated' : 'already_reminded_today');
+            $timeout = $this->router->routeConfig($tenantId, $businessType)['timeout'];
+            $elapsed = (float) $submittedAt->diffInMinutes($current);
+            $escalateAt = $timeout['escalate_after_minutes'];
+            $remindAt = $timeout['remind_after_minutes'];
+            $escalateDue = $escalateAt !== null && $elapsed >= (float) $escalateAt;
+            $remindDue = $remindAt !== null && $elapsed >= (float) $remindAt;
+
+            if (! $escalateDue && ! $remindDue) {
+                return $noop('not_due');
+            }
+
+            $existing = ApprovalRecord::query()
+                ->where('tenant_id', $tenantId)
+                ->where('business_type', $businessType)
+                ->where('business_id', $businessId)
+                ->where('action', 'timeout_remind')
+                ->orderBy('id')
+                ->get();
+            $escalated = $existing->contains(fn (ApprovalRecord $record): bool => $this->kind($record) === 'escalate');
+            $day = $this->localDay($current, $tenantId);
+            $notifiedToday = $existing->contains(
+                fn (ApprovalRecord $record): bool => is_array($record->related_ids) && ($record->related_ids['date'] ?? null) === $day,
+            );
+            $requestId = ApprovalActionRecorder::normalizeRequestId(null);
+
+            if ($escalateDue && ! $escalated) {
+                return $this->escalate($operator, $tenantId, $businessType, $businessId, $subject, $timeout['escalate_to'], $day, $requestId, $current);
+            }
+
+            if ($remindDue && ! $notifiedToday) {
+                return $this->remind($operator, $tenantId, $businessType, $businessId, $subject, $remindAt, $day, $requestId, $current);
+            }
+
+            return $noop($escalated ? 'already_escalated' : 'already_reminded_today');
+        });
     }
 
     /**

@@ -3,8 +3,6 @@
 /**
  * Security Plugin Configuration
  *
- * Copyright (c) 2026 erik <erik@erik.xyz> — https://erik.xyz
- *
  * This file controls all detection behavior.
  * Publish to your project config directory and customize as needed.
  */

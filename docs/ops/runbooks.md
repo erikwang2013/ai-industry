@@ -6,7 +6,7 @@
 
 - 监控来源：`/metrics` + `deploy/monitoring/alert.rules.yml`；本地巡检：`php artisan ops:health-report --json`、`php artisan maintenance:lifecycle-report --json`、`php artisan audit:export`/归档。
 - 值班首响：5 分钟内确认告警；15 分钟内给出初步定位/缓解；P1 事故 30 分钟内同步负责人。
-- 定期恢复演练：配置 cron/调度每周运行 `bash scripts/ops/scheduled-drill.sh`（默认写入 `storage/app/drills`，`ops:health-report` 校验报告成功与新鲜度；建议至少每周一次，生产 `OPS_DRILL_REQUIRED=true`）。
+- 定期恢复演练：Compose 的 backup 服务默认按 `DRILL_INTERVAL_SECONDS`（604800 秒）自动运行 `scheduled-drill.sh --latest` 并把报告写入 `/backups/drills`；手工可用 `bash scripts/ops/scheduled-drill.sh`（默认写入 `storage/app/drills`）。`ops:health-report` 校验报告成功与新鲜度；生产 `OPS_DRILL_REQUIRED=true`。
 - 告警路由建议：critical（`AiIndustryDown`、`AiIndustryBackupStale`）走电话/IM；warning 走工单/群消息。
 - 事故记录：时间线、影响范围、根因、缓解动作、恢复验证、后续任务；P1 在 48 小时内完成复盘。
 
@@ -26,11 +26,11 @@
 | 队列积压（`queue_pending` 高） | worker 进程、`failed_jobs`、慢任务/锁等待 | 扩容 worker、重启卡死 worker、`queue:retry` 处理后重放；检查长事务 |
 | 通知发件箱积压 | 通道健康、租约、重试、供应商故障 | 检查 `notifications:recover-leases`/`notifications:dispatch`，降级通道，必要时 `feature:set notifications off` |
 | 调度告警（scheduler 心跳过期） | `schedule:work`/cron、容器状态 | 重启 scheduler，手工 `ops:heartbeat` 验证，检查 `routes/console.php` 调度 |
-| 备份过期/失败 | `BACKUP_DIR`、加密口令、异地同步、磁盘 | 手工 `scripts/ops/backup.sh`，检查 `backup-verify.sh`；修复后重新生成批次并演练恢复 |
+| 备份过期/失败 | `BACKUP_DIR`、加密口令、异地同步、磁盘，`docker compose ps backup` 健康状态 | 手工 `scripts/ops/backup.sh`，检查 `backup-verify.sh`；查看 `/backups/.backup-state/` 的 `last_success_epoch`/`last_failure_epoch`；修复后重新生成批次并演练恢复 |
 | 分区缺失/告警 | `maintenance:partitions` 状态、月份 | `php artisan maintenance:partitions --ensure --months=2`；旧分区只 DETACH 归档，不 DROP |
 | 附件上传失败 `ATTACHMENT_SCAN_REJECTED` | clamd 服务/驱动/文件特征 | 检查 `CLAMAV_HOST/PORT` 与 clamd 日志；确认是否为恶意样本；未部署 clamd 时可临时用 `signature` 并尽快恢复 |
 | MFA 登录异常 | 服务器时间/NTP、用户时钟、恢复码 | 校准 NTP；使用恢复码登录后重绑；管理员按 P1-SEC-06 待建重置流程处理（当前可 `mfa/disable` 需用户凭据） |
-| 磁盘空间不足 | `disk_free_percent`、WAL、备份、大表 | 清理旧备份/WAL 归档（按保留策略）、归档分区、扩展卷；检查 `maintenance:storage-report` |
+| 磁盘空间不足 | `disk_free_percent`、WAL、备份、容器日志、大表 | 清理旧备份（本地/异地按保留策略）、确认 WAL 归档已按 `WAL_RETENTION_DAYS` 清理、容器日志已配置 `max-size/max-file` 轮转、归档分区、扩展卷；检查 `maintenance:storage-report` |
 
 ## 4. 租户与业务操作
 

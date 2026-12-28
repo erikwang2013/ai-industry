@@ -37,6 +37,7 @@ const unreadOnly = ref(false);
 const loading = ref(true);
 const loadingMore = ref(false);
 const error = ref('');
+const loadMoreError = ref('');
 const markingIds = ref<number[]>([]);
 const markingAll = ref(false);
 let reqSeq = 0;
@@ -58,8 +59,10 @@ async function load(reset = false): Promise<void> {
     if (reset) {
         loading.value = true;
         error.value = '';
+        loadMoreError.value = '';
     } else {
         loadingMore.value = true;
+        loadMoreError.value = '';
     }
     try {
         const res = await listNotifications({ page: nextPage, perPage: 20, unread: unreadOnly.value });
@@ -78,7 +81,12 @@ async function load(reset = false): Promise<void> {
         emitUnreadChanged();
     } catch (err) {
         if (requestId !== reqSeq) return;
-        error.value = !networkState.online ? '当前处于离线状态，消息中心需要联网获取，请联网后重试' : errorMessage(err);
+        const message = !networkState.online ? '当前处于离线状态，消息中心需要联网获取，请联网后重试' : errorMessage(err);
+        if (reset) {
+            error.value = message;
+        } else {
+            loadMoreError.value = message;
+        }
     } finally {
         if (requestId === reqSeq) {
             loading.value = false;
@@ -261,6 +269,10 @@ onMounted(() => {
                 </div>
             </article>
 
+            <p v-if="loadMoreError" class="banner banner-danger" role="alert" style="margin: 10px 0 0">
+                {{ loadMoreError }}
+                <button type="button" class="link-btn" @click="load(false)">重试</button>
+            </p>
             <div v-if="hasMore" style="text-align: center; margin: 12px 0">
                 <button type="button" class="btn btn-secondary" :disabled="loadingMore" @click="load(false)">
                     {{ loadingMore ? '加载中…' : '加载更多' }}

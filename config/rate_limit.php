@@ -26,4 +26,8 @@ return [
         'per_minute' => max(1, (int) env('RATE_LIMIT_LOGIN_IP_PER_MINUTE', 30)),
     ],
 
+    'mfa' => [
+        'per_minute' => max(1, (int) env('RATE_LIMIT_MFA_PER_MINUTE', 10)),
+    ],
+
 ];

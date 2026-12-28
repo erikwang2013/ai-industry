@@ -255,6 +255,7 @@ final class ToolReadHandler
     {
         $ctx = [
             'user' => $context->user,
+            'authorize' => true,
             'operation' => $tool,
             'tool' => $tool,
             'actor_type' => 'ai_agent',

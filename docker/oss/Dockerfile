@@ -8,8 +8,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends protobuf-compiler pkg-config \
     && rm -rf /var/lib/apt/lists/*
 ARG OSS_ARCHIVE_URL=https://github.com/erikwang2013/oss/archive/refs/tags/v1.33.0.tar.gz
+# Optional expected SHA-256 of the archive; set OSS_ARCHIVE_SHA256 in build args to verify.
+ARG OSS_ARCHIVE_SHA256=
 ADD ${OSS_ARCHIVE_URL} /tmp/oss.tar.gz
-RUN mkdir -p /src && tar -xzf /tmp/oss.tar.gz -C /src --strip-components=1
+RUN if [ -n "${OSS_ARCHIVE_SHA256}" ]; then echo "${OSS_ARCHIVE_SHA256}  /tmp/oss.tar.gz" | sha256sum -c -; fi \
+    && mkdir -p /src && tar -xzf /tmp/oss.tar.gz -C /src --strip-components=1
 WORKDIR /src
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \

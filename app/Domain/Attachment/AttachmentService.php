@@ -404,11 +404,7 @@ class AttachmentService
 
     private function assertCanDownload(SysUser $user, int $tenantId, Attachment $attachment): void
     {
-        $required = match ($attachment->sensitivity_level) {
-            'confidential' => 'attachment.download_sensitive',
-            'secret' => 'attachment.download_secret',
-            default => null,
-        };
+        $required = $this->policy->downloadPermissionFor((string) $attachment->sensitivity_level);
 
         if ($required !== null) {
             $decision = $this->permissions->explain($user, $required, 'attachment');
@@ -422,8 +418,6 @@ class AttachmentService
 
                 throw new AttachmentException('FORBIDDEN', 403, '无权下载该敏感附件。');
             }
-
-            return;
         }
 
         $reason = $this->policy->readDeniedReason($user, $tenantId);
@@ -432,6 +426,16 @@ class AttachmentService
             $this->auditor->denied($user, $tenantId, self::AUDIT_DOWNLOAD, (string) $attachment->id, $reason, [
                 'attachment_id' => $attachment->id,
                 'sensitivity_level' => $attachment->sensitivity_level,
+            ]);
+
+            throw new AttachmentException('FORBIDDEN', 403, '无权访问该附件。');
+        }
+
+        if (! $this->policy->businessRecordReadable($user, $tenantId, (string) $attachment->business_type, (int) $attachment->business_id)) {
+            $this->auditor->denied($user, $tenantId, self::AUDIT_DOWNLOAD, (string) $attachment->id, 'record_scope_denied', [
+                'attachment_id' => $attachment->id,
+                'business_type' => $attachment->business_type,
+                'business_id' => $attachment->business_id,
             ]);
 
             throw new AttachmentException('FORBIDDEN', 403, '无权访问该附件。');

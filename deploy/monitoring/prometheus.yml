@@ -14,7 +14,8 @@ scrape_configs:
       credentials_file: /etc/prometheus/secrets/ops_metrics_token
     static_configs:
       - targets:
-          - app:8000
+          # HTTP is served by nginx (php-fpm listens on :9000 and has no HTTP endpoint).
+          - nginx:80
         labels:
           service: ai-industry
           environment: production
