@@ -174,8 +174,10 @@ class WorkCalendarAdminApiTest extends TestCase
 
         $deleteId = $batch->json('data.items.1.id');
         $this->assertIsInt($deleteId);
-        $this->asUser($admin)->deleteJson("/api/v1/admin/work-calendar/{$deleteId}")
-            ->assertOk()->assertJsonPath('code', 0)->assertJsonPath('data', null);
+        $this->asUser($admin)->deleteJson("/api/v1/admin/work-calendar/{$deleteId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('code', 0)
+            ->assertJsonPath('data.deleted', true)
+            ->assertJsonPath('data.mode', 'hard');
         $this->assertNull(WorkCalendar::query()->find($deleteId));
 
         $deleteAudit = OperationLog::query()->where('action', 'work_calendar.delete')->firstOrFail();
@@ -188,7 +190,7 @@ class WorkCalendarAdminApiTest extends TestCase
 
         $this->asUser($admin)->getJson('/api/v1/admin/work-calendar')
             ->assertOk()->assertJsonCount(2, 'data.items');
-        $this->asUser($admin)->deleteJson('/api/v1/admin/work-calendar/999999')
+        $this->asUser($admin)->deleteJson('/api/v1/admin/work-calendar/999999', ['confirm' => true])
             ->assertStatus(404)->assertJsonPath('code', 'WORK_CALENDAR_NOT_FOUND');
     }
 
@@ -283,7 +285,7 @@ class WorkCalendarAdminApiTest extends TestCase
 
         $this->asUser($adminB)->getJson('/api/v1/admin/work-calendar')
             ->assertOk()->assertJsonCount(0, 'data.items');
-        $this->asUser($adminB)->deleteJson("/api/v1/admin/work-calendar/{$rowId}")
+        $this->asUser($adminB)->deleteJson("/api/v1/admin/work-calendar/{$rowId}", ['confirm' => true])
             ->assertStatus(404)->assertJsonPath('code', 'WORK_CALENDAR_NOT_FOUND');
         $this->assertNotNull(WorkCalendar::query()->find($rowId));
 
@@ -305,6 +307,44 @@ class WorkCalendarAdminApiTest extends TestCase
         $this->assertSame($adminB->id, $auditB->actor_id);
         $this->assertIsArray($auditB->after_json);
         $this->assertTrue($auditB->after_json['is_workday']);
+    }
+
+    public function test_work_calendar_delete_requires_confirmation_and_non_super_soft_deletes(): void
+    {
+        $tenant = $this->makeTenant();
+        $super = $this->admin($tenant);
+        [$softAdmin] = $this->makeUserWithRole($tenant, 'domain_admin', [
+            'permissions' => ['archetype_defaults' => false, 'admin' => ['config' => ['read', 'write']]],
+        ]);
+
+        $created = $this->asUser($super)->postJson('/api/v1/admin/work-calendar', [
+            'date' => '2027-01-04',
+            'is_workday' => true,
+            'shift_code' => 'day',
+        ])->assertOk();
+        $rowId = (int) $created->json('data.items.0.id');
+
+        $this->asUser($softAdmin)->deleteJson("/api/v1/admin/work-calendar/{$rowId}")
+            ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
+        $this->assertNotNull(WorkCalendar::query()->find($rowId));
+
+        $this->asUser($softAdmin)->deleteJson("/api/v1/admin/work-calendar/{$rowId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.mode', 'soft');
+        $this->assertNull(WorkCalendar::query()->find($rowId));
+        $trashed = WorkCalendar::withTrashed()->findOrFail($rowId);
+        $this->assertNotNull($trashed->deleted_at);
+
+        $recreated = $this->asUser($super)->postJson('/api/v1/admin/work-calendar', [
+            'date' => '2027-01-04',
+            'is_workday' => false,
+            'shift_code' => 'day',
+        ])->assertOk();
+        $newId = (int) $recreated->json('data.items.0.id');
+        $this->assertNotSame($rowId, $newId);
+
+        $this->asUser($super)->deleteJson("/api/v1/admin/work-calendar/{$newId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.mode', 'hard');
+        $this->assertNull(WorkCalendar::withTrashed()->find($newId));
     }
 
     private function admin(SysTenant $tenant): SysUser

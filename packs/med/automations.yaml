@@ -1,0 +1,322 @@
+# 自动化（MED A1-A20）：触发器仅使用引擎支持的事件/定时/手工类型。
+# 事件名与 RecordService 事件 <entity>.<created|updated> 对齐（业务语义经 conditions 判定）。
+# shortcut: 复杂跨表分支（多采购齐套判定、灭菌/放行回写、外协按类型路由、成本汇总）由服务层实现，
+# 声明式规则以通知/状态迁移/待办创建近似，并在各规则注释标明待补项。
+automations:
+  - code: A1
+    name: 订单创建初始化
+    trigger:
+      type: event
+      event: med_order.created
+    actions:
+      - type: notify
+        rule_node: A1.order_created
+        recipients: [R3, R4]
+      - type: create_record
+        entity: med_tech_review
+        data:
+          order_id: "${record.id}"
+          review_no: "JS-${record.id}"
+          review_type: design_transfer
+          review_status: pending
+          reviewer_id: "${record.pm_id}"
+    idempotency: "order_created:${record.id}"
+
+  - code: A2
+    name: 技术评审超时提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: med_tech_review
+        time_field: review_date
+        filters:
+          review_status: pending
+        overdue_only: true
+    conditions:
+      - "review_status == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A2.review_remind
+        recipients: [R4, R3]
+    idempotency: "${now}"
+
+  - code: A3
+    name: 技术评审通过进入采购
+    trigger:
+      type: event
+      event: med_tech_review.updated
+    conditions:
+      - "review_status == 'approved'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: review_passed
+      - type: notify
+        rule_node: A3.review_passed
+        recipients: [R5]
+    idempotency: "review_passed:${record.id}"
+
+  - code: A4
+    name: 物料清单确认通知
+    trigger:
+      type: event
+      event: med_bom.created
+    actions:
+      - type: notify
+        rule_node: A4.bom_created
+        recipients: [R5, R4]
+    idempotency: "bom_created:${record.id}"
+
+  - code: A5
+    name: 采购单创建通知
+    trigger:
+      type: event
+      event: med_purchase_order.created
+    actions:
+      - type: notify
+        rule_node: A5.purchase_created
+        recipients: [R5, R6]
+    idempotency: "purchase_created:${record.id}"
+
+  - code: A6
+    name: 采购到货超期扫描
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: med_purchase_order
+        time_field: plan_delivery_date
+        filters:
+          arrival_status: not_arrived
+        overdue_only: true
+    conditions:
+      - "arrival_status in ('not_arrived', 'partial')"
+    actions:
+      - type: notify
+        rule_node: A6.purchase_overdue
+        recipients: [R4, R5]
+    idempotency: "${now}"
+    # shortcut: 分批到货累计校验与到货状态自动回写由服务层/F6 实现，当前按到期扫描提醒。
+
+  - code: A7
+    name: 来料不合格通知
+    trigger:
+      type: event
+      event: med_iqc.created
+    conditions:
+      - "result == 'failed'"
+    actions:
+      - type: notify
+        rule_node: A7.iqc_failed
+        recipients: [R4, R5, R7]
+    idempotency: "iqc_failed:${record.id}"
+
+  - code: A8
+    name: 采购到齐开始生产
+    trigger:
+      type: event
+      event: med_purchase_order.updated
+    conditions:
+      - "arrival_status == 'arrived'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: start_production
+      - type: notify
+        rule_node: A8.materials_ready
+        recipients: [R4]
+    idempotency: "materials_ready:${record.id}"
+    # shortcut: 多采购单齐套判定（全部到齐且 IQC 合格）由服务层校验，当前以单采购单到齐触发。
+
+  - code: A9
+    name: 工序超时扫描
+    trigger:
+      type: schedule
+      cron: "*/30 * * * *"
+      scan:
+        entity: med_production_task
+        time_field: plan_finish
+        filters:
+          overdue_status: normal
+        overdue_only: true
+    conditions:
+      - "overdue_status != 'overdue'"
+    actions:
+      - type: notify
+        rule_node: A9.task_overdue
+        recipients: [R4, R8]
+    idempotency: "${now}"
+    # shortcut: overdue_status 按厂历回写（normal/near_due/overdue）由定时服务实现，当前仅提醒。
+
+  - code: A10
+    name: 设备保养到期提醒
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: med_equipment
+        time_field: next_maintenance_date
+        advance_days_expr: threshold.maintenance_remind_days
+        overdue_only: false
+    thresholds:
+      maintenance_remind_days: 7
+    conditions:
+      - "status != 'disabled'"
+    actions:
+      - type: notify
+        rule_node: A10.equipment_maintenance
+        recipients: [R4, R9]
+    idempotency: "${now}"
+
+  - code: A11
+    name: 灭菌记录登记通知
+    trigger:
+      type: event
+      event: med_sterilization.created
+    actions:
+      - type: notify
+        rule_node: A11.sterilization_created
+        recipients: [R4, R7]
+    idempotency: "sterilization_created:${record.id}"
+
+  - code: A12
+    name: 灭菌待结果超期提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: med_sterilization
+        time_field: started_at
+        filters:
+          result: pending
+        overdue_only: true
+    conditions:
+      - "result == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A12.sterilization_overdue
+        recipients: [R4, R7]
+    idempotency: "${now}"
+
+  - code: A13
+    name: 质检不合格通知
+    trigger:
+      type: event
+      event: med_qc_record.created
+    conditions:
+      - "result == 'failed'"
+    actions:
+      - type: notify
+        rule_node: A13.qc_failed
+        recipients: [R4, R7]
+    idempotency: "qc_failed:${record.id}"
+
+  - code: A14
+    name: 质检合格转待放行
+    trigger:
+      type: event
+      event: med_qc_record.updated
+    conditions:
+      - "result == 'passed'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: qc_passed
+      - type: notify
+        rule_node: A14.qc_passed
+        recipients: [R4]
+    idempotency: "qc_passed:${record.id}"
+
+  - code: A15
+    name: 生产完工提交灭菌
+    trigger:
+      type: event
+      event: med_production_task.updated
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: submit_sterilization
+      - type: notify
+        rule_node: A15.production_done
+        recipients: [R7]
+    idempotency: "production_done:${record.id}"
+    # shortcut: 末道工序完工判定（全部任务 completed）由服务层校验，当前按单任务完成触发。
+
+  - code: A16
+    name: 灭菌合格转质检
+    trigger:
+      type: event
+      event: med_sterilization.updated
+    conditions:
+      - "result == 'passed'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: sterilization_passed
+      - type: notify
+        rule_node: A16.sterilization_passed
+        recipients: [R7]
+    idempotency: "sterilization_passed:${record.id}"
+
+  - code: A17
+    name: 放行审批通过
+    trigger:
+      type: event
+      event: med_release_record.updated
+    conditions:
+      - "release_status == 'approved'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: release_approved
+      - type: notify
+        rule_node: A17.release_approved
+        recipients: [R10]
+    idempotency: "release_approved:${record.id}"
+
+  - code: A18
+    name: 出货签收完成
+    trigger:
+      type: event
+      event: med_shipment.updated
+    conditions:
+      - "sign_status == 'signed'"
+    actions:
+      - type: transition
+        entity: med_order
+        id: "${record.order_id}"
+        action: confirm_delivery
+      - type: notify
+        rule_node: A18.shipment_signed
+        recipients: [R1, R2]
+    idempotency: "shipment_signed:${record.id}"
+
+  - code: A19
+    name: 客诉登记通知
+    trigger:
+      type: event
+      event: med_complaint.created
+    actions:
+      - type: notify
+        rule_node: A19.complaint_created
+        recipients: [R1, R2, R7]
+    idempotency: "complaint_created:${record.id}"
+
+  - code: A20
+    name: 每日经营摘要
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+    actions:
+      - type: invoke_agent
+        agent: G1
+    idempotency: "${now}"

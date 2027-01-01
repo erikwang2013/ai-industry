@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed } from 'vue';
 import type { ApprovalCardItem } from '../lib/business';
 import { formatDateTime } from '../lib/util';
@@ -31,8 +32,8 @@ const cardClass = computed(() => {
         <p v-if="item.summary" class="summary">{{ item.summary }}</p>
         <div class="meta-row">
             <span class="chip" :class="cardClass">{{ item.cardLabel }}</span>
-            <span v-if="item.submitterName">申请人：{{ item.submitterName }}</span>
-            <span v-if="item.nodeName">当前节点：{{ item.nodeName }}</span>
+            <span v-if="item.submitterName">{{ t('Applicant: ') }}{{ item.submitterName }}</span>
+            <span v-if="item.nodeName">{{ t('Current step: ') }}{{ item.nodeName }}</span>
             <span v-if="item.submittedAt">{{ formatDateTime(item.submittedAt, timezone) }}</span>
             <span v-if="item.timeoutState && item.timeoutState !== 'ok'" class="chip chip-danger">{{ item.timeoutLabel }}</span>
         </div>

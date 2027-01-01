@@ -236,7 +236,7 @@ class DdlGeneratorTest extends TestCase
         sort($summaryNames);
         $this->assertSame($summaryNames, $tables);
         $this->assertCount(16, $tables);
-        $this->assertSame(101, count($plan->statements));
+        $this->assertSame(102, count($plan->statements));
 
         $summaryByName = [];
 
@@ -245,8 +245,8 @@ class DdlGeneratorTest extends TestCase
         }
 
         $physicalMoldProject = SqlNaming::physicalTable('mold_project');
-        $this->assertSame(['name' => $physicalMoldProject, 'columns' => 26, 'indexes' => 7, 'unique' => 1], $summaryByName[$physicalMoldProject]);
-        $this->assertSame(66, array_sum(array_column($plan->tables, 'indexes')));
+        $this->assertSame(['name' => $physicalMoldProject, 'columns' => 30, 'indexes' => 8, 'unique' => 1], $summaryByName[$physicalMoldProject]);
+        $this->assertSame(67, array_sum(array_column($plan->tables, 'indexes')));
         $this->assertSame(12, array_sum(array_column($plan->tables, 'unique')));
 
         $foreignKeys = $this->foreignKeys($schema);

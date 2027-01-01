@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
+import { trapTabKey } from '../lib/a11y';
 import { auth } from '../lib/auth';
 import {
     CARD_TYPE_LABELS,
@@ -51,10 +53,10 @@ function restoreFocus(): void {
 }
 
 const ACTION_META: Record<ApprovalActionCode, { label: string; title: string; confirm: string; danger?: boolean }> = {
-    approve: { label: '通过', title: '通过审批', confirm: '确认通过' },
-    reject: { label: '驳回', title: '驳回申请', confirm: '确认驳回', danger: true },
-    transfer: { label: '转交', title: '转交审批', confirm: '确认转交' },
-    withdraw: { label: '撤回', title: '撤回申请', confirm: '确认撤回' },
+    approve: { label: t('Approve'), title: t('Approve Request'), confirm: t('Confirm Approve') },
+    reject: { label: t('Reject'), title: t('Reject Request'), confirm: t('Confirm Reject'), danger: true },
+    transfer: { label: t('Transfer'), title: t('Transfer Approval'), confirm: t('Confirm Transfer') },
+    withdraw: { label: t('Withdraw'), title: t('Withdraw Request'), confirm: t('Confirm Withdrawal') },
 };
 
 const actions = computed<ApprovalActionCode[]>(() => {
@@ -71,10 +73,10 @@ const infoEntries = computed(() => Object.entries(detail.value?.info ?? {}));
 
 function formatAny(value: unknown): string {
     if (value === null || value === undefined || value === '') return '—';
-    if (typeof value === 'boolean') return value ? '是' : '否';
+    if (typeof value === 'boolean') return value ? t('Yes') : t('No');
     if (Array.isArray(value)) {
         if (value.length === 0) return '—';
-        return value.map((item) => formatAny(item)).join('、');
+        return value.map((item) => formatAny(item)).join(', ');
     }
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
@@ -83,7 +85,7 @@ function formatAny(value: unknown): string {
 async function load(): Promise<void> {
     if (businessId.value === 0 || businessType.value === '') {
         loading.value = false;
-        error.value = '无效的业务单据编号';
+        error.value = t('Invalid business record ID');
         return;
     }
     loading.value = true;
@@ -91,8 +93,8 @@ async function load(): Promise<void> {
     try {
         detail.value = await getApprovalDetail(businessType.value, businessId.value);
     } catch (err) {
-        if (!networkState.online) error.value = '当前处于离线状态，审批详情需要联网获取，请联网后重试';
-        else if (err instanceof ApiError && err.code === 'APPROVAL_NOT_FOUND') error.value = '未找到该审批事项，可能已被撤回或删除';
+        if (!networkState.online) error.value = t('Offline; approval details require a network connection. Reconnect and retry.');
+        else if (err instanceof ApiError && err.code === 'APPROVAL_NOT_FOUND') error.value = t('Approval item not found; it may have been withdrawn or deleted');
         else error.value = errorMessage(err);
     } finally {
         loading.value = false;
@@ -125,14 +127,14 @@ async function submitAction(): Promise<void> {
     sheetError.value = '';
 
     if (action === 'reject' && sheetComment.value.trim() === '') {
-        sheetError.value = '请填写驳回原因';
+        sheetError.value = t('Please enter a rejection reason');
         return;
     }
     let transferTo: number | undefined;
     if (action === 'transfer') {
         const parsed = Number(sheetTransferTo.value);
         if (!Number.isInteger(parsed) || parsed <= 0) {
-            sheetError.value = '请输入有效的转交对象用户编号';
+            sheetError.value = t('Please enter a valid transfer recipient user ID');
             return;
         }
         transferTo = parsed;
@@ -151,18 +153,18 @@ async function submitAction(): Promise<void> {
             },
             sheetKey,
         );
-        toast.success(result.message || `${ACTION_META[action].label}成功`);
+        toast.success(result.message || t('{0} succeeded', [ACTION_META[action].label]));
         actionSheet.value = null;
         void nextTick(restoreFocus);
         await load();
     } catch (err) {
         if (isTransient(err)) {
-            sheetError.value = '网络异常，操作结果尚未确认。可点击“重试”安全重试（复用同一幂等键，不会重复处理）。';
+            sheetError.value = t('Network error; operation result unconfirmed. Tap Retry to safely retry (reuses the same idempotency key; no duplicate processing).');
             return;
         }
         if (err instanceof ApiError) {
             if (err.code === 'SELF_APPROVAL_FORBIDDEN') {
-                sheetError.value = '不能审批自己提交的申请';
+                sheetError.value = t('Cannot approve a request you submitted');
             } else if (['INVALID_TRANSITION', 'APPROVAL_NOT_PENDING', 'APPROVAL_NOT_FOUND', 'CONFLICT'].includes(err.code) || err.status === 409) {
                 toast.error(errorMessage(err));
                 actionSheet.value = null;
@@ -210,7 +212,7 @@ onMounted(() => {
 
 <template>
     <div>
-        <StateBlock :loading="loading" :error="error" loading-text="正在加载审批详情…" @retry="load">
+        <StateBlock :loading="loading" :error="error" :loading-text="t('Loading approval details…')" @retry="load">
             <template v-if="detail">
                 <!-- summary -->
                 <div class="card">
@@ -220,20 +222,20 @@ onMounted(() => {
                         <span v-if="timeoutState && timeoutState !== 'ok'" class="chip chip-danger">
                             {{ TIMEOUT_LABELS[timeoutState] ?? timeoutState }}
                         </span>
-                        <span v-if="detail.subject.version !== null" class="chip">版本 v{{ detail.subject.version }}</span>
+                        <span v-if="detail.subject.version !== null" class="chip">{{ t('Version v') }}{{ detail.subject.version }}</span>
                     </div>
                     <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; word-break: break-word">{{ detail.subject.title }}</h2>
                     <dl class="kv-list">
-                        <dt>业务类型</dt>
+                        <dt>{{ t('Business Type') }}</dt>
                         <dd>{{ detail.subject.businessType }} #{{ detail.subject.businessId }}</dd>
-                        <dt>提交人</dt>
+                        <dt>{{ t('Submitter') }}</dt>
                         <dd>{{ detail.subject.submitterName || (detail.subject.submitterId ?? '—') }}</dd>
-                        <dt>当前处理人</dt>
+                        <dt>{{ t('Current Assignee') }}</dt>
                         <dd>{{ detail.subject.approverName || (detail.subject.approverId ?? '—') }}</dd>
-                        <dt>提交时间</dt>
+                        <dt>{{ t('Submitted At') }}</dt>
                         <dd>{{ formatDateTime(detail.subject.submittedAt, timezone) }}</dd>
                         <template v-if="detail.subject.decidedAt">
-                            <dt>处理时间</dt>
+                            <dt>{{ t('Processed At') }}</dt>
                             <dd>{{ formatDateTime(detail.subject.decidedAt, timezone) }}</dd>
                         </template>
                     </dl>
@@ -242,7 +244,7 @@ onMounted(() => {
                 <!-- AI summary -->
                 <div v-if="detail.aiSummary || detail.aiImpact" class="card">
                     <div class="section-title" style="margin-top: 0">
-                        <span>AI 摘要与影响分析</span>
+                        <span>{{ t('AI Summary & Impact Analysis') }}</span>
                     </div>
                     <p v-if="detail.aiSummary" style="font-size: 14px; white-space: pre-wrap; margin-bottom: 8px">{{ detail.aiSummary }}</p>
                     <div v-if="detail.aiImpact" class="banner banner-info" style="margin-bottom: 0">
@@ -252,7 +254,7 @@ onMounted(() => {
 
                 <!-- business info -->
                 <div v-if="infoEntries.length > 0" class="card">
-                    <div class="section-title" style="margin-top: 0"><span>业务信息</span></div>
+                    <div class="section-title" style="margin-top: 0"><span>{{ t('Business Info') }}</span></div>
                     <dl class="kv-list">
                         <template v-for="[key, value] in infoEntries" :key="key">
                             <dt>{{ key }}</dt>
@@ -263,25 +265,25 @@ onMounted(() => {
 
                 <!-- diff -->
                 <div v-if="detail.diff.length > 0" class="card">
-                    <div class="section-title" style="margin-top: 0"><span>变更前后对比</span></div>
+                    <div class="section-title" style="margin-top: 0"><span>{{ t('Before / After Comparison') }}</span></div>
                     <div v-for="row in detail.diff" :key="row.field" class="diff-row">
                         <strong style="font-size: 13px">{{ row.label }}</strong>
-                        <div class="diff-before"><span class="muted small">变更前：</span>{{ formatAny(row.before) }}</div>
-                        <div class="diff-after"><span class="muted small">变更后：</span>{{ formatAny(row.after) }}</div>
+                        <div class="diff-before"><span class="muted small">{{ t('Before: ') }}</span>{{ formatAny(row.before) }}</div>
+                        <div class="diff-after"><span class="muted small">{{ t('After: ') }}</span>{{ formatAny(row.after) }}</div>
                     </div>
                 </div>
 
                 <!-- attachments -->
                 <div v-if="detail.attachments.length > 0" class="card">
-                    <div class="section-title" style="margin-top: 0"><span>附件</span></div>
+                    <div class="section-title" style="margin-top: 0"><span>{{ t('Attachments') }}</span></div>
                     <div class="attach-list" style="margin-top: 0">
                         <div v-for="att in detail.attachments" :key="att.id" class="attach-item">
                             <span class="name">
                                 {{ att.filename }}
-                                <span v-if="att.size !== null" class="muted small">（{{ formatBytes(att.size) }}）</span>
+                                <span v-if="att.size !== null" class="muted small">({{ formatBytes(att.size) }})</span>
                             </span>
                             <button type="button" class="link-btn" :disabled="downloadingId === att.id" @click="download(att.raw)">
-                                {{ downloadingId === att.id ? '下载中…' : '下载' }}
+                                {{ downloadingId === att.id ? t('Downloading…') : t('Download') }}
                             </button>
                         </div>
                     </div>
@@ -289,8 +291,8 @@ onMounted(() => {
 
                 <!-- history -->
                 <div class="card">
-                    <div class="section-title" style="margin-top: 0"><span>审批记录</span></div>
-                    <div v-if="detail.history.length === 0" class="muted small">暂无审批记录</div>
+                    <div class="section-title" style="margin-top: 0"><span>{{ t('Approval History') }}</span></div>
+                    <div v-if="detail.history.length === 0" class="muted small">{{ t('No approval history') }}</div>
                     <div v-for="item in detail.history" :key="item.id" class="timeline-item">
                         <div class="head">
                             <span>{{ item.actionLabel }}</span>
@@ -319,7 +321,7 @@ onMounted(() => {
                         {{ ACTION_META[action].label }}
                     </button>
                 </div>
-                <p v-else class="muted small" style="text-align: center; margin: 12px 0 4px">当前状态无可执行操作</p>
+                <p v-else class="muted small" style="text-align: center; margin: 12px 0 4px">{{ t('No actions available in the current state') }}</p>
             </template>
         </StateBlock>
 
@@ -333,19 +335,20 @@ onMounted(() => {
                 :aria-label="ACTION_META[actionSheet].title"
                 tabindex="-1"
                 @keydown.esc="closeSheet"
+                @keydown.tab="trapTabKey($event, sheetEl)"
             >
                 <div class="row-between" style="margin-bottom: 10px">
                     <h2 style="margin: 0">{{ ACTION_META[actionSheet].title }}</h2>
-                    <button type="button" class="header-btn" aria-label="关闭" :disabled="submitting" @click="closeSheet">×</button>
+                    <button type="button" class="header-btn" :aria-label="t('Close')" :disabled="submitting" @click="closeSheet">×</button>
                 </div>
 
-                <p v-if="actionSheet === 'reject'" class="banner banner-warning">驳回后申请将退回提交人，请填写明确的驳回原因。</p>
-                <p v-if="actionSheet === 'withdraw'" class="banner banner-warning">撤回后该申请将终止审批流程。</p>
+                <p v-if="actionSheet === 'reject'" class="banner banner-warning">{{ t('Rejecting returns the request to the submitter; please provide a clear rejection reason.') }}</p>
+                <p v-if="actionSheet === 'withdraw'" class="banner banner-warning">{{ t('Withdrawing will terminate the approval workflow.') }}</p>
                 <p v-if="sheetError" class="banner banner-danger" role="alert">{{ sheetError }}</p>
 
                 <div v-if="actionSheet === 'transfer'" class="form-group">
                     <label class="form-label" for="transfer-user">
-                        转交对象用户编号
+                        {{ t('Transfer Recipient User ID') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -356,13 +359,13 @@ onMounted(() => {
                         inputmode="numeric"
                         min="1"
                         step="1"
-                        placeholder="请输入接收人的用户 ID"
+                        :placeholder="t('Please enter the recipient user ID')"
                     />
                 </div>
 
                 <div class="form-group" style="margin-bottom: 0">
                     <label class="form-label" for="action-comment">
-                        {{ actionSheet === 'reject' ? '驳回原因' : actionSheet === 'approve' ? '审批意见（可选）' : actionSheet === 'transfer' ? '转交说明（可选）' : '撤回原因（可选）' }}
+                        {{ actionSheet === 'reject' ? t('Rejection Reason') : actionSheet === 'approve' ? t('Approval comment (optional)') : actionSheet === 'transfer' ? t('Transfer note (optional)') : t('Withdrawal reason (optional)') }}
                         <span v-if="actionSheet === 'reject'" class="required" aria-hidden="true">*</span>
                     </label>
                     <textarea
@@ -370,13 +373,13 @@ onMounted(() => {
                         v-model="sheetComment"
                         class="textarea"
                         rows="3"
-                        :placeholder="actionSheet === 'reject' ? '请填写驳回原因' : '可填写补充说明'"
+                        :placeholder="actionSheet === 'reject' ? t('Please enter a rejection reason') : t('Optional explanation')"
                         :disabled="submitting"
                     ></textarea>
                 </div>
 
                 <div class="sheet-actions">
-                    <button type="button" class="btn btn-secondary" :disabled="submitting" @click="closeSheet">取消</button>
+                    <button type="button" class="btn btn-secondary" :disabled="submitting" @click="closeSheet">{{ t('Cancel') }}</button>
                     <button
                         type="button"
                         class="btn"
@@ -385,7 +388,7 @@ onMounted(() => {
                         @click="submitAction"
                     >
                         <span v-if="submitting" class="spinner spinner-sm" aria-hidden="true"></span>
-                        {{ submitting ? '提交中…' : ACTION_META[actionSheet].confirm }}
+                        {{ submitting ? t('Submitting…') : ACTION_META[actionSheet].confirm }}
                     </button>
                 </div>
             </div>

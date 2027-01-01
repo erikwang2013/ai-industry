@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
  * B11 approver_id convention by action:
  *  - approve/reject: acting approver (also the current approver)
  *  - transfer: acting (original) approver; original_approver_id = same actor
- *    (design 02 §2.1 "转交记录 original_approver_id"); related_ids carries
+ *    (design 02 §2.1 "transfer record original_approver_id"); related_ids carries
  *    from_approver_id/to_approver_id
  *  - withdraw: acting submitter; related_ids.current_approver_id records the
  *    pending approver at withdrawal time
@@ -169,11 +169,14 @@ final class ApprovalActionRecorder
         ?array $after,
         string $requestId,
         ?int $relatedApprovalId = null,
+        string $actorType = 'human',
     ): void {
+        $normalizedType = in_array($actorType, ['human', 'automation', 'ai_agent', 'system'], true) ? $actorType : 'human';
+
         /** @var array{tenant_id: int, actor_type: string, actor_id: int, request_id: string} $overrides */
         $overrides = [
             'tenant_id' => $tenantId,
-            'actor_type' => 'human',
+            'actor_type' => $normalizedType,
             'actor_id' => $actorId,
             'request_id' => $requestId,
         ];
@@ -212,10 +215,13 @@ final class ApprovalActionRecorder
         array $before,
         array $after,
         array $extra = [],
+        string $actorType = 'human',
     ): void {
+        $normalizedType = in_array($actorType, ['human', 'automation', 'ai_agent', 'system'], true) ? $actorType : 'human';
+
         $this->events->dispatch(new DomainEvent('approval', $eventAction, $record, $before, $after, [
             'tenant_id' => $tenantId,
-            'actor_type' => 'human',
+            'actor_type' => $normalizedType,
             'actor_id' => $actorId,
             'business_type' => $businessType,
             'business_id' => $businessId,

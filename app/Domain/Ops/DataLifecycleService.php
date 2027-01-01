@@ -47,7 +47,7 @@ final class DataLifecycleService
             if ($row === null) {
                 $items[] = [
                     'table' => 'core.'.$logical,
-                    'label' => (string) ($meta['label'] ?? $logical),
+                    'label' => (string) __((string) ($meta['label'] ?? $logical)),
                     'exists' => false,
                     'status' => OpsHealthService::STATUS_WARN,
                 ];
@@ -65,7 +65,7 @@ final class DataLifecycleService
 
             $items[] = [
                 'table' => 'core.'.$logical,
-                'label' => (string) ($meta['label'] ?? $logical),
+                'label' => (string) __((string) ($meta['label'] ?? $logical)),
                 'exists' => true,
                 'partitioned' => (string) ($row->relkind ?? '') === 'p',
                 'estimated_rows' => (int) ($row->est_rows ?? 0),
@@ -74,9 +74,9 @@ final class DataLifecycleService
                 'retention_days' => (int) ($meta['retention_days'] ?? 365),
                 'status' => $itemStatus,
                 'recommendation' => match (true) {
-                    (string) ($row->relkind ?? '') === 'p' => '已分区：按 maintenance:partitions 归档/留存策略执行',
-                    $sizeMb > $warnMb => '超过告警阈值：评估归档、分区或清理任务',
-                    default => '定期观察，按保留天数规划清理',
+                    (string) ($row->relkind ?? '') === 'p' => __('Partitioned: follow maintenance:partitions archive/retention policy'),
+                    $sizeMb > $warnMb => __('Exceeds alert threshold: evaluate archiving, partitioning or cleanup'),
+                    default => __('Monitor regularly and plan cleanup by retention days'),
                 },
             ];
         }

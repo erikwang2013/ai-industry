@@ -149,15 +149,22 @@ class DictionaryAdminController extends AdminController
 
     public function destroy(Request $request, string $dictCode, string $itemCode): JsonResponse
     {
-        [, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'dictionary_item');
+        [$user, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'dictionary_item');
+        $this->requireConfirmation($request);
 
         try {
-            $this->dictionaries->deleteItem($tenantId, $dictCode, $itemCode);
+            if ($this->permissions->can($user, 'admin:data:destroy', 'data')) {
+                $this->dictionaries->deleteItem($tenantId, $dictCode, $itemCode);
+                $mode = 'hard';
+            } else {
+                $this->dictionaries->disableItem($tenantId, $dictCode, $itemCode);
+                $mode = 'soft';
+            }
         } catch (DictionaryException $exception) {
             return $this->error($request, $exception);
         }
 
-        return ApiResponse::success($request, null);
+        return ApiResponse::success($request, ['deleted' => true, 'mode' => $mode, 'dict_code' => $dictCode, 'item_code' => $itemCode]);
     }
 
     /**

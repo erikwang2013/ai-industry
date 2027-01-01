@@ -1,0 +1,327 @@
+# 角色（TOY R1-R13）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R8/R10/R11/R12/R13 为 all；R2 按 pm_id owner_or_org；R9 按 assignee_id self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read, export]
+        toy_design_task: [read, export]
+        toy_bom: [read, export]
+        toy_purchase_order: [read, export]
+        toy_iqc: [read, export]
+        toy_production_task: [read, export]
+        toy_outsourcing: [read, export]
+        toy_safety_test: [read, export]
+        toy_qc_record: [read, export]
+        toy_rework_record: [read, export]
+        toy_shipment: [read, export]
+        toy_complaint: [read, export]
+        toy_process_dict: [read]
+        toy_equipment: [read]
+        toy_notification_rule: [read]
+      forms: [F18, F19]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.change
+        - bom.manage
+        - complaint.close
+        - complaint.create
+        - design.manage
+        - design.review
+        - equipment.manage
+        - inspection.create
+        - notification.preference
+        - notification_rule.manage
+        - order.create
+        - order.suspend
+        - order.unfreeze
+        - outsourcing.accept
+        - outsourcing.manage
+        - process.manage
+        - purchase.create
+        - purchase.receive
+        - qc.create
+        - rework.create
+        - safety_test.create
+        - shipment.create
+        - shipment.sign
+        - task.assign
+        - task.report
+  - code: R2
+    name: 销售/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        toy_order: [read, create, update]
+        toy_design_task: [read]
+        toy_production_task: [read]
+        toy_safety_test: [read]
+        toy_qc_record: [read]
+        toy_shipment: [read, create, update]
+        toy_complaint: [read, create, update]
+      forms: [F1, F15, F16, F17, F19]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - notification.preference
+        - order.create
+        - order.suspend
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 产品设计师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_design_task: [read, create, update]
+        toy_bom: [read, create, update]
+        toy_process_dict: [read, create, update]
+      forms: [F2, F3, F4, F21, F24]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.change
+        - bom.manage
+        - design.manage
+        - design.review
+        - notification.preference
+        - process.manage
+  - code: R4
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read, update]
+        toy_design_task: [read, create, update]
+        toy_bom: [read, create, update]
+        toy_purchase_order: [read]
+        toy_iqc: [read]
+        toy_production_task: [read, create, update, assign]
+        toy_outsourcing: [read, create, update]
+        toy_safety_test: [read]
+        toy_qc_record: [read]
+        toy_rework_record: [read, create, update]
+        toy_shipment: [read]
+        toy_complaint: [read]
+        toy_process_dict: [read, create, update]
+        toy_equipment: [read, create, update]
+        toy_notification_rule: [read]
+      forms: [F2, F3, F4, F8, F9, F10, F14, F21, F22, F24]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.change
+        - bom.manage
+        - design.manage
+        - design.review
+        - equipment.manage
+        - notification.preference
+        - outsourcing.manage
+        - process.manage
+        - rework.create
+        - task.assign
+        - task.report
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_bom: [read]
+        toy_purchase_order: [read, create, update]
+        toy_iqc: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_bom: [read]
+        toy_purchase_order: [read, update]
+        toy_iqc: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 质检/安规测试员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_production_task: [read]
+        toy_outsourcing: [read]
+        toy_safety_test: [read, create, update]
+        toy_qc_record: [read, create, update]
+        toy_rework_record: [read]
+      forms: [F11, F12, F13]
+      dashboards: [DB3]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - outsourcing.accept
+        - qc.create
+        - safety_test.create
+  - code: R8
+    name: 质量/客诉专员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_qc_record: [read]
+        toy_rework_record: [read, create, update]
+        toy_complaint: [read, create, update]
+      forms: [F14, F17, F18]
+      dashboards: [DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - rework.create
+  - code: R9
+    name: 生产操作工/班组长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R10
+    name: 外协负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_outsourcing: [read, create, update]
+        toy_qc_record: [read]
+      forms: [F10, F11]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - outsourcing.accept
+        - outsourcing.manage
+  - code: R11
+    name: 仓储/出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_qc_record: [read]
+        toy_shipment: [read, create, update]
+      forms: [F15, F16]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - shipment.create
+        - shipment.sign
+  - code: R12
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read, update]
+        toy_notification_rule: [read, create, update]
+        toy_process_dict: [read]
+        toy_equipment: [read]
+        toy_design_task: [read]
+      forms: [F20, F23]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - notification_rule.manage
+        - order.unfreeze
+  - code: R13
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        toy_order: [read]
+        toy_design_task: [read]
+        toy_bom: [read]
+        toy_purchase_order: [read]
+        toy_iqc: [read]
+        toy_production_task: [read]
+        toy_outsourcing: [read]
+        toy_safety_test: [read]
+        toy_qc_record: [read]
+        toy_rework_record: [read]
+        toy_shipment: [read]
+        toy_complaint: [read]
+        toy_process_dict: [read]
+        toy_equipment: [read]
+        toy_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

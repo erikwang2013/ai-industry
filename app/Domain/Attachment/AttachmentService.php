@@ -67,14 +67,14 @@ class AttachmentService
         $extension = $this->policy->validateExtension($filename, $tenantId);
 
         if (! $file->isValid()) {
-            throw new AttachmentValidationException(['file' => ['上传文件无效或已损坏。']]);
+            throw new AttachmentValidationException(['file' => [__('Uploaded file is invalid or corrupted.')]]);
         }
 
         $source = $file->getRealPath();
         $contents = $source !== false && is_file($source) && is_readable($source) ? file_get_contents($source) : false;
 
         if (! is_string($contents)) {
-            throw new AttachmentValidationException(['file' => ['无法读取上传文件。']]);
+            throw new AttachmentValidationException(['file' => [__('Unable to read uploaded file.')]]);
         }
 
         $sizeBytes = strlen($contents);
@@ -99,7 +99,7 @@ class AttachmentService
                 $state = $this->repository->tupleState($tenantId, $businessType, $businessId, $fieldCode, true);
 
                 if ($state['active'] >= $maxCount) {
-                    throw new AttachmentValidationException(['attachments' => ['附件数量已达上限。']]);
+                    throw new AttachmentValidationException(['attachments' => [__('Attachment count limit reached.')]]);
                 }
 
                 $row = Attachment::create([
@@ -199,13 +199,13 @@ class AttachmentService
         $claims = $this->tokens->parse($token);
 
         if ($claims['exp'] <= now()->getTimestamp()) {
-            throw new AttachmentException('ATTACHMENT_TOKEN_EXPIRED', 422, '附件上传令牌已过期。');
+            throw new AttachmentException('ATTACHMENT_TOKEN_EXPIRED', 422, __('Attachment upload token has expired.'));
         }
 
         if ($claims['tid'] !== $tenantId || $claims['uid'] !== (int) $user->id) {
             $this->auditor->denied($user, $tenantId, self::AUDIT_UPLOAD, null, 'token_owner_mismatch');
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权使用该附件上传令牌。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to use this attachment upload token.'));
         }
 
         $this->policy->validateTarget($tenantId, $claims['biz'], $claims['bid'], $claims['fld'], $claims['sens'], true);
@@ -217,23 +217,23 @@ class AttachmentService
         $driver = $claims['drv'];
 
         if (! in_array($driver, AttachmentStorage::DRIVERS, true)) {
-            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, '附件上传令牌中的存储驱动非法。');
+            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, __('Attachment upload token contains an invalid storage driver.'));
         }
 
         $expectedHash = strtolower(trim($sha256));
 
         if (preg_match('/^[0-9a-f]{64}$/', $expectedHash) !== 1) {
-            throw new AttachmentValidationException(['sha256' => ['sha256 必须是 64 位小写十六进制字符串。']]);
+            throw new AttachmentValidationException(['sha256' => [__('sha256 must be a 64-character lowercase hex string.')]]);
         }
 
         if (! $this->storage->exists($driver, $storagePath)) {
-            throw new AttachmentException('ATTACHMENT_OBJECT_MISSING', 422, '对象存储中未找到已上传文件。', ['file' => ['对象存储中未找到已上传文件。']]);
+            throw new AttachmentException('ATTACHMENT_OBJECT_MISSING', 422, __('Uploaded file was not found in object storage.'), ['file' => [__('Uploaded file was not found in object storage.')]]);
         }
 
         $contents = $this->storage->get($driver, $storagePath);
 
         if ($contents === null) {
-            throw new AttachmentException('ATTACHMENT_OBJECT_MISSING', 422, '对象存储中未找到已上传文件。', ['file' => ['对象存储中未找到已上传文件。']]);
+            throw new AttachmentException('ATTACHMENT_OBJECT_MISSING', 422, __('Uploaded file was not found in object storage.'), ['file' => [__('Uploaded file was not found in object storage.')]]);
         }
 
         $actualSize = strlen($contents);
@@ -244,11 +244,11 @@ class AttachmentService
         }
 
         if ($sizeBytes !== null && $sizeBytes !== $actualSize) {
-            throw new AttachmentValidationException(['size_bytes' => ['文件大小与上传不一致。']]);
+            throw new AttachmentValidationException(['size_bytes' => [__('File size does not match the upload.')]]);
         }
 
         if (! hash_equals($expectedHash, hash('sha256', $contents))) {
-            throw new AttachmentValidationException(['sha256' => ['文件内容哈希与上传不一致。']]);
+            throw new AttachmentValidationException(['sha256' => [__('File content hash does not match the upload.')]]);
         }
 
         $mime = $this->policy->validateContents($contents, $extension);
@@ -272,7 +272,7 @@ class AttachmentService
                 $state = $this->repository->tupleState($tenantId, $claims['biz'], $claims['bid'], $claims['fld'], true);
 
                 if ($state['active'] >= $maxCount) {
-                    throw new AttachmentValidationException(['attachments' => ['附件数量已达上限。']]);
+                    throw new AttachmentValidationException(['attachments' => [__('Attachment count limit reached.')]]);
                 }
 
                 $row = Attachment::create([
@@ -314,17 +314,17 @@ class AttachmentService
         $attachment = $this->repository->find($attachmentId);
 
         if (! $attachment instanceof Attachment) {
-            throw new AttachmentException('ATTACHMENT_NOT_FOUND', 404, '附件不存在。');
+            throw new AttachmentException('ATTACHMENT_NOT_FOUND', 404, __('Attachment not found.'));
         }
 
         if ((int) $attachment->tenant_id !== $tenantId) {
             $this->auditor->denied($user, $tenantId, self::AUDIT_DOWNLOAD, (string) $attachmentId, 'tenant_mismatch');
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权访问该附件。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to access this attachment.'));
         }
 
         if ($attachment->status !== 'active' || $attachment->deleted_at !== null) {
-            throw new AttachmentException('ATTACHMENT_DELETED', 410, '附件已删除。');
+            throw new AttachmentException('ATTACHMENT_DELETED', 410, __('Attachment has been deleted.'));
         }
 
         $this->assertCanDownload($user, $tenantId, $attachment);
@@ -356,31 +356,35 @@ class AttachmentService
         $attachment = $this->repository->find($attachmentId);
 
         if (! $attachment instanceof Attachment) {
-            throw new AttachmentException('ATTACHMENT_NOT_FOUND', 404, '附件不存在。');
+            throw new AttachmentException('ATTACHMENT_NOT_FOUND', 404, __('Attachment not found.'));
         }
 
         if ((int) $attachment->tenant_id !== $tenantId) {
             $this->auditor->denied($user, $tenantId, self::AUDIT_DELETE, (string) $attachmentId, 'tenant_mismatch');
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权操作该附件。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to operate this attachment.'));
         }
 
         if ($attachment->status !== 'active' || $attachment->deleted_at !== null) {
-            throw new AttachmentException('ATTACHMENT_DELETED', 410, '附件已删除。');
+            throw new AttachmentException('ATTACHMENT_DELETED', 410, __('Attachment has been deleted.'));
         }
 
-        if ((int) $attachment->uploaded_by === (int) $user->id) {
-            $this->assertWritable($user, $tenantId);
-        } elseif (! $this->permissions->can($user, 'attachment.delete', 'attachment')) {
+        // Frozen tenants and locked users are read-only for every delete path,
+        // regardless of whether the caller is the uploader.
+        $this->assertWritable($user, $tenantId);
+
+        $isUploader = (int) $attachment->uploaded_by === (int) $user->id;
+
+        if (! $isUploader && ! $this->permissions->can($user, 'attachment.delete', 'attachment')) {
             $this->auditor->denied($user, $tenantId, self::AUDIT_DELETE, (string) $attachment->id, 'permission_denied', [
                 'attachment_id' => $attachment->id,
             ]);
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权删除该附件。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to delete this attachment.'));
         }
 
         if ($this->references->isReferenced($attachment)) {
-            throw new AttachmentException('ATTACHMENT_IN_USE', 409, '附件已被业务引用，无法删除。');
+            throw new AttachmentException('ATTACHMENT_IN_USE', 409, __('Attachment is referenced by business data and cannot be deleted.'));
         }
 
         DB::transaction(function () use ($user, $tenantId, $attachment): void {
@@ -391,7 +395,7 @@ class AttachmentService
                 ->first();
 
             if (! $locked instanceof Attachment || $locked->status !== 'active') {
-                throw new AttachmentException('ATTACHMENT_DELETED', 410, '附件已删除。');
+                throw new AttachmentException('ATTACHMENT_DELETED', 410, __('Attachment has been deleted.'));
             }
 
             $before = $this->repository->snapshot($locked);
@@ -416,7 +420,7 @@ class AttachmentService
                     'required_permission' => $required,
                 ]);
 
-                throw new AttachmentException('FORBIDDEN', 403, '无权下载该敏感附件。');
+                throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to download this sensitive attachment.'));
             }
         }
 
@@ -428,7 +432,7 @@ class AttachmentService
                 'sensitivity_level' => $attachment->sensitivity_level,
             ]);
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权访问该附件。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to access this attachment.'));
         }
 
         if (! $this->policy->businessRecordReadable($user, $tenantId, (string) $attachment->business_type, (int) $attachment->business_id)) {
@@ -438,7 +442,7 @@ class AttachmentService
                 'business_id' => $attachment->business_id,
             ]);
 
-            throw new AttachmentException('FORBIDDEN', 403, '无权访问该附件。');
+            throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to access this attachment.'));
         }
     }
 
@@ -448,13 +452,13 @@ class AttachmentService
 
         if ($tenantIdOverride !== null && $tenantIdOverride > 0 && $tenantIdOverride !== $tenantId) {
             if (! TenantAccess::isPlatformAdmin($user)) {
-                throw new AttachmentException('FORBIDDEN', 403, '无权访问该租户的附件。');
+                throw new AttachmentException('FORBIDDEN', 403, __('Not allowed to access attachments of this tenant.'));
             }
             $tenantId = $tenantIdOverride;
         }
 
         if ($tenantId <= 0) {
-            throw new AttachmentException('TENANT_NOT_FOUND', 404, '用户未关联租户。');
+            throw new AttachmentException('TENANT_NOT_FOUND', 404, __('User is not associated with a tenant.'));
         }
 
         return $tenantId;
@@ -463,17 +467,17 @@ class AttachmentService
     private function assertWritable(SysUser $user, int $tenantId): void
     {
         if ($user->status !== 'active' || ($user->locked_until !== null && $user->locked_until->isFuture())) {
-            throw new AttachmentException('FORBIDDEN', 403, '用户不可用。');
+            throw new AttachmentException('FORBIDDEN', 403, __('User is unavailable.'));
         }
 
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {
-            throw new AttachmentException('TENANT_NOT_FOUND', 404, '租户不存在。');
+            throw new AttachmentException('TENANT_NOT_FOUND', 404, __('Tenant not found.'));
         }
 
         if ($tenant->status !== 'active') {
-            throw new AttachmentException('TENANT_INACTIVE', 403, '租户当前不可写。');
+            throw new AttachmentException('TENANT_INACTIVE', 403, __('Tenant is currently not writable.'));
         }
     }
 
@@ -501,7 +505,7 @@ class AttachmentService
                 'scan_reason' => $reason,
             ]);
 
-            throw new AttachmentException('ATTACHMENT_SCAN_REJECTED', 422, '附件未通过病毒扫描。', ['file' => ['附件未通过安全扫描。']]);
+            throw new AttachmentException('ATTACHMENT_SCAN_REJECTED', 422, __('Attachment failed virus scanning.'), ['file' => [__('Attachment failed security scanning.')]]);
         }
     }
 }

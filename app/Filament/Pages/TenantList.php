@@ -6,6 +6,7 @@ use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Pack\PackInstallException;
 use App\Filament\Support\AdminPage;
 use App\Models\SysUser;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -18,11 +19,22 @@ class TenantList extends AdminPage
 
     protected static ?string $slug = 'tenants';
 
-    protected static ?string $title = '租户管理';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Tenant Management');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Tenant Management');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office';
 
-    protected static string|\UnitEnum|null $navigationGroup = '平台管理';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('Platform Management');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -46,9 +58,9 @@ class TenantList extends AdminPage
 
         try {
             $tenant = $this->ctx()->selectTenant($tenantId);
-            $this->notify('已切换当前租户：'.$tenant->name);
+            $this->notify(__('Switched current tenant: ').$tenant->name);
         } catch (PackInstallException) {
-            $this->fail('无权访问该租户。');
+            $this->fail(__('No permission to access this tenant.'));
         }
     }
 

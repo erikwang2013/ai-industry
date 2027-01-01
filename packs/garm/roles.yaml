@@ -1,0 +1,290 @@
+# 角色（GARM R1-R12）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R10/R11/R12 为 all；R2 按 pm_id owner_or_org；R8/R9 按负责人 self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read, export]
+        garm_sample: [read, export]
+        garm_bom: [read, export]
+        garm_purchase_order: [read, export]
+        garm_iqc: [read, export]
+        garm_production_task: [read, export]
+        garm_qc_record: [read, export]
+        garm_rework_record: [read, export]
+        garm_outsourcing: [read, export]
+        garm_packing: [read, export]
+        garm_shipment: [read, export]
+        garm_complaint: [read, export]
+        garm_notification_rule: [read]
+      forms: [F17, F22]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - complaint.close
+        - complaint.create
+        - inspection.create
+        - notification.preference
+        - notification_rule.manage
+        - order.create
+        - order.suspend
+        - order.unfreeze
+        - outsourcing.accept
+        - outsourcing.manage
+        - packing.create
+        - purchase.create
+        - purchase.receive
+        - qc.create
+        - rework.create
+        - sample.confirm
+        - sample.create
+        - sample.revise
+        - shipment.create
+        - shipment.sign
+        - task.assign
+        - task.report
+  - code: R2
+    name: 销售/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        garm_order: [read, create, update]
+        garm_sample: [read, update]
+        garm_production_task: [read]
+        garm_qc_record: [read]
+        garm_shipment: [read, create, update]
+        garm_complaint: [read, create, update]
+      forms: [F1, F3, F15, F16, F17, F21]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - notification.preference
+        - order.create
+        - order.suspend
+        - sample.confirm
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 设计师/打版师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_sample: [read, create, update]
+        garm_bom: [read, create, update]
+      forms: [F2, F3, F4, F20]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - bom.manage
+        - notification.preference
+        - sample.confirm
+        - sample.create
+        - sample.revise
+  - code: R4
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read, update]
+        garm_sample: [read]
+        garm_bom: [read, create, update]
+        garm_purchase_order: [read]
+        garm_iqc: [read]
+        garm_production_task: [read, create, update, assign]
+        garm_qc_record: [read]
+        garm_rework_record: [read, create, update]
+        garm_outsourcing: [read, create, update]
+        garm_packing: [read]
+        garm_shipment: [read]
+        garm_complaint: [read]
+        garm_notification_rule: [read]
+      forms: [F4, F8, F9, F11, F12]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - bom.manage
+        - notification.preference
+        - outsourcing.manage
+        - rework.create
+        - task.assign
+        - task.report
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_bom: [read]
+        garm_purchase_order: [read, create, update]
+        garm_iqc: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_bom: [read]
+        garm_purchase_order: [read, update]
+        garm_iqc: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 质检员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_production_task: [read]
+        garm_outsourcing: [read]
+        garm_qc_record: [read, create, update]
+        garm_rework_record: [read, create]
+        garm_complaint: [read, create, update]
+      forms: [F10, F11, F13, F21, F22]
+      dashboards: [DB3, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - outsourcing.accept
+        - qc.create
+        - rework.create
+  - code: R8
+    name: 车缝工/操作工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R9
+    name: 外协负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_outsourcing: [read, create, update]
+        garm_qc_record: [read]
+      forms: [F12, F13]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - outsourcing.accept
+        - outsourcing.manage
+  - code: R10
+    name: 包装出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_qc_record: [read]
+        garm_packing: [read, create]
+        garm_shipment: [read, create, update]
+      forms: [F14, F15, F16]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - packing.create
+        - shipment.create
+        - shipment.sign
+  - code: R11
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read, update]
+        garm_notification_rule: [read, create, update]
+        garm_sample: [read]
+      forms: [F18, F19]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - notification_rule.manage
+        - order.unfreeze
+  - code: R12
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        garm_order: [read]
+        garm_sample: [read]
+        garm_bom: [read]
+        garm_purchase_order: [read]
+        garm_iqc: [read]
+        garm_production_task: [read]
+        garm_qc_record: [read]
+        garm_rework_record: [read]
+        garm_outsourcing: [read]
+        garm_packing: [read]
+        garm_shipment: [read]
+        garm_complaint: [read]
+        garm_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

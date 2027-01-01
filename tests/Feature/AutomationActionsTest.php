@@ -7,6 +7,7 @@ use App\Domain\Approval\ApprovalSubjectStore;
 use App\Domain\Config\ConfigService;
 use App\Models\JobRunState;
 use App\Models\OperationLog;
+use App\Models\SysRole;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\ApprovalSubjectStoreFake;
 use Tests\Support\AutomationTestCase;
@@ -222,5 +223,35 @@ class AutomationActionsTest extends AutomationTestCase
         $this->assertSame([], $this->notifications->calls);
         $failed = $this->automationLogs()->where('action', 'automation.failed')->sole();
         $this->assertStringContainsString('AUTOMATION_INVALID_RECIPIENTS', (string) $failed->reason);
+    }
+
+    public function test_failure_alert_uses_tenant_system_admin_role_codes(): void
+    {
+        SysRole::create([
+            'tenant_id' => $this->tenant->id,
+            'role_code' => 'R11',
+            'name' => '系统管理员',
+            'archetype' => 'system_admin',
+            'permissions' => [],
+            'data_scope' => ['type' => 'all'],
+            'enabled' => true,
+        ]);
+
+        $itemId = RecordTestKit::seedDemo($this->tenant, ['code' => 'C-ALERT', 'title' => '原始']);
+        $this->installAutomation('A1', $this->baseRule(
+            'A1',
+            ['type' => 'event', 'event' => 'demo_item.updated'],
+            [['type' => 'notify', 'recipients' => []]],
+            ['idempotency' => 'alert_role'],
+        ));
+
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $this->service->update($this->user, 'demo_item', $itemId, ['title' => '改'.$attempt], $attempt);
+        }
+
+        $this->assertCount(1, $this->notifications->calls);
+        $alert = $this->notifications->calls[0];
+        $this->assertSame('automation.failure', $alert['ruleNode']);
+        $this->assertSame([['type' => 'role', 'role_code' => 'R11']], $alert['recipients']);
     }
 }

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Scan input parsing: accepts raw barcode text, QR payloads that embed a URL,
  * or manual input, and extracts a stable business code.
@@ -23,13 +24,13 @@ function safeDecode(value: string): string {
 export function parseScanInput(raw: string): ScanParseResult {
     const trimmed = (raw ?? '').trim();
     if (trimmed === '') {
-        return { code: '', source: 'text', error: '扫码内容为空，请重新扫描或手动输入' };
+        return { code: '', source: 'text', error: t('Scan result is empty; scan again or enter manually') };
     }
     if (/[\x00-\x1f\x7f]/.test(trimmed)) {
-        return { code: '', source: 'text', error: '扫码内容包含非法字符' };
+        return { code: '', source: 'text', error: t('Scan result contains illegal characters') };
     }
     if (trimmed.length > 1024) {
-        return { code: '', source: 'text', error: '扫码内容过长，无法识别' };
+        return { code: '', source: 'text', error: t('Scan result is too long to recognize') };
     }
 
     let code = trimmed;
@@ -63,13 +64,13 @@ export function parseScanInput(raw: string): ScanParseResult {
 
     code = safeDecode(code).trim();
     if (code === '') {
-        return { code: '', source, error: '未能从二维码中识别出编码' };
+        return { code: '', source, error: t('Unable to recognize a code from the QR code') };
     }
     if (/[\x00-\x1f\x7f]/.test(code)) {
-        return { code: '', source, error: '扫码内容包含非法字符' };
+        return { code: '', source, error: t('Scan result contains illegal characters') };
     }
     if (code.length > MAX_LENGTH) {
-        return { code: '', source, error: `扫码内容超过 ${MAX_LENGTH} 个字符` };
+        return { code: '', source, error: t('Scan content exceeds {0} characters', [MAX_LENGTH]) };
     }
     return { code, source, error: null };
 }
@@ -79,19 +80,19 @@ export function mapCameraError(error: unknown): string {
     switch (name) {
         case 'NotAllowedError':
         case 'PermissionDeniedError':
-            return '摄像头权限被拒绝，请在浏览器设置中允许访问摄像头，或改用手动输入';
+            return t('Camera permission denied; allow camera access in browser settings or enter manually');
         case 'NotFoundError':
         case 'DevicesNotFoundError':
-            return '未检测到可用摄像头，请改用手动输入';
+            return t('No available camera detected; enter manually');
         case 'NotReadableError':
         case 'TrackStartError':
-            return '摄像头被其他应用占用，请关闭后重试';
+            return t('Camera is in use by another app; close it and try again');
         case 'OverconstrainedError':
-            return '摄像头不满足当前分辨率要求，请改用手动输入';
+            return t('Camera does not meet the resolution requirement; enter manually');
         case 'SecurityError':
-            return '当前环境不允许使用摄像头，请使用 HTTPS 访问或改用手动输入';
+            return t('Camera is not allowed in this environment; use HTTPS or enter manually');
         default:
-            return '无法打开摄像头，请改用手动输入';
+            return t('Unable to open the camera; enter manually');
     }
 }
 

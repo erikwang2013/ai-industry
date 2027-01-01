@@ -26,16 +26,16 @@
 
                 <div class="adm-toolbar">
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-dash-from">开始日期</label>
+                        <label class="adm-label" for="adm-dash-from">{{ __('Start Date') }}</label>
                         <input id="adm-dash-from" class="adm-input" type="date" wire:model="dateFrom">
                     </div>
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-dash-to">结束日期</label>
+                        <label class="adm-label" for="adm-dash-to">{{ __('End Date') }}</label>
                         <input id="adm-dash-to" class="adm-input" type="date" wire:model="dateTo">
                     </div>
-                    <button type="button" class="adm-btn adm-btn-primary" wire:click="$refresh" wire:loading.attr="disabled">刷新</button>
+                    <button type="button" class="adm-btn adm-btn-primary" wire:click="$refresh" wire:loading.attr="disabled">{{ __('Refresh') }}</button>
                     @if ($generatedAt)
-                        <span class="adm-hint" style="margin: 0 0 8px;">生成时间：{{ $generatedAt }}</span>
+                        <span class="adm-hint" style="margin: 0 0 8px;">{{ __('Generated at: ') }}{{ $generatedAt }}</span>
                     @endif
                 </div>
             </div>
@@ -47,7 +47,7 @@
                             <h3 class="adm-section-title" style="margin: 0;">{{ $widget['title'] ?: $widget['key'] }}</h3>
                             <div class="adm-row">
                                 <span class="adm-badge adm-badge-muted">{{ $widget['type'] }}</span>
-                                <span class="adm-badge">合计 {{ $widget['total'] ?? 0 }}</span>
+                                <span class="adm-badge">{{ __('Total') }} {{ $widget['total'] ?? 0 }}</span>
                             </div>
                         </div>
 
@@ -65,7 +65,7 @@
                                     $numeric = array_map(static fn ($value) => is_numeric($value) ? (float) $value : 0.0, $values);
                                     $max = $numeric !== [] ? max($numeric) : 0.0;
                                 @endphp
-                                <div class="adm-hint" style="margin: 0 0 6px;">指标：{{ $oneSeries['name'] ?? '' }}</div>
+                                <div class="adm-hint" style="margin: 0 0 6px;">{{ __('Metric: ') }}{{ $oneSeries['name'] ?? '' }}</div>
                                 @foreach ($labels as $index => $label)
                                     @php
                                         $value = $values[$index] ?? null;
@@ -111,12 +111,12 @@
                                 </table>
                             </div>
                         @else
-                            <div class="adm-empty">暂无数据</div>
+                            <div class="adm-empty">{{ __('No data') }}</div>
                         @endif
                     </div>
                 @empty
                     <div class="adm-card">
-                        <div class="adm-empty">该看板暂无组件数据。</div>
+                        <div class="adm-empty">{{ __('This dashboard has no widget data.') }}</div>
                     </div>
                 @endforelse
             @endif

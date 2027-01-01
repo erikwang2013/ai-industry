@@ -249,7 +249,7 @@ class AttachmentApiTest extends TestCase
         $this->assertSame(['attachment_id', 'filename', 'mime', 'url', 'expires_at'], array_keys($this->data($preview)));
         $this->assertSame(2, OperationLog::query()->where('action', 'attachment.download')->where('result', 'success')->count());
 
-        $delete = $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id);
+        $delete = $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true]);
         $delete->assertOk()->assertJsonPath('data', ['deleted' => true, 'attachment_id' => $id]);
         $deleted = Attachment::withTrashed()->findOrFail($id);
         $this->assertSame('deleted', $deleted->status);
@@ -260,11 +260,11 @@ class AttachmentApiTest extends TestCase
 
         $this->asUser($this->viewer)->getJson('/api/v1/attachments/'.$id.'/download')
             ->assertStatus(410)->assertJsonPath('code', 'ATTACHMENT_DELETED');
-        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertStatus(410)->assertJsonPath('code', 'ATTACHMENT_DELETED');
         $this->asUser($this->viewer)->getJson('/api/v1/attachments/999999/download')
             ->assertStatus(404)->assertJsonPath('code', 'ATTACHMENT_NOT_FOUND');
-        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/999999')
+        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/999999', ['confirm' => true])
             ->assertStatus(404)->assertJsonPath('code', 'ATTACHMENT_NOT_FOUND');
     }
 
@@ -280,12 +280,12 @@ class AttachmentApiTest extends TestCase
             $denied->reason, $denied->object_id, (int) $denied->actor_id,
         ]);
 
-        $this->asUser($this->outsider)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($this->outsider)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertStatus(403)->assertJsonPath('code', 'FORBIDDEN');
         $deniedDelete = $this->lastLog('attachment.delete', 'denied', (int) $this->outsider->tenant_id);
         $this->assertSame('tenant_mismatch', $deniedDelete->reason);
 
-        $this->asUser($this->viewer)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($this->viewer)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertStatus(403)->assertJsonPath('code', 'FORBIDDEN');
         $viewerDenied = $this->lastLog('attachment.delete', 'denied');
         $this->assertSame(['permission_denied', $id], [$viewerDenied->reason, $viewerDenied->after_json['attachment_id'] ?? null]);
@@ -314,7 +314,7 @@ class AttachmentApiTest extends TestCase
             ->assertOk()->assertJsonPath('data.attachment_id', $secret['id']);
 
         $deleter = $this->roleUser('domain_admin', 'R_DEL', ['archetype_defaults' => false, 'actions' => ['attachment.delete']]);
-        $this->asUser($deleter)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($deleter)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertOk()->assertJsonPath('data', ['deleted' => true, 'attachment_id' => $id]);
     }
 
@@ -333,12 +333,12 @@ class AttachmentApiTest extends TestCase
             }
         };
         $this->app->instance(AttachmentReferenceChecker::class, $checker);
-        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertStatus(409)->assertJsonPath('code', 'ATTACHMENT_IN_USE');
         $this->assertSame('active', Attachment::query()->findOrFail($id)->status);
 
         $checker->referenced = false;
-        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id)
+        $this->asUser($this->uploader)->deleteJson('/api/v1/attachments/'.$id, ['confirm' => true])
             ->assertOk()->assertJsonPath('data.deleted', true);
     }
 

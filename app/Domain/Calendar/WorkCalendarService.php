@@ -324,7 +324,7 @@ class WorkCalendarService
     /**
      * @throws WorkCalendarException
      */
-    public function deleteEntry(int $tenantId, int $id): void
+    public function deleteEntry(int $tenantId, int $id, bool $force = false): void
     {
         $this->assertTenantId($tenantId);
 
@@ -332,7 +332,7 @@ class WorkCalendarService
             throw new WorkCalendarException(WorkCalendarException::NOT_FOUND, "Work calendar entry [{$id}] was not found.", 404);
         }
 
-        DB::transaction(function () use ($tenantId, $id): void {
+        DB::transaction(function () use ($tenantId, $id, $force): void {
             $row = WorkCalendar::query()
                 ->where('tenant_id', $tenantId)
                 ->whereKey($id)
@@ -344,14 +344,19 @@ class WorkCalendarService
             }
 
             $before = $this->calendarSnapshot($row);
-            $row->delete();
+
+            if ($force) {
+                $row->forceDelete();
+            } else {
+                $row->delete();
+            }
 
             $this->logger->log(
                 action: 'work_calendar.delete',
                 objectType: 'work_calendar',
                 objectId: (string) $row->id,
                 before: $before,
-                after: null,
+                after: $force ? null : ['deleted_at' => now()->toIso8601String(), 'mode' => 'soft'],
                 overrides: ['tenant_id' => $tenantId],
             );
         });

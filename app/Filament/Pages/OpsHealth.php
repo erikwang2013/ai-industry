@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Ops\OpsHealthService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Throwable;
 
 /**
@@ -16,11 +17,22 @@ class OpsHealth extends AdminPage
 
     protected static ?string $slug = 'ops-health';
 
-    protected static ?string $title = '运维健康';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Operations Health');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Operations Health');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-heart';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 7;
 
@@ -42,9 +54,9 @@ class OpsHealth extends AdminPage
 
         try {
             $this->report = app(OpsHealthService::class)->report();
-            $this->notify('健康检查已刷新。');
+            $this->notify(__('Health check refreshed.'));
         } catch (Throwable) {
-            $this->fail('加载运维健康信息失败。');
+            $this->fail(__('Failed to load operations health.'));
         }
     }
 

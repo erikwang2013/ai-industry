@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import AttachmentUpload from '../components/AttachmentUpload.vue';
@@ -27,6 +28,7 @@ const selectedForm = ref('');
 const retryingId = ref<string | null>(null);
 const retryingAll = ref(false);
 const confirmDeleteId = ref<string | null>(null);
+const confirmDraftKey = ref<string | null>(null);
 const draftTick = ref(0);
 
 const supplementType = ref('');
@@ -114,7 +116,7 @@ async function loadManifest(): Promise<void> {
 function onDetected(code: string): void {
     scanCode.value = code;
     scanSource.value = parseScanInput(code).source;
-    toast.success('已识别编码');
+    toast.success(t('Code recognized'));
 }
 
 function openFormWithScan(): void {
@@ -130,10 +132,15 @@ function openDraft(formCode: string, recordId: number | null): void {
     void router.push(`/forms/${encodeURIComponent(formCode)}${recordId ? `?record_id=${recordId}` : ''}`);
 }
 
+function draftKey(formCode: string, recordId: number | null): string {
+    return `${formCode}:${recordId ?? 'new'}`;
+}
+
 function deleteDraft(formCode: string, recordId: number | null): void {
+    confirmDraftKey.value = null;
     clearDraft(scope.value, formCode, recordId);
     draftTick.value += 1;
-    toast.info('草稿已删除');
+    toast.info(t('Draft deleted'));
 }
 
 function modifyQueued(item: { id: string; formCode: string; recordId: number | null }): void {
@@ -145,7 +152,7 @@ function modifyQueued(item: { id: string; formCode: string; recordId: number | n
 function confirmDeleteQueued(id: string): void {
     removeQueuedItem(scope.value, id);
     confirmDeleteId.value = null;
-    toast.info('已删除离线队列项');
+    toast.info(t('Offline queue item deleted'));
 }
 
 async function retryOne(id: string): Promise<void> {
@@ -155,11 +162,11 @@ async function retryOne(id: string): Promise<void> {
         const summary = await retryQueuedItem(scope.value, id);
         const remaining = loadQueue(scope.value).find((item) => item.id === id);
         if (!remaining && summary.succeeded > 0) {
-            toast.success('提交成功');
+            toast.success(t('Submitted'));
         } else if (remaining?.status === 'failed') {
-            toast.error(remaining.lastError || '提交失败，请打开修改后重新提交');
+            toast.error(remaining.lastError || t('Submission failed; open it, edit and resubmit'));
         } else if (summary.stopped === 'offline' || summary.stopped === 'network' || !networkState.online) {
-            toast.error('网络仍不可用，已保留在离线队列');
+            toast.error(t('Network still unavailable; kept in the offline queue'));
         }
     } finally {
         retryingId.value = null;
@@ -169,15 +176,15 @@ async function retryOne(id: string): Promise<void> {
 async function retryAll(): Promise<void> {
     if (retryingAll.value) return;
     if (!networkState.online) {
-        toast.error('当前处于离线状态，请联网后重试');
+        toast.error(t('Offline; reconnect and retry.'));
         return;
     }
     retryingAll.value = true;
     try {
         const summary = await flushQueue(scope.value, { includeFailed: true });
-        if (summary.succeeded > 0) toast.success(`已成功提交 ${summary.succeeded} 条`);
-        if (summary.failed > 0) toast.error(`${summary.failed} 条仍未通过，请打开修改后重新提交`);
-        if (summary.stopped === 'network') toast.error('网络仍不稳定，其余事项已保留在离线队列');
+        if (summary.succeeded > 0) toast.success(t('Submitted {0} successfully', [summary.succeeded]));
+        if (summary.failed > 0) toast.error(t('{0} still failed; open and edit before resubmitting', [summary.failed]));
+        if (summary.stopped === 'network') toast.error(t('Network still unstable; remaining items stay in the offline queue'));
     } finally {
         retryingAll.value = false;
     }
@@ -185,7 +192,7 @@ async function retryAll(): Promise<void> {
 
 function fieldErrorSummary(fieldErrors?: Record<string, string[]>): string[] {
     if (!fieldErrors) return [];
-    return Object.entries(fieldErrors).slice(0, 3).map(([key, list]) => `${key}：${list[0] ?? '校验未通过'}`);
+    return Object.entries(fieldErrors).slice(0, 3).map(([key, list]) => t('{0}: {1}', [key, list[0] ?? t('Validation failed')]));
 }
 
 async function downloadSupplement(id: number): Promise<void> {
@@ -208,7 +215,7 @@ onMounted(() => {
 <template>
     <div>
         <p class="muted small" style="margin: 0 2px 10px">
-            扫描或拍摄现场条码 / 二维码，将编码带入动态表单；也可上传补充材料、恢复草稿或处理离线待提交项。
+            {{ t('Scan or photograph on-site barcodes / QR codes to bring codes into dynamic forms; you can also upload supplemental files, restore drafts or process offline submissions.') }}
         </p>
 
         <ScannerPanel @detected="onDetected" />
@@ -216,54 +223,54 @@ onMounted(() => {
         <!-- scan result -->
         <div v-if="scanCode" class="card" style="margin-top: 12px">
             <div class="section-title" style="margin-top: 0">
-                <span>扫码结果</span>
-                <button type="button" class="link-btn" @click="clearScan">重新扫描</button>
+                <span>{{ t('Scan Result') }}</span>
+                <button type="button" class="link-btn" @click="clearScan">{{ t('Rescan') }}</button>
             </div>
             <div class="row row-wrap" style="margin-bottom: 10px">
-                <span class="chip chip-primary">{{ scanSource === 'url' ? '二维码链接' : '编码' }}</span>
+                <span class="chip chip-primary">{{ scanSource === 'url' ? t('QR Code Link') : t('Code') }}</span>
                 <strong style="word-break: break-all">{{ scanCode }}</strong>
             </div>
 
             <div v-if="manifestError" class="banner banner-warning" role="alert">
-                <span>表单入口加载失败，无法选择目标表单。</span>
-                <button type="button" class="link-btn" @click="loadManifest">重试</button>
+                <span>{{ t('Failed to load form entries; cannot select a target form.') }}</span>
+                <button type="button" class="link-btn" @click="loadManifest">{{ t('Retry') }}</button>
             </div>
             <template v-else>
                 <div class="form-group">
-                    <label class="form-label" for="scan-target-form">选择要填写的表单</label>
+                    <label class="form-label" for="scan-target-form">{{ t('Select a form to fill') }}</label>
                     <select id="scan-target-form" v-model="selectedForm" class="select" :disabled="manifestLoading || formOptions.length === 0">
-                        <option v-if="manifestLoading" value="">加载中…</option>
+                        <option v-if="manifestLoading" value="">{{ t('Loading…') }}</option>
                         <option v-for="form in formOptions" :key="form.code" :value="form.code">{{ form.name }}</option>
                     </select>
                 </div>
                 <p class="field-help" style="margin-bottom: 10px">
-                    打开表单后，系统会自动用该编码查询引用字段（lookup）进行比对匹配；未匹配到时会给出提示，也可填入编号类字段。
+                    {{ t('After opening the form, the system automatically uses this code to query lookup fields for matching; if no match is found a hint is shown, and you can also fill code-type fields.') }}
                 </p>
                 <button type="button" class="btn btn-primary btn-block" :disabled="selectedForm === '' || manifestLoading" @click="openFormWithScan">
-                    用该编码填写表单
+                    {{ t('Fill the form with this code') }}
                 </button>
             </template>
         </div>
 
         <!-- supplement upload -->
         <div class="section-title">
-            <span>补充材料 / 现场拍照</span>
-            <small>现场补充</small>
+            <span>{{ t('Supplemental Files / On-site Photos') }}</span>
+            <small>{{ t('On-site Supplement') }}</small>
         </div>
         <div class="card">
             <div v-if="manifestError" class="banner banner-warning" style="margin-bottom: 10px">
-                <span>业务类型加载失败</span>
-                <button type="button" class="link-btn" @click="loadManifest">重试</button>
+                <span>{{ t('Failed to load business types') }}</span>
+                <button type="button" class="link-btn" @click="loadManifest">{{ t('Retry') }}</button>
             </div>
             <div class="form-group">
-                <label class="form-label" for="supp-type">业务类型</label>
+                <label class="form-label" for="supp-type">{{ t('Business Type') }}</label>
                 <select id="supp-type" v-model="supplementType" class="select" :disabled="manifestLoading || supplementTargets.length === 0">
-                    <option v-if="supplementTargets.length === 0" value="">暂无可选业务类型</option>
+                    <option v-if="supplementTargets.length === 0" value="">{{ t('No business types available') }}</option>
                     <option v-for="target in supplementTargets" :key="target" :value="target">{{ entityLabels[target] ?? formNames[target] ?? target }}</option>
                 </select>
             </div>
             <div class="form-group">
-                <label class="form-label" for="supp-id">业务单据编号</label>
+                <label class="form-label" for="supp-id">{{ t('Business Record ID') }}</label>
                 <input
                     id="supp-id"
                     v-model="supplementId"
@@ -272,7 +279,7 @@ onMounted(() => {
                     inputmode="numeric"
                     min="1"
                     step="1"
-                    placeholder="请输入要补充材料的单据 ID"
+                    :placeholder="t('Please enter the record ID to attach files to')"
                 />
             </div>
             <AttachmentUpload
@@ -284,42 +291,42 @@ onMounted(() => {
                 :multiple="true"
                 @error="toast.error($event)"
             />
-            <p v-else class="field-help">请先选择业务类型并填写有效的单据编号，再拍照或选择文件上传补充材料。</p>
+            <p v-else class="field-help">{{ t('Select a business type and enter a valid record ID before taking photos or choosing files.') }}</p>
 
             <div v-if="supplementIds.length > 0" class="attach-list">
                 <div v-for="id in supplementIds" :key="id" class="attach-item">
-                    <span class="name">已上传附件 #{{ id }}（{{ supplementType }} #{{ supplementIdNum }}）</span>
+                    <span class="name">{{ t('Uploaded attachment #') }}{{ id }}({{ supplementType }} #{{ supplementIdNum }})</span>
                     <button type="button" class="link-btn" :disabled="downloadingId === id" @click="downloadSupplement(id)">
-                        {{ downloadingId === id ? '下载中…' : '下载' }}
+                        {{ downloadingId === id ? t('Downloading…') : t('Download') }}
                     </button>
                 </div>
                 <button type="button" class="link-btn" style="align-self: flex-start" @click="supplementIds = []; supplementId = ''">
-                    清空本次上传
+                    {{ t('Clear This Upload') }}
                 </button>
             </div>
         </div>
 
         <!-- offline queue -->
         <div class="section-title">
-            <span>离线待提交</span>
-            <small v-if="queueItems.length > 0">{{ queuePendingCount }} 待提交 · {{ queueFailedCount }} 失败</small>
+            <span>{{ t('Offline Pending') }}</span>
+            <small v-if="queueItems.length > 0">{{ queuePendingCount }} {{ t('Pending ·') }} {{ queueFailedCount }} {{ t('Failed') }}</small>
         </div>
-        <div v-if="queueItems.length === 0" class="card muted small">暂无离线待提交项。离线状态下提交的表单会自动出现在这里。</div>
+        <div v-if="queueItems.length === 0" class="card muted small">{{ t('No offline pending submissions. Forms submitted offline appear here automatically.') }}</div>
         <template v-else>
             <div v-if="queuePendingCount > 0" class="btn-row" style="margin-bottom: 8px">
                 <button type="button" class="btn btn-secondary btn-sm" :disabled="retryingAll || !networkState.online" @click="retryAll">
-                    {{ retryingAll ? '提交中…' : networkState.online ? '全部重试' : '离线中，联网后可重试' }}
+                    {{ retryingAll ? t('Submitting…') : networkState.online ? t('Retry All') : t('Offline; retry when online') }}
                 </button>
             </div>
             <div v-for="item in queueItems" :key="item.id" class="queue-item">
                 <div class="row-between" style="align-items: flex-start">
                     <strong style="font-size: 14px">{{ labelForForm(item.formCode) }}</strong>
                     <span class="chip" :class="item.status === 'failed' ? 'chip-danger' : 'chip-warning'">
-                        {{ item.status === 'failed' ? '提交失败' : '待提交' }}
+                        {{ item.status === 'failed' ? t('Submission Failed') : t('Pending') }}
                     </span>
                 </div>
                 <p class="muted small" style="margin-top: 4px">
-                    {{ item.recordId ? `单据 #${item.recordId}` : '新建单据' }} · 保存于 {{ timeText(item.createdAt) }} · 已尝试 {{ item.attempts }} 次
+                    {{ item.recordId ? t('Record #{0}', [item.recordId]) : t('New Record') }} {{ t('· Saved at') }} {{ timeText(item.createdAt) }} {{ t('· Attempts:') }} {{ item.attempts }} {{ t('runs') }}
                 </p>
                 <p v-if="item.lastError" class="field-error" role="alert" style="margin-top: 6px">{{ item.lastError }}</p>
                 <ul v-if="item.status === 'failed' && fieldErrorSummary(item.fieldErrors).length > 0" class="field-error" style="margin: 4px 0 0; padding-left: 18px">
@@ -327,35 +334,39 @@ onMounted(() => {
                 </ul>
                 <div class="row row-wrap" style="margin-top: 8px">
                     <button type="button" class="btn btn-primary btn-sm" :disabled="retryingId === item.id || !networkState.online" @click="retryOne(item.id)">
-                        {{ retryingId === item.id ? '提交中…' : '重试' }}
+                        {{ retryingId === item.id ? t('Submitting…') : t('Retry') }}
                     </button>
-                    <button type="button" class="btn btn-secondary btn-sm" @click="modifyQueued(item)">去修改</button>
+                    <button type="button" class="btn btn-secondary btn-sm" @click="modifyQueued(item)">{{ t('Edit') }}</button>
                     <template v-if="confirmDeleteId === item.id">
-                        <button type="button" class="btn btn-danger btn-sm" @click="confirmDeleteQueued(item.id)">确认删除</button>
-                        <button type="button" class="btn btn-secondary btn-sm" @click="confirmDeleteId = null">取消</button>
+                        <button type="button" class="btn btn-danger btn-sm" @click="confirmDeleteQueued(item.id)">{{ t('Confirm Delete') }}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" @click="confirmDeleteId = null">{{ t('Cancel') }}</button>
                     </template>
-                    <button v-else type="button" class="btn btn-danger-outline btn-sm" @click="confirmDeleteId = item.id">删除</button>
+                    <button v-else type="button" class="btn btn-danger-outline btn-sm" @click="confirmDeleteId = item.id">{{ t('Delete') }}</button>
                 </div>
             </div>
         </template>
 
         <!-- local drafts -->
         <div class="section-title">
-            <span>本地草稿</span>
-            <small v-if="localDrafts.length > 0">{{ localDrafts.length }} 份</small>
+            <span>{{ t('Local Drafts') }}</span>
+            <small v-if="localDrafts.length > 0">{{ localDrafts.length }} {{ t(' drafts') }}</small>
         </div>
-        <div v-if="localDrafts.length === 0" class="card muted small">暂无本地草稿。填写表单时会自动保存草稿，提交成功后自动清除。</div>
+        <div v-if="localDrafts.length === 0" class="card muted small">{{ t('No local drafts. Drafts save automatically while filling forms and clear after successful submission.') }}</div>
         <div v-for="draft in localDrafts" :key="draft.key" class="queue-item">
             <div class="row-between">
                 <strong style="font-size: 14px">{{ draft.formLabel }}</strong>
-                <span class="chip chip-primary">草稿</span>
+                <span class="chip chip-primary">{{ t('Draft') }}</span>
             </div>
             <p class="muted small" style="margin-top: 4px">
-                {{ draft.recordId ? `单据 #${draft.recordId}` : '新建单据' }} · 保存于 {{ timeText(draft.savedAt) }}
+                {{ draft.recordId ? t('Record #{0}', [draft.recordId]) : t('New Record') }} {{ t('· Saved at') }} {{ timeText(draft.savedAt) }}
             </p>
             <div class="row row-wrap" style="margin-top: 8px">
-                <button type="button" class="btn btn-primary btn-sm" @click="openDraft(draft.formCode, draft.recordId)">继续填写</button>
-                <button type="button" class="btn btn-danger-outline btn-sm" @click="deleteDraft(draft.formCode, draft.recordId)">删除草稿</button>
+                <button type="button" class="btn btn-primary btn-sm" @click="openDraft(draft.formCode, draft.recordId)">{{ t('Continue Filling') }}</button>
+                <template v-if="confirmDraftKey === draftKey(draft.formCode, draft.recordId)">
+                    <button type="button" class="btn btn-danger btn-sm" @click="deleteDraft(draft.formCode, draft.recordId)">{{ t('Confirm Delete') }}</button>
+                    <button type="button" class="btn btn-secondary btn-sm" @click="confirmDraftKey = null">{{ t('Cancel') }}</button>
+                </template>
+                <button v-else type="button" class="btn btn-danger-outline btn-sm" @click="confirmDraftKey = draftKey(draft.formCode, draft.recordId)">{{ t('Delete Draft') }}</button>
             </div>
         </div>
     </div>

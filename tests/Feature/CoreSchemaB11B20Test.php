@@ -103,6 +103,7 @@ class CoreSchemaB11B20Test extends TestCase
             'note' => 'varchar(255)?',
             'created_at' => 'timestamp with time zone',
             'updated_at' => 'timestamp with time zone',
+            'deleted_at' => 'timestamp with time zone?',
         ],
         'data_request' => [
             'id' => 'bigint',

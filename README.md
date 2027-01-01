@@ -14,8 +14,8 @@
 
 - **通用底座**：租户/用户/角色权限、通用数据表 B1-B20、审计、通知、审批、Agent 工具网关与运行时、行业包引擎、动态表单/看板查询框架，以及**后台选行业初始化**与**受控行业切换/升级**机制。
 - **行业包**：声明式定义该行业的主对象、数据表、状态机流程、角色、表单、自动化、Agent、看板、字典/编码与防呆规则。租户初始化时选择一次行业，系统自动在租户 schema 建表并套用全部配置；后续切换行业或升级行业包走受控流程。
-- **文档与站点**：文档（规划、详细设计、开发任务规划、7 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
-- **状态（v1.13.0，2026-12-28）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；首批 7 个行业包（MOLD/TEXT/CONS/CHGR/LIGHT/FURN/DSGN）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
+- **文档与站点**：文档（规划、详细设计、开发任务规划、14 个行业包配置）、代码与中英双语静态站点（`site/`）统一在 `main` 分支维护。
+- **状态（v1.15.0，2027-01-02）**：P1-P5 后端与界面主体集中落地。v1.5.0 新增：Agent 运行时（AgentRunner/工具循环/JSON Schema 校验修复/Token 费用与 B13）、AI 问答（权限/引用校验/拒答/反馈）、提示词与 schema 版本/评测门禁（`agents:run`/`agent:eval`）；同包升级/快照/回滚、B20 租户覆盖层、漂移巡检/修复/对账；受控切换 SW1-SW10、归档只读查询与审批+双人复核清理；业务 HTTP API（元数据/实体 CRUD/动作/导出、表单提交、附件、审批中心）；Filament 5 管理端（动态实体/表单/选行业向导/配置与主数据/通知模板/Agent 运行页）；Vue 3 H5/PWA（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心与偏好）；14 个行业包（TEXT/CONS/CHGR/LIGHT/FURN/DSGN/HW/COMP/CRAFT/TOY/PKG/MED/GARM/MOLD）完整声明式配置；业务关停开关框架（`feature.<key>.enabled` + `FEATURE_<KEY>_ENABLED` 全局急停，API `503 FEATURE_DISABLED`/CLI/队列生效）；行业展示排序统一 MOLD 置后。此前能力包括认证/RBAC/包引擎/表单/状态机/RecordService/审批/工作日历/附件/LLM 网关/API 加固/SafeCache/备份 PITR/日志分区/`erik_` 表前缀等全部保留。v1.15.0 完成删除治理与二次确认、订单锁单/冻结动作执行、英文基础语言 + zh_CN 多语言切换与全量文档/站点同步。推进中：P6 联调试运行与安全验收、行业包跨表业务动作与边界补全、其余二期扩展。
 - **v1.6.0 生产就绪加固（已发布）**：可观测性与运维健康（`/metrics` 令牌保护、`ops:heartbeat`、`ops:health-report`、`/api/v1/admin/ops/health`、Filament 运维健康页）；MFA/TOTP 双因子（API、管理端登录与账号安全页、H5 登录与个人中心绑定/恢复码/限流）；附件恶意文件扫描（`signature` 内置特征 / `clamav` 流式扫描，失败关闭并审计）；审计日志 NDJSON 导出（API/CLI）；高增长表生命周期报告（`maintenance:lifecycle-report`）；安全门禁脚本（密钥扫描、SBOM、`scripts/security/security-check.sh`）；其余生产化/运营/生态任务已列入 `docs/开发任务规划.md` 新增任务清单。
 - **v1.7.0 延续批次（P0 生产/安全/运维）**：`deploy/monitoring/`（Prometheus 抓取、8 条告警规则、Grafana 仪表盘与接入文档）；恢复演练证据链（`restore-drill.sh` 自动报告目录 + `ops:health-report` 的 `restore_drill` 新鲜度/成功检查）；`audit:archive`（NDJSON + SHA-256 manifest + WORM 上传钩子）；`maintenance:prune`（高增长表终态行 dry-run/确认清理与审计）；管理端「账号安全（MFA）」页 `/admin/account-security`；`docs/ops/{runbooks,performance,uat}.md`、`scripts/perf/k6-smoke.js`。
 - **v1.8.0 安全会话增量（已发布）**：API 会话管理（`/me/sessions*` 列表/撤销/撤销其他，管理端会话管理，`session.revoke*` 审计）；管理员 MFA 重置 API（`POST /api/v1/admin/users/{id}/mfa/reset`，`mfa.admin_reset` 审计）与管理端账号安全页 API 会话区；功能开关租户级灰度 `feature.<key>.rollout_percent`（API/CLI/Validator，确定性分桶）；`scripts/security/dast-smoke.sh` 未认证 DAST 冒烟脚本；商业授权联系 `erik@erik.xyz`。
@@ -24,6 +24,8 @@
 - **v1.11.0 一键安装与静态站点公开边界（已发布）**：新增根目录 `install.sh` 一键安装脚本（自动检测 Docker Compose 环境、克隆仓库、生成 `.env` 密钥与配置、构建启动、等待 `/healthz`、初始化 OSS 访问密钥与 bucket）与 `php artisan system:bootstrap` 初始化命令（创建平台租户与 `BASE_PLATFORM_ADMIN` 管理员、幂等发布 7 个内置行业包）；README/静态站点补充一键安装教程；静态站点移除版本日志与开发任务清单/开发功能规划/内部设计文档等敏感内容，仅保留公开产品介绍、安装与使用说明；GitHub Actions CI 保持仅 `workflow_dispatch` 手动触发、不随 push/PR 自动执行。
 - **v1.11.1 一键安装与 Docker 构建修复（已发布）**：修复全新 Docker 构建与一键安装阻塞问题——`docker/Dockerfile` 不再依赖未提交的 `composer.lock` 并移除 PHP 8.5 已内置的 OPcache 重复安装；新增 `docker/oss/Dockerfile` 从固定 oss 发行包构建并复制 Cargo `vendor/` 补丁，同步更新 `docker-compose.yml`/`docker/oss/oss.toml`/`docker/README.md`；修复全新安装 `/healthz` 在 `core,public` 搜索路径下找不到 `public.erik_jobs` 的问题（`HealthController` 增加 PostgreSQL `to_regclass()` 回退）；`install.sh` 增加 `--oss-port`、按 `config/app.php` 对齐 `APP_VERSION`、识别 OSS 访问密钥已存在的中文响应；完成隔离环境端到端安装、健康检查、OSS bucket 初始化、平台管理员创建、7 包发布、API 登录与幂等重跑验证。
 - **v1.12.0 安全加固、H5 修复与客户端 API 域名配置（已发布）**：强制改密（API `EnsurePasswordChanged` 返回 403 `PASSWORD_CHANGE_REQUIRED`，管理端重定向 `/admin/account-security` 并新增页面改密；新增 `php artisan user:reset-password` 重置租户用户密码、解除锁定并强制下次登录改密；租户初始化向导一次性展示生成的初始密码）；LLM 端点安全（`base_url` 默认拒绝回环/私网/链路本地/云元数据地址，本地目录 Provider 允许回环，`LLM_ALLOW_PRIVATE_NETWORKS=true` 显式放开私网，LLM HTTP 客户端禁用重定向）；B17 往来主数据联系方式经 Encryptable 落库加密并加宽列（`contact_phone` 255 / `contact_email` 512）；H5 客户端 API 基础地址可配置（`H5_API_BASE_URL` → `window.__H5_CONFIG__.apiBaseUrl`，默认 `/api/v1`，支持跨域名绝对 URL）；H5 修复（按 `record_id` 加载表单、允许动作直接执行、附件上传/分片直传与失败保留、站内消息并发已读、外链打开、焦点恢复、离线队列版本保留）；管理端修复（租户向导会话恢复与步骤校验、往来主数据分页/筛选、当前租户上下文）；根路径 `/` 重定向 `/admin`；CI 增加 H5 类型检查/测试/构建任务；Docker Nginx/PHP 上传限制放宽至 100MB（内存 512M），`OSS_ENDPOINT` 可由 `.env` 覆盖，`install.sh` 可对齐既有 `APP_URL`/`APP_VERSION`；静态站点英文内链与搜索重试修复。
+- **v1.15.0 多语言、删除治理与订单锁单（已发布）**：应用、管理端、H5 与行业包外显文案改为英文基础语言并内置 `lang/zh_CN.json` / H5 中文词典，支持 `X-Locale`、用户 `locale` 偏好（`PATCH /api/v1/me/locale` + `sys_user.locale`）、租户 `locale` 与 `Accept-Language` 解析，H5 登录/个人中心与管理端提供中英文切换；删除治理（业务记录 `DELETE /api/v1/entities/{entity}/{id}` 必须 `confirm=true`，仅 `admin:data:destroy` 超级权限默认物理删除并可 `hard=false` 软删，其他账号仅软删且硬删 403；往来/字典/工作日历非超管仅停用或软删、超管硬删，工作日历新增 `deleted_at` 软删与部分唯一索引；附件/草稿/队列删除二次确认）；订单锁单（状态机执行 `freeze/unfreeze/record` 动作，冻结记录写保护 423 `RECORD_FROZEN`，仅超级权限显式解冻或状态机解冻迁移）；修复软删默认状态为 `cancelled`/`voided` 以匹配包字典约束；文档与静态站点同步至 v1.15.0（1097 测试 / 119953 断言）。
+- **v1.14.0 新增 7 个行业包与全量缺陷修复（已发布）**：新增 HW/COMP/CRAFT/TOY/PKG/MED/GARM 七个行业包（内置 14 包 / 241 张业务表 / 199 角色 / 368 表单 / 317 自动化 / 103 Agent / 119 看板），行业包目录排序加入新包（MOLD 仍置最后）；状态机写保护与审批闭环（禁止更新直写状态机 `status`、`approve/reject` 表单走状态迁移、动作接口/表单支持 `approval_id` 且审批证据绑定 transition 并一次性消费、审批通过自动执行绑定迁移、新增 `POST /api/v1/approvals/{businessType}/{businessId}/request`、`approval.route.default` 兜底）；修复 TEXT 定时扫描（内联 scan + 校验器校验 `trigger.scan`）、自动化失败告警按 `system_admin` 角色解析、批次覆盖并发加锁、迁移跳过高于 manifest 版本的未来块、索引重名前置校验、Guard 嵌套深度上限与 `not in`/null 语义、`pack:validate` 小写包 ID、`create_approval` 审计 actor_type；安全修复（MFA 校验行锁防重放、LLM DNS rebinding 连接 IP 固定、审批详情敏感附件元数据过滤与 schema 缺失脱敏失败关闭、附件删除统一可写校验、`/metrics` 排除拒绝审计并限流）；H5 修复并重建 `public/h5`（bigint/decimal 精度、扫码多字段匹配、离线队列自动 flush 状态、字典缓存登出清理、单附件 `multiple` 生效、待办页码/消息计数、触控目标 44px、上传/下载 URL 校验、表单 lookup 标签刷新、日期时间秒保留、弹窗焦点陷阱）；运维加固（Nginx 修复 `/h5` 目录 403、HTTP 安装关闭 apidoc HTTPS 强制、恢复后重放运行角色默认权限、WAL 归档 `.history` 保留与 basebackup 锚定及归档监控告警、备份禁用不再记为成功、磁盘检查多卷、worker 停机宽限 960s、发布构建复制 `packs/` 且缺失时 bootstrap 失败、`install.sh` 密钥改 stdin、恢复/演练脚本错误检测与重试）；测试与文档（全新库自动建 `core` schema、角色隔离测试使用密码认证、OSS 签名断言范围化、14 包站点/README/llms/search-index/sitemap 同步）；删除治理与锁单（业务记录默认软删、仅 `admin:data:destroy` 可硬删，所有删除接口与界面要求二次确认；往来/字典/工作日历非超管仅停用或软删、超管硬删；附件与草稿删除确认；状态机 `freeze/unfreeze/record` 动作落地、冻结记录写保护 423 `RECORD_FROZEN`）；多语言（英文基础语言 + `lang/zh_CN.json` 翻译；`SetLocale` 按 `X-Locale`/用户 `locale`/租户 locale/`Accept-Language` 解析；API `PATCH /api/v1/me/locale` 保存用户语言；H5 与 Filament 管理端文案改为英文源 + 中文词典并支持中/英文切换；新增 `sys_user.locale` 与工作日历 `deleted_at` 迁移）。
 - **v1.13.0 安全加固、运维加固与 H5 修复（已发布）**：一键安装默认 `APP_ENV=production` / `APP_DEBUG=false` / `LOG_LEVEL=info`，Docker 首次初始化创建非超级用户数据库运行角色（`DB_RUNTIME_*` / `DB_SCHEMA_RUNTIME_ROLE`），迁移/DDL 使用 schema owner；默认 `APIDOC_AUTH_ENABLE=true`，安装脚本生成 `APIDOC_PASSWORD` / `APIDOC_SECRET_KEY` / `OPS_METRICS_TOKEN`；附件下载按业务记录校验读权限与 DataScope；LLM `base_url` 拒绝短写/八进制/十六进制 IP 及解析到私网的域名并在读取已存配置时复检、错误不回显上游正文；通知 outbox 去重键与行业包幂等键改为按租户唯一；审批动作在事务内锁定 subject 并条件更新状态；MFA 策略查询 fail-closed、MFA 失败计数原子化与独立限流、改密撤销其他会话、登录错误统一；WAL 归档按 `WAL_RETENTION_DAYS` 清理并增加容器日志轮转；备份默认启动即跑、失败写状态并带健康检查、自动执行恢复演练、完整校验先于发布/清理、支持附件卷归档与异地保留；Prometheus 抓取目标改为 `nginx:80`；worker/job 超时与 `retry_after` 对齐、`RunAgentJob` 事务提交后派发；新增 `config/cors.php` 与 `CORS_ALLOWED_ORIGINS`；提交 `composer.lock`、补齐 `.dockerignore`；H5 审批中心字段/空状态/分页修复、预签名上传字段修复、草稿落盘、加载更多保留列表、iOS 扫码提示、静态站点移除第三方统计；新增跨租户唯一约束与回归测试。
 - **不做**：微服务拆分、消息中间件、原生 App、一期不做小程序与 SSO。
 
@@ -31,7 +33,7 @@
 
 <img src="docs/diagrams/zh/architecture.svg" alt="AI Industry 总体架构图：客户端、HTTPS/Nginx、Laravel 13 中间件链、已落地领域服务（含自动化、通知、工具网关、看板、导入/数据治理与初始化 API）、LLM 网关、PostgreSQL 16 与对象存储、队列/调度器及运维治理（备份/PITR、分区、erik_ 前缀）" width="980">
 
-- **客户端与入口**：PC 管理端 Filament（Livewire/Blade + Widgets + ECharts）与移动端 H5/PWA（Vue 3 + TypeScript + Vite）为规划态（图中虚线），统一经 HTTPS / Nginx（TLS 终止、反向代理）进入 Laravel 13（php-fpm）；API 客户端（H5、第三方服务、系统集成）走 `/api/v1`。
+- **客户端与入口**：PC 管理端 Filament（Livewire/Blade + Widgets + ECharts）与移动端 H5/PWA（Vue 3 + TypeScript + Vite）均已落地，统一经 HTTPS / Nginx（TLS 终止、反向代理）进入 Laravel 13（php-fpm）；API 客户端（H5、第三方服务、系统集成）走 `/api/v1`。
 - **API v1 中间件链**：RequestId → security-php → AuditContext / DenialAudit → `throttle:api` → `api-signature`（可选）→ `api-encrypt`（可选）→ `auth:sanctum` → `tenant` → RBAC / FieldMasker → Controller V1 → Service 层，详见[请求周期](#请求周期)。
 - **模块化单体**：一个代码仓库，按 通用底座 / 行业包定义 / 业务 API / Filament 管理端 / 移动 H5 / 自动化 / Agent / 通知 分层，不拆服务。
 - **领域服务层**：单一写入口、单一事务边界、B12 仅追加审计；已落地 Auth V1/RBAC、Pack 引擎（DDL/迁移/安装激活/健康检查/目录）、Automation（引擎/扫描/动作执行/幂等/audit）、Notification（服务/模板/偏好/收件人/通道适配/发送任务/升级扫描/通道健康）、Config B14/字典 B19/往来主数据 B17/工作日历 B15 API、Form/Import/DataRequest/Retention/ArchiveExport、Query 安全查询 DSL、Dashboard 查询服务、Agent 工具网关（9 工具）、Calendar、Attachment、SafeCache、LLM 网关（`App\Domain\Llm`）。
@@ -65,7 +67,7 @@
 
 **已落地（后端服务层 / 管理端 / H5 / 行业包）**：认证与账号安全；RBAC / 数据范围 / 字段裁剪 / Gate；行业包引擎（含 `pack:list` / `pack:health` 与目录排序 MOLD 最后）；后台选行业初始化 API（INIT1-6/8/9，租户创建、预览、安装、参数、激活、操作进度与自检报告）；管理端配置 API（B14 通用配置、B19 字典项、B17 往来主数据、B15 工作日历）；动态表单；状态机 / Guard DSL；RecordService 统一写入口；通用审批；附件服务；LLM 网关与多厂商接入；自动化引擎（事件触发 + `automation:scan` 定时扫描 + 动作白名单 + B18 幂等/递归防护/连续失败告警）；通知引擎与消息中心（模板/偏好/收件人、通道适配与降级、租约重试、`notifications:*` 命令、升级扫描）；CSV 导入（预览 dry-run + HMAC 批次令牌 + 单事务提交/幂等/失败回滚）；数据请求 B16 与留存扫描（`retention:scan` 生成清理待办，不物理删除）；归档导出包（zip/JSON、NDJSON、脱敏、校验和与审计）；Agent 工具网关（9 个受控工具、字段脱敏与 DataScope、结构化错误）与安全查询 DSL/看板 API（`/api/v1/dashboards`、60s SafeCache、B20 覆盖合并）；API 安全加固；SafeCache；备份/PITR/恢复演练脚本与 `docker/backup`；`core.erik_operation_log` 月度分区与 `maintenance:*` 命令；`erik_` 表前缀与旧库升级迁移；平台组件（security-php、encryptable、encryption、apidoc-php、`scripts/obfuscate-release.php`）。
 
-**推进中 / 规划（7 项）**：INIT7 初始数据导入向导（CSV 导入 API 已提供）与受控切换/升级/回滚（INIT7/SW1-SW10、`pack:upgrade/switch/rollback`）；Filament 管理端（PC 界面）；Vue 3 H5/PWA 消息中心与业务表单；Agent 运行时与 AI 问答界面（LLM 网关、工具网关、看板查询服务已落地）；模具包剩余扩展（P2-PACK-MOLD-02）与其余 6 个行业包（P5 已落地完整声明式配置）；租户覆盖层 B20 写入流程（B20 读取合并已用于看板）；P6 联调试运行与安全验收。
+**推进中 / 规划（3 项）**：P6 联调试运行与安全验收；行业包跨表业务动作与边界补全（各包 shortcut 标注项）；其余二期扩展 X1-X25（INIT7 初始数据导入走已提供的 CSV 导入 API）。
 
 ## 请求周期
 
@@ -141,11 +143,11 @@ v1.5.0 在 v1.4.0 后端闭环之上补齐管理端、H5、Agent、升级/切换
 ### Filament 管理端与 Vue 3 H5/PWA
 
 - **管理端 `/admin`**：Filament 5 独立 `admin` guard/provider（`SysUser implements FilamentUser`），页面包括动态实体列表/详情/表单、行业包目录、租户列表与选行业向导、系统配置（含 LLM Provider/Key）、字典/往来/工作日历/通知模板与 Agent 运行记录；由 `feature:admin_panel` 保护。
-- **H5/PWA `/h5`**：Vue 3 + TypeScript + Vite（`resources/js/h5`、`public/h5` 构建产物、manifest/service worker 与图标），支持登录改密、待办与审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心与个人偏好；由 `feature:h5` 保护。客户端 API 基础地址通过 `H5_API_BASE_URL`（`config/app.php` 的 `h5_api_base_url`）配置并注入 `window.__H5_CONFIG__.apiBaseUrl`，默认 `/api/v1`，可设为跨域名绝对 URL（如 `https://api.example.com/api/v1`）。
+- **H5/PWA `/h5`**：Vue 3 + TypeScript + Vite（`resources/js/h5`、`public/h5` 构建产物、manifest/service worker 与图标），支持登录改密、待办与审批、动态表单/草稿/弱网重试、扫码/拍照上传、消息中心与个人偏好（中文产品名「行业智脑」）；由 `feature:h5` 保护。客户端 API 基础地址通过 `H5_API_BASE_URL`（`config/app.php` 的 `h5_api_base_url`）配置并注入 `window.__H5_CONFIG__.apiBaseUrl`，默认 `/api/v1`，可设为跨域名绝对 URL（如 `https://api.example.com/api/v1`）。
 
-### 7 个行业包完整声明式配置
+### 14 个行业包完整声明式配置
 
-- `packs/{text,cons,chgr,light,furn,dsgn,mold}/` 全部包含 manifest、entities、states、roles、forms、automations、agents/prompts/schemas、dashboards、dictionaries、coding_rules 与 poka_yoke（CONS/LIGHT 含 poka_yoke）及专属契约/完整测试；`pack:list` 顺序固定 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`（MOLD 最后）。
+- `packs/{text,cons,chgr,light,furn,dsgn,hw,comp,craft,toy,pkg,med,garm,mold}/` 全部包含 manifest、entities、states、roles、forms、automations、agents/prompts/schemas、dashboards、dictionaries、coding_rules 与 poka_yoke（CONS/LIGHT 含 poka_yoke）及专属契约/完整测试；`pack:list` 顺序固定 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → HW → COMP → CRAFT → TOY → PKG → MED → GARM → 其他 → MOLD`（MOLD 最后）。
 
 ### 业务关停开关（Feature / Kill Switch）
 
@@ -296,15 +298,15 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 |------|------|
 | P0 口径 / 安全基线 | 已收口 |
 | P1 基础平台 | 已收口 |
-| P2 核心引擎 | 已落地（自动化/通知/导入/数据请求/留存/归档导出、7 个行业包与 Filament/H5 界面均已交付） |
+| P2 核心引擎 | 已落地（自动化/通知/导入/数据请求/留存/归档导出、14 个行业包与 Filament/H5 界面均已交付） |
 | P3 Agent / 看板 / 问答 | 已落地（LLM 网关、9 工具工具网关、安全查询 DSL/看板 API、Agent 运行时、AI 问答、提示词/schema 版本与评测） |
 | P4 选行业初始化 / 切换 / 覆盖层 | 已落地（INIT1-6/8/9 API 与向导、INIT7 走导入 API、升级/回滚、覆盖层、漂移/对账、SW1-SW10 受控切换与归档清理） |
-| P5 其余 6 个行业包 | 已落地完整声明式配置（TEXT/CONS/CHGR/LIGHT/FURN/DSGN；业务端到端动作继续补全） |
+| P5 行业包 | 已落地 14 个行业包完整声明式配置（TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD + HW/COMP/CRAFT/TOY/PKG/MED/GARM；业务端到端动作继续补全） |
 | P6 联调 / 试运行 / 验收 | 规划 |
 
 ## 首批行业包
 
-> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，**MOLD 始终排在最后**；下表展示顺序将 MOLD 置于最后（文档编号保持原编号）。
+> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → HW → COMP → CRAFT → TOY → PKG → MED → GARM → 其他 → MOLD`，**MOLD 始终排在最后**；下表展示顺序将 MOLD 置于最后（文档编号保持原编号）。
 
 | 编号 | 行业包 | 包标识 | 主对象（主线键） | 文档 |
 |------|--------|--------|------------------|------|
@@ -314,6 +316,13 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 | 05 | 照明灯具 | LIGHT | 订单号（order_no）/产品型号 | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
 | 06 | 家具 | FURN | 订单号（order_no） | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
 | 07 | 设计 | DSGN | 项目号（project_no） | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
+| 08 | 五金加工制造 | HW | 加工单号（job_no） | [`docs/industry-packs/08-五金加工制造行业包.md`](docs/industry-packs/08-五金加工制造行业包.md) |
+| 09 | 元器件 | COMP | 订单号（order_no） | [`docs/industry-packs/09-元器件行业包.md`](docs/industry-packs/09-元器件行业包.md) |
+| 10 | 手工品 | CRAFT | 订单号（order_no） | [`docs/industry-packs/10-手工品行业包.md`](docs/industry-packs/10-手工品行业包.md) |
+| 11 | 玩具制造 | TOY | 订单号（order_no） | [`docs/industry-packs/11-玩具制造行业包.md`](docs/industry-packs/11-玩具制造行业包.md) |
+| 12 | 包装 | PKG | 订单号（order_no） | [`docs/industry-packs/12-包装行业包.md`](docs/industry-packs/12-包装行业包.md) |
+| 13 | 医疗器械 | MED | 订单号（order_no） | [`docs/industry-packs/13-医疗器械行业包.md`](docs/industry-packs/13-医疗器械行业包.md) |
+| 14 | 服装 | GARM | 订单号（order_no） | [`docs/industry-packs/14-服装行业包.md`](docs/industry-packs/14-服装行业包.md) |
 | 01 | 模具 | MOLD | 模号（mold_no） | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 
 每个行业包均按同一详略模板给出：行业定位、端到端流程与状态机、数据表字典（D 系列，通用支撑映射 B 表）、角色与入口（R 系列）、表单与卡片（F 系列）、自动化触发（A 系列）、AI Agents（G 系列）、看板与 AI 问答（DB 系列）、编码规则/字典/样例数据、防呆规则（PY 系列）、初始化套用与验收清单、行业默认参数与决策、专属二期扩展、仓库落地差异。
@@ -352,7 +361,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 - 受控切换与归档：`PackSwitch*`（SW1-SW10、审批/执行/补偿/影响/映射）、`ArchiveQueryService`/`ArchiveCleanupService`/`ArchiveExportService`；命令 `pack:switch`、`pack:archive-status`、`pack:cleanup-archives`；管理 API `/api/v1/admin/pack-switch*`、归档查询/清理。
 - 业务 HTTP API：`Meta`/`Entity`/`Form`/`Attachment`/`Approval` V1 控制器与 `RecordApiQuery`、`RelationSummaryResolver`、`RecordApprovalSubjectStore`。
 - 管理端与 H5：Filament 5 管理端 `/admin`（动态实体/表单/行业包/租户向导/系统配置/主数据/通知模板/Agent 运行）与 Vue 3 H5/PWA `/h5`（登录改密、待办审批、动态表单/草稿/弱网重试、扫码拍照上传、消息中心/偏好）。
-- 行业包：7 个行业包（TEXT/CONS/CHGR/LIGHT/FURN/DSGN/MOLD）完整声明式配置与专属契约/完整测试，展示与目录 MOLD 最后。
+- 行业包：14 个行业包（TEXT/CONS/CHGR/LIGHT/FURN/DSGN/HW/COMP/CRAFT/TOY/PKG/MED/GARM/MOLD）完整声明式配置与专属契约/完整测试，展示与目录 MOLD 最后。
 - 业务关停开关：`config/features.php` 18 项、`FeatureFlagService`/`FeatureDisabledException`/`EnsureFeatureEnabled`、管理 API `GET/PUT /api/v1/admin/features[/{key}]`、CLI `feature:list|set`、`BACKUP_ENABLED` 与全部服务层守卫。
 
 **v1.4.0 新增落地**
@@ -377,7 +386,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 **推进中 / 规划**：P6 联调试运行、安全验收、容量/恢复演练与二期扩展 X1-X25。
 
-**质量门禁**：1021 项自动化测试（83034 断言）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计；GitHub Actions CI 仅保留 `workflow_dispatch` 手动触发。
+**质量门禁**：1097 项自动化测试（119953 断言，5 项跳过）全部通过（另有备份恢复脚本测试 5 项 / 209 断言，本地 PostgreSQL 通过）、PHPStan level 6（0 错误）、Pint、CI 依赖审计；GitHub Actions CI 仅保留 `workflow_dispatch` 手动触发。
 
 ## 项目目录
 
@@ -431,13 +440,13 @@ ai-industry/
 ├── docker/backup/               # 备份/PITR 服务入口脚本
 ├── docs/
 │   ├── design/                  # 00-04 详细功能设计（含各批次实现补充）
-│   ├── industry-packs/          # 01-07 行业包完整配置
+│   ├── industry-packs/          # 01-14 行业包完整配置
 │   ├── ops/                     # backup-restore.md、partitioning.md、feature-switches.md 运维手册
 │   ├── pet/                     # 小业（Xiaoye）中英文图集
 │   ├── diagrams/                # README 架构/功能/请求周期/生命周期 SVG（zh / en）
 │   ├── 开发任务规划.md
 │   └── 通用底座-项目规划与功能拆分.md
-├── packs/                       # 7 个行业包声明式定义（mold/text/cons/chgr/light/furn/dsgn）
+├── packs/                       # 14 个行业包声明式定义（mold/text/cons/chgr/light/furn/dsgn/hw/comp/craft/toy/pkg/med/garm）
 ├── public/                      # Web 入口（index.php）与 H5 构建产物（public/h5）
 ├── resources/                   # Blade 视图与 Vue 3 H5 源码（resources/js/h5）
 ├── routes/
@@ -464,7 +473,7 @@ ai-industry/
 
 <img src="docs/pet/zh/xiaoye-onduty.svg" width="150" alt="小业（Xiaoye）值守形态">
 
-**小业（Xiaoye）** 是 AI Industry 的项目宠物，一只在蜂巢里值班的小蜜蜂：通用底座是巢，行业包是蜂房，七个行业流程围着同一个中心转。五种状态跟着平台场景切换，十二种表情跟着你点；在[项目站点](https://package.erik.xyz/ai-industry/)里它还担任首屏主角、404 页的巡检员，以及「只有宠物图片、没有文字」的返回顶部按钮。中英文各有一套独立图集（`docs/pet/zh/` 与 `docs/pet/en/`）。
+**小业（Xiaoye）** 是 AI Industry 的项目宠物，一只在蜂巢里值班的小蜜蜂：通用底座是巢，行业包是蜂房，十四个行业流程围着同一个中心转。五种状态跟着平台场景切换，十二种表情跟着你点；在[项目站点](https://package.erik.xyz/ai-industry/)里它还担任首屏主角、404 页的巡检员，以及「只有宠物图片、没有文字」的返回顶部按钮。中英文各有一套独立图集（`docs/pet/zh/` 与 `docs/pet/en/`）。
 
 | 值守 `(⌐■_■)` | 选型 `(・_・)?` | 巡检 `(⊙_⊙)` | 迁移 `(￣▽￣)ノ` | 警觉 `(>_<)!` |
 |---|---|---|---|---|
@@ -475,7 +484,7 @@ ai-industry/
 
 ## 适用行业
 
-首批覆盖 7 个行业包，每个行业包可独立启用：
+已内置 14 个行业包，每个行业包可独立启用：
 
 1. **纺织**：织造/印染/后整理，布号/订单主线，打样-采购-织造-印染-验布-出货
 2. **3C**：消费电子/配件/智能硬件制造，工单主线，NPI-BOM-采购-IQC-SMT/组装-测试-出货-ECN/追溯
@@ -483,9 +492,16 @@ ai-industry/
 4. **照明灯具**：LED 灯具/商业/户外/家居照明，订单主线，设计选型-采购-组装-老化光电测试-出货-工程安装
 5. **家具**：定制/板式/实木/软体家具，订单主线，量尺-拆单-开料封边打孔-涂装组装-包装-配送安装
 6. **设计**：品牌/平面/工业/空间/UI 设计服务，项目主线，商机提案-合同-立项-设计评审-交付验收-回款
-7. **模具**：注塑/压铸/冲压/吹塑等模具制造，模号主线，设计-采购-加工-外发-交付全流程
+7. **五金加工制造**：五金件下料/冲压/CNC/焊接/表面处理外协，加工单主线，图纸评审-采购-生产-质检-出货
+8. **元器件**：电阻/电容/电感/连接器等电子元器件制造，订单主线，规格确认-采购-生产-电性能测试-质检-出货
+9. **手工品**：木艺/陶艺/织绣等手工艺品定制，订单主线，需求确认-打样-备料-手作-质检-包装-出货
+10. **玩具制造**：毛绒/塑胶/电子/益智玩具制造，订单主线，设计评审-采购-生产-安规测试-质检-出货-召回
+11. **包装**：瓦楞纸箱/彩盒/包装袋/标签印刷制造，订单主线，设计打样-采购-印刷模切糊盒-质检-出货
+12. **医疗器械**：医疗器械研发制造，订单主线，技术评审-采购-生产-灭菌-质检-放行-出货-不良事件
+13. **服装**：服装设计打样与生产制造，订单主线，样衣确认-面辅料采购-裁剪车缝后整-质检-包装出货
+14. **模具**：注塑/压铸/冲压/吹塑等模具制造，模号主线，设计-采购-加工-外发-交付全流程
 
-后续可按行业包规范扩展更多行业（如五金、包装、医疗器械、服装等）。
+后续可按行业包规范扩展更多行业。
 
 ## 安装与使用
 
@@ -513,10 +529,10 @@ bash install.sh
 脚本自动完成：
 
 1. 检测 `docker compose`、`curl` 与 `openssl`；不在仓库内运行时自动克隆到 `./ai-industry`（可用 `--repo` / `--branch` / `--dir` 指定）。
-2. 从 `.env.example` 生成 `.env`（已存在时保留原配置）：写入 `APP_KEY`、`ENCRYPTION_KEY`、数据库 owner/运行角色凭据（`DB_SCHEMA_ADMIN_*` / `DB_RUNTIME_*` / `DB_SCHEMA_RUNTIME_ROLE`）、`OPS_METRICS_TOKEN`、`APIDOC_PASSWORD` / `APIDOC_SECRET_KEY`（并启用 `APIDOC_AUTH_ENABLE=true`）、`OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`、`OSS_BUCKET`、`BACKUP_PASSPHRASE` 与 `APP_PORT`；全新安装强制 `APP_ENV=production` / `APP_DEBUG=false` / `LOG_LEVEL=info`，HTTPS `APP_URL` 时自动设置 `SESSION_SECURE_COOKIE=true`。
+2. 从 `.env.example` 生成 `.env`（已存在时保留原配置）：写入 `APP_KEY`、`ENCRYPTION_KEY`、数据库 owner/运行角色凭据（`DB_SCHEMA_ADMIN_*` / `DB_RUNTIME_*` / `DB_SCHEMA_RUNTIME_ROLE`）、`OPS_METRICS_TOKEN`、`APIDOC_PASSWORD` / `APIDOC_SECRET_KEY`（并启用 `APIDOC_AUTH_ENABLE=true`）、`OSS_ACCESS_KEY_ID` / `OSS_SECRET_ACCESS_KEY`、`OSS_BUCKET`、`BACKUP_PASSPHRASE` 与 `APP_PORT`；全新安装强制 `APP_ENV=production` / `APP_DEBUG=false` / `LOG_LEVEL=info`，HTTPS `APP_URL` 时自动设置 `SESSION_SECURE_COOKIE=true`，HTTP 安装自动设置 `APIDOC_REQUIRE_HTTPS=false` 以便本地打开 `/apidoc`。
 3. 执行 `docker compose up -d --build` 启动 nginx、app、worker、scheduler、backup、postgres 与 oss，并等待 `http://127.0.0.1:8000/healthz` 就绪。
 4. 通过 oss 管理接口自动创建 `.env` 中的 S3 访问密钥与 bucket（`--skip-storage` 可跳过）。
-5. 执行 `php artisan system:bootstrap`：创建平台租户与平台管理员、发布 7 个内置行业包（MOLD 最后）；初始管理员密码仅在首次创建时打印一次。
+5. 执行 `php artisan system:bootstrap`：创建平台租户与平台管理员、发布 14 个内置行业包（MOLD 最后）；初始管理员密码仅在首次创建时打印一次。
 
 常用参数（`bash install.sh --help` 查看全部参数）：
 
@@ -553,6 +569,16 @@ sed -i "s|^ENCRYPTION_KEY=.*|ENCRYPTION_KEY=base64:$(openssl rand -base64 32)|" 
 sed -i "s|^APIDOC_PASSWORD=.*|APIDOC_PASSWORD=$(openssl rand -hex 12)|" .env
 sed -i "s|^APIDOC_SECRET_KEY=.*|APIDOC_SECRET_KEY=$(openssl rand -hex 24)|" .env
 sed -i "s|^OPS_METRICS_TOKEN=.*|OPS_METRICS_TOKEN=$(openssl rand -hex 24)|" .env
+# 数据库 owner（postgres 超级用户）与运行角色凭据（生产必须使用随机口令）
+sed -i "s|^# DB_SCHEMA_ADMIN_PASSWORD=.*|DB_SCHEMA_ADMIN_PASSWORD=$(openssl rand -hex 16)|" .env
+DB_RUNTIME_PASS="$(openssl rand -hex 16)"
+cat >> .env <<EOF
+DB_SCHEMA_ADMIN_USERNAME=ai_industry
+DB_RUNTIME_PASSWORD=${DB_RUNTIME_PASS}
+DB_SCHEMA_RUNTIME_ROLE=ai_industry_app
+EOF
+sed -i "s|^DB_USERNAME=.*|DB_USERNAME=ai_industry_app|" .env
+sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=${DB_RUNTIME_PASS}|" .env
 # 在 .env 中填写 OSS_ACCESS_KEY_ID、OSS_SECRET_ACCESS_KEY
 ```
 
@@ -563,7 +589,7 @@ docker compose up -d --build
 curl -fsS http://127.0.0.1:8000/healthz
 ```
 
-首次构建会编译 oss（约 10 分钟）。启动后按 [docker/README.md](docker/README.md) 初始化 oss 管理员密码、S3 密钥与 bucket；改用 MinIO 时设置 `OBJECT_STORAGE_DISK=minio` 与 `MINIO_*` 即可，无需改动代码。容器内命令通过 `docker compose exec app php artisan ...` 执行。
+首次构建会编译 oss（约 10 分钟）。直接以 HTTP 访问时（非 HTTPS）需在 `.env` 设置 `APIDOC_REQUIRE_HTTPS=false` 才能登录 `/apidoc`；外层 TLS 反向代理请把 `X-Forwarded-Proto: https` 透传到 Nginx（compose 配置已传递）并设置 `APIDOC_TRUST_PROXY=true`。启动后按 [docker/README.md](docker/README.md) 初始化 oss 管理员密码、S3 密钥与 bucket；改用 MinIO 时设置 `OBJECT_STORAGE_DISK=minio` 与 `MINIO_*` 即可，无需改动代码。容器内命令通过 `docker compose exec app php artisan ...` 执行。
 
 ### 本地运行
 
@@ -688,7 +714,7 @@ curl -fsS http://127.0.0.1:8000/healthz
 | `curl http://127.0.0.1:8000/healthz` | 存活探针（database / queue / storage）；详细健康用 `ops:health-report` 或 `/metrics` |
 | `curl -H "Authorization: Bearer <token>" http://127.0.0.1:8000/metrics` | Prometheus 运行指标（需 `OPS_METRICS_TOKEN`；`?format=json` 返回 JSON） |
 
-> 当前版本 v1.13.0：安全与运维修复批次（安装默认生产配置与数据库运行角色分离、附件记录级授权、LLM SSRF 加固、/apidoc 默认鉴权、租户级通知/行业包幂等、审批并发锁、MFA/登录会话加固、WAL 保留与日志轮转、备份健康检查与自动演练、Prometheus 目标修复、CORS 配置、H5 审批中心与预签名上传修复、构建可复现）；上一版 v1.12.0：强制改密与 `user:reset-password` 运维命令、LLM `base_url` 私网/元数据地址防护与禁用重定向、B17 往来主数据联系方式落库加密、H5 客户端 API 域名可配置（`H5_API_BASE_URL`）与 H5/管理端多项修复、CI 增加 H5 类型检查/测试/构建任务；`install.sh` + `php artisan system:bootstrap` 一键安装与平台初始化保持可用，README 与静态站点同步更新；静态站点仅保留公开产品介绍、功能特性、安装与使用说明。
+> 当前版本 v1.15.0：多语言（英文基础 + zh_CN 翻译、X-Locale/用户语言偏好、H5 与管理端切换）、删除治理与二次确认（业务记录默认软删、admin:data:destroy 硬删，往来/字典/工作日历非超管停用或软删，附件与草稿删除确认）、订单锁单与冻结动作执行（冻结记录 423 写保护）；上一版 v1.14.0：新增 7 个行业包（共 14 包 / 241 表）与全量缺陷修复批次（状态机写保护与审批迁移闭环、附件/审批/LLM/MFA 安全修复、H5 修复与重建、Nginx `/h5` 与 `/apidoc` HTTP 登录、恢复默认权限与 WAL 归档监控、备份/演练可靠性、全新环境测试修复）；上一版 v1.13.0：安全与运维修复批次（安装默认生产配置与数据库运行角色分离、附件记录级授权、LLM SSRF 加固、/apidoc 默认鉴权、租户级通知/行业包幂等、审批并发锁、MFA/登录会话加固、WAL 保留与日志轮转、备份健康检查与自动演练、Prometheus 目标修复、CORS 配置、H5 审批中心与预签名上传修复、构建可复现）；上一版 v1.12.0：强制改密与 `user:reset-password` 运维命令、LLM `base_url` 私网/元数据地址防护与禁用重定向、B17 往来主数据联系方式落库加密、H5 客户端 API 域名可配置（`H5_API_BASE_URL`）与 H5/管理端多项修复、CI 增加 H5 类型检查/测试/构建任务；`install.sh` + `php artisan system:bootstrap` 一键安装与平台初始化保持可用，README 与静态站点同步更新；静态站点仅保留公开产品介绍、功能特性、安装与使用说明。
 
 ## 代码注释与质量约定
 
@@ -705,7 +731,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 ```
 
 - **只读源码**：脚本只读取源码树，仅写入输出目录；输出目录为源码根目录或非空目录时直接拒绝执行。运行前需安装 Composer 依赖（脚本通过 `vendor/autoload.php` 加载依赖）。
-- **复制范围**：`app`、`bootstrap`、`config`、`database`、`public`、`resources`、`routes`、`artisan`、`composer.json`（若存在则含 `composer.lock`）、`README.md`、`README.en.md`、`LICENSE`、`NOTICE`；不包含 `tests`、`docs`、`site`、`vendor`、`.env`、`docker` 与构建产物。输出目录不含 `vendor`，部署时另行 `composer install --no-dev`。
+- **复制范围**：`app`、`bootstrap`、`config`、`database`、`packs`、`public`、`resources`、`routes`、`artisan`、`composer.json`（若存在则含 `composer.lock`）、`README.md`、`README.en.md`、`LICENSE`、`NOTICE`；不包含 `tests`、`docs`、`site`、`vendor`、`.env`、`docker` 与构建产物。输出目录不含 `vendor`，部署时另行 `composer install --no-dev`。
 - **混淆方式**：对 `app`、`bootstrap`、`config`、`database`、`routes` 下的 PHP 文件用 tokenizer 剥离 `T_COMMENT` / `T_DOC_COMMENT` 并折叠空白，逐个执行 `php -l` 语法校验；其余文件原样复制。
 - **构建清单 `build-manifest.json`**：记录 `generated_at`、`php_version`、每个文件的 `source_sha256` / `output_sha256` / `obfuscated`、`obfuscated_php_files` 计数。
 - **强度边界**：这是轻量混淆（去注释、去空白），不是强加密或 DRM。需要更强保护时，可在发布流程接入 ionCube Loader、Swoole Compiler 或 YakPro-PO，或直接部署编译产物；本项目开源代码仍适用 Apache-2.0，混淆不改变许可证义务。
@@ -726,7 +752,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
 - 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）；`docs/ops/runbooks.md`（值班/发布回滚/故障/安全事件）、`docs/ops/performance.md`（k6 压测与容量基线）、`docs/ops/uat.md`（UAT 与上线验收）；监控/告警/仪表盘模板位于 `deploy/monitoring/`
-- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
+- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/08-五金加工制造行业包.md` ~ `docs/industry-packs/14-服装行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：14 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）仅保存在仓库中，不发布到静态站点；中英双语静态站点（`site/`）仅展示公开产品介绍、功能特性、一键安装与使用说明，统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）

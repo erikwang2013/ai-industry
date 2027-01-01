@@ -104,7 +104,14 @@ automations:
     trigger:
       type: schedule
       cron: "30 8 * * *"
-      scan: purchase_due
+      scan:
+        entity: material_purchase
+        time_field: planned_delivery_date
+        filters:
+          arrival_status: {not_in: [fully_arrived]}
+        advance_days_expr: "threshold.purchase_remind_days"
+        threshold_key: threshold.purchase_remind_days
+        overdue_only: false
     thresholds:
       purchase_remind_days: 3
     conditions:
@@ -372,7 +379,12 @@ automations:
     trigger:
       type: schedule
       cron: "*/10 * * * *"
-      scan: sample_pending
+      scan:
+        entity: sample_record
+        time_field: sent_date
+        filters:
+          confirm_result: pending
+        overdue_only: false
     thresholds:
       sample_remind_hours: 48
       sample_escalate_hours: 72

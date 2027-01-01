@@ -31,6 +31,10 @@ entities:
       - {key: is_frozen, label: 冻结状态, type: boolean}
       - {key: unfreeze_record, label: 解冻记录, type: text}
       - {key: remark, label: 备注, type: text}
+      - {key: approval_status, label: 审批状态, type: enum, values: [not_required, pending, approved, rejected, withdrawn, expired]}
+      - {key: approver_id, label: 审批人, type: reference, ref: sys_user}
+      - {key: submitted_at, label: 提交审批时间, type: datetime}
+      - {key: decided_at, label: 审批完成时间, type: datetime}
     validations:
       - {rule: quantity_positive, expr: "quantity > 0"}
       - {rule: shipped_within_quantity, expr: "shipped_quantity is null or shipped_quantity <= quantity"}

@@ -1,0 +1,191 @@
+# 枚举字典（MED.*）：与 entities.yaml 中 enum dictionary 引用一一对应。
+dictionaries:
+  - code: MED.order_status
+    name: 订单主状态
+    items:
+      - {code: tech_reviewing, label: 技术评审中}
+      - {code: procurement, label: 采购中}
+      - {code: in_production, label: 生产中}
+      - {code: pending_sterilization, label: 待灭菌}
+      - {code: pending_qc, label: 待质检}
+      - {code: pending_release, label: 待放行}
+      - {code: pending_shipment, label: 待出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: MED.device_class
+    name: 医疗器械管理类别
+    items:
+      - {code: class_i, label: 一类}
+      - {code: class_ii, label: 二类}
+      - {code: class_iii, label: 三类}
+  - code: MED.review_type
+    name: 技术评审类型
+    items:
+      - {code: design_transfer, label: 设计转化}
+      - {code: process_valid, label: 工艺验证}
+      - {code: first_article, label: 首件确认}
+      - {code: other, label: 其他}
+  - code: MED.review_status
+    name: 技术评审状态
+    items:
+      - {code: pending, label: 待评审}
+      - {code: approved, label: 已通过}
+      - {code: rejected, label: 已驳回}
+  - code: MED.material_category
+    name: 物料类别
+    items:
+      - {code: raw_material, label: 原材料}
+      - {code: component, label: 零部件}
+      - {code: sterile_package, label: 无菌包装}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: MED.purchase_category
+    name: 采购分类
+    items:
+      - {code: main_material, label: 主材}
+      - {code: auxiliary, label: 辅料}
+      - {code: packaging, label: 包材}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: MED.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到货}
+      - {code: partial, label: 部分到货}
+      - {code: arrived, label: 已到齐}
+  - code: MED.inspection_result
+    name: 来料检验结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: MED.process_code
+    name: 生产工序
+    items:
+      - {code: preparation, label: 备料}
+      - {code: assembly, label: 装配}
+      - {code: sterilization, label: 灭菌}
+      - {code: packaging, label: 包装}
+      - {code: other, label: 其他}
+  - code: MED.task_status
+    name: 生产任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: paused_exception, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: MED.equipment_type
+    name: 设备类型
+    items:
+      - {code: clean_bench, label: 洁净台}
+      - {code: sterilizer, label: 灭菌设备}
+      - {code: assembly_line, label: 装配线}
+      - {code: test_device, label: 检验设备}
+      - {code: other, label: 其他}
+  - code: MED.equipment_status
+    name: 设备状态
+    items:
+      - {code: idle, label: 空闲}
+      - {code: running, label: 运行中}
+      - {code: maintenance, label: 保养维修}
+      - {code: disabled, label: 停用}
+  - code: MED.sterilization_method
+    name: 灭菌方式
+    items:
+      - {code: eo, label: 环氧乙烷灭菌}
+      - {code: steam, label: 湿热灭菌}
+      - {code: gamma, label: 辐照灭菌}
+      - {code: other, label: 其他}
+  - code: MED.qc_result
+    name: 质检结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: MED.qc_type
+    name: 质检类型
+    items:
+      - {code: incoming, label: 来料检验}
+      - {code: process, label: 过程检验}
+      - {code: final, label: 成品检验}
+      - {code: outgoing, label: 出货检验}
+  - code: MED.defect_type
+    name: 不良类型
+    items:
+      - {code: dimension, label: 尺寸超差}
+      - {code: appearance, label: 外观缺陷}
+      - {code: functional, label: 功能不良}
+      - {code: sterility, label: 无菌不良}
+      - {code: package, label: 包装不良}
+      - {code: other, label: 其他}
+  - code: MED.qc_disposition
+    name: 质检处置
+    items:
+      - {code: rework, label: 返工}
+      - {code: scrap, label: 报废}
+      - {code: concession, label: 让步接收}
+      - {code: recheck, label: 复检}
+  - code: MED.release_status
+    name: 放行状态
+    items:
+      - {code: pending, label: 待放行}
+      - {code: approved, label: 已放行}
+      - {code: rejected, label: 已阻断}
+  - code: MED.rework_source
+    name: 返工来源
+    items:
+      - {code: incoming, label: 来料}
+      - {code: process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outsourcing, label: 外协}
+      - {code: complaint, label: 客诉}
+  - code: MED.responsibility
+    name: 责任方
+    items:
+      - {code: supplier, label: 供应商}
+      - {code: outsourcing, label: 外协方}
+      - {code: company, label: 公司内部}
+      - {code: customer, label: 客户}
+  - code: MED.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待处理}
+      - {code: in_progress, label: 处理中}
+      - {code: done, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: MED.sign_status
+    name: 出货签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: exception, label: 签收异常}
+  - code: MED.complaint_type
+    name: 客诉类型
+    items:
+      - {code: quality, label: 质量}
+      - {code: delivery, label: 交期}
+      - {code: quantity, label: 数量}
+      - {code: adverse_event, label: 不良事件}
+      - {code: other, label: 其他}
+  - code: MED.severity
+    name: 严重程度
+    items:
+      - {code: minor, label: 一般}
+      - {code: major, label: 严重}
+      - {code: critical, label: 致命}
+  - code: MED.complaint_status
+    name: 客诉状态
+    items:
+      - {code: open, label: 待处理}
+      - {code: processing, label: 处理中}
+      - {code: closed, label: 已关闭}
+  - code: MED.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 已取消}
+      - {code: voided, label: 已作废}

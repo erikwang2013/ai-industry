@@ -16,6 +16,10 @@ use InvalidArgumentException;
  */
 final class StateMachineRules
 {
+    public const APPROVAL_SUBMIT_ACTION = 'submit';
+
+    public const APPROVAL_CONSUME_ACTION = 'consume';
+
     public function __construct(private readonly GuardEvaluator $guards) {}
 
     /**
@@ -108,7 +112,7 @@ final class StateMachineRules
         }
 
         if ($checkApproval && $this->requiresApproval($definition, $transition)) {
-            if (! $this->hasApprovalEvidence($tenantId, $entityKey, $recordId, $context)) {
+            if (! $this->hasApprovalEvidence($tenantId, $entityKey, $recordId, $context, $transition['code'], $record)) {
                 return 'approval_required';
             }
         }
@@ -170,10 +174,23 @@ final class StateMachineRules
     }
 
     /**
+     * Approval evidence for a requires_approval transition: the internal
+     * `approved => true` shortcut, or an approval_id pointing at an approve
+     * record for this record. Evidence is single-use (a consume row is written
+     * by the transition) and, when the approval was requested for a specific
+     * transition, only authorizes that transition.
+     *
      * @param  array<string, mixed>  $context
+     * @param  array<string, mixed>  $record
      */
-    public function hasApprovalEvidence(int $tenantId, string $entityKey, ?int $recordId, array $context): bool
-    {
+    public function hasApprovalEvidence(
+        int $tenantId,
+        string $entityKey,
+        ?int $recordId,
+        array $context,
+        string $action = '',
+        array $record = [],
+    ): bool {
         if (($context['approved'] ?? null) === true) {
             return true;
         }
@@ -188,12 +205,51 @@ final class StateMachineRules
             return false;
         }
 
-        return ApprovalRecord::query()
+        $approval = ApprovalRecord::query()
             ->whereKey($approvalId)
             ->where('tenant_id', $tenantId)
             ->where('business_type', $entityKey)
             ->where('business_id', $recordId)
             ->where('action', 'approve')
+            ->first();
+
+        if (! $approval instanceof ApprovalRecord) {
+            return false;
+        }
+
+        if ($this->approvalConsumed($tenantId, $entityKey, $recordId, (int) $approval->id)) {
+            return false;
+        }
+
+        // Entities that carry approval_status must still be in the approved
+        // state; the transition resets it to not_required when it consumes.
+        if (array_key_exists('approval_status', $record)
+            && is_string($record['approval_status'])
+            && $record['approval_status'] !== ''
+            && $record['approval_status'] !== 'approved') {
+            return false;
+        }
+
+        if ($action === '') {
+            return true;
+        }
+
+        $related = $approval->related_ids;
+        $bound = is_array($related) && is_string($related['transition'] ?? null)
+            ? $related['transition']
+            : null;
+
+        return $bound === null || $bound === $action;
+    }
+
+    public function approvalConsumed(int $tenantId, string $entityKey, int $recordId, int $approvalId): bool
+    {
+        return ApprovalRecord::query()
+            ->where('tenant_id', $tenantId)
+            ->where('business_type', $entityKey)
+            ->where('business_id', $recordId)
+            ->where('action', self::APPROVAL_CONSUME_ACTION)
+            ->where('related_ids->approval_id', (string) $approvalId)
             ->exists();
     }
 

@@ -1,0 +1,62 @@
+# 编码规则（B14 pack 作用域）。
+coding_rules:
+  - key: job_no
+    prefix: JG
+    date_format: Y
+    sequence_length: 4
+    reset_period: year
+    dedupe: reject
+  - key: review_no
+    prefix: PS
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: po_no
+    prefix: CG
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: inspection_no
+    prefix: IQ
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: task_no
+    prefix: RW
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: outsourcing_no
+    prefix: WX
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject
+  - key: qc_no
+    prefix: QC
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: rework_no
+    prefix: FG
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: shipment_no
+    prefix: CH
+    date_format: ym
+    sequence_length: 4
+    reset_period: month
+    dedupe: reject
+  - key: complaint_no
+    prefix: KS
+    date_format: ym
+    sequence_length: 3
+    reset_period: month
+    dedupe: reject

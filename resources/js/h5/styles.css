@@ -366,7 +366,7 @@ button {
 }
 
 .btn-sm {
-    min-height: 36px;
+    min-height: 44px;
     padding: 0 12px;
     font-size: 13px;
 }
@@ -390,7 +390,7 @@ button {
     background: transparent;
     color: var(--h5-primary);
     padding: 4px 2px;
-    min-height: 32px;
+    min-height: 44px;
     font-size: 13px;
 }
 
@@ -795,7 +795,7 @@ button {
 
 .tab {
     flex: 1;
-    min-height: 38px;
+    min-height: 44px;
     border: 0;
     border-radius: 9px;
     background: transparent;
@@ -826,7 +826,7 @@ button {
     border-radius: 999px;
     padding: 5px 12px;
     font-size: 13px;
-    min-height: 34px;
+    min-height: 44px;
 }
 
 .filter-chip.active {

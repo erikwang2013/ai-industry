@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { dismissToast, toastState } from '../lib/toast';
 </script>
 
@@ -12,7 +13,7 @@ import { dismissToast, toastState } from '../lib/toast';
             :role="item.type === 'error' ? 'alert' : 'status'"
         >
             <p>{{ item.message }}</p>
-            <button type="button" aria-label="关闭提示" @click="dismissToast(item.id)">×</button>
+            <button type="button" :aria-label="t('Dismiss message')" @click="dismissToast(item.id)">×</button>
         </div>
     </div>
 </template>

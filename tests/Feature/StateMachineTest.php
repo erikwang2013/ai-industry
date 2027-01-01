@@ -24,6 +24,47 @@ class StateMachineTest extends TestCase
 {
     use AssertThrows, InteractsWithStateMachine;
 
+    public function test_transition_actions_freeze_unfreeze_and_record_fields(): void
+    {
+        $body = $this->stateBody();
+        $body['transitions'][] = [
+            'code' => 'finish',
+            'from' => ['in_progress'],
+            'to' => 'completed',
+            'actions' => ['freeze:mold_project', 'record:assembly_confirmed_at'],
+        ];
+        $body['transitions'][] = [
+            'code' => 'unfreeze_reopen',
+            'from' => ['completed'],
+            'to' => 'designing',
+            'guard' => 'is_frozen == true',
+            'actions' => ['unfreeze:mold_project', 'record:unfreeze_record'],
+        ];
+        $this->definition->update(['body_json' => $body]);
+
+        $id = $this->seedProject(['status' => 'in_progress']);
+        $frozen = $this->machine->transition($this->user, 'mold_project', $id, 'finish');
+
+        $this->assertSame('completed', $frozen['status']);
+        $this->assertTrue($frozen['is_frozen']);
+        $this->assertNotNull($frozen['assembly_confirmed_at']);
+
+        $row = DB::table($this->table())->where('id', $id)->first();
+        $this->assertTrue((bool) $row->is_frozen);
+        $this->assertNotNull($row->assembly_confirmed_at);
+        $log = OperationLog::query()->where('action', 'transition')->where('result', 'success')->orderByDesc('id')->firstOrFail();
+        $this->assertTrue($log->after_json['is_frozen'] ?? false);
+        $this->assertNotNull($log->after_json['assembly_confirmed_at'] ?? null);
+
+        $reopened = $this->machine->transition($this->user, 'mold_project', $id, 'unfreeze_reopen');
+        $this->assertSame('designing', $reopened['status']);
+        $this->assertFalse($reopened['is_frozen']);
+        $this->assertStringStartsWith('unfrozen_by=', (string) $reopened['unfreeze_record']);
+        $row = DB::table($this->table())->where('id', $id)->first();
+        $this->assertFalse((bool) $row->is_frozen);
+        $this->assertStringStartsWith('unfrozen_by=', (string) $row->unfreeze_record);
+    }
+
     public function test_allowed_actions_filters_by_from_wildcard_guards_and_user_context(): void
     {
         $designing = ['id' => 1, 'status' => 'designing', 'amount' => 200, 'production_mode' => 'internal', 'is_frozen' => false];

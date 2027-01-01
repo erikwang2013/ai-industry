@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from './lib/i18n';
 import { computed, onErrorCaptured, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import AppShell from './components/AppShell.vue';
@@ -25,11 +26,11 @@ function reload(): void {
 
 <template>
     <div v-if="crashed" class="state" role="alert">
-        <p class="page-title" style="margin: 0">页面出现异常</p>
-        <p>请刷新页面重试；如问题持续，请联系管理员。</p>
+        <p class="page-title" style="margin: 0">{{ t('Page Error') }}</p>
+        <p>{{ t('Refresh the page and try again; contact your administrator if the problem persists.') }}</p>
         <div class="btn-row" style="justify-content: center; margin-top: 6px">
-            <button type="button" class="btn btn-primary" @click="reload">刷新页面</button>
-            <RouterLink to="/todos" class="btn btn-secondary">回到待办</RouterLink>
+            <button type="button" class="btn btn-primary" @click="reload">{{ t('Refresh Page') }}</button>
+            <RouterLink to="/todos" class="btn btn-secondary">{{ t('Back to Todos') }}</RouterLink>
         </div>
     </div>
     <RouterView v-else-if="bare" />

@@ -75,6 +75,12 @@ class ApprovalRouter
         $raw = $this->configs->get($tenantId, 'approval.route.'.$businessType, $packId);
 
         if (! is_array($raw) || ! is_array($raw['routes'] ?? null) || $raw['routes'] === []) {
+            // Tenant params seed approval.route.default; entities without a
+            // dedicated route fall back to it.
+            $raw = $this->configs->get($tenantId, 'approval.route.default', $packId);
+        }
+
+        if (! is_array($raw) || ! is_array($raw['routes'] ?? null) || $raw['routes'] === []) {
             throw ApprovalException::routeNotFound($businessType, 'config_missing');
         }
 

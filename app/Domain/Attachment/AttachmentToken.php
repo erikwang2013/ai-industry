@@ -107,7 +107,7 @@ class AttachmentToken
 
     private function invalid(): AttachmentException
     {
-        return new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, '附件上传令牌无效。');
+        return new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, __('Invalid attachment upload token.'));
     }
 
     private function signature(string $encodedPayload): string
@@ -120,7 +120,7 @@ class AttachmentToken
         $appKey = config('app.key');
 
         if (! is_string($appKey) || $appKey === '') {
-            throw new AttachmentException('TOKEN_SIGNING_UNAVAILABLE', 500, '应用密钥未配置，无法签发上传令牌。');
+            throw new AttachmentException('TOKEN_SIGNING_UNAVAILABLE', 500, __('Application key is not configured; cannot sign upload tokens.'));
         }
 
         return hash('sha256', 'attachment-presign|'.$appKey, true);

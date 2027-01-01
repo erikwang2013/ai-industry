@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Local persistence for form drafts and the offline submit queue.
  *
@@ -200,7 +201,7 @@ export function saveQueue(scope: string, items: QueuedSubmission[]): void {
 export function enqueueSubmission(item: QueuedSubmission): QueuedSubmission[] {
     const items = loadQueue(item.scope);
     if (items.length >= MAX_QUEUE_ITEMS) {
-        throw new Error('离线待提交数量已达上限，请联网后先处理已有待提交项');
+        throw new Error(t('Offline pending queue limit reached; go online and process existing items first'));
     }
     const next = [...items.filter((existing) => existing.id !== item.id && existing.idempotencyKey !== item.idempotencyKey), item];
     saveQueue(item.scope, next);

@@ -25,9 +25,9 @@ class DashboardException extends RuntimeException
         parent::__construct($message);
     }
 
-    public static function forbidden(string $message = '无权限'): self
+    public static function forbidden(?string $message = null): self
     {
-        return new self('FORBIDDEN', 403, $message);
+        return new self('FORBIDDEN', 403, $message ?? __('Permission denied'));
     }
 
     public static function notFound(string $message = 'Dashboard was not found.'): self

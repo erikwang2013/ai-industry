@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { auth } from './lib/auth';
 import { safeInternalPath } from './lib/util';
@@ -15,62 +16,62 @@ const routes: RouteRecordRaw[] = [
         path: '/login',
         name: 'login',
         component: () => import('./views/LoginView.vue'),
-        meta: { title: '登录', bare: true },
+        meta: { title: t('Sign In'), bare: true },
     },
     {
         path: '/change-password',
         name: 'change-password',
         component: () => import('./views/ChangePasswordView.vue'),
-        meta: { title: '修改密码', bare: true, requiresAuth: true },
+        meta: { title: t('Change Password'), bare: true, requiresAuth: true },
     },
     { path: '/', redirect: '/todos' },
     {
         path: '/todos',
         name: 'todos',
         component: () => import('./views/TodosView.vue'),
-        meta: { title: '待办', requiresAuth: true },
+        meta: { title: t('Todos'), requiresAuth: true },
     },
     {
         path: '/approvals/:businessType/:businessId',
         name: 'approval-detail',
         component: () => import('./views/ApprovalDetailView.vue'),
-        meta: { title: '审批详情', requiresAuth: true },
+        meta: { title: t('Approval Details'), requiresAuth: true },
     },
     {
         path: '/forms/:code',
         name: 'form',
         component: () => import('./views/FormView.vue'),
-        meta: { title: '填写表单', requiresAuth: true },
+        meta: { title: t('Fill Form'), requiresAuth: true },
     },
     {
         path: '/scan',
         name: 'scan',
         component: () => import('./views/ScanView.vue'),
-        meta: { title: '扫码与补充', requiresAuth: true },
+        meta: { title: t('Scan & Supplement'), requiresAuth: true },
     },
     {
         path: '/notifications',
         name: 'notifications',
         component: () => import('./views/NotificationsView.vue'),
-        meta: { title: '消息中心', requiresAuth: true },
+        meta: { title: t('Notifications'), requiresAuth: true },
     },
     {
         path: '/me/notification-preferences',
         name: 'notification-preferences',
         component: () => import('./views/NotificationPreferencesView.vue'),
-        meta: { title: '通知偏好', requiresAuth: true },
+        meta: { title: t('Notification Preferences'), requiresAuth: true },
     },
     {
         path: '/me',
         name: 'me',
         component: () => import('./views/ProfileView.vue'),
-        meta: { title: '我的', requiresAuth: true },
+        meta: { title: t('My'), requiresAuth: true },
     },
     {
         path: '/:pathMatch(.*)*',
         name: 'not-found',
         component: () => import('./views/NotFoundView.vue'),
-        meta: { title: '页面不存在' },
+        meta: { title: t('Page Not Found') },
     },
 ];
 
@@ -101,8 +102,8 @@ router.beforeEach((to) => {
 router.afterEach((to) => {
     if (typeof document === 'undefined') return;
     document.title = typeof to.meta.title === 'string' && to.meta.title !== ''
-        ? `${to.meta.title} · 行业智脑`
-        : '行业智脑';
+        ? t('{0} · AI Industry', [to.meta.title])
+        : t('AI Industry');
 });
 
 export default router;

@@ -9,7 +9,10 @@ namespace App\Domain\Agent;
  */
 final class AgentQaCitations
 {
-    public const REFUSAL = '无相关记录';
+    public static function refusal(): string
+    {
+        return __('No relevant records');
+    }
 
     private const MAX_EVIDENCE = 200;
 

@@ -2,9 +2,12 @@
 
 namespace App\Domain\Record;
 
+use App\Domain\Auth\Rbac\PermissionService;
+
 /**
- * Create/update/softDelete execution flows (validation, optimistic write,
- * B12 audit, domain event, allowed actions) inside the idempotency transaction.
+ * Create/update/softDelete/forceDelete execution flows (validation, optimistic
+ * write, B12 audit, domain event, allowed actions) inside the idempotency
+ * transaction.
  */
 final class RecordWriter
 {
@@ -13,6 +16,7 @@ final class RecordWriter
         private readonly RecordValidator $validator,
         private readonly RecordIdempotency $idempotency,
         private readonly RecordRuntime $runtime,
+        private readonly PermissionService $permissions,
     ) {}
 
     /**
@@ -80,6 +84,8 @@ final class RecordWriter
             }
 
             $clean = $this->validator->validate($schema, $data, $record, false);
+            $this->guardStatusWrite($ctx, $schema, $record, $clean);
+            $this->guardFrozenWrite($ctx, $record, $clean);
             $updated = $this->applyUpdate($schema, $id, $record, $clean, $ctx);
             $this->runtime->audit($ctx, $schema, 'record.update', $id, $record, $updated);
             $this->runtime->dispatch($schema, 'updated', $updated, $record, $updated, $ctx, []);
@@ -152,6 +158,9 @@ final class RecordWriter
      */
     public function applyUpdate(EntitySchema $schema, int $id, array $record, array $clean, WriteContext $ctx): array
     {
+        $this->guardStatusWrite($ctx, $schema, $record, $clean);
+        $this->guardFrozenWrite($ctx, $record, $clean);
+
         $oldVersion = (int) $record['version'];
         $updates = [];
 
@@ -175,5 +184,122 @@ final class RecordWriter
         }
 
         return $this->store->findActive($schema, $id);
+    }
+
+    /**
+     * Permanently delete a record (super-permission path; callers enforce the
+     * admin:data:destroy permission). The pre-delete snapshot is audited and a
+     * deleted event is dispatched inside the idempotency transaction.
+     *
+     * @return array{record: array<string, mixed>, allowed_actions: list<string>}
+     */
+    public function forceDelete(
+        WriteContext $ctx,
+        EntitySchema $schema,
+        int $id,
+        string $reason,
+        ?int $expectedVersion = null,
+        ?string $idempotencyKey = null,
+    ): array {
+        $hash = RecordIdempotency::hash([
+            'operation' => 'record.force_delete',
+            'entity' => $schema->entityKey,
+            'id' => $id,
+            'reason' => $reason,
+            'expected_version' => $expectedVersion,
+        ]);
+
+        return $this->idempotency->run($ctx->tenantId, 'record.force_delete', $idempotencyKey, $hash, function () use ($ctx, $schema, $id, $reason, $expectedVersion): array {
+            $record = $this->store->lockAny($schema, $id);
+            $oldVersion = (int) ($record['version'] ?? 1);
+
+            if ($expectedVersion !== null && $expectedVersion !== $oldVersion) {
+                throw RecordException::conflict($oldVersion);
+            }
+
+            if ($this->store->deleteById($schema, $id) !== 1) {
+                throw new RecordException('NOT_FOUND', 404, "Record [{$id}] was not found for entity [{$schema->entityKey}].");
+            }
+
+            $after = ['id' => $id, 'tenant_id' => $schema->tenantId, 'record_status' => 'deleted', 'hard_deleted' => true];
+            $this->runtime->audit($ctx, $schema, 'record.force_delete', $id, $record, $after, $reason);
+            $this->runtime->dispatch($schema, 'deleted', $record, $record, $after, $ctx, [
+                'reason' => $reason,
+                'record_status' => 'deleted',
+                'hard_deleted' => true,
+            ]);
+
+            return ['record' => $record, 'allowed_actions' => []];
+        });
+    }
+
+    /**
+     * Updates and custom actions may not change the state machine's status
+     * field directly: that would bypass transition guards and approval gates.
+     * Echoing the current status unchanged is harmless and stripped; create
+     * keeps the initial value, transitions go through StateMachine.
+     *
+     * @param  array<string, mixed>  $record
+     * @param  array<string, mixed>  $clean
+     */
+    private function guardStatusWrite(WriteContext $ctx, EntitySchema $schema, array $record, array &$clean): void
+    {
+        if ($clean === []) {
+            return;
+        }
+
+        $definition = $this->runtime->stateDefinition($ctx->tenantId, $schema->entityKey);
+
+        if ($definition === null) {
+            return;
+        }
+
+        $statusField = $definition['status_field'];
+
+        if (! array_key_exists($statusField, $clean)) {
+            return;
+        }
+
+        if ((string) ($clean[$statusField] ?? '') === (string) ($record[$statusField] ?? '')) {
+            unset($clean[$statusField]);
+
+            return;
+        }
+
+        throw new RecordValidationException([
+            $statusField => ["Field [{$statusField}] can only be changed through a state transition action."],
+        ]);
+    }
+
+    /**
+     * A frozen (locked) record is read-only: ordinary updates are rejected.
+     * Only an explicit unfreeze update by a holder of admin:data:destroy (or a
+     * system context) may clear the frozen flag; transitions unfreeze through
+     * the state machine's unfreeze action.
+     *
+     * @param  array<string, mixed>  $record
+     * @param  array<string, mixed>  $clean
+     */
+    private function guardFrozenWrite(WriteContext $ctx, array $record, array $clean): void
+    {
+        $frozen = $this->truthy($record['is_frozen'] ?? null) || $this->truthy($record['frozen'] ?? null);
+
+        if (! $frozen) {
+            return;
+        }
+
+        $unfreezing = (array_key_exists('is_frozen', $clean) && ! $this->truthy($clean['is_frozen']))
+            || (array_key_exists('frozen', $clean) && ! $this->truthy($clean['frozen']));
+
+        if ($unfreezing && ($ctx->user === null || $this->permissions->can($ctx->user, 'admin:data:destroy', 'data'))) {
+            return;
+        }
+
+        throw new RecordException('RECORD_FROZEN', 423, __('Record is frozen and cannot be modified.'));
+    }
+
+    private function truthy(mixed $value): bool
+    {
+        return $value === true || $value === 1 || $value === '1' || $value === 't' || $value === 'true';
     }
 }

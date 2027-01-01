@@ -86,7 +86,7 @@ final class AgentPromptBuilder
             $lines[] = '- You are read-only. Never call write tools.';
             $lines[] = '- Answer in plain text or simple markdown only; no HTML and no javascript:/data:/vbscript: links.';
             $lines[] = '- Citations must reference only records actually returned by tool results in this conversation. Never invent IDs.';
-            $lines[] = '- If no relevant records are returned, answer exactly "无相关记录" with an empty citations array.';
+            $lines[] = '- If no relevant records are returned, answer exactly "'.AgentQaCitations::refusal().'" with an empty citations array.';
         } else {
             $lines[] = 'Output requirements:';
             $lines[] = '- The final result must be a JSON object that validates against the output schema below.';

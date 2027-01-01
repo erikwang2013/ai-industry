@@ -55,7 +55,7 @@ trait InteractsWithStateMachine
         $this->registry->register(new EntityDefinition(
             'mold_project',
             'mold_project',
-            ['mold_no', 'name', 'status', 'amount', 'production_mode', 'due_date', 'plan_start', 'plan_finish', 'assembly_confirmed_at', 'is_frozen'],
+            ['mold_no', 'name', 'status', 'amount', 'production_mode', 'due_date', 'plan_start', 'plan_finish', 'assembly_confirmed_at', 'is_frozen', 'unfreeze_record'],
             'id',
             ['mold_no'],
         ));
@@ -161,6 +161,7 @@ trait InteractsWithStateMachine
                 plan_finish date,
                 assembly_confirmed_at timestamptz,
                 is_frozen boolean not null default false,
+                unfreeze_record text,
                 record_status varchar(16) not null default \'active\',
                 version integer not null default 1,
                 created_at timestamptz not null default now(),

@@ -130,7 +130,7 @@ class AdminPanelWizardTest extends TestCase
             ->call('provisionTenant')
             ->assertSet('step', 1)
             ->assertSet('stepErrors', fn (mixed $errors): bool => is_array($errors) && isset($errors['tenant_code']))
-            ->assertSee('The tenant code field format is invalid.');
+            ->assertSee('tenant code 格式不正确。');
 
         $code = 'wz_'.bin2hex(random_bytes(3));
 

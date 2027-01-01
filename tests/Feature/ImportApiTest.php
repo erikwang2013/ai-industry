@@ -67,7 +67,7 @@ class ImportApiTest extends RecordServiceTestCase
 
         $this->asUser($admin)->getJson('/api/v1/import/template')
             ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED')
-            ->assertJsonPath('errors.entity.0', 'The entity field is required.');
+            ->assertJsonPath('errors.entity.0', 'entity 不能为空。');
         $this->asUser($admin)->getJson('/api/v1/import/template?entity=unknown_entity')
             ->assertStatus(404)->assertJsonPath('code', 'ENTITY_NOT_FOUND');
         $this->asUser($admin)->postJson('/api/v1/import/preview', ['entity' => 'demo_item'])

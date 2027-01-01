@@ -332,7 +332,7 @@ final class AutomationActionExecutor
 
         /** @var ApprovalService $approvals */
         $approvals = $this->container->make(ApprovalService::class);
-        $result = $approvals->submit($submitter, $businessType, $businessIdRaw, $routeContext, $comment);
+        $result = $approvals->submit($submitter, $businessType, $businessIdRaw, $routeContext, $comment, null, [], 'automation');
 
         return [
             'type' => 'create_approval',

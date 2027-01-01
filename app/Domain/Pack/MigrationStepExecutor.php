@@ -79,6 +79,18 @@ final class MigrationStepExecutor
                 $name = SqlNaming::fit('idx_'.$table.'_'.implode('_', array_map('strval', $indexColumns)));
             }
 
+            // Index names are schema-global: fail with a clear message instead of
+            // a raw "relation already exists" when colliding with a DDL-generated index.
+            $existing = $db->selectOne(
+                "select 1 as found from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = ? and c.relname = ? and c.relkind in ('i', 'I')",
+                [$schema, $name],
+            );
+
+            if ($existing !== null) {
+                throw new InvalidArgumentException("{$context}: index [{$name}] already exists in schema [{$schema}].");
+            }
+
             $db->statement(
                 'create index '.SqlNaming::quote($name).' on '.$quotedSchema.'.'.SqlNaming::quote($tablePrefix.$table)
                 .' ('.implode(', ', $quotedColumns).')'

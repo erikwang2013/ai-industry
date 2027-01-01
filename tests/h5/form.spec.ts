@@ -326,6 +326,7 @@ describe('buildSubmitValues / normalizeAttachmentValue', () => {
         const form = schema([
             field('qty', { type: 'integer' }),
             field('amount', { type: 'decimal' }),
+            field('big_no', { type: 'bigint' }),
             field('ref_id', { type: 'reference' }),
             field('flag', { type: 'boolean' }),
             field('files', { type: 'attachment' }),
@@ -337,6 +338,7 @@ describe('buildSubmitValues / normalizeAttachmentValue', () => {
         const payload = buildSubmitValues(form, {
             qty: '3',
             amount: '12.50',
+            big_no: '123456789012345678',
             ref_id: '42',
             flag: 'true',
             files: ['9'],
@@ -347,7 +349,9 @@ describe('buildSubmitValues / normalizeAttachmentValue', () => {
 
         expect(payload).toEqual({
             qty: 3,
-            amount: 12.5,
+            // decimal/bigint stay strings so precision is preserved past 2^53.
+            amount: '12.50',
+            big_no: '123456789012345678',
             ref_id: 42,
             flag: true,
             files: 9,

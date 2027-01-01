@@ -151,19 +151,19 @@ class AttachmentPolicy
         $errors = [];
 
         if (preg_match(self::BUSINESS_PATTERN, $businessType) !== 1) {
-            $errors['business_type'] = ['业务类型非法（最多 64 位字母/数字/._-）。'];
+            $errors['business_type'] = [__('Invalid business type (max 64 letters/digits/._-).')];
         }
 
         if ($allowZeroBusinessId ? $businessId < 0 : $businessId < 1) {
-            $errors['business_id'] = ['业务 ID 非法。'];
+            $errors['business_id'] = [__('Invalid business ID.')];
         }
 
         if ($fieldCode !== null && preg_match(self::BUSINESS_PATTERN, $fieldCode) !== 1) {
-            $errors['field_code'] = ['字段编码非法（最多 64 位字母/数字/._-）。'];
+            $errors['field_code'] = [__('Invalid field code (max 64 letters/digits/._-).')];
         }
 
         if (! in_array($sensitivityLevel, self::SENSITIVITY_LEVELS, true)) {
-            $errors['sensitivity_level'] = ['敏感级别必须为 public/internal/confidential/secret。'];
+            $errors['sensitivity_level'] = [__('Sensitivity level must be public, internal, confidential or secret.')];
         }
 
         if ($errors !== []) {
@@ -178,27 +178,27 @@ class AttachmentPolicy
     public function normalizeFilename(string $filename): string
     {
         if ($filename === '' || mb_strlen($filename) > 255) {
-            throw new AttachmentValidationException(['filename' => ['文件名长度必须为 1..255 个字符。']]);
+            throw new AttachmentValidationException(['filename' => [__('Filename must be 1..255 characters.')]]);
         }
 
         if (preg_match('/[\x00-\x1F\x7F]/', $filename) === 1) {
-            throw new AttachmentValidationException(['filename' => ['文件名包含非法控制字符。']]);
+            throw new AttachmentValidationException(['filename' => [__('Filename contains illegal control characters.')]]);
         }
 
         if (str_contains($filename, '/') || str_contains($filename, '\\')) {
-            throw new AttachmentValidationException(['filename' => ['文件名不得包含路径分隔符。']]);
+            throw new AttachmentValidationException(['filename' => [__('Filename must not contain path separators.')]]);
         }
 
         $normalized = trim($filename);
 
         if ($normalized === '' || str_starts_with($normalized, '.') || str_ends_with($normalized, '.')) {
-            throw new AttachmentValidationException(['filename' => ['文件名非法。']]);
+            throw new AttachmentValidationException(['filename' => [__('Invalid filename.')]]);
         }
 
         $parts = explode('.', $normalized);
 
         if (count($parts) !== 2 || trim($parts[0]) === '') {
-            throw new AttachmentValidationException(['filename' => ['文件名不得包含多个扩展名。']]);
+            throw new AttachmentValidationException(['filename' => [__('Filename must not contain multiple extensions.')]]);
         }
 
         return $normalized;
@@ -209,19 +209,19 @@ class AttachmentPolicy
         $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 
         if ($extension === '' || preg_match(self::EXTENSION_PATTERN, $extension) !== 1) {
-            throw new AttachmentValidationException(['filename' => ['文件扩展名非法。']]);
+            throw new AttachmentValidationException(['filename' => [__('Invalid file extension.')]]);
         }
 
         if (in_array($extension, self::DANGEROUS_EXTENSIONS, true)) {
-            throw new AttachmentValidationException(['filename' => ['该文件类型不允许上传。']]);
+            throw new AttachmentValidationException(['filename' => [__('This file type is not allowed for upload.')]]);
         }
 
         if (! in_array($extension, $this->allowedExtensions($tenantId), true)) {
-            throw new AttachmentValidationException(['filename' => ['文件扩展名不在白名单内。']]);
+            throw new AttachmentValidationException(['filename' => [__('File extension is not in the allowlist.')]]);
         }
 
         if (! isset(self::EXTENSION_MIMES[$extension])) {
-            throw new AttachmentValidationException(['filename' => ['不支持的文件扩展名。']]);
+            throw new AttachmentValidationException(['filename' => [__('Unsupported file extension.')]]);
         }
 
         return $extension;
@@ -232,7 +232,7 @@ class AttachmentPolicy
         $normalized = strtolower(trim(explode(';', $declaredMime)[0]));
 
         if ($normalized === '' || ! in_array($normalized, $this->declaredMimes($extension), true)) {
-            throw new AttachmentValidationException(['mime' => ['文件类型与扩展名不匹配或不在白名单内。']]);
+            throw new AttachmentValidationException(['mime' => [__('File type does not match the extension or is not allowlisted.')]]);
         }
 
         return $normalized;
@@ -246,23 +246,23 @@ class AttachmentPolicy
     public function validateContents(string $contents, string $extension): string
     {
         if (! isset(self::EXTENSION_MIMES[$extension])) {
-            throw new AttachmentValidationException(['filename' => ['不支持的文件扩展名。']]);
+            throw new AttachmentValidationException(['filename' => [__('Unsupported file extension.')]]);
         }
 
         $detected = $this->detectMime($contents);
 
         if (in_array($detected, self::DANGEROUS_MIMES, true)) {
-            throw new AttachmentValidationException(['file' => ['文件真实类型不允许上传。']]);
+            throw new AttachmentValidationException(['file' => [__('The detected file type is not allowed for upload.')]]);
         }
 
         if (! in_array($detected, $this->detectedMimes($extension), true)) {
-            throw new AttachmentValidationException(['file' => ['文件真实类型与扩展名不匹配或不在白名单内。']]);
+            throw new AttachmentValidationException(['file' => [__('The detected file type does not match the extension or is not allowlisted.')]]);
         }
 
         if (isset(self::OOXML_MARKERS[$extension])
             && in_array($detected, ['application/zip', 'application/octet-stream'], true)
             && ! $this->looksLikeOoxml($contents, $extension)) {
-            throw new AttachmentValidationException(['file' => ['文件内容与 OOXML 扩展名不匹配。']]);
+            throw new AttachmentValidationException(['file' => [__('File content does not match the OOXML extension.')]]);
         }
 
         return isset(self::OOXML_MARKERS[$extension]) ? self::EXTENSION_MIMES[$extension] : $detected;
@@ -271,7 +271,7 @@ class AttachmentPolicy
     public function validateSize(int $tenantId, int $sizeBytes, string $field = 'file'): void
     {
         if ($sizeBytes <= 0) {
-            throw new AttachmentValidationException([$field => ['文件大小必须大于 0 字节。']]);
+            throw new AttachmentValidationException([$field => [__('File size must be greater than 0 bytes.')]]);
         }
 
         $maxMb = $this->maxMb($tenantId);
@@ -280,7 +280,7 @@ class AttachmentPolicy
         if ($sizeBytes > $maxBytes) {
             $label = $maxMb === floor($maxMb) ? (string) (int) $maxMb : (string) $maxMb;
 
-            throw new AttachmentValidationException([$field => ["文件大小超过上限 {$label}MB。"]], '附件大小超过限制');
+            throw new AttachmentValidationException([$field => [__('File size exceeds the limit of :sizeMB.', ['size' => $label])]], __('Attachment size exceeds limit'));
         }
     }
 
@@ -301,7 +301,7 @@ class AttachmentPolicy
         );
 
         if (strlen($path) > 512) {
-            throw new AttachmentValidationException(['business_type' => ['生成的存储路径过长。']]);
+            throw new AttachmentValidationException(['business_type' => [__('Generated storage path is too long.')]]);
         }
 
         return $path;
@@ -316,7 +316,7 @@ class AttachmentPolicy
         $pattern = '/^attachments\/'.$tenantId.'\/[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.([a-z0-9]{1,10})$/';
 
         if (strlen($path) > 512 || preg_match($pattern, $path, $matches) !== 1 || ($matches[1] ?? null) !== $extension) {
-            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, '附件上传令牌中的存储路径非法。');
+            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, __('Attachment upload token contains an invalid storage path.'));
         }
     }
 

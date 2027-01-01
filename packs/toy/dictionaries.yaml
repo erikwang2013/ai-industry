@@ -1,0 +1,207 @@
+# 枚举字典（TOY.*）：与 entities.yaml 中 enum dictionary 引用一一对应。
+dictionaries:
+  - code: TOY.order_status
+    name: 订单主状态
+    items:
+      - {code: design_reviewing, label: 设计评审中}
+      - {code: procurement, label: 采购中}
+      - {code: in_production, label: 生产中}
+      - {code: pending_safety_test, label: 待安规测试}
+      - {code: pending_qc, label: 待质检}
+      - {code: pending_shipment, label: 待出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: TOY.toy_category
+    name: 玩具类别
+    items:
+      - {code: plush, label: 毛绒玩具}
+      - {code: plastic, label: 塑胶玩具}
+      - {code: electronic, label: 电子玩具}
+      - {code: wooden, label: 木制玩具}
+      - {code: outdoor, label: 户外玩具}
+      - {code: educational, label: 益智玩具}
+      - {code: other, label: 其他}
+  - code: TOY.age_group
+    name: 适用年龄
+    items:
+      - {code: age_0_3, label: 0-3 岁}
+      - {code: age_3_6, label: 3-6 岁}
+      - {code: age_6_12, label: 6-12 岁}
+      - {code: age_12_plus, label: 12 岁以上}
+  - code: TOY.design_type
+    name: 设计任务类型
+    items:
+      - {code: concept, label: 概念设计}
+      - {code: sample_3d, label: 3D 手板}
+      - {code: counter_sample, label: 产前样}
+      - {code: trial_production, label: 试产}
+  - code: TOY.design_status
+    name: 设计任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: TOY.material_category
+    name: 物料类别
+    items:
+      - {code: plastic, label: 塑胶原料}
+      - {code: paint, label: 油漆油墨}
+      - {code: electronic, label: 电子件}
+      - {code: fabric, label: 布料}
+      - {code: hardware, label: 五金件}
+      - {code: package, label: 包材}
+      - {code: other, label: 其他}
+  - code: TOY.purchase_category
+    name: 采购分类
+    items:
+      - {code: main_material, label: 主材}
+      - {code: auxiliary, label: 辅料}
+      - {code: packaging, label: 包材}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: TOY.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到货}
+      - {code: partial, label: 部分到货}
+      - {code: arrived, label: 已到齐}
+  - code: TOY.inspection_result
+    name: 来料检验结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: TOY.process_code
+    name: 生产工序
+    items:
+      - {code: injection, label: 注塑}
+      - {code: painting, label: 喷油}
+      - {code: printing, label: 移印}
+      - {code: assembly, label: 装配}
+      - {code: packing, label: 包装}
+  - code: TOY.task_status
+    name: 生产任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: paused_exception, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: TOY.outsource_type
+    name: 外协类型
+    items:
+      - {code: injection, label: 注塑外协}
+      - {code: painting, label: 喷油外协}
+      - {code: plating, label: 电镀}
+      - {code: packing, label: 包装外协}
+      - {code: other, label: 其他}
+  - code: TOY.qc_result
+    name: 质检结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: TOY.safety_standard
+    name: 安规测试标准
+    items:
+      - {code: en71, label: EN71}
+      - {code: astm_f963, label: ASTM F963}
+      - {code: cpsc, label: CPSC}
+      - {code: gb_6675, label: GB 6675}
+      - {code: other, label: 其他}
+  - code: TOY.qc_type
+    name: 质检类型
+    items:
+      - {code: first_article, label: 首件检验}
+      - {code: patrol, label: 巡检}
+      - {code: final, label: 成品检验}
+      - {code: outgoing, label: 出货检验}
+  - code: TOY.defect_type
+    name: 不良类型
+    items:
+      - {code: dimension, label: 尺寸超差}
+      - {code: appearance, label: 外观缺陷}
+      - {code: function, label: 功能不良}
+      - {code: packaging, label: 包装不良}
+      - {code: safety, label: 安全隐患}
+      - {code: other, label: 其他}
+  - code: TOY.qc_disposition
+    name: 质检处置
+    items:
+      - {code: rework, label: 返工}
+      - {code: scrap, label: 报废}
+      - {code: concession, label: 让步接收}
+      - {code: recheck, label: 复检}
+  - code: TOY.rework_source
+    name: 返工来源
+    items:
+      - {code: incoming, label: 来料}
+      - {code: process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outsourcing, label: 外协}
+      - {code: complaint, label: 客诉}
+  - code: TOY.responsibility
+    name: 责任方
+    items:
+      - {code: supplier, label: 供应商}
+      - {code: outsourcing, label: 外协方}
+      - {code: company, label: 公司内部}
+      - {code: customer, label: 客户}
+  - code: TOY.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待处理}
+      - {code: in_progress, label: 处理中}
+      - {code: done, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: TOY.sign_status
+    name: 出货签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: exception, label: 签收异常}
+  - code: TOY.complaint_type
+    name: 客诉类型
+    items:
+      - {code: quality, label: 质量}
+      - {code: delivery, label: 交期}
+      - {code: quantity, label: 数量}
+      - {code: safety, label: 安全}
+      - {code: other, label: 其他}
+  - code: TOY.severity
+    name: 严重程度
+    items:
+      - {code: minor, label: 一般}
+      - {code: major, label: 严重}
+      - {code: critical, label: 致命}
+  - code: TOY.complaint_status
+    name: 客诉状态
+    items:
+      - {code: open, label: 待处理}
+      - {code: processing, label: 处理中}
+      - {code: closed, label: 已关闭}
+  - code: TOY.equipment_type
+    name: 设备类型
+    items:
+      - {code: injection_machine, label: 注塑机}
+      - {code: painting_line, label: 喷油线}
+      - {code: assembly_line, label: 装配线}
+      - {code: packing_machine, label: 包装机}
+      - {code: other, label: 其他}
+  - code: TOY.equipment_status
+    name: 设备状态
+    items:
+      - {code: idle, label: 空闲}
+      - {code: running, label: 运行中}
+      - {code: maintenance, label: 保养维修}
+      - {code: disabled, label: 停用}
+  - code: TOY.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 已取消}
+      - {code: voided, label: 已作废}

@@ -65,7 +65,8 @@ class RecordService
     }
 
     /**
-     * Soft-delete (record_status=deleted|void|cancelled) with version bump.
+     * Soft-delete (record_status=cancelled|voided; legacy aliases deleted/void
+     * are mapped onto the canonical pack dictionary values) with version bump.
      *
      * @return array{record: array<string, mixed>, allowed_actions: list<string>}
      */
@@ -76,10 +77,16 @@ class RecordService
         string $reason,
         ?int $expectedVersion = null,
         ?string $idempotencyKey = null,
-        string $recordStatus = 'deleted',
+        string $recordStatus = 'cancelled',
     ): array {
-        if (! in_array($recordStatus, ['deleted', 'void', 'cancelled'], true)) {
-            throw new RecordValidationException(['record_status' => ['Record status must be deleted, void or cancelled.']]);
+        $recordStatus = match ($recordStatus) {
+            'deleted' => 'cancelled',
+            'void' => 'voided',
+            default => $recordStatus,
+        };
+
+        if (! in_array($recordStatus, ['cancelled', 'voided'], true)) {
+            throw new RecordValidationException(['record_status' => ['Record status must be cancelled or voided.']]);
         }
 
         if (trim($reason) === '') {
@@ -97,6 +104,36 @@ class RecordService
     }
 
     /**
+     * Permanently delete a record. Only callers holding the super
+     * admin:data:destroy permission may hard-delete; everyone else must use
+     * softDelete().
+     *
+     * @return array{record: array<string, mixed>, allowed_actions: list<string>}
+     */
+    public function forceDelete(
+        SysUser|WriteContext $user,
+        string $entityKey,
+        int $id,
+        string $reason,
+        ?int $expectedVersion = null,
+        ?string $idempotencyKey = null,
+    ): array {
+        if (trim($reason) === '') {
+            throw new RecordValidationException(['reason' => ['Reason is required.']]);
+        }
+
+        $ctx = $this->resolveContext($user);
+        $schema = $this->schemas->load($ctx->tenantId, $entityKey);
+        $this->assertRecordId($id);
+
+        if ($ctx->user !== null) {
+            $this->permissions->authorize($ctx->user, 'admin:data:destroy', 'data');
+        }
+
+        return $this->writer->forceDelete($ctx, $schema, $id, $reason, $expectedVersion, $idempotencyKey);
+    }
+
+    /**
      * Alias of softDelete() marking the record as void.
      *
      * @return array{record: array<string, mixed>, allowed_actions: list<string>}
@@ -109,7 +146,7 @@ class RecordService
         ?int $expectedVersion = null,
         ?string $idempotencyKey = null,
     ): array {
-        return $this->softDelete($user, $entityKey, $id, $reason, $expectedVersion, $idempotencyKey, 'void');
+        return $this->softDelete($user, $entityKey, $id, $reason, $expectedVersion, $idempotencyKey, 'voided');
     }
 
     /**

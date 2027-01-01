@@ -106,15 +106,18 @@ class WorkCalendarAdminController extends AdminController
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        [, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'work_calendar');
+        [$user, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'work_calendar');
+        $this->requireConfirmation($request);
+
+        $hard = $this->permissions->can($user, 'admin:data:destroy', 'data');
 
         try {
-            $this->calendar->deleteEntry($tenantId, max(0, (int) $id));
+            $this->calendar->deleteEntry($tenantId, max(0, (int) $id), $hard);
         } catch (WorkCalendarException $exception) {
             return $this->error($request, $exception);
         }
 
-        return ApiResponse::success($request, null);
+        return ApiResponse::success($request, ['deleted' => true, 'mode' => $hard ? 'hard' : 'soft', 'id' => max(0, (int) $id)]);
     }
 
     private function error(Request $request, WorkCalendarException $exception): JsonResponse

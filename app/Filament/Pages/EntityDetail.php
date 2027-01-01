@@ -13,6 +13,7 @@ use App\Filament\Support\EntityCatalog;
 use App\Filament\Support\HasOperationLogDrawer;
 use App\Models\Attachment;
 use App\Models\SysUser;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -29,7 +30,15 @@ class EntityDetail extends AdminPage
 
     protected static ?string $slug = 'entities/detail';
 
-    protected static ?string $title = '记录详情';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Record Details');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Record Details');
+    }
 
     protected static bool $shouldRegisterNavigation = false;
 
@@ -76,7 +85,7 @@ class EntityDetail extends AdminPage
         }
 
         if (! in_array($this->entity, $keys, true)) {
-            abort(403, '无权访问该业务实体');
+            abort(403, __('No permission to access this entity'));
         }
 
         try {
@@ -164,7 +173,7 @@ class EntityDetail extends AdminPage
                 $target = SysUser::query()->where('tenant_id', $tenantId)->find($refId);
                 $summary = $target instanceof SysUser
                     ? trim($target->name.' ('.$target->username.')')
-                    : '用户 #'.$refId;
+                    : __('User #').$refId;
             } elseif ($ref !== '' && in_array($ref, $readableKeys, true)) {
                 try {
                     $related = app(QueryService::class)->findOne($tenantId, $ref, $refId, [
@@ -174,7 +183,7 @@ class EntityDetail extends AdminPage
                     $summary = $this->titleOf($related['record'], $ref.' #'.$refId);
                     $url = self::getUrl(['entity' => $ref, 'recordId' => $refId]);
                 } catch (Throwable) {
-                    $summary = '关联记录不可见或已删除';
+                    $summary = __('Related record is not visible or has been deleted');
                 }
             }
 

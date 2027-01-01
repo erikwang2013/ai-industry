@@ -11,13 +11,22 @@ groups:
           description: "ai_industry_up has been 0 for 2 minutes; check /healthz and ops:health-report."
 
       - alert: AiIndustryCheckDegraded
-        expr: ai_industry_check_status{check=~"queue|outbox|scheduler|backup|restore_drill|partitions|disk"} == 0
+        expr: ai_industry_check_status{check=~"queue|outbox|scheduler|backup|restore_drill|archive|partitions|disk"} == 0
         for: 10m
         labels:
           severity: warning
         annotations:
           summary: "AI Industry check {{ $labels.check }} is degraded"
           description: "Check {{ $labels.check }} has been warning/critical for 10 minutes; see docs/ops/observability.md."
+
+      - alert: AiIndustryWalArchiveFailing
+        expr: ai_industry_check_status{check="archive"} == 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI Industry WAL archiving is failing or stale"
+          description: "Check pg_stat_archiver and /wal-archive; pg_wal grows until archiving recovers and PITR is broken."
 
       - alert: AiIndustryQueueBacklog
         expr: ai_industry_queue_pending > 500 or ai_industry_queue_oldest_seconds > 600

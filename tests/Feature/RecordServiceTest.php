@@ -197,24 +197,24 @@ class RecordServiceTest extends RecordServiceTestCase
 
         $result = $this->service->softDelete($this->user, 'demo_item', $id, '清理数据', 1);
 
-        $this->assertSame('deleted', $result['record']['record_status']);
+        $this->assertSame('cancelled', $result['record']['record_status']);
         $this->assertSame(2, $result['record']['version']);
         $this->assertSame([], $result['allowed_actions']);
         $row = DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $id)->first();
-        $this->assertSame('deleted', $row->record_status);
+        $this->assertSame('cancelled', $row->record_status);
         $this->assertSame(2, (int) $row->version);
 
         $log = OperationLog::query()->where('action', 'record.delete')->sole();
         $this->assertSame('active', $log->before_json['record_status']);
-        $this->assertSame('deleted', $log->after_json['record_status']);
+        $this->assertSame('cancelled', $log->after_json['record_status']);
         $this->assertSame('清理数据', $log->reason);
         $this->assertSame('success', $log->result);
 
         Event::assertDispatched(DomainEvent::class, fn (DomainEvent $event): bool => $event->name() === 'demo_item.deleted'
             && $event->before['record_status'] === 'active'
-            && $event->after['record_status'] === 'deleted'
+            && $event->after['record_status'] === 'cancelled'
             && $event->context['reason'] === '清理数据'
-            && $event->context['record_status'] === 'deleted');
+            && $event->context['record_status'] === 'cancelled');
 
         $this->expectRecordError('NOT_FOUND', 404, fn () => $this->service->softDelete($this->user, 'demo_item', $id, '重复删除', 2));
         $this->assertSame(1, OperationLog::query()->where('action', 'record.delete')->count());
@@ -234,10 +234,30 @@ class RecordServiceTest extends RecordServiceTestCase
         $this->assertSame(1, $conflict->currentVersion);
 
         $result = $this->service->void($this->user, 'demo_item', $id, '作废处理');
-        $this->assertSame('void', $result['record']['record_status']);
+        $this->assertSame('voided', $result['record']['record_status']);
         $this->assertSame(2, $result['record']['version']);
         $log = OperationLog::query()->where('action', 'record.delete')->sole();
-        $this->assertSame('void', $log->after_json['record_status']);
+        $this->assertSame('voided', $log->after_json['record_status']);
         $this->assertSame('作废处理', $log->reason);
+    }
+
+    public function test_frozen_record_rejects_updates_unless_super_explicitly_unfreezes(): void
+    {
+        $id = RecordTestKit::seedMold($this->tenant, ['is_frozen' => true, 'name' => '锁定中']);
+
+        $this->expectRecordError('RECORD_FROZEN', 423, fn () => $this->service->update($this->user, 'mold_project', $id, ['name' => '尝试修改'], 1));
+        $this->expectRecordError('RECORD_FROZEN', 423, fn () => $this->service->update($this->user, 'mold_project', $id, ['is_frozen' => false], 1));
+        $this->assertSame('锁定中', DB::table('tenant_'.$this->tenant->id.'.mold_project')->where('id', $id)->value('name'));
+
+        $super = RecordTestKit::createEntityAdmin($this->tenant, ['mold_project' => ['update', 'read']], 'executive', [
+            'permissions' => [
+                'entities' => ['mold_project' => ['update', 'read']],
+                'admin' => ['data' => ['destroy']],
+            ],
+        ]);
+        $updated = $this->service->update($super, 'mold_project', $id, ['is_frozen' => false, 'name' => '管理员解冻更正'], 1);
+        $this->assertFalse($updated['record']['is_frozen']);
+        $this->assertSame('管理员解冻更正', $updated['record']['name']);
+        $this->assertSame(2, (int) $updated['record']['version']);
     }
 }

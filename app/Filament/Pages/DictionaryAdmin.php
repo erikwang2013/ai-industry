@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Domain\Config\DictionaryException;
 use App\Domain\Config\DictionaryService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -19,11 +20,22 @@ class DictionaryAdmin extends AdminPage
 
     protected static ?string $slug = 'dictionaries';
 
-    protected static ?string $title = '数据字典';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Dictionary');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Dictionary');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 2;
 
@@ -53,7 +65,7 @@ class DictionaryAdmin extends AdminPage
         $this->clearMessages();
 
         if (trim($this->dictCode) === '') {
-            $this->fail('请先填写字典编码。');
+            $this->fail(__('Please enter a dictionary code first.'));
 
             return;
         }
@@ -63,7 +75,7 @@ class DictionaryAdmin extends AdminPage
         $this->editItemLabel = '';
         $this->editSort = '0';
         $this->editStatus = 'enabled';
-        $this->notice = '已切换到新增字典项。';
+        $this->notice = __('Switched to adding a dictionary item.');
     }
 
     public function editItem(string $itemCode): void
@@ -87,7 +99,7 @@ class DictionaryAdmin extends AdminPage
             return;
         }
 
-        $this->fail('字典项不存在。');
+        $this->fail(__('Dictionary item not found.'));
     }
 
     public function saveItem(): void
@@ -103,19 +115,19 @@ class DictionaryAdmin extends AdminPage
         $sortRaw = trim($this->editSort);
 
         if ($dictCode === '') {
-            $this->fail('请先填写字典编码。');
+            $this->fail(__('Please enter a dictionary code first.'));
 
             return;
         }
 
         if ($sortRaw !== '' && preg_match('/^-?\d+$/', $sortRaw) !== 1) {
-            $this->fail('排序必须为整数。');
+            $this->fail(__('Sort must be an integer.'));
 
             return;
         }
 
         if (! in_array($this->editStatus, [DictionaryService::STATUS_ENABLED, DictionaryService::STATUS_DISABLED], true)) {
-            $this->fail('状态必须为 enabled 或 disabled。');
+            $this->fail(__('Status must be enabled or disabled.'));
 
             return;
         }
@@ -133,12 +145,12 @@ class DictionaryAdmin extends AdminPage
 
             return;
         } catch (Throwable) {
-            $this->fail('保存字典项失败。');
+            $this->fail(__('Failed to save dictionary item.'));
 
             return;
         }
 
-        $this->notify('字典项已保存：'.$dictCode.'.'.$itemCode);
+        $this->notify(__('Dictionary item saved: ').$dictCode.'.'.$itemCode);
         $this->resetForm();
     }
 
@@ -158,7 +170,7 @@ class DictionaryAdmin extends AdminPage
             return;
         }
 
-        $this->notify('字典项已停用：'.$itemCode);
+        $this->notify(__('Dictionary item disabled: ').$itemCode);
     }
 
     public function deleteItem(string $itemCode): void
@@ -169,15 +181,21 @@ class DictionaryAdmin extends AdminPage
             return;
         }
 
+        $hard = $this->ctx()->can('admin:data:destroy', 'data');
+
         try {
-            app(DictionaryService::class)->deleteItem($this->currentTenantId(), trim($this->dictCode), $itemCode);
+            if ($hard) {
+                app(DictionaryService::class)->deleteItem($this->currentTenantId(), trim($this->dictCode), $itemCode);
+            } else {
+                app(DictionaryService::class)->disableItem($this->currentTenantId(), trim($this->dictCode), $itemCode);
+            }
         } catch (DictionaryException $exception) {
             $this->fail($exception->getMessage());
 
             return;
         }
 
-        $this->notify('字典项已删除：'.$itemCode);
+        $this->notify(($hard ? __('Dictionary item deleted: ') : __('Dictionary item disabled: ')).$itemCode);
     }
 
     /**

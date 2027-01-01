@@ -77,7 +77,10 @@ class PackUpgradeAdminController extends Controller
         ]);
         $to = is_string($data['to'] ?? null) && trim($data['to']) !== '' ? trim($data['to']) : null;
         $key = (string) $data['idempotency_key'];
-        $replayed = PackOperationRecord::query()->where('idempotency_key', $key)->exists();
+        $replayed = PackOperationRecord::query()
+            ->where('tenant_id', $tenant->id)
+            ->where('idempotency_key', $key)
+            ->exists();
 
         $record = $this->upgrades->upgrade($tenant->id, $to, $key, (int) $user->id);
 

@@ -35,6 +35,10 @@ entities:
       - {key: ai_summary, label: AI 风险摘要, type: text, ai: true}
       - {key: sample_attachments, label: 来样/色卡附件, type: attachment}
       - {key: remark, label: 备注, type: text}
+      - {key: approval_status, label: 审批状态, type: enum, values: [not_required, pending, approved, rejected, withdrawn, expired]}
+      - {key: approver_id, label: 审批人, type: reference, ref: sys_user}
+      - {key: submitted_at, label: 提交审批时间, type: datetime}
+      - {key: decided_at, label: 审批完成时间, type: datetime}
     validations:
       - {rule: order_qty_positive, expr: "order_qty > 0"}
     indexes:

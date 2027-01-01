@@ -156,6 +156,10 @@ class AttachmentController extends Controller
         $user = $this->authenticatedUser();
         $this->requireTenant($request, $user);
 
+        if (filter_var($request->input('confirm'), FILTER_VALIDATE_BOOLEAN) !== true) {
+            throw ValidationException::withMessages(['confirm' => [__('Secondary confirmation is required (confirm=true).')]]);
+        }
+
         $this->service->delete($user, $id);
 
         return ApiResponse::success($request, [

@@ -30,7 +30,7 @@ class QaController extends Controller
         Apidoc\Header(ref: 'bearerHeader'),
         Apidoc\Param(name: 'question', type: 'string', require: true, desc: 'Question (1..2000 chars)'),
         Apidoc\Param(name: 'conversation_id', type: 'string', require: false, desc: 'Optional conversation identifier'),
-        Apidoc\Returned(name: 'answer', type: 'string', require: true, desc: 'Plain-text answer or 无相关记录 refusal'),
+        Apidoc\Returned(name: 'answer', type: 'string', require: true, desc: 'Plain-text answer or "No relevant records" refusal'),
         Apidoc\Returned(name: 'citations', type: 'array', require: true, desc: 'Validated citations: entity, id, code, label, route'),
         Apidoc\Returned(name: 'agent_run_id', type: 'int', require: true, desc: 'B13 agent run id'),
         Apidoc\Returned(name: 'conversation_id', type: 'string', require: false, desc: 'Echoed conversation id'),

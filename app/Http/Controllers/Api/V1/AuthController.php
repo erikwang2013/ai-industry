@@ -6,6 +6,7 @@ use App\Domain\Audit\AuditContext;
 use App\Domain\Auth\V1\AuthService;
 use App\Domain\Auth\V1\MfaService;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\SetLocale;
 use App\Http\Requests\Api\V1\ChangePasswordRequest;
 use App\Http\Requests\Api\V1\LoginRequest;
 use App\Http\Responses\ApiResponse;
@@ -15,6 +16,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 #[Apidoc\Title('Authentication')]
 #[Apidoc\Group('Auth')]
@@ -47,6 +49,7 @@ class AuthController extends Controller
             ['name' => 'tenant_code', 'type' => 'string', 'desc' => 'Tenant code'],
             ['name' => 'timezone', 'type' => 'string', 'desc' => 'Tenant timezone'],
             ['name' => 'locale', 'type' => 'string', 'desc' => 'Tenant locale'],
+            ['name' => 'user_locale', 'type' => 'string', 'require' => false, 'desc' => 'User locale preference (en / zh_CN)'],
             ['name' => 'must_change_password', 'type' => 'boolean', 'desc' => 'Whether the user must change password'],
             ['name' => 'roles', 'type' => 'array', 'desc' => 'Assigned roles', 'children' => [
                 ['name' => 'id', 'type' => 'int', 'desc' => 'Role ID'],
@@ -125,6 +128,7 @@ class AuthController extends Controller
         Apidoc\Returned(name: 'tenant_code', type: 'string', require: true, desc: 'Tenant code'),
         Apidoc\Returned(name: 'timezone', type: 'string', require: true, desc: 'Tenant timezone'),
         Apidoc\Returned(name: 'locale', type: 'string', require: true, desc: 'Tenant locale'),
+        Apidoc\Returned(name: 'user_locale', type: 'string', require: false, desc: 'User locale preference (en / zh_CN)'),
         Apidoc\Returned(name: 'must_change_password', type: 'boolean', require: true, desc: 'Whether the user must change password'),
         Apidoc\Returned(name: 'roles', type: 'array', require: true, desc: 'Assigned roles', children: [
             ['name' => 'id', 'type' => 'int', 'desc' => 'Role ID'],
@@ -137,6 +141,26 @@ class AuthController extends Controller
     public function me(Request $request): JsonResponse
     {
         return ApiResponse::success($request, $this->auth->me($this->authenticatedUser()));
+    }
+
+    public function updateLocale(Request $request): JsonResponse
+    {
+        $user = $this->authenticatedUser();
+        $input = $request->validate([
+            'locale' => ['required', 'string', 'max:16'],
+        ]);
+        $locale = SetLocale::normalize($input['locale']);
+
+        if ($locale === null) {
+            throw ValidationException::withMessages([
+                'locale' => [__('Unsupported locale. Supported values: en, zh_CN.')],
+            ]);
+        }
+
+        $user->locale = $locale;
+        $user->save();
+
+        return ApiResponse::success($request, ['locale' => $locale]);
     }
 
     #[

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Entity;
 
+use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Flow\InvalidTransitionException;
 use App\Domain\Query\RecordApiQuery;
@@ -25,6 +26,7 @@ class EntityController extends Controller
         private readonly RecordApiQuery $records,
         private readonly RelationSummaryResolver $relations,
         private readonly RecordService $service,
+        private readonly PermissionService $permissions,
     ) {}
 
     public function index(Request $request, string $entity): JsonResponse
@@ -103,7 +105,8 @@ class EntityController extends Controller
 
         $body = $this->objectBody($request);
         $expectedVersion = $this->optionalVersion($body);
-        $payload = $this->extractData($body, ['data', 'version', 'idempotency_key', 'action']);
+        $approvalId = $this->approvalId($body);
+        $payload = $this->extractData($body, ['data', 'version', 'idempotency_key', 'action', 'approval_id']);
 
         try {
             $result = $this->service->action(
@@ -114,6 +117,7 @@ class EntityController extends Controller
                 $payload,
                 $expectedVersion,
                 $this->idempotencyKey($request),
+                $approvalId === null ? [] : ['approval_id' => $approvalId],
             );
         } catch (InvalidTransitionException $exception) {
             $errors = $exception->context();
@@ -138,6 +142,50 @@ class EntityController extends Controller
         }
 
         return ApiResponse::success($request, $payloadData);
+    }
+
+    public function destroy(Request $request, string $entity, int $id): JsonResponse
+    {
+        $user = $this->authenticatedUser();
+        $tenantId = $this->requireTenant($request, $user);
+
+        if (filter_var($request->input('confirm'), FILTER_VALIDATE_BOOLEAN) !== true) {
+            throw ValidationException::withMessages(['confirm' => [__('Secondary confirmation is required (confirm=true).')]]);
+        }
+
+        $body = $this->objectBody($request);
+        $reasonRaw = $body['reason'] ?? null;
+        $reason = is_string($reasonRaw) && trim($reasonRaw) !== '' ? trim($reasonRaw) : 'Removed via API';
+        $expectedVersion = $this->optionalVersion($body);
+        $hardParam = $body['hard'] ?? $body['force'] ?? null;
+        $isSuper = $this->permissions->can($user, 'admin:data:destroy', 'data');
+        $hard = $hardParam === null ? $isSuper : filter_var($hardParam, FILTER_VALIDATE_BOOLEAN) === true;
+        $schema = $this->records->loadSchema($tenantId, $entity);
+
+        if ($hard) {
+            $result = $this->service->forceDelete($user, $entity, $id, $reason, $expectedVersion, $this->idempotencyKey($request));
+            $mode = 'hard';
+        } else {
+            $statusRaw = $body['record_status'] ?? 'cancelled';
+            $result = $this->service->softDelete(
+                $user,
+                $entity,
+                $id,
+                $reason,
+                $expectedVersion,
+                $this->idempotencyKey($request),
+                is_string($statusRaw) ? $statusRaw : 'cancelled',
+            );
+            $mode = 'soft';
+        }
+
+        return ApiResponse::success($request, [
+            'deleted' => true,
+            'mode' => $mode,
+            'entity' => $entity,
+            'id' => $id,
+            'record' => $this->records->maskRecord($user, $schema, $result['record']),
+        ]);
     }
 
     /**
@@ -295,6 +343,28 @@ class EntityController extends Controller
         }
 
         return $version;
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    private function approvalId(array $body): ?int
+    {
+        if (! array_key_exists('approval_id', $body) || $body['approval_id'] === null) {
+            return null;
+        }
+
+        $raw = $body['approval_id'];
+
+        if (is_int($raw) && $raw > 0) {
+            return $raw;
+        }
+
+        if (is_string($raw) && ctype_digit($raw) && (int) $raw > 0) {
+            return (int) $raw;
+        }
+
+        throw ValidationException::withMessages(['approval_id' => ['approval_id must be a positive integer.']]);
     }
 
     /**

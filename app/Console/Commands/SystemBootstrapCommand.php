@@ -128,7 +128,7 @@ class SystemBootstrapCommand extends Command
                     $role = SysRole::create([
                         'tenant_id' => $tenant->id,
                         'role_code' => RolePermissionMatcher::BASE_PLATFORM_ADMIN,
-                        'name' => '平台管理员',
+                        'name' => __('Platform Admin'),
                         'archetype' => 'system_admin',
                         'pack_id' => null,
                         'pack_version' => null,
@@ -218,11 +218,16 @@ class SystemBootstrapCommand extends Command
         $packErrors = [];
 
         if (! (bool) $this->option('no-packs')) {
-            foreach (glob(base_path('packs/*'), GLOB_ONLYDIR) ?: [] as $path) {
-                if (! is_file($path.'/manifest.yaml')) {
-                    continue;
-                }
+            $packPaths = array_values(array_filter(
+                glob(base_path('packs/*'), GLOB_ONLYDIR) ?: [],
+                static fn (string $path): bool => is_file($path.'/manifest.yaml'),
+            ));
 
+            if ($packPaths === []) {
+                $packErrors[] = 'No built-in industry packs found under '.base_path('packs').'; the packs directory is missing or empty.';
+            }
+
+            foreach ($packPaths as $path) {
                 try {
                     $published = $publisher->publish($path);
                     $packs[] = [

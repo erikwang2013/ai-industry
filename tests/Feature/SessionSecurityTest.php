@@ -7,6 +7,7 @@ use App\Domain\Auth\V1\TotpService;
 use App\Filament\Pages\AccountSecurity;
 use App\Models\OperationLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 use Tests\Support\RbacFixtures;
@@ -91,8 +92,12 @@ class SessionSecurityTest extends TestCase
 
         $mfa = $this->app->make(MfaService::class);
         $setup = $mfa->setup($target);
+        $base = Carbon::now()->startOfSecond();
+        Carbon::setTestNow($base);
         $mfa->enable($target, (new TotpService)->code($setup['secret']));
+        Carbon::setTestNow($base->copy()->addSeconds(31));
         $targetToken = $this->login('sec_admin', 'target_user', 'StrongPass1!', (new TotpService)->code($setup['secret']));
+        Carbon::setTestNow();
         $adminToken = $this->login('sec_admin', $admin->username);
         $operatorToken = $this->login('sec_admin', $operator->username);
 

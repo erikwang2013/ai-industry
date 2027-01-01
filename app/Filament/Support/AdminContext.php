@@ -29,7 +29,7 @@ final class AdminContext
         $user = $this->user();
 
         if (! $user instanceof SysUser) {
-            abort(403, '未登录或会话已失效');
+            abort(403, __('Not logged in or session expired'));
         }
 
         return $user;

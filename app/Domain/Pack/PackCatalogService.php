@@ -23,7 +23,7 @@ final class PackCatalogService
         $rows = PackRegistry::query()
             ->where('status', $status)
             // Display order: MOLD last; others follow the documented industry order.
-            ->orderByRaw("case pack_id when 'TEXT' then 1 when 'CONS' then 2 when 'CHGR' then 3 when 'LIGHT' then 4 when 'FURN' then 5 when 'DSGN' then 6 when 'MOLD' then 100 else 50 end")
+            ->orderByRaw("case pack_id when 'TEXT' then 1 when 'CONS' then 2 when 'CHGR' then 3 when 'LIGHT' then 4 when 'FURN' then 5 when 'DSGN' then 6 when 'HW' then 7 when 'COMP' then 8 when 'CRAFT' then 9 when 'TOY' then 10 when 'PKG' then 11 when 'MED' then 12 when 'GARM' then 13 when 'MOLD' then 100 else 50 end")
             ->orderBy('pack_id')
             ->orderByDesc('published_at')
             ->orderByDesc('id')

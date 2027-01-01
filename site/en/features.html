@@ -7,7 +7,7 @@
 <meta name="description" content="AI Industry features: a common core plus pluggable industry packs covering multi-tenant isolation, dynamic forms and workflows, automation and notifications, AI Agents and Q&amp;A, dashboards, data governance, admin and H5/PWA, security and operations.">
 <meta name="keywords" content="AI Industry features, common core, industry packs, multi-tenant, automation, AI Agent, dashboards">
 <meta name="author" content="erik">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#fff9ec">
 <link rel="canonical" href="https://package.erik.xyz/ai-industry/en/features.html">
 <link rel="alternate" hreflang="zh-CN" href="https://package.erik.xyz/ai-industry/features.html">
@@ -38,7 +38,7 @@
   "description": "AI Industry features: a common core plus pluggable industry packs covering multi-tenant isolation, dynamic forms and workflows, automation and notifications, AI Agents and Q&amp;A, dashboards, data governance, admin and H5/PWA, security and operations.",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.13.0",
+  "softwareVersion": "1.15.0",
   "inLanguage": "en",
   "author": {
     "@type": "Person",
@@ -86,7 +86,7 @@
   <div class="container doc-hero-inner">
     <div>
       <p class="eyebrow">Features</p>
-      <h1>From common core to seven industry packs</h1>
+      <h1>From common core to fourteen industry packs</h1>
       <p class="lead">AI Industry distils shared capabilities into a common core and captures industry differences in declarative packs, with multi-tenant isolation, workflow automation, AI assistance and operations governance.</p>
       <div class="doc-actions">
         <a class="btn btn--ghost" href="install.html">Install guide</a>
@@ -107,13 +107,14 @@
 <tr><td><strong>Dashboards &amp; queries</strong></td><td>Allowlisted, parameterized query layer, dashboard query service, caching and drill-down combined with tenant overrides.</td></tr>
 <tr><td><strong>Import &amp; data governance</strong></td><td>CSV templates, preview and transactional import; data requests with timelines; retention scans, archive export and masking checks.</td></tr>
 <tr><td><strong>Admin &amp; mobile H5/PWA</strong></td><td>Filament admin at <code>/admin</code> and Vue 3 H5/PWA at <code>/h5</code> covering dynamic forms, approvals, message center, scan/photo capture, account security and weak-network retries.</td></tr>
+<tr><td><strong>i18n &amp; deletion governance</strong></td><td>UI and API copy use English as the base language with built-in Simplified Chinese (zh_CN) translations, X-Locale/user-locale API resolution and Chinese/English switching in H5 and the admin panel; business records soft-delete by default, hard delete is restricted to the admin:data:destroy super permission, and every delete endpoint/UI requires secondary confirmation; order freeze/unfreeze (locking) actions run on state transitions and frozen records reject writes (423 RECORD_FROZEN).</td></tr>
 <tr><td><strong>Security &amp; permissions</strong></td><td>RBAC, row-level data scope, field masking, MFA/TOTP (fail-closed policy and dedicated rate limit), API session management, forced password change and reset command, revoking other sessions on password change, uniform login errors and lockout protection, sensitive-field encryption at rest (including partner contacts), LLM endpoint private/metadata address guard (including DNS resolution and shorthand IPs), attachment malware scanning with record-level download authorization, authenticated API docs by default, CORS allowlist and append-only audit logs.</td></tr>
 <tr><td><strong>Observability &amp; operations</strong></td><td>Health checks and Prometheus metrics (installer-generated token), queue/task monitor, tenant usage and quotas, backup/PITR (WAL retention pruning, container log rotation, backup healthcheck and scheduled restore drills, attachments volume archive), log partitioning, audit archive and business kill switches.</td></tr>
   </tbody></table>
 
-  <h2 id="packs">2. Seven industry packs</h2>
-  <p>All seven packs share the same common core and metamodel, declaring main objects, workflows, roles, forms, automations, Agents and dashboards per industry.</p>
-  <div class="diagram-frame"><img src="../assets/img/en/diagrams/industry-packs.svg" alt="Seven industry packs overview" width="980" height="648" loading="lazy"></div>
+  <h2 id="packs">2. Fourteen industry packs</h2>
+  <p>All fourteen packs share the same common core and metamodel, declaring main objects, workflows, roles, forms, automations, Agents and dashboards per industry.</p>
+  <div class="diagram-frame"><img src="../assets/img/en/diagrams/industry-packs.svg" alt="Fourteen industry packs overview" width="980" height="648" loading="lazy"></div>
   <table><thead><tr><th>Pack</th><th>Industry</th><th>Main object</th><th>Typical scenarios</th></tr></thead><tbody>
 <tr><td><strong>TEXT</strong></td><td>Textile</td><td><code>Fabric / order no</code></td><td>Dye-lot and roll traceability, sampling and dyeing formulas, fabric inspection, outsourced dye-house acceptance</td></tr>
 <tr><td><strong>CONS</strong></td><td>3C</td><td><code>Work order no</code></td><td>NPI gates, BOM/ECN, IQC sampling, SMT/assembly traceability, shipment checks and RMA repair</td></tr>
@@ -121,6 +122,13 @@
 <tr><td><strong>LIGHT</strong></td><td>Lighting</td><td><code>Order no</code></td><td>Selection and design, bin picking, photometric testing, burn-in, installation acceptance</td></tr>
 <tr><td><strong>FURN</strong></td><td>Furniture</td><td><code>Order no</code></td><td>Measurement and order splitting, panel dimension checks, process reporting, outsourcing and installation</td></tr>
 <tr><td><strong>DSGN</strong></td><td>Design</td><td><code>Project no</code></td><td>Contract and payment milestones, review rounds, scope changes, delivery acceptance</td></tr>
+<tr><td><strong>HW</strong></td><td>Hardware machining</td><td><code>Job no</code></td><td>Drawing review, stamping/CNC/welding and surface-treatment outsourcing, QC and shipping</td></tr>
+<tr><td><strong>COMP</strong></td><td>Electronic components</td><td><code>Order no</code></td><td>Spec confirmation, BOM and incoming inspection, electrical testing, reliability sampling, shipping traceability</td></tr>
+<tr><td><strong>CRAFT</strong></td><td>Handcrafts</td><td><code>Order no</code></td><td>Requirement confirmation, sampling, material prep, crafting steps, QC/packing, custom shipping</td></tr>
+<tr><td><strong>TOY</strong></td><td>Toy manufacturing</td><td><code>Order no</code></td><td>Design review, safety testing, incoming and in-process QC, shipping and recall traceability</td></tr>
+<tr><td><strong>PKG</strong></td><td>Packaging</td><td><code>Order no</code></td><td>Design/proofing, printing/die-cutting/gluing, incoming and finished-goods inspection, shipping</td></tr>
+<tr><td><strong>MED</strong></td><td>Medical devices</td><td><code>Order no</code></td><td>Technical review, sterilization and release, lot traceability, adverse-event handling</td></tr>
+<tr><td><strong>GARM</strong></td><td>Apparel</td><td><code>Order no</code></td><td>Sample confirmation, fabric/trim purchasing, cutting/sewing/finishing, QC/packing/shipping</td></tr>
 <tr><td><strong>MOLD</strong></td><td>Mold</td><td><code>Mold no</code></td><td>Design tasks and material lists, phased receiving, scheduling and delivery, outsourcing, large-file versions</td></tr>
   </tbody></table>
 
@@ -174,7 +182,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.13.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · Code licensed Apache-2.0 · v1.15.0 · Commercial licensing: <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

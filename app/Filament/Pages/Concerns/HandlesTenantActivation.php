@@ -20,7 +20,7 @@ trait HandlesTenantActivation
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
@@ -44,7 +44,7 @@ trait HandlesTenantActivation
         }
 
         if ($this->operationId <= 0) {
-            $this->fail('尚未找到安装操作记录。');
+            $this->fail(__('Installation operation record not found yet.'));
 
             return;
         }
@@ -90,9 +90,9 @@ trait HandlesTenantActivation
         $this->step = 8;
 
         if ($report['ok']) {
-            $this->notify('健康检查通过。');
+            $this->notify(__('Health check passed.'));
         } else {
-            $this->fail('健康检查发现 '.count($report['errors']).' 个问题。');
+            $this->fail(__('Health check found ').count($report['errors']).__(' issue(s).'));
         }
     }
 
@@ -102,7 +102,7 @@ trait HandlesTenantActivation
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
@@ -123,7 +123,7 @@ trait HandlesTenantActivation
         $tenant = $this->visibleTenant($this->tenantId);
 
         if (! $tenant instanceof SysTenant) {
-            $this->fail('租户不存在。');
+            $this->fail(__('Tenant not found.'));
 
             return;
         }
@@ -152,7 +152,7 @@ trait HandlesTenantActivation
         }
 
         $this->loadBootstrap();
-        $this->notify('租户已激活。');
+        $this->notify(__('Tenant activated.'));
     }
 
     public function loadBootstrap(): void
@@ -164,7 +164,7 @@ trait HandlesTenantActivation
         $tenant = $this->visibleTenant($this->tenantId);
 
         if (! $tenant instanceof SysTenant) {
-            $this->fail('租户不存在。');
+            $this->fail(__('Tenant not found.'));
 
             return;
         }
@@ -188,31 +188,31 @@ trait HandlesTenantActivation
         $this->stepErrors = [];
 
         if (! in_array($step, self::STEPS, true)) {
-            $this->fail('无效步骤。');
+            $this->fail(__('Invalid step.'));
 
             return;
         }
 
         if ($step === 1) {
-            $this->fail('租户创建后不能返回步骤 1。');
+            $this->fail(__('Cannot return to step 1 after the tenant is created.'));
 
             return;
         }
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
 
         if (in_array($step, [3, 4, 5], true) && $this->packId === '') {
-            $this->fail('请先选择行业包。');
+            $this->fail(__('Please select an industry pack first.'));
 
             return;
         }
 
         if (in_array($step, [6, 8, 9], true) && $this->operationId <= 0) {
-            $this->fail('请先确认并完成安装操作。');
+            $this->fail(__('Please confirm and complete the installation first.'));
 
             return;
         }

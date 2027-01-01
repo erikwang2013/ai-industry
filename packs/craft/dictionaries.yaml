@@ -1,0 +1,173 @@
+# 枚举字典（CRAFT.*）：与 entities.yaml 中 enum dictionary 引用一一对应。
+dictionaries:
+  - code: CRAFT.order_status
+    name: 订单主状态
+    items:
+      - {code: requirement_confirming, label: 需求确认中}
+      - {code: sampling, label: 打样中}
+      - {code: pending_sample_confirm, label: 待样品确认}
+      - {code: material_procurement, label: 备料中}
+      - {code: in_production, label: 手作生产中}
+      - {code: pending_qc, label: 待质检}
+      - {code: pending_shipment, label: 待出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: CRAFT.craft_category
+    name: 手工品类别
+    items:
+      - {code: wood, label: 木艺}
+      - {code: ceramic, label: 陶艺}
+      - {code: textile, label: 织绣}
+      - {code: paper, label: 纸艺}
+      - {code: metal, label: 金工}
+      - {code: leather, label: 皮艺}
+      - {code: other, label: 其他}
+  - code: CRAFT.sample_status
+    name: 样品状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: sent, label: 已送客户确认}
+      - {code: confirmed, label: 已确认}
+      - {code: needs_revision, label: 需修改}
+      - {code: rejected, label: 已驳回}
+  - code: CRAFT.material_category
+    name: 材料类别
+    items:
+      - {code: wood, label: 木料}
+      - {code: ceramic, label: 陶泥}
+      - {code: glass, label: 玻璃}
+      - {code: fabric, label: 布料}
+      - {code: thread, label: 线材}
+      - {code: paint, label: 颜料}
+      - {code: package, label: 包材}
+      - {code: other, label: 其他}
+  - code: CRAFT.purchase_category
+    name: 采购分类
+    items:
+      - {code: main_material, label: 主材}
+      - {code: auxiliary, label: 辅料}
+      - {code: packaging, label: 包材}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: CRAFT.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到货}
+      - {code: partial, label: 部分到货}
+      - {code: arrived, label: 已到齐}
+  - code: CRAFT.inspection_result
+    name: 来料检验结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: CRAFT.process_code
+    name: 手作工序
+    items:
+      - {code: cutting, label: 裁剪下料}
+      - {code: forming, label: 成型}
+      - {code: painting, label: 彩绘}
+      - {code: assembling, label: 组装}
+      - {code: polishing, label: 打磨修整}
+      - {code: packing, label: 包装}
+  - code: CRAFT.task_status
+    name: 手作任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: paused_exception, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: CRAFT.qc_type
+    name: 质检类型
+    items:
+      - {code: sample_check, label: 样品验收}
+      - {code: patrol, label: 过程巡检}
+      - {code: final, label: 成品检验}
+      - {code: outgoing, label: 出货检验}
+  - code: CRAFT.defect_type
+    name: 不良类型
+    items:
+      - {code: craftsmanship, label: 工艺缺陷}
+      - {code: appearance, label: 外观缺陷}
+      - {code: dimension, label: 尺寸超差}
+      - {code: color, label: 色差}
+      - {code: package, label: 包装不良}
+      - {code: other, label: 其他}
+  - code: CRAFT.qc_result
+    name: 质检结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: CRAFT.qc_disposition
+    name: 质检处置
+    items:
+      - {code: rework, label: 返工}
+      - {code: scrap, label: 报废}
+      - {code: concession, label: 让步接收}
+      - {code: recheck, label: 复检}
+  - code: CRAFT.rework_source
+    name: 返工来源
+    items:
+      - {code: incoming, label: 来料}
+      - {code: process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outsourcing, label: 外协}
+      - {code: complaint, label: 客诉}
+  - code: CRAFT.responsibility
+    name: 责任方
+    items:
+      - {code: supplier, label: 供应商}
+      - {code: outsourcing, label: 外协方}
+      - {code: company, label: 公司内部}
+      - {code: customer, label: 客户}
+  - code: CRAFT.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待处理}
+      - {code: in_progress, label: 处理中}
+      - {code: done, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: CRAFT.package_type
+    name: 包装类型
+    items:
+      - {code: gift_box, label: 礼盒}
+      - {code: standard, label: 标准包装}
+      - {code: bulk, label: 简易散装}
+      - {code: custom, label: 定制包装}
+  - code: CRAFT.sign_status
+    name: 出货签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: exception, label: 签收异常}
+  - code: CRAFT.complaint_type
+    name: 客诉类型
+    items:
+      - {code: quality, label: 质量}
+      - {code: delivery, label: 交期}
+      - {code: quantity, label: 数量}
+      - {code: service, label: 服务}
+      - {code: other, label: 其他}
+  - code: CRAFT.severity
+    name: 严重程度
+    items:
+      - {code: minor, label: 一般}
+      - {code: major, label: 严重}
+      - {code: critical, label: 致命}
+  - code: CRAFT.complaint_status
+    name: 客诉状态
+    items:
+      - {code: open, label: 待处理}
+      - {code: processing, label: 处理中}
+      - {code: closed, label: 已关闭}
+  - code: CRAFT.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 已取消}
+      - {code: voided, label: 已作废}

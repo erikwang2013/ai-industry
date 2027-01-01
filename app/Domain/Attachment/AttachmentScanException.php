@@ -6,8 +6,8 @@ use RuntimeException;
 
 final class AttachmentScanException extends RuntimeException
 {
-    public function __construct(public readonly string $scanReason = 'infected', string $message = '附件未通过病毒扫描。')
+    public function __construct(public readonly string $scanReason = 'infected', ?string $message = null)
     {
-        parent::__construct($message);
+        parent::__construct($message ?? __('Attachment failed virus scanning.'));
     }
 }

@@ -117,9 +117,9 @@ class ApprovalException extends RuntimeException
     /**
      * @param  array<string, mixed>  $errors
      */
-    public static function forbidden(string $message = '无权限', array $errors = []): self
+    public static function forbidden(?string $message = null, array $errors = []): self
     {
-        return new self(self::FORBIDDEN, 403, $message, $errors);
+        return new self(self::FORBIDDEN, 403, $message ?? __('Permission denied'), $errors);
     }
 
     public static function transferNotAllowed(): self

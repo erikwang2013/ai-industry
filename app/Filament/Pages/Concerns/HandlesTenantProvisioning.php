@@ -45,7 +45,7 @@ trait HandlesTenantProvisioning
         $tenant = SysTenant::query()->find($tenantId);
 
         if (! $tenant instanceof SysTenant) {
-            $this->fail('租户创建结果异常。');
+            $this->fail(__('Unexpected tenant creation result.'));
 
             return;
         }
@@ -61,7 +61,7 @@ trait HandlesTenantProvisioning
         ];
         $this->info['admin_password'] = '';
         $this->step = 2;
-        $this->notify('租户已创建，请选择行业包。');
+        $this->notify(__('Tenant created; please select an industry pack.'));
     }
 
     public function selectPack(string $packId, string $version = ''): void
@@ -70,7 +70,7 @@ trait HandlesTenantProvisioning
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
@@ -87,8 +87,11 @@ trait HandlesTenantProvisioning
         $this->packVersion = is_string($detail['version'] ?? null) ? $detail['version'] : $version;
         $this->packDetail = $detail;
         $this->preview = null;
+        // A different pack/version needs a fresh install confirmation token.
+        $this->idempotencyKey = '';
+        $this->replayed = false;
         $this->step = 2;
-        $this->notify('已选择行业包 '.$this->packId.' v'.$this->packVersion);
+        $this->notify(__('Selected industry pack ').$this->packId.' v'.$this->packVersion);
     }
 
     public function goToPreview(): void
@@ -97,13 +100,13 @@ trait HandlesTenantProvisioning
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
 
         if ($this->packId === '') {
-            $this->fail('请先选择行业包。');
+            $this->fail(__('Please select an industry pack first.'));
 
             return;
         }
@@ -121,7 +124,7 @@ trait HandlesTenantProvisioning
         $tenant = $this->visibleTenant($this->tenantId);
 
         if (! $tenant instanceof SysTenant || $this->packId === '') {
-            $this->fail($tenant instanceof SysTenant ? '请先选择行业包。' : '租户不存在。');
+            $this->fail($tenant instanceof SysTenant ? __('Please select an industry pack first.') : __('Tenant not found.'));
 
             return;
         }
@@ -176,7 +179,7 @@ trait HandlesTenantProvisioning
         $this->preview = $report;
         $this->packVersion = $version;
         $this->step = 3;
-        $this->notify('预览已生成。');
+        $this->notify(__('Preview generated.'));
     }
 
     public function goToParams(): void
@@ -185,13 +188,13 @@ trait HandlesTenantProvisioning
         $this->stepErrors = [];
 
         if (! is_array($this->preview)) {
-            $this->fail('请先生成预览报告。');
+            $this->fail(__('Please generate the preview report first.'));
 
             return;
         }
 
         if (($this->preview['compatible'] ?? false) !== true) {
-            $this->fail('预览存在冲突，无法继续安装。');
+            $this->fail(__('Preview contains conflicts; installation cannot continue.'));
 
             return;
         }

@@ -1,4 +1,6 @@
+import { t } from './i18n';
 import { computed, reactive } from 'vue';
+import { clearDictionaryCache } from './business';
 import { api, bindTokenGetter } from './client';
 import {
     clearScope,
@@ -104,7 +106,7 @@ export const auth = {
         });
 
         if (!data || typeof data.token !== 'string' || data.token === '' || !data.user) {
-            throw new Error('登录响应异常，请稍后重试');
+            throw new Error(t('Unexpected login response; please try again later'));
         }
 
         const user: AuthUser = {
@@ -175,6 +177,9 @@ export const auth = {
         authState.expiresAt = null;
         authState.user = null;
         clearStoredSession();
+        // Dictionaries are cached per code at module level; a shared device
+        // switching accounts must not see the previous tenant's options.
+        clearDictionaryCache();
     },
 
     /** 401 handler: drop the expired token but keep scoped drafts for recovery after re-login. */

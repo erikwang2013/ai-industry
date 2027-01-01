@@ -175,9 +175,9 @@ final class FeatureFlagService
 
         return [
             'key' => $key,
-            'name' => (string) ($definition['name'] ?? $key),
+            'name' => (string) __((string) ($definition['name'] ?? $key)),
             'category' => (string) ($definition['category'] ?? 'general'),
-            'description' => (string) ($definition['description'] ?? ''),
+            'description' => (string) __((string) ($definition['description'] ?? '')),
             'config_key' => $this->configKey($key),
             'env_var' => $this->envName($key),
             'env_enabled' => $env,

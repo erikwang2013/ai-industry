@@ -17,6 +17,7 @@ use App\Http\Middleware\EnsureFeatureEnabled;
 use App\Http\Middleware\EnsureMfaCompliance;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\RequestId;
+use App\Http\Middleware\SetLocale;
 use App\Http\Responses\ApiResponse;
 use Erikwang2013\Security\Middleware\Laravel\SecurityMiddleware;
 use Illuminate\Auth\AuthenticationException;
@@ -51,15 +52,15 @@ return Application::configure(basePath: dirname(__DIR__))
         then: function (): void {
             // Stateless on purpose: no session middleware, so it still answers when PostgreSQL is down.
             Route::get('/healthz', HealthController::class);
-            Route::get('/metrics', OpsMetricsController::class);
+            Route::get('/metrics', OpsMetricsController::class)->middleware('throttle:api');
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // Security runs before routing/auth/audit so blocked requests never touch the database; RequestId stays outermost for trace headers.
         $middleware->prepend([RequestId::class, SecurityMiddleware::class]);
         $middleware->append([AuditContextMiddleware::class, DenialAuditMiddleware::class]);
-        $middleware->web(append: [AuditIdentityMiddleware::class]);
-        $middleware->api(append: [AuditIdentityMiddleware::class, EnsureMfaCompliance::class, EnsurePasswordChanged::class]);
+        $middleware->web(append: [AuditIdentityMiddleware::class, SetLocale::class]);
+        $middleware->api(append: [AuditIdentityMiddleware::class, EnsureMfaCompliance::class, EnsurePasswordChanged::class, SetLocale::class]);
         // Throttle runs before signature and signature before payload encryption; auth sorts after encryption
         // so signed/encrypted requests are validated before authentication. AuditIdentity stays after auth.
         $middleware->priority([
@@ -76,6 +77,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AuditIdentityMiddleware::class,
             EnsureMfaCompliance::class,
             EnsurePasswordChanged::class,
+            SetLocale::class,
             AuthenticatesSessions::class,
             SubstituteBindings::class,
             Authorize::class,

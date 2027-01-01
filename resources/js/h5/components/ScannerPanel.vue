@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapCameraError, parseScanInput } from '../lib/barcode';
 import { isSecureCameraContext } from '../lib/util';
@@ -40,9 +41,9 @@ let timer: number | null = null;
 let detecting = false;
 
 const cameraHint = computed(() => {
-    if (!secure) return '当前不是 HTTPS 安全环境，浏览器会禁止调用摄像头。请使用 HTTPS 访问，或改用手动输入编码。';
-    if (!hasDetector) return '当前浏览器不支持原生扫码识别，请手动输入编码，或使用系统相机扫描后粘贴内容。';
-    if (!navigator.mediaDevices?.getUserMedia) return '当前浏览器无法调用摄像头，请手动输入编码。';
+    if (!secure) return t('Not in a secure HTTPS context; the browser blocks camera access. Use HTTPS or enter codes manually.');
+    if (!hasDetector) return t('This browser does not support native barcode scanning; enter the code manually or scan with the system camera and paste it.');
+    if (!navigator.mediaDevices?.getUserMedia) return t('This browser cannot access the camera; enter the code manually.');
     return '';
 });
 
@@ -195,12 +196,12 @@ async function onPhotoChange(event: Event): Promise<void> {
         const codes = await localDetector.detect(source);
         const value = codes.find((item) => typeof item.rawValue === 'string' && item.rawValue.trim() !== '')?.rawValue;
         if (!value) {
-            panelError.value = '未能从照片中识别出条码/二维码，请重新拍摄或手动输入编码';
+            panelError.value = t('Unable to recognize a barcode/QR code from the photo; retake or enter the code manually');
             return;
         }
         acceptRaw(value);
     } catch {
-        panelError.value = '照片识别失败，请重新拍摄或手动输入编码';
+        panelError.value = t('Photo recognition failed; retake the photo or enter the code manually');
     } finally {
         photoBusy.value = false;
     }
@@ -224,11 +225,11 @@ onBeforeUnmount(() => {
 
 <template>
     <div class="card">
-        <div class="scanner-stage" aria-label="扫码取景区域">
-            <video v-show="cameraActive" ref="videoEl" playsinline muted aria-label="摄像头预览"></video>
+        <div class="scanner-stage" :aria-label="t('Scanner viewfinder')">
+            <video v-show="cameraActive" ref="videoEl" playsinline muted :aria-label="t('Camera preview')"></video>
             <div v-if="!cameraActive" style="text-align: center; padding: 16px">
                 <div style="font-size: 34px; line-height: 1.2">▣</div>
-                <p style="font-size: 13px; margin-top: 6px">将条码 / 二维码放入取景框内</p>
+                <p style="font-size: 13px; margin-top: 6px">{{ t('Place the barcode / QR code inside the frame') }}</p>
             </div>
             <div v-if="cameraActive" class="scanner-frame" aria-hidden="true"></div>
         </div>
@@ -244,9 +245,9 @@ onBeforeUnmount(() => {
                 :disabled="cameraBusy"
                 @click="startCamera"
             >
-                {{ cameraBusy ? '正在打开摄像头…' : '开始摄像头扫码' }}
+                {{ cameraBusy ? t('Opening camera…') : t('Start camera scanning') }}
             </button>
-            <button v-if="cameraActive" type="button" class="btn btn-secondary" @click="stopCamera">停止扫码</button>
+            <button v-if="cameraActive" type="button" class="btn btn-secondary" @click="stopCamera">{{ t('Stop Scanning') }}</button>
             <button
                 v-if="hasDetector"
                 type="button"
@@ -254,7 +255,7 @@ onBeforeUnmount(() => {
                 :disabled="photoBusy"
                 @click="photoInput?.click()"
             >
-                {{ photoBusy ? '识别中…' : '拍照识别' }}
+                {{ photoBusy ? t('Recognizing…') : t('Scan Photo') }}
             </button>
         </div>
         <input
@@ -269,7 +270,7 @@ onBeforeUnmount(() => {
         />
 
         <div class="form-group" style="margin-top: 14px; margin-bottom: 0">
-            <label class="form-label" for="scan-manual-input">手动输入 / 粘贴编码</label>
+            <label class="form-label" for="scan-manual-input">{{ t('Enter / Paste Code') }}</label>
             <div class="input-with-btn">
                 <input
                     id="scan-manual-input"
@@ -279,10 +280,10 @@ onBeforeUnmount(() => {
                     type="text"
                     inputmode="text"
                     autocomplete="off"
-                    placeholder="输入条码、单号或二维码内容"
+                    :placeholder="t('Enter barcode, document number or QR content')"
                     @keydown.enter.prevent="submitManual"
                 />
-                <button type="button" class="btn btn-primary btn-sm" @click="submitManual">识别</button>
+                <button type="button" class="btn btn-primary btn-sm" @click="submitManual">{{ t('Recognize') }}</button>
             </div>
             <p v-if="manualError" class="field-error" role="alert">{{ manualError }}</p>
         </div>

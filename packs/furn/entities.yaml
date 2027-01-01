@@ -113,6 +113,20 @@ entities:
       - key: remark
         label: 备注
         type: text
+      - key: approval_status
+        label: 审批状态
+        type: enum
+        values: [not_required, pending, approved, rejected, withdrawn, expired]
+      - key: approver_id
+        label: 审批人
+        type: reference
+        ref: sys_user
+      - key: submitted_at
+        label: 提交审批时间
+        type: datetime
+      - key: decided_at
+        label: 审批完成时间
+        type: datetime
     validations:
       - rule: promise_date_gte_order_date
         expr: "promise_date >= order_date"

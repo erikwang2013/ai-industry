@@ -12,6 +12,7 @@ use App\Domain\Flow\GuardEvaluator;
 use App\Domain\Record\RecordException;
 use App\Http\Middleware\RequestId;
 use App\Models\JobRunState;
+use App\Models\SysRole;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -491,7 +492,7 @@ final class AutomationEngine
                 $this->notifications->notify(
                     $tenantId,
                     'automation.failure',
-                    [['type' => 'role', 'role_code' => 'R12']],
+                    $this->failureAlertRecipients($tenantId),
                     [
                         'rule' => ['code' => $rule['code'], 'name' => $rule['name']],
                         'entity' => $triggerEntity,
@@ -599,6 +600,35 @@ final class AutomationEngine
     }
 
     /**
+     * Recipients for the consecutive-failure alert: the tenant's enabled
+     * system_admin roles (role codes differ per pack), falling back to the
+     * legacy R12 code when no system_admin role is configured.
+     *
+     * @return list<array{type: string, role_code: string}>
+     */
+    private function failureAlertRecipients(int $tenantId): array
+    {
+        $codes = SysRole::query()
+            ->where('tenant_id', $tenantId)
+            ->where('enabled', true)
+            ->where('archetype', 'system_admin')
+            ->orderBy('id')
+            ->pluck('role_code')
+            ->filter(static fn (mixed $code): bool => is_string($code) && $code !== '')
+            ->values()
+            ->all();
+
+        if ($codes === []) {
+            return [['type' => 'role', 'role_code' => 'R12']];
+        }
+
+        return array_map(
+            static fn (string $code): array => ['type' => 'role', 'role_code' => $code],
+            array_values(array_unique($codes)),
+        );
+    }
+
+    /**
      * @param  AutomationRule  $rule
      * @param  array<string, mixed>  $context
      */
@@ -622,6 +652,12 @@ final class AutomationEngine
         }
 
         if (str_ends_with($pattern, '.*') && substr($pattern, 0, -2) === $event->entity) {
+            return true;
+        }
+
+        // State machine transitions update the record just like a plain
+        // update: rules subscribed to <entity>.updated must also fire.
+        if ($pattern === $event->entity.'.updated' && $event->action === 'transition') {
             return true;
         }
 

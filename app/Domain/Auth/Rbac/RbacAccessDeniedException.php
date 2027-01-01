@@ -21,10 +21,10 @@ class RbacAccessDeniedException extends RuntimeException
      */
     public function __construct(
         public readonly string $reason = 'permission_missing',
-        string $message = '无权限',
+        ?string $message = null,
         public readonly array $errors = [],
     ) {
-        parent::__construct($message);
+        parent::__construct($message ?? __('Permission denied'));
 
         $this->errorCode = 'FORBIDDEN';
         $this->httpStatus = 403;

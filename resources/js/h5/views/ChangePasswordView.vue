@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
@@ -33,14 +34,14 @@ function applyServerError(error: unknown): void {
     }
     const errors = error.errors ?? {};
     if (error.code === 'INVALID_OLD_PASSWORD' || errors.old_password) {
-        fieldErrors.old_password = '当前密码不正确';
+        fieldErrors.old_password = t('Current password is incorrect');
     }
     if (error.code === 'PASSWORD_POLICY_VIOLATION' || errors.new_password) {
         fieldErrors.new_password = passwordPolicyError(newPassword.value)
-            ?? '新密码不符合安全策略：至少 10 位，且包含大写字母、小写字母、数字、符号中的至少 3 类';
+            ?? t('New password does not meet the security policy: at least 10 characters with at least 3 of uppercase, lowercase, digits and symbols');
     }
     if (error.code === 'PASSWORD_REUSED') {
-        fieldErrors.new_password = '新密码不能与最近 3 次使用过的密码相同';
+        fieldErrors.new_password = t('New password cannot match the last 3 passwords');
     }
     if (!fieldErrors.old_password && !fieldErrors.new_password && !fieldErrors.confirm_password) {
         generalError.value = errorMessage(error);
@@ -51,11 +52,11 @@ async function onSubmit(): Promise<void> {
     if (submitting.value) return;
     clearErrors();
     if (oldPassword.value === '') {
-        fieldErrors.old_password = '请输入当前密码';
+        fieldErrors.old_password = t('Please enter the current password');
         return;
     }
     if (newPassword.value === '') {
-        fieldErrors.new_password = '请输入新密码';
+        fieldErrors.new_password = t('Please enter a new password');
         return;
     }
     const policy = passwordPolicyError(newPassword.value);
@@ -64,18 +65,18 @@ async function onSubmit(): Promise<void> {
         return;
     }
     if (newPassword.value === oldPassword.value) {
-        fieldErrors.new_password = '新密码不能与当前密码相同';
+        fieldErrors.new_password = t('New password cannot be the same as the current password');
         return;
     }
     if (confirmPassword.value !== newPassword.value) {
-        fieldErrors.confirm_password = '两次输入的新密码不一致';
+        fieldErrors.confirm_password = t('The two new passwords do not match');
         return;
     }
 
     submitting.value = true;
     try {
         await auth.changePassword(oldPassword.value, newPassword.value);
-        toast.success('密码修改成功');
+        toast.success(t('Password changed'));
         const redirect = safeInternalPath(route.query.redirect) ?? '/todos';
         await router.replace(redirect === '/change-password' ? '/todos' : redirect);
     } catch (error) {
@@ -94,14 +95,14 @@ async function logout(): Promise<void> {
 <template>
     <div class="auth-wrap" style="justify-content: flex-start; padding-top: calc(18px + var(--h5-safe-top))">
         <div class="row-between" style="margin-bottom: 12px">
-            <button v-if="!forced" type="button" class="btn btn-ghost btn-sm" @click="router.back()">返回</button>
+            <button v-if="!forced" type="button" class="btn btn-ghost btn-sm" @click="router.back()">{{ t('Back') }}</button>
             <span v-else></span>
-            <h1 class="page-title" style="margin: 0">修改密码</h1>
+            <h1 class="page-title" style="margin: 0">{{ t('Change Password') }}</h1>
             <span style="width: 44px"></span>
         </div>
 
         <p v-if="forced" class="banner banner-warning" role="status">
-            首次登录或密码被重置后，需要先修改初始密码才能继续使用。
+            {{ t('On first sign-in or after a password reset, change the initial password before continuing.') }}
         </p>
         <p v-if="generalError" class="banner banner-danger" role="alert">{{ generalError }}</p>
 
@@ -109,7 +110,7 @@ async function logout(): Promise<void> {
             <form novalidate @submit.prevent="onSubmit">
                 <div class="form-group">
                     <label class="form-label" for="cp-old">
-                        当前密码
+                        {{ t('Current Password') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -119,7 +120,7 @@ async function logout(): Promise<void> {
                         :class="{ 'has-error': Boolean(fieldErrors.old_password) }"
                         :type="showPasswords ? 'text' : 'password'"
                         autocomplete="current-password"
-                        placeholder="请输入当前密码"
+                        :placeholder="t('Please enter the current password')"
                         :aria-invalid="fieldErrors.old_password ? 'true' : undefined"
                         aria-describedby="cp-old-error"
                         @input="fieldErrors.old_password = ''"
@@ -129,7 +130,7 @@ async function logout(): Promise<void> {
 
                 <div class="form-group">
                     <label class="form-label" for="cp-new">
-                        新密码
+                        {{ t('New Password') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -139,20 +140,20 @@ async function logout(): Promise<void> {
                         :class="{ 'has-error': Boolean(fieldErrors.new_password) }"
                         :type="showPasswords ? 'text' : 'password'"
                         autocomplete="new-password"
-                        placeholder="至少 10 位，包含 3 类字符"
+                        :placeholder="t('At least 10 characters with 3 character types')"
                         :aria-invalid="fieldErrors.new_password ? 'true' : undefined"
                         aria-describedby="cp-new-help cp-new-error"
                         @input="fieldErrors.new_password = ''"
                     />
                     <p id="cp-new-help" class="field-help">
-                        至少 10 位；大写字母、小写字母、数字、符号至少包含 3 类；不能与最近 3 次使用过的密码相同。
+                        {{ t('At least 10 characters with at least 3 of uppercase, lowercase, digits and symbols; cannot match the last 3 passwords.') }}
                     </p>
                     <p v-if="fieldErrors.new_password" id="cp-new-error" class="field-error" role="alert">{{ fieldErrors.new_password }}</p>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="cp-confirm">
-                        确认新密码
+                        {{ t('Confirm New Password') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -162,7 +163,7 @@ async function logout(): Promise<void> {
                         :class="{ 'has-error': Boolean(fieldErrors.confirm_password) }"
                         :type="showPasswords ? 'text' : 'password'"
                         autocomplete="new-password"
-                        placeholder="请再次输入新密码"
+                        :placeholder="t('Re-enter the new password')"
                         :aria-invalid="fieldErrors.confirm_password ? 'true' : undefined"
                         aria-describedby="cp-confirm-error"
                         @input="fieldErrors.confirm_password = ''"
@@ -173,18 +174,18 @@ async function logout(): Promise<void> {
                 <label class="switch" style="margin-bottom: 8px">
                     <input v-model="showPasswords" type="checkbox" />
                     <span class="switch-track" aria-hidden="true"></span>
-                    <span>显示密码</span>
+                    <span>{{ t('Show password') }}</span>
                 </label>
 
                 <button type="submit" class="btn btn-primary btn-block" :disabled="submitting">
                     <span v-if="submitting" class="spinner spinner-sm" aria-hidden="true"></span>
-                    {{ submitting ? '提交中…' : '确认修改' }}
+                    {{ submitting ? t('Submitting…') : t('Confirm Change') }}
                 </button>
             </form>
         </div>
 
         <div v-if="forced" style="text-align: center; margin-top: 16px">
-            <button type="button" class="link-btn" @click="logout">退出登录，使用其他账号</button>
+            <button type="button" class="link-btn" @click="logout">{{ t('Sign out and use another account') }}</button>
         </div>
     </div>
 </template>

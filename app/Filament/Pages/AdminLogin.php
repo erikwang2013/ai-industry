@@ -35,7 +35,7 @@ class AdminLogin extends Login
 
     public function getTitle(): string|Htmlable
     {
-        return '管理后台登录';
+        return __('Admin Panel Login');
     }
 
     public function hasLogo(): bool
@@ -48,7 +48,7 @@ class AdminLogin extends Login
         try {
             $this->rateLimit(10);
         } catch (TooManyRequestsException $exception) {
-            $this->addError('data.username', '登录尝试过于频繁，请 '.$exception->secondsUntilAvailable.' 秒后重试。');
+            $this->addError('data.username', __('Too many login attempts. Try again in ').$exception->secondsUntilAvailable.__(' seconds.'));
 
             return null;
         }
@@ -81,7 +81,7 @@ class AdminLogin extends Login
         }
 
         if (! $user->canAccessPanel(Filament::getCurrentOrDefaultPanel())) {
-            throw ValidationException::withMessages(['data.username' => '该账号无权访问管理后台。']);
+            throw ValidationException::withMessages(['data.username' => __('This account is not allowed to access the admin panel.')]);
         }
 
         Filament::auth()->login($user, false);

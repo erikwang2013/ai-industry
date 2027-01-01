@@ -1997,6 +1997,13 @@ class PackManifestValidator
         return [$transitions, $stateStatusFields];
     }
 
+    private const BUILTIN_SCANS = [
+        'purchase_due' => ['purchase_order', 'plan_delivery_date'],
+        'task_overdue' => ['design_task', 'plan_finish'],
+        'no_clock_in' => ['work_time_record', 'start_time'],
+        'delivery_due' => ['delivery_acceptance', 'delivery_date'],
+    ];
+
     /**
      * @param  list<mixed>  $list
      * @param  array<string, array{table: string, fields: array<string, array<string, mixed>>, enums: array<string, list<string>>}>  $entities
@@ -2077,6 +2084,10 @@ class PackManifestValidator
                         if (count($parts) < 5 || count($parts) > 6) {
                             $this->err($errors, 'PK-014', "{$path}.trigger.cron", 'cron must have 5 (or 6) whitespace-separated fields.');
                         }
+                    }
+
+                    if (array_key_exists('scan', $trigger)) {
+                        $this->validateScheduleScan($trigger['scan'], $entities, "{$path}.trigger.scan", $errors);
                     }
                 }
             }
@@ -2209,6 +2220,103 @@ class PackManifestValidator
         }
 
         return $map;
+    }
+
+    /**
+     * Schedule scan must either name a built-in scan whose target entity and
+     * time field exist in this pack, or declare a generic scan mapping whose
+     * entity/time_field/filters reference pack fields.
+     *
+     * @param  array<string, array<string, mixed>>  $entities
+     * @param  list<ValidationIssue>  $errors
+     */
+    private function validateScheduleScan(mixed $scan, array $entities, string $path, array &$errors): void
+    {
+        if (is_string($scan)) {
+            $name = trim($scan);
+            $builtin = self::BUILTIN_SCANS[$name] ?? null;
+
+            if ($builtin === null) {
+                $this->err($errors, 'PK-014', $path, "Unknown scan [{$name}]; declare a generic scan mapping instead.");
+
+                return;
+            }
+
+            [$entity, $timeField] = $builtin;
+
+            if (! isset($entities[$entity])) {
+                $this->err($errors, 'PK-014', $path, "Scan [{$name}] targets entity [{$entity}] which is not defined in this pack.");
+
+                return;
+            }
+
+            if (! isset($entities[$entity]['fields'][$timeField])) {
+                $this->err($errors, 'PK-014', $path, "Scan [{$name}] time_field [{$timeField}] is not defined on [{$entity}].");
+            }
+
+            return;
+        }
+
+        if (! $this->isMap($scan)) {
+            $this->err($errors, 'PK-014', $path, 'scan must be a builtin scan name or a mapping.');
+
+            return;
+        }
+
+        $entity = $scan['entity'] ?? null;
+
+        if (! is_string($entity) || ! isset($entities[$entity])) {
+            $this->err($errors, 'PK-014', $path.'.entity', 'scan entity must reference a pack entity.');
+
+            return;
+        }
+
+        $timeField = $scan['time_field'] ?? null;
+
+        if (! is_string($timeField) || ! $this->scanFieldExists($entities[$entity], $timeField)) {
+            $this->err($errors, 'PK-014', $path.'.time_field', 'scan time_field must be a field of the scan entity.');
+        }
+
+        if (array_key_exists('filters', $scan)) {
+            $filters = $scan['filters'];
+
+            if ($filters !== [] && ! $this->isMap($filters)) {
+                $this->err($errors, 'PK-014', $path.'.filters', 'scan filters must be a mapping.');
+            } elseif (is_array($filters)) {
+                foreach (array_keys($filters) as $filterField) {
+                    if (! is_string($filterField) || ! $this->scanFieldExists($entities[$entity], $filterField)) {
+                        $label = is_string($filterField) ? $filterField : (string) $filterField;
+                        $this->err($errors, 'PK-014', $path.'.filters.'.$label, "scan filter references unknown field [{$label}].");
+                    }
+                }
+            }
+        }
+
+        if (array_key_exists('overdue_only', $scan) && ! is_bool($scan['overdue_only'])) {
+            $this->err($errors, 'PK-014', $path.'.overdue_only', 'scan overdue_only must be a boolean.');
+        }
+
+        if (array_key_exists('threshold_key', $scan) && ! is_string($scan['threshold_key'])) {
+            $this->err($errors, 'PK-014', $path.'.threshold_key', 'scan threshold_key must be a string.');
+        }
+
+        if (array_key_exists('advance_days_expr', $scan)
+            && ! is_string($scan['advance_days_expr'])
+            && ! is_int($scan['advance_days_expr'])) {
+            $this->err($errors, 'PK-014', $path.'.advance_days_expr', 'scan advance_days_expr must be a string or integer.');
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $entity
+     */
+    private function scanFieldExists(array $entity, string $field): bool
+    {
+        if (isset($entity['fields'][$field])) {
+            return true;
+        }
+
+        return in_array($field, EntityDefinition::SYSTEM_COLUMNS, true);
     }
 
     /**

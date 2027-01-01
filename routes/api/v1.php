@@ -48,6 +48,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/auth/logout', [AuthController::class, 'logout'])->middleware('tenant')->name('api.auth.logout');
     Route::post('/auth/logout-all', [AuthController::class, 'logoutAll'])->middleware('tenant')->name('api.auth.logout-all');
     Route::get('/me', [AuthController::class, 'me'])->middleware('tenant')->name('api.me');
+    Route::patch('/me/locale', [AuthController::class, 'updateLocale'])->middleware('tenant')->name('api.me.locale');
     Route::put('/me/password', [AuthController::class, 'changePassword'])->middleware('tenant')->name('api.me.password');
     Route::get('/me/mfa', [AuthController::class, 'mfaStatus'])->middleware('tenant')->name('api.me.mfa');
     Route::post('/me/mfa/setup', [AuthController::class, 'mfaSetup'])->middleware(['tenant', 'throttle:mfa'])->name('api.me.mfa.setup');
@@ -190,6 +191,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/entities/{entity}', [EntityController::class, 'store'])->middleware('tenant')->name('api.entities.store');
     Route::get('/entities/{entity}/{id}', [EntityController::class, 'show'])->middleware('tenant')->whereNumber('id')->name('api.entities.show');
     Route::match(['patch', 'put'], '/entities/{entity}/{id}', [EntityController::class, 'update'])->middleware('tenant')->whereNumber('id')->name('api.entities.update');
+    Route::delete('/entities/{entity}/{id}', [EntityController::class, 'destroy'])->middleware('tenant')->whereNumber('id')->name('api.entities.destroy');
     Route::post('/entities/{entity}/{id}/actions/{action}', [EntityController::class, 'action'])->middleware('tenant')->whereNumber('id')->name('api.entities.actions');
 
     Route::post('/forms/{form_code}/submit', [FormController::class, 'submit'])->middleware('tenant')->name('api.forms.submit');
@@ -203,6 +205,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
     Route::get('/approvals/inbox', [ApprovalController::class, 'inbox'])->middleware('tenant')->name('api.approvals.inbox');
     Route::get('/approvals/outbox', [ApprovalController::class, 'outbox'])->middleware('tenant')->name('api.approvals.outbox');
+    Route::post('/approvals/{businessType}/{businessId}/request', [ApprovalController::class, 'request'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.request');
     Route::post('/approvals/{businessType}/{businessId}/approve', [ApprovalController::class, 'approve'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.approve');
     Route::post('/approvals/{businessType}/{businessId}/reject', [ApprovalController::class, 'reject'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.reject');
     Route::post('/approvals/{businessType}/{businessId}/transfer', [ApprovalController::class, 'transfer'])->middleware('tenant')->whereNumber('businessId')->name('api.approvals.transfer');

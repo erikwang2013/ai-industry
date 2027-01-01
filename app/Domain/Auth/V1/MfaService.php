@@ -4,6 +4,7 @@ namespace App\Domain\Auth\V1;
 
 use App\Domain\Audit\OperationLogger;
 use App\Models\SysUser;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -131,7 +132,9 @@ final class MfaService
 
         $user->mfa_enabled = true;
         $user->mfa_confirmed_at = now();
-        $user->mfa_last_used_step = null;
+        // Mark the confirmation step as used so the same code cannot be
+        // replayed for a login within the same 30-second window.
+        $user->mfa_last_used_step = $step;
         $user->save();
 
         $this->logger->log(
@@ -225,12 +228,9 @@ final class MfaService
             throw new AuthException('MFA_LOCKED', 'Too many invalid MFA attempts. Try again later.', 423);
         }
 
-        $secret = $user->mfa_secret;
-        $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
-        $validTotp = $step !== null;
-        $validRecovery = ! $validTotp && $this->consumeRecoveryCode($user, $code);
+        $method = $this->verifyCodeAtomically($user, $code);
 
-        if (! $validTotp && ! $validRecovery) {
+        if ($method === null) {
             $this->recordFailure($user, $ip);
 
             $this->logger->denied('mfa.disable', 'sys_user', 'invalid_mfa_code', (string) $user->id, overrides: $overrides);
@@ -295,21 +295,58 @@ final class MfaService
 
     private function verifyForLogin(SysUser $user, string $code): ?string
     {
-        $secret = $user->mfa_secret;
-        $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
+        return $this->verifyCodeAtomically($user, $code);
+    }
 
-        if ($step !== null) {
-            if ($user->mfa_last_used_step !== null && $step <= (int) $user->mfa_last_used_step) {
+    /**
+     * Verify a TOTP or recovery code while holding a row lock so concurrent
+     * requests cannot both consume the same 30-second step or recovery code.
+     * The caller's model is refreshed with the persisted replay/consumption
+     * state so a later save() cannot write stale values back.
+     */
+    private function verifyCodeAtomically(SysUser $user, string $code): ?string
+    {
+        return DB::transaction(function () use ($user, $code): ?string {
+            $locked = SysUser::query()->whereKey($user->id)->lockForUpdate()->first();
+
+            if (! $locked instanceof SysUser) {
                 return null;
             }
 
-            $user->mfa_last_used_step = $step;
-            $user->save();
+            $secret = $locked->mfa_secret;
+            $step = is_string($secret) && $secret !== '' ? $this->totp->verify($secret, $code) : null;
 
-            return 'totp';
+            if ($step !== null) {
+                if ($locked->mfa_last_used_step !== null && $step <= (int) $locked->mfa_last_used_step) {
+                    return null;
+                }
+
+                $locked->mfa_last_used_step = $step;
+                $locked->save();
+                $this->syncFromLocked($user, $locked, ['mfa_last_used_step']);
+
+                return 'totp';
+            }
+
+            if ($this->consumeRecoveryCode($locked, $code)) {
+                $this->syncFromLocked($user, $locked, ['mfa_recovery_codes']);
+
+                return 'recovery_code';
+            }
+
+            return null;
+        });
+    }
+
+    /**
+     * @param  list<string>  $fields
+     */
+    private function syncFromLocked(SysUser $user, SysUser $locked, array $fields): void
+    {
+        foreach ($fields as $field) {
+            $user->setAttribute($field, $locked->getAttribute($field));
+            $user->syncOriginalAttribute($field);
         }
-
-        return $this->consumeRecoveryCode($user, $code) ? 'recovery_code' : null;
     }
 
     private function consumeRecoveryCode(SysUser $user, string $code): bool

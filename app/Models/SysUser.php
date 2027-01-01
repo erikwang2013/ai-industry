@@ -37,6 +37,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property array<mixed>|null $mfa_recovery_codes
  * @property Carbon|null $mfa_confirmed_at
  * @property int|null $mfa_last_used_step
+ * @property string|null $locale
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -44,6 +45,7 @@ use Laravel\Sanctum\HasApiTokens;
     'tenant_id', 'org_id', 'username', 'name', 'mobile', 'email', 'platform_accounts',
     'password_hash', 'must_change_password', 'failed_attempts', 'locked_until', 'last_login_at',
     'last_login_ip', 'status', 'mfa_enabled', 'mfa_secret', 'mfa_recovery_codes', 'mfa_confirmed_at', 'mfa_last_used_step',
+    'locale',
 ])]
 #[Hidden(['password_hash', 'mfa_secret', 'mfa_recovery_codes'])]
 class SysUser extends Model implements Authenticatable, FilamentUser

@@ -1,0 +1,191 @@
+# 枚举字典（GARM.*）：与 entities.yaml 中 enum dictionary 引用一一对应。
+dictionaries:
+  - code: GARM.order_status
+    name: 订单主状态
+    items:
+      - {code: sampling, label: 打样中}
+      - {code: pending_sample_confirm, label: 待样衣确认}
+      - {code: material_procurement, label: 备料中}
+      - {code: in_production, label: 生产中}
+      - {code: pending_qc, label: 待质检}
+      - {code: pending_shipment, label: 待出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: GARM.category
+    name: 服装品类
+    items:
+      - {code: top, label: 上装}
+      - {code: bottom, label: 下装}
+      - {code: dress, label: 连衣裙}
+      - {code: outerwear, label: 外套}
+      - {code: underwear, label: 内衣}
+      - {code: other, label: 其他}
+  - code: GARM.season
+    name: 季节
+    items:
+      - {code: spring_summer, label: 春夏}
+      - {code: autumn_winter, label: 秋冬}
+      - {code: all_season, label: 四季}
+  - code: GARM.sample_type
+    name: 样衣类型
+    items:
+      - {code: proto, label: 头样}
+      - {code: fit, label: 试身样}
+      - {code: production_sample, label: 产前样}
+      - {code: pre_production, label: 封样}
+      - {code: other, label: 其他}
+  - code: GARM.sample_status
+    name: 样衣状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: sent, label: 已送客户确认}
+      - {code: confirmed, label: 已确认}
+      - {code: needs_revision, label: 需修改}
+      - {code: rejected, label: 已驳回}
+  - code: GARM.material_category
+    name: 面辅料类别
+    items:
+      - {code: fabric, label: 面料}
+      - {code: lining, label: 里料}
+      - {code: accessory, label: 辅料}
+      - {code: trim, label: 装饰件}
+      - {code: packing, label: 包材}
+      - {code: other, label: 其他}
+  - code: GARM.purchase_category
+    name: 采购分类
+    items:
+      - {code: main_material, label: 主材}
+      - {code: auxiliary, label: 辅料}
+      - {code: packaging, label: 包材}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: GARM.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到货}
+      - {code: partial, label: 部分到货}
+      - {code: arrived, label: 已到齐}
+  - code: GARM.inspection_result
+    name: 来料检验结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: GARM.process_code
+    name: 生产工序
+    items:
+      - {code: cutting, label: 裁剪}
+      - {code: sewing, label: 车缝}
+      - {code: ironing, label: 整烫}
+      - {code: buttonhole, label: 锁眼钉扣}
+      - {code: trimming, label: 后整修剪}
+      - {code: packing, label: 包装}
+  - code: GARM.task_status
+    name: 生产任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: paused_exception, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: GARM.qc_type
+    name: 质检类型
+    items:
+      - {code: first_article, label: 首件检验}
+      - {code: patrol, label: 巡检}
+      - {code: final, label: 成品检验}
+      - {code: outgoing, label: 出货检验}
+  - code: GARM.defect_type
+    name: 不良类型
+    items:
+      - {code: size, label: 尺寸偏差}
+      - {code: appearance, label: 外观缺陷}
+      - {code: stitch, label: 缝制不良}
+      - {code: stain, label: 污渍}
+      - {code: color, label: 色差}
+      - {code: other, label: 其他}
+  - code: GARM.qc_result
+    name: 质检结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: GARM.qc_disposition
+    name: 质检处置
+    items:
+      - {code: rework, label: 返工}
+      - {code: scrap, label: 报废}
+      - {code: concession, label: 让步接收}
+      - {code: recheck, label: 复检}
+  - code: GARM.rework_source
+    name: 返工来源
+    items:
+      - {code: incoming, label: 来料}
+      - {code: process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outsourcing, label: 外协}
+      - {code: complaint, label: 客诉}
+  - code: GARM.responsibility
+    name: 责任方
+    items:
+      - {code: supplier, label: 供应商}
+      - {code: outsourcing, label: 外协方}
+      - {code: company, label: 公司内部}
+      - {code: customer, label: 客户}
+  - code: GARM.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待处理}
+      - {code: in_progress, label: 处理中}
+      - {code: done, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: GARM.outsource_type
+    name: 外协类型
+    items:
+      - {code: washing, label: 水洗}
+      - {code: printing, label: 印花}
+      - {code: embroidery, label: 绣花}
+      - {code: pleating, label: 压褶}
+      - {code: other, label: 其他}
+  - code: GARM.packing_type
+    name: 包装类型
+    items:
+      - {code: flat_pack, label: 平装}
+      - {code: hang_tag, label: 挂装}
+      - {code: gift_box, label: 礼盒}
+      - {code: bulk, label: 散装}
+  - code: GARM.sign_status
+    name: 出货签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: exception, label: 签收异常}
+  - code: GARM.complaint_type
+    name: 客诉类型
+    items:
+      - {code: quality, label: 质量}
+      - {code: delivery, label: 交期}
+      - {code: quantity, label: 数量}
+      - {code: size, label: 尺码}
+      - {code: other, label: 其他}
+  - code: GARM.severity
+    name: 严重程度
+    items:
+      - {code: minor, label: 一般}
+      - {code: major, label: 严重}
+      - {code: critical, label: 致命}
+  - code: GARM.complaint_status
+    name: 客诉状态
+    items:
+      - {code: open, label: 待处理}
+      - {code: processing, label: 处理中}
+      - {code: closed, label: 已关闭}
+  - code: GARM.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 已取消}
+      - {code: voided, label: 已作废}

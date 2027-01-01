@@ -91,7 +91,8 @@ final class GuardValueResolver
     public function inList(mixed $left, array $items, bool $negated): bool
     {
         if ($left === null) {
-            return false;
+            // Keep `x not in (...)` consistent with `x != ...` for null values.
+            return $negated;
         }
 
         $matched = false;

@@ -182,7 +182,7 @@ class FeatureFlagTest extends TestCase
         $status = 0;
         exec('BACKUP_ENABLED=0 bash '.escapeshellarg($script).' 2>&1', $lines, $status);
 
-        $this->assertSame(0, $status, implode("\n", $lines));
+        $this->assertSame(3, $status, implode("\n", $lines));
         $this->assertStringContainsString('backup skipped', implode("\n", $lines));
     }
 

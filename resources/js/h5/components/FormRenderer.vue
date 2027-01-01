@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, reactive, watch } from 'vue';
 import FormField from './FormField.vue';
 import { isFieldVisible, type FormField as FormFieldSchema, type FormSchema } from '../lib/form';
@@ -80,7 +81,7 @@ defineExpose({ focusFirstError, focusField, hasUploading });
 
 <template>
     <form class="form-renderer" novalidate @submit.prevent>
-        <div v-if="visibleSections.length === 0" class="state">当前表单没有可填写的字段</div>
+        <div v-if="visibleSections.length === 0" class="state">{{ t('This form has no editable fields') }}</div>
 
         <section
             v-for="section in visibleSections"
@@ -117,9 +118,9 @@ defineExpose({ focusFirstError, focusField, hasUploading });
                 @click="emit('submit', action.code)"
             >
                 <span v-if="submitting && activeAction === action.code" class="spinner spinner-sm" aria-hidden="true"></span>
-                {{ submitting && activeAction === action.code ? '提交中…' : action.label }}
+                {{ submitting && activeAction === action.code ? t('Submitting…') : action.label }}
             </button>
         </div>
-        <p v-if="hasUploading" class="muted small" role="status" style="text-align: center; margin-top: 8px">附件上传中，完成后即可提交</p>
+        <p v-if="hasUploading" class="muted small" role="status" style="text-align: center; margin-top: 8px">{{ t('Attachment uploading; you can submit when done') }}</p>
     </form>
 </template>

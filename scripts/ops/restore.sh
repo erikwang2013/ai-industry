@@ -227,16 +227,79 @@ apply_globals() {
         gplain="$gpath"
     fi
     log "applying globals (roles) from $gname"
-    if ! psql -X -q -w -d "$maintenance_db" -v ON_ERROR_STOP=0 -f "$gplain" >/dev/null; then
+    local gerr="$TMP_DIR/globals.err"
+    if ! psql -X -q -w -d "$maintenance_db" -v ON_ERROR_STOP=0 -f "$gplain" >/dev/null 2>"$gerr"; then
         die "failed to apply globals from $gname" 1
     fi
+    if grep -iE 'ERROR:' "$gerr" 2>/dev/null | grep -viE 'already exists' >/dev/null 2>&1; then
+        die "failed to apply globals from $gname: $(head -c 300 "$gerr" | tr '\n' ' ')" 1
+    fi
     rm -f -- "$TMP_DIR/globals.sql"
+}
+
+runtime_role_name() {
+    printf '%s' "${DB_RUNTIME_USERNAME:-${DB_SCHEMA_RUNTIME_ROLE:-}}"
+}
+
+# A fresh cluster without --with-globals lacks the runtime role referenced by
+# the dump ACLs; create it from DB_RUNTIME_* so pg_restore can apply grants.
+ensure_runtime_role() {
+    local runtime_user runtime_pass exists escaped
+    runtime_user="$(runtime_role_name)"
+    runtime_pass="${DB_RUNTIME_PASSWORD:-}"
+    [ -n "$runtime_user" ] || return 0
+    [[ "$runtime_user" =~ ^[a-z_][a-z0-9_]*$ ]] || die "invalid runtime role name: $runtime_user" 1
+
+    exists="$(psql -X -q -w -At -d "$maintenance_db" -c "select 1 from pg_roles where rolname = '$runtime_user'" 2>/dev/null || true)"
+    if [ "$exists" = "1" ]; then
+        return 0
+    fi
+
+    if [ -z "$runtime_pass" ]; then
+        die "runtime role '$runtime_user' is missing in the target cluster; restore with --with-globals or set DB_RUNTIME_PASSWORD so it can be created" 1
+    fi
+
+    escaped="${runtime_pass//\'/\'\'}"
+    if ! psql -X -q -w -d "$maintenance_db" -v ON_ERROR_STOP=1 \
+        -c "create role \"$runtime_user\" login password '$escaped' nosuperuser nocreatedb nocreaterole noinherit" >/dev/null; then
+        die "failed to create runtime role '$runtime_user'" 1
+    fi
+    log "created runtime role '$runtime_user' in the target cluster"
+}
+
+# pg_dump does not export ALTER DEFAULT PRIVILEGES (database catalog), and the
+# postgres init script only runs on first initdb: re-apply runtime role grants
+# so the next migration/DDL does not fail with permission denied.
+apply_runtime_grants() {
+    local runtime_user owner
+    runtime_user="$(runtime_role_name)"
+    [ -n "$runtime_user" ] || return 0
+    owner="${DB_SCHEMA_ADMIN_USERNAME:-${DB_USERNAME:-$PGUSER}}"
+    [[ "$owner" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "invalid schema owner role name: $owner" 1
+
+    log "re-applying runtime role grants and default privileges for '$runtime_user' (owner '$owner')"
+    if ! psql -X -q -w -d "$TARGET_DB" -v ON_ERROR_STOP=1 -v runtime="$runtime_user" -v owner="$owner" >/dev/null <<'SQL'
+grant usage on schema core, public to :"runtime";
+grant select, insert, update, delete on all tables in schema core, public to :"runtime";
+grant usage, select on all sequences in schema core, public to :"runtime";
+alter default privileges for role :"owner" in schema core grant select, insert, update, delete on tables to :"runtime";
+alter default privileges for role :"owner" in schema core grant usage, select on sequences to :"runtime";
+alter default privileges for role :"owner" in schema public grant select, insert, update, delete on tables to :"runtime";
+alter default privileges for role :"owner" in schema public grant usage, select on sequences to :"runtime";
+SQL
+    then
+        die "failed to re-apply runtime role grants in '$TARGET_DB'" 1
+    fi
 }
 
 decrypt_selected
 
 if [ "$WITH_GLOBALS" = "1" ]; then
     apply_globals
+fi
+
+if [ -z "$SCHEMA_NAME" ]; then
+    ensure_runtime_role
 fi
 
 if [ "$TARGET_EXISTS" = "1" ]; then
@@ -264,6 +327,10 @@ fi
 log "restoring $selected_name into database '$TARGET_DB'${SCHEMA_NAME:+ (schema $SCHEMA_NAME)}"
 if ! pg_restore "${RESTORE_ARGS[@]}" "$PLAIN_DUMP"; then
     die "pg_restore failed; target database may be incomplete" 1
+fi
+
+if [ -z "$SCHEMA_NAME" ]; then
+    apply_runtime_grants
 fi
 
 if [ -z "$SCHEMA_NAME" ] && [ "$WITH_GLOBALS" != "1" ]; then

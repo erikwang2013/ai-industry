@@ -11,6 +11,7 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         include: ['tests/h5/**/*.spec.ts'],
+        setupFiles: ['./tests/h5/setup.ts'],
         restoreMocks: true,
     },
 });

@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "med/G3.schema.json",
+  "title": "G3 Agent Output",
+  "type": "object",
+  "required": [
+    "agent_code",
+    "citations",
+    "generated_at",
+    "notifications",
+    "qa_answer",
+    "qa_has_evidence",
+    "report_type",
+    "risks",
+    "schema_version",
+    "summaries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "agent_code": {
+      "const": "G3"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "report_type": {
+      "enum": [
+        "daily",
+        "weekly",
+        "qa",
+        "risk_summary"
+      ]
+    },
+    "citations": {
+      "$ref": "#/$defs/citations"
+    },
+    "notifications": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/notification"
+      }
+    },
+    "summaries": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/summary"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/risk"
+      }
+    },
+    "qa_answer": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "qa_has_evidence": {
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "citations": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": [
+          "entity",
+          "record_id"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entity": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "record_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "field": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "notification": {
+      "type": "object",
+      "required": [
+        "rule_node",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule_node": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "recipient_role": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "dedupe_key": {
+          "type": "string",
+          "maxLength": 64
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "title",
+        "body"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "entity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "record_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "entity",
+        "record_id",
+        "level",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "record_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "level": {
+          "enum": [
+            "normal",
+            "attention",
+            "risk",
+            "severe"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    }
+  }
+}

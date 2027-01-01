@@ -68,6 +68,7 @@ class CoreSchemaTest extends TestCase
             'mfa_recovery_codes' => 'jsonb?',
             'mfa_confirmed_at' => 'timestamp with time zone?',
             'mfa_last_used_step' => 'bigint?',
+            'locale' => 'varchar(16)?',
         ],
         'sys_role' => [
             'id' => 'bigint',

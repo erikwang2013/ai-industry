@@ -1,0 +1,363 @@
+# 表单（MED F1-F22）：
+# - 字段仅引用 entities.yaml 声明的实体字段（含系统列）；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；roles 与 roles.yaml permissions.forms 双向一致。
+# - on_success 指向文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+forms:
+  - code: F1
+    name: 订单登记
+    entity: med_order
+    mode: create
+    title_field: order_no
+    roles: [R2]
+    sections:
+      - title: 客户与产品
+        fields: [order_no, customer_id, product_name, device_class, registration_no]
+      - title: 数量与交期
+        fields: [quantity, unit, unit_price, amount, delivery_date, pm_id, remark]
+    validations:
+      - {field: quantity, rule: positive}
+      - {field: delivery_date, rule: required}
+    actions:
+      - {code: submit_order, type: submit, permission: order.create, on_success: automation:A1}
+    submit_api: POST /api/v1/med/forms/F1
+
+  - code: F2
+    name: 技术评审表
+    entity: med_tech_review
+    mode: create
+    title_field: review_no
+    roles: [R3, R4]
+    sections:
+      - title: 评审信息
+        fields: [review_no, order_id, review_type, reviewer_id, review_status, review_date]
+      - title: 结论与附件
+        fields: [conclusion, attachments]
+    validations:
+      - {field: reviewer_id, rule: required}
+    actions:
+      - {code: submit_review, type: submit, permission: tech_review.submit, on_success: automation:A2}
+    submit_api: POST /api/v1/med/forms/F2
+
+  - code: F3
+    name: 技术评审确认
+    entity: med_tech_review
+    mode: update
+    title_field: review_no
+    roles: [R3, R4]
+    sections:
+      - title: 评审结论
+        fields: [review_status, review_date, conclusion, attachments]
+    validations:
+      - {field: review_status, rule: required}
+    actions:
+      - {code: approve_review, type: approve, permission: approval.approve, on_success: automation:A3}
+      - {code: reject_review, type: reject, permission: approval.reject}
+    submit_api: POST /api/v1/med/forms/F3
+
+  - code: F4
+    name: BOM 维护
+    entity: med_bom
+    mode: create
+    title_field: material_name
+    roles: [R3, R4]
+    sections:
+      - title: 物料信息
+        fields: [order_id, material_code, material_name, material_category, spec]
+      - title: 用量与供应商
+        fields: [quantity, unit, loss_rate, supplier_id, remark]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_bom, type: submit, permission: bom.manage, on_success: automation:A4}
+    submit_api: POST /api/v1/med/forms/F4
+
+  - code: F5
+    name: 采购下单
+    entity: med_purchase_order
+    mode: create
+    title_field: po_no
+    roles: [R5]
+    sections:
+      - title: 采购单信息
+        fields: [po_no, order_id, purchase_category, buyer_id, supplier_id, material_name]
+      - title: 数量与资质
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, supplier_qualification_no, attachments]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_po, type: submit, permission: purchase.create, on_success: automation:A5}
+    submit_api: POST /api/v1/med/forms/F5
+
+  - code: F6
+    name: 采购到货登记
+    entity: med_purchase_order
+    mode: update
+    title_field: po_no
+    roles: [R5, R6]
+    sections:
+      - title: 到货信息
+        fields: [arrival_status, plan_delivery_date, attachments]
+    validations:
+      - {field: arrival_status, rule: required}
+    actions:
+      - {code: receive_goods, type: update, permission: purchase.receive, on_success: automation:A6}
+    submit_api: POST /api/v1/med/forms/F6
+
+  - code: F7
+    name: 来料检验
+    entity: med_iqc
+    mode: create
+    title_field: inspection_no
+    roles: [R6]
+    sections:
+      - title: 检验批次
+        fields: [inspection_no, purchase_order_id, order_id, batch_no]
+      - title: 检验结果
+        fields: [sample_qty, qualified_qty, defect_qty, result, defect_desc, inspector_id, inspected_at, attachments]
+    validations:
+      - {field: sample_qty, rule: positive}
+    actions:
+      - {code: submit_iqc, type: submit, permission: inspection.create, on_success: automation:A7}
+    submit_api: POST /api/v1/med/forms/F7
+
+  - code: F8
+    name: 生产任务派工
+    entity: med_production_task
+    mode: create
+    title_field: task_no
+    roles: [R4]
+    sections:
+      - title: 任务信息
+        fields: [task_no, order_id, process_code, assignee_id, equipment_id]
+      - title: 计划排程
+        fields: [plan_qty, plan_start, plan_finish]
+    validations:
+      - {field: plan_finish, rule: plan_finish_gte_plan_start}
+    actions:
+      - {code: assign_task, type: submit, permission: task.assign, on_success: automation:A8}
+    submit_api: POST /api/v1/med/forms/F8
+
+  - code: F9
+    name: 工序报工
+    entity: med_production_task
+    mode: update
+    title_field: task_no
+    roles: [R4, R8]
+    sections:
+      - title: 报工信息
+        fields: [completed_qty, defect_qty, actual_start, actual_finish, status]
+      - title: 异常与超时
+        fields: [overdue_status, exception_note]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: report_task, type: update, permission: task.report, on_success: automation:A9}
+    submit_api: POST /api/v1/med/forms/F9
+
+  - code: F10
+    name: 设备台账维护
+    entity: med_equipment
+    mode: create
+    title_field: equipment_no
+    roles: [R4, R9]
+    sections:
+      - title: 设备信息
+        fields: [equipment_no, equipment_type, capacity_hours, status, next_maintenance_date, owner_id]
+    validations:
+      - {field: equipment_no, rule: required}
+    actions:
+      - {code: save_equipment, type: submit, permission: equipment.manage, on_success: automation:A10}
+    submit_api: POST /api/v1/med/forms/F10
+
+  - code: F11
+    name: 灭菌记录登记
+    entity: med_sterilization
+    mode: create
+    title_field: sterilization_no
+    roles: [R7, R9]
+    sections:
+      - title: 灭菌信息
+        fields: [sterilization_no, order_id, task_id, method, batch_no, operator_id]
+      - title: 时间与结果
+        fields: [started_at, finished_at, result, report_attachment, remark]
+    validations:
+      - {field: batch_no, rule: required}
+    actions:
+      - {code: submit_sterilization, type: submit, permission: sterilization.create, on_success: automation:A11}
+    submit_api: POST /api/v1/med/forms/F11
+
+  - code: F12
+    name: 质检记录
+    entity: med_qc_record
+    mode: create
+    title_field: qc_no
+    roles: [R7]
+    sections:
+      - title: 检验信息
+        fields: [qc_no, order_id, task_id, qc_type, sample_qty, qualified_qty, defect_qty, defect_type]
+      - title: 判定与附件
+        fields: [result, disposition, inspector_id, inspected_at, attachments]
+    validations:
+      - {field: sample_qty, rule: positive}
+      - {field: result, rule: required}
+    actions:
+      - {code: submit_qc, type: submit, permission: qc.create, on_success: automation:A13}
+    submit_api: POST /api/v1/med/forms/F12
+
+  - code: F13
+    name: 放行记录登记
+    entity: med_release_record
+    mode: create
+    title_field: release_no
+    roles: [R4, R7]
+    sections:
+      - title: 放行信息
+        fields: [release_no, order_id, sterilization_id, qc_record_id, release_status, released_by]
+      - title: 说明与附件
+        fields: [released_at, remarks, attachments]
+    validations:
+      - {field: release_no, rule: required}
+    actions:
+      - {code: submit_release, type: submit, permission: release.manage}
+    submit_api: POST /api/v1/med/forms/F13
+
+  - code: F14
+    name: 返工报废登记
+    entity: med_rework_record
+    mode: create
+    title_field: rework_no
+    roles: [R4, R7]
+    sections:
+      - title: 返工信息
+        fields: [rework_no, order_id, source_type, quantity, reason, responsibility]
+      - title: 计划与费用
+        fields: [plan_finish, status, cost, owner_id, attachments]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_rework, type: submit, permission: rework.create}
+    submit_api: POST /api/v1/med/forms/F14
+
+  - code: F15
+    name: 出货登记
+    entity: med_shipment
+    mode: create
+    title_field: shipment_no
+    roles: [R2, R10]
+    sections:
+      - title: 出货信息
+        fields: [shipment_no, order_id, quantity, packages, packing_list, logistics_no]
+      - title: 签收与放行
+        fields: [ship_date, sign_status, release_record_id]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_shipment, type: submit, permission: shipment.create}
+    submit_api: POST /api/v1/med/forms/F15
+
+  - code: F16
+    name: 出货签收确认
+    entity: med_shipment
+    mode: update
+    title_field: shipment_no
+    roles: [R2, R10]
+    sections:
+      - title: 签收信息
+        fields: [sign_status, signed_at, receiver_id, logistics_no]
+    validations:
+      - {field: sign_status, rule: required}
+    actions:
+      - {code: confirm_sign, type: update, permission: shipment.sign, on_success: automation:A18}
+    submit_api: POST /api/v1/med/forms/F16
+
+  - code: F17
+    name: 客诉登记
+    entity: med_complaint
+    mode: create
+    title_field: complaint_no
+    roles: [R2, R7]
+    sections:
+      - title: 客诉信息
+        fields: [complaint_no, order_id, customer_id, complaint_type, severity, description]
+      - title: 状态与附件
+        fields: [recall_required, status, attachments]
+    validations:
+      - {field: description, rule: required}
+    actions:
+      - {code: submit_complaint, type: submit, permission: complaint.create, on_success: automation:A19}
+    submit_api: POST /api/v1/med/forms/F17
+
+  - code: F18
+    name: 客诉处理关闭
+    entity: med_complaint
+    mode: update
+    title_field: complaint_no
+    roles: [R1, R7]
+    sections:
+      - title: 处理与关闭
+        fields: [measure, recall_required, status, responsibility, close_confirmed_by, closed_at]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: close_complaint, type: approve, permission: complaint.close}
+    submit_api: POST /api/v1/med/forms/F18
+
+  - code: F19
+    name: 订单暂停/终止/重开
+    entity: med_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R2]
+    sections:
+      - title: 状态变更
+        fields: [status, is_frozen, unfreeze_record, remark]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: submit_status_change, type: approve, permission: order.suspend}
+    submit_api: POST /api/v1/med/forms/F19
+
+  - code: F20
+    name: 订单解冻更正
+    entity: med_order
+    mode: update
+    title_field: order_no
+    roles: [R11]
+    sections:
+      - title: 解冻信息
+        fields: [is_frozen, unfreeze_record, remark]
+    validations:
+      - {field: unfreeze_record, rule: required}
+    actions:
+      - {code: unfreeze_order, type: update, permission: order.unfreeze}
+    submit_api: POST /api/v1/med/forms/F20
+
+  - code: F21
+    name: 通知规则配置
+    entity: med_notification_rule
+    mode: create
+    title_field: name
+    roles: [R11]
+    sections:
+      - title: 规则信息
+        fields: [rule_code, name, threshold_days, enabled, remark]
+    validations:
+      - {field: rule_code, rule: required}
+    actions:
+      - {code: save_rule, type: submit, permission: notification_rule.manage}
+    submit_api: POST /api/v1/med/forms/F21
+
+  - code: F22
+    name: 放行审核
+    entity: med_release_record
+    mode: update
+    title_field: release_no
+    roles: [R1, R4]
+    sections:
+      - title: 审核结论
+        fields: [release_status, released_by, released_at, remarks, attachments]
+    validations:
+      - {field: release_status, rule: required}
+    actions:
+      - {code: approve_release, type: approve, permission: release.approve, on_success: automation:A17}
+    submit_api: POST /api/v1/med/forms/F22

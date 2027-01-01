@@ -45,13 +45,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="theme-color" content="#2563eb">
-        <meta name="description" content="行业智脑移动工作台：现场扫码、动态表单、审批待办与消息通知">
+        <meta name="description" content="{{ __('AI Industry mobile workbench: on-site scanning, dynamic forms, approvals and notifications') }}">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-status-bar-style" content="default">
-        <meta name="apple-mobile-web-app-title" content="行业智脑">
+        <meta name="apple-mobile-web-app-title" content="{{ __('AI Industry') }}">
         <meta name="format-detection" content="telephone=no">
-        <title>行业智脑 · 移动工作台</title>
+        <title>{{ __('AI Industry · Mobile Workbench') }}</title>
         <link rel="manifest" href="/h5/manifest.webmanifest">
         <link rel="icon" type="image/svg+xml" href="/h5/icons/icon.svg">
         <link rel="apple-touch-icon" href="/h5/icons/icon-192.png">
@@ -78,18 +78,18 @@
         <div id="app">
             @if ($entryKey !== null)
                 <div class="h5-boot" role="status">
-                    <div class="h5-boot__logo" aria-hidden="true">智</div>
+                    <div class="h5-boot__logo" aria-hidden="true">{{ __('AI') }}</div>
                     <div class="h5-boot__spinner" aria-hidden="true"></div>
-                    <p>正在加载移动工作台…</p>
+                    <p>{{ __('Loading mobile workbench…') }}</p>
                 </div>
             @else
                 <div class="h5-boot" role="alert">
-                    <div class="h5-boot__logo" aria-hidden="true">智</div>
-                    <p>H5 前端资源尚未构建，请在项目根目录执行 <code>npm run build:h5</code> 后刷新页面。</p>
+                    <div class="h5-boot__logo" aria-hidden="true">{{ __('AI') }}</div>
+                    <p>{{ __('H5 frontend assets are not built yet. Run this in the project root:') }} <code>npm run build:h5</code> {{ __(' then refresh the page.') }}</p>
                 </div>
             @endif
         </div>
-        <noscript>请启用 JavaScript 后使用移动工作台。</noscript>
+        <noscript>{{ __('Please enable JavaScript to use the mobile workbench.') }}</noscript>
 
         @if ($entryKey !== null)
             @foreach ($h5Scripts as $script)

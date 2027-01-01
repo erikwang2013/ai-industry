@@ -12,7 +12,7 @@ final class ConfigValueMasker
     public function mask(string $key, mixed $value): mixed
     {
         if (str_starts_with($key, 'llm.')) {
-            return '[LLM 配置已隐藏]';
+            return __('[LLM config hidden]');
         }
 
         return $this->redact($value);

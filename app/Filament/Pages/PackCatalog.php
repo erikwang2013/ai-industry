@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Domain\Pack\PackCatalogService;
 use App\Domain\Pack\PackInstallException;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -18,11 +19,22 @@ class PackCatalog extends AdminPage
 
     protected static ?string $slug = 'packs';
 
-    protected static ?string $title = '行业包目录';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Industry Pack Catalog');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Industry Pack Catalog');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static string|\UnitEnum|null $navigationGroup = '平台管理';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('Platform Management');
+    }
 
     protected static ?int $navigationSort = 2;
 

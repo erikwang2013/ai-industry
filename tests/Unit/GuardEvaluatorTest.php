@@ -117,4 +117,23 @@ class GuardEvaluatorTest extends TestCase
             $this->assertNotNull($result->reason);
         }
     }
+
+    public function test_not_in_handles_null_like_inequality_and_parser_limits_nesting_depth(): void
+    {
+        $evaluator = new GuardEvaluator;
+        $ctx = $this->context();
+
+        // closed_at is null: `!=` and `not in` agree for null values.
+        $this->assertTrue($evaluator->evaluate("closed_at != 'x'", $ctx));
+        $this->assertTrue($evaluator->evaluate("closed_at not in ('a', 'b')", $ctx));
+        $this->assertFalse($evaluator->evaluate("closed_at in ('a', 'b')", $ctx));
+
+        $deep = str_repeat('(', 80).'amount > 0'.str_repeat(')', 80);
+        $result = $evaluator->check($deep, $ctx);
+        $this->assertFalse($result->allowed);
+        $this->assertStringContainsString('depth', (string) $result->reason);
+
+        $shallow = str_repeat('(', 10).'amount > 0'.str_repeat(')', 10);
+        $this->assertTrue($evaluator->evaluate($shallow, $ctx));
+    }
 }

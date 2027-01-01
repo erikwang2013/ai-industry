@@ -9,6 +9,7 @@ use App\Domain\Notification\TemplateRenderer;
 use App\Domain\Notification\TemplateService;
 use App\Filament\Support\AdminPage;
 use App\Models\NotificationTemplate;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Throwable;
@@ -23,11 +24,22 @@ class NotificationTemplateAdmin extends AdminPage
 
     protected static ?string $slug = 'notification-templates';
 
-    protected static ?string $title = '通知模板';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Notification Templates');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Notification Templates');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-bell-alert';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 5;
 
@@ -87,7 +99,7 @@ class NotificationTemplateAdmin extends AdminPage
     {
         $this->clearMessages();
         $this->resetForm();
-        $this->notice = '已切换到新增通知模板。';
+        $this->notice = __('Switched to adding a notification template.');
     }
 
     public function edit(int $id): void
@@ -100,7 +112,7 @@ class NotificationTemplateAdmin extends AdminPage
             ->first();
 
         if (! $row instanceof NotificationTemplate) {
-            $this->fail('通知模板不存在。');
+            $this->fail(__('Notification template not found.'));
 
             return;
         }
@@ -126,7 +138,7 @@ class NotificationTemplateAdmin extends AdminPage
             return;
         }
 
-        [$schema, $error] = $this->parseJsonObject($this->formSchema, '变量定义');
+        [$schema, $error] = $this->parseJsonObject($this->formSchema, __('Variable Definitions'));
 
         if ($error !== null) {
             $this->formErrors = ['variables_schema' => [$error]];
@@ -155,7 +167,7 @@ class NotificationTemplateAdmin extends AdminPage
                     ->first();
 
                 if (! $existing instanceof NotificationTemplate) {
-                    $this->fail('通知模板不存在。');
+                    $this->fail(__('Notification template not found.'));
 
                     return;
                 }
@@ -176,12 +188,12 @@ class NotificationTemplateAdmin extends AdminPage
 
             return;
         } catch (Throwable) {
-            $this->fail('保存通知模板失败。');
+            $this->fail(__('Failed to save notification template.'));
 
             return;
         }
 
-        $this->notify('通知模板已保存：'.$template->template_code.' v'.$template->version);
+        $this->notify(__('Notification template saved: ').$template->template_code.' v'.$template->version);
         $this->resetForm();
     }
 
@@ -201,7 +213,7 @@ class NotificationTemplateAdmin extends AdminPage
             ->first();
 
         if (! $row instanceof NotificationTemplate) {
-            $this->fail('通知模板不存在。');
+            $this->fail(__('Notification template not found.'));
 
             return;
         }
@@ -220,7 +232,7 @@ class NotificationTemplateAdmin extends AdminPage
             return;
         }
 
-        $this->notify($updated->enabled ? '通知模板已启用。' : '通知模板已停用。');
+        $this->notify($updated->enabled ? __('Notification template enabled.') : __('Notification template disabled.'));
     }
 
     public function sendTest(string $code = ''): void
@@ -240,19 +252,19 @@ class NotificationTemplateAdmin extends AdminPage
         $code = trim($this->testCode);
 
         if ($code === '') {
-            $this->fail('请输入模板编码。');
+            $this->fail(__('Please enter a template code.'));
 
             return;
         }
 
         if (! in_array($this->testChannel, TemplateService::CHANNELS, true)) {
-            $this->formErrors = ['channel' => ['测试渠道无效。']];
-            $this->fail('测试渠道无效。');
+            $this->formErrors = ['channel' => [__('Invalid test channel.')]];
+            $this->fail(__('Invalid test channel.'));
 
             return;
         }
 
-        [$provided, $error] = $this->parseJsonObject($this->testVars, '测试变量');
+        [$provided, $error] = $this->parseJsonObject($this->testVars, __('Test Variables'));
 
         if ($error !== null) {
             $this->formErrors = ['vars' => [$error]];
@@ -329,7 +341,7 @@ class NotificationTemplateAdmin extends AdminPage
                 static fn (array $error): string => trim((string) ($error['code'] ?? 'ERROR').': '.(string) ($error['message'] ?? ''), ': '),
                 $errors,
             );
-            $this->fail('测试通知发送失败：'.($notifyErrors !== [] ? implode('; ', $notifyErrors) : '未生成通知记录。'));
+            $this->fail(__('Failed to send test notification: ').($notifyErrors !== [] ? implode('; ', $notifyErrors) : __('No notification record generated.')));
 
             return;
         }
@@ -358,7 +370,7 @@ class NotificationTemplateAdmin extends AdminPage
             'outbox_ids' => $outboxIds,
             'errors' => $errors,
         ];
-        $this->notify('测试通知已发送：'.implode(', ', $channels).'，共 '.count($outboxIds).' 条 outbox 记录。');
+        $this->notify(__('Test notification sent: ').implode(', ', $channels).__(', total ').count($outboxIds).__(' outbox records.'));
     }
 
     /**
@@ -406,7 +418,7 @@ class NotificationTemplateAdmin extends AdminPage
                 ];
             }
         } catch (Throwable) {
-            $loadError = '加载通知模板失败。';
+            $loadError = __('Failed to load notification templates.');
         }
 
         return [
@@ -483,11 +495,11 @@ class NotificationTemplateAdmin extends AdminPage
         $decoded = json_decode($raw === '' ? '{}' : $raw, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            return [[], $label.'必须是合法 JSON 对象。'];
+            return [[], $label.__('Must be a valid JSON object.')];
         }
 
         if (! is_array($decoded) || ($decoded !== [] && array_is_list($decoded))) {
-            return [[], $label.'必须是 JSON 对象（键为变量名）。'];
+            return [[], $label.__('Must be a JSON object (keys are variable names).')];
         }
 
         return [$decoded, null];

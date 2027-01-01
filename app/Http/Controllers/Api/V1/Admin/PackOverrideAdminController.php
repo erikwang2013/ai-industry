@@ -91,6 +91,7 @@ class PackOverrideAdminController extends Controller
     {
         $user = $this->authenticatedUser();
         $this->authorizeAny($user, self::WRITE_PERMISSIONS);
+        $this->requireConfirmation($request);
         $tenant = TenantAccess::requireVisibleTenant($this->routeId($id, 'Tenant'), $user);
         $target = $this->routeId($overrideId, 'Tenant override');
         $this->overrides->deleteDraft($tenant->id, $target, (int) $user->id);

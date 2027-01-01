@@ -26,7 +26,7 @@ class AttachmentRepository
         $state = $this->tupleState($tenantId, $businessType, $businessId, $fieldCode, false);
 
         if ($state['active'] >= $maxCount) {
-            throw new AttachmentValidationException(['attachments' => ['附件数量已达上限。']]);
+            throw new AttachmentValidationException(['attachments' => [__('Attachment count limit reached.')]]);
         }
     }
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $dept_id
  * @property int|null $equipment_id
  * @property string|null $note
+ * @property Carbon|null $deleted_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  */
@@ -28,6 +30,8 @@ use Illuminate\Support\Carbon;
 ])]
 class WorkCalendar extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'work_calendar';
 
     /**

@@ -10,6 +10,7 @@ use App\Domain\Pack\PackManifestValidator;
 use App\Domain\Pack\SqlNaming;
 use App\Domain\Pack\UnsupportedMigrationStepException;
 use App\Domain\Tenancy\SchemaManager;
+use Composer\Semver\Comparator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -245,7 +246,8 @@ class MigrationRunnerTest extends TestCase
     public function test_data_map_step_is_rejected_and_rolls_back_the_whole_migration(): void
     {
         $schema = $this->createSchemaWithFixtureTables(9913);
-        $manifest = $this->fixtureManifest();
+        $fixture = $this->fixtureManifest();
+        $manifest = $this->manifestWithMigrations($fixture, $fixture->migrations);
         $this->assertArrayHasKey('1.1.0.yaml', $manifest->migrations);
 
         $exception = $this->assertThrowsAndReturn(
@@ -332,7 +334,7 @@ class MigrationRunnerTest extends TestCase
         $this->assertSame(3, $exception->stepIndex);
         $this->assertSame('create_index', $exception->stepType);
         $this->assertStringContainsString('idx_mold_project_status_due', $exception->getMessage());
-        $this->assertStringContainsString('42P07', $exception->getMessage());
+        $this->assertStringContainsString('already exists', $exception->getMessage());
         $this->assertSame(
             ['add_column', 'add_dictionary_item', 'add_column', 'create_index'],
             array_column($exception->migrationLog, 'type'),
@@ -379,10 +381,28 @@ class MigrationRunnerTest extends TestCase
      */
     private function manifestWithMigrations(PackManifest $base, array $migrations): PackManifest
     {
+        // The manifest version represents the target pack version, so blocks up
+        // to the highest supplied migration version belong to the target.
+        $version = $base->version;
+
+        foreach ($migrations as $blocks) {
+            if (! is_array($blocks)) {
+                continue;
+            }
+
+            foreach ($blocks as $block) {
+                $candidate = is_array($block) ? ($block['version'] ?? null) : null;
+
+                if (is_string($candidate) && preg_match('/^\d+\.\d+\.\d+$/', $candidate) === 1 && Comparator::greaterThan($candidate, $version)) {
+                    $version = $candidate;
+                }
+            }
+        }
+
         return new PackManifest(
             $base->packId,
             $base->name,
-            $base->version,
+            $version,
             $base->coreVersionRange,
             $base->description,
             $base->mainObject,
@@ -397,5 +417,49 @@ class MigrationRunnerTest extends TestCase
             $base->manifestChecksum,
             $base->directory,
         );
+    }
+
+    public function test_blocks_newer_than_the_manifest_version_are_skipped(): void
+    {
+        $schema = $this->createSchemaWithFixtureTables(9916);
+        $base = $this->fixtureManifest();
+
+        $manifest = new PackManifest(
+            $base->packId,
+            $base->name,
+            '1.0.0',
+            $base->coreVersionRange,
+            $base->description,
+            $base->mainObject,
+            $base->counts,
+            $base->declaredCounts,
+            $base->entrypoints,
+            $base->capabilitiesRequired,
+            $base->schemaCompat,
+            $base->signature,
+            $base->files,
+            ['1.1.0.yaml' => [[
+                'version' => '1.1.0',
+                'steps' => [[
+                    'type' => 'add_column',
+                    'entity' => 'mold_project',
+                    'field' => ['key' => 'future_col', 'type' => 'text'],
+                ]],
+            ]]],
+            $base->manifestChecksum,
+            $base->directory,
+        );
+
+        $log = $this->runner->run($manifest, $schema, 9916);
+
+        $this->assertSame([], $log);
+        $columns = array_map(
+            static fn (object $row): string => (string) $row->column_name,
+            DB::select(
+                'select column_name from information_schema.columns where table_schema = ? and table_name = ?',
+                [$schema, SqlNaming::physicalTable('mold_project')]
+            )
+        );
+        $this->assertNotContains('future_col', $columns);
     }
 }

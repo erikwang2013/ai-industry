@@ -63,7 +63,7 @@
 | `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` | 回退 `DB_HOST`/`DB_PORT`/`DB_USERNAME`/`DB_PASSWORD`/`DB_DATABASE` | PostgreSQL 连接参数 |
 | `BACKUP_DIR` | 仓库 `storage/app/backups`，容器内 `/backups` | 本地备份批次根目录 |
 | `BACKUP_PASSPHRASE` | 无（必填） | 加密口令；为空时除非 `BACKUP_ALLOW_PLAINTEXT=1` 否则失败 |
-| `BACKUP_ENABLED` | `1` | 备份总开关（与业务关停开关 `backup` 对应）；设为 `0/false/off/no/disabled` 时脚本记录 `backup skipped` 并以 0 退出，不创建批次、不清理旧批次 |
+| `BACKUP_ENABLED` | `1` | 备份总开关（与业务关停开关 `backup` 对应）；设为 `0/false/off/no/disabled` 时脚本记录 `backup skipped` 并以专用退出码 3 退出，备份循环不写成功时间戳、备份健康检查报告不健康，不创建批次、不清理旧批次 |
 | `BACKUP_ALLOW_PLAINTEXT` | `0` | 显式允许无口令明文备份（仅限本地测试） |
 | `BACKUP_RETENTION_DAYS` | `30` | 超过该天数的批次可被清理（仍受 `MIN_KEEP` 保护） |
 | `BACKUP_MIN_KEEP` | `3` | 至少保留的批次数（含当前批次） |
@@ -73,7 +73,7 @@
 | `BACKUP_VERIFY_AFTER` | `1` | 发布/清理前执行完整校验（含解密校验）；`0` 时仍做哈希校验 |
 | `BACKUP_INTERVAL_SECONDS` | `86400` | `docker/backup/entrypoint.sh` 循环间隔（秒） |
 | `BACKUP_ON_START` | `1`（Compose 默认） | `1` 时容器启动立即执行一次备份 |
-| `WAL_RETENTION_DAYS` | `30` | 备份循环清理超过该天数的 WAL 归档段与残留 `.partial` 文件（`0` 关闭） |
+| `WAL_RETENTION_DAYS` | `30` | 备份循环清理超过该天数的 24 位 WAL 归档段与残留 `.partial` 文件（`0` 关闭）；`.history`/`.backup` 标记始终保留，存在保留中的 basebackup 时清理下限不晚于最旧 basebackup（保护 PITR 链）；无 basebackup 时按天数清理并记录 PITR 不可用告警 |
 | `DRILL_INTERVAL_SECONDS` | `604800` | 备份循环自动执行恢复演练的间隔（秒，默认每周一次） |
 | `BACKUP_EXTRA_DIRS` | 空（Compose 默认 `attachments=/attachments`） | 额外归档目录列表（`name=path,...`），每个目录压缩为 `<name>.tar.gz` 并加密写入批次 |
 | `BACKUP_HEALTH_MAX_AGE_SECONDS` | `172800` | 备份容器健康检查允许的最大无成功备份时长（秒） |

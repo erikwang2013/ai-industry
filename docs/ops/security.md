@@ -92,6 +92,18 @@ BASE_URL=http://127.0.0.1:8000 METRICS_TOKEN=... bash scripts/security/dast-smok
 - **往来主数据联系方式加密**：B17 `PartnerMaster.contact_phone` / `contact_email` 通过 Encryptable 落库加密（迁移 `2026_12_27_000000_widen_partner_master_encrypted_columns.php` 将列加宽为 `varchar(255)` / `varchar(512)`），接口输出继续掩码并经 Redactor 清理审阅快照。
 - **H5 客户端 API 域名**：`H5_API_BASE_URL`（默认 `/api/v1`）注入 `window.__H5_CONFIG__.apiBaseUrl`；跨域名部署时需同时配置反向代理、CORS 与 HTTPS。
 
+## 7. 数据删除、二次确认与冻结锁单
+
+- **业务记录删除**：`DELETE /api/v1/entities/{entity}/{id}` 必须携带 `confirm=true`（缺失返回 422 `VALIDATION_FAILED`）。仅持有 `admin:data:destroy` 超级权限的账号默认物理删除（`mode=hard`，审计 `record.force_delete` 保留删除前快照，可显式 `hard=false` 走软删）；其他账号只能软删除（`mode=soft`，`record_status=cancelled|voided`，审计 `record.delete`），尝试 `hard=true` 返回 403 `FORBIDDEN`。
+- **后台配置删除**：往来主数据、字典项、工作日历的删除接口同样要求 `confirm=true`；非超级权限只能停用/软删除（往来单位 `status=disabled`、字典项 `status=disabled`、工作日历 `deleted_at` 软删，部分唯一索引允许同槽位重建），超级权限才执行物理删除。管理端各删除按钮保留二次确认弹窗；附件删除 API 同样要求 `confirm=true`，H5 附件移除与草稿/队列删除改为行内二次确认。
+- **冻结/锁单**：状态机执行 transition 声明的 `freeze:<entity>` / `unfreeze:<entity>` / `record:<field>` 动作（完成冻结、重开解冻并写解冻记录/返工前状态等）；`is_frozen=true` 的记录拒绝普通更新（423 `RECORD_FROZEN`），仅持有 `admin:data:destroy` 的显式解冻更新或状态机解冻迁移可解除；冻结态下状态迁移仍由 `not_frozen` guard 拦截。
+
+
+## 8. 多语言与区域设置
+
+- **英文基础 + zh_CN**：应用源码与管理端/H5 文案以英文为 key（`__()` / 前端 `t()`），简体中文翻译在 `lang/zh_CN.json` 与 `resources/js/h5/lib/i18n-zh-CN.ts`；缺失翻译回退英文。
+- **解析顺序**：`SetLocale` 按 `X-Locale` 请求头 / `?locale=`（管理端写入 session）→ 用户 `sys_user.locale` → 租户 `sys_tenant.locale` → API 请求的 `Accept-Language` → `config('app.locale')`（`.env` 默认 `en`）解析；`PATCH /api/v1/me/locale` 校验 `en` / `zh_CN` 并写审计上下文用户偏好，`/me` 与登录响应包含 `user_locale`。
+- **界面切换**：H5 登录页与个人中心提供中/英文切换（本地存储 + API 偏好保存 + 刷新页面应用）；Filament 管理端上下文栏与登录页提供切换链接（session 持久化）。行业包业务元数据（字段/状态/角色/提示词等租户数据）仍按包声明展示中文内容，不随 UI locale 翻译。
 
 ## v1.13.0 安全加固补充
 

@@ -8,6 +8,7 @@ use App\Domain\Auth\V1\MfaPolicyService;
 use App\Domain\Auth\V1\MfaService;
 use App\Domain\Auth\V1\SessionService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
 use Throwable;
 
@@ -22,11 +23,22 @@ class AccountSecurity extends AdminPage
 
     protected static ?string $slug = 'account-security';
 
-    protected static ?string $title = '账号安全';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Account Security');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Account Security');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-shield-check';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 8;
 
@@ -60,13 +72,13 @@ class AccountSecurity extends AdminPage
         $this->clearMessages();
 
         if ($this->currentPassword === '' || $this->newPassword === '' || $this->confirmPassword === '') {
-            $this->fail('请填写当前密码、新密码和确认密码。');
+            $this->fail(__('Please enter the current password, new password and confirmation.'));
 
             return;
         }
 
         if ($this->newPassword !== $this->confirmPassword) {
-            $this->fail('两次输入的新密码不一致。');
+            $this->fail(__('The two new passwords do not match.'));
 
             return;
         }
@@ -80,11 +92,11 @@ class AccountSecurity extends AdminPage
             $this->currentPassword = '';
             $this->newPassword = '';
             $this->confirmPassword = '';
-            $this->notify('登录密码已修改。');
+            $this->notify(__('Login password changed.'));
         } catch (AuthException $exception) {
             $this->fail($exception->getMessage());
         } catch (Throwable) {
-            $this->fail('修改密码失败，请稍后重试。');
+            $this->fail(__('Failed to change password; please try again later.'));
         }
     }
 
@@ -96,11 +108,11 @@ class AccountSecurity extends AdminPage
             $this->setup = app(MfaService::class)->setup($this->user(), request()->ip(), 'pc');
             $this->status = app(MfaService::class)->status($this->user());
             $this->code = '';
-            $this->notify('已生成 MFA 密钥与恢复码，请用认证器录入后提交动态码确认。');
+            $this->notify(__('MFA secret and recovery codes generated. Add the secret to your authenticator and submit the 6-digit code to confirm.'));
         } catch (AuthException $exception) {
             $this->fail($exception->getMessage());
         } catch (Throwable) {
-            $this->fail('生成 MFA 配置失败。');
+            $this->fail(__('Failed to generate MFA setup.'));
         }
     }
 
@@ -109,7 +121,7 @@ class AccountSecurity extends AdminPage
         $this->clearMessages();
 
         if (trim($this->code) === '') {
-            $this->fail('请输入认证器中的 6 位动态码。');
+            $this->fail(__('Please enter the 6-digit code from your authenticator.'));
 
             return;
         }
@@ -118,11 +130,11 @@ class AccountSecurity extends AdminPage
             $this->status = app(MfaService::class)->enable($this->user(), trim($this->code), request()->ip(), 'pc');
             $this->setup = null;
             $this->code = '';
-            $this->notify('双因子认证已开启。');
+            $this->notify(__('MFA has been enabled.'));
         } catch (AuthException $exception) {
             $this->fail($exception->getMessage());
         } catch (Throwable) {
-            $this->fail('开启 MFA 失败。');
+            $this->fail(__('Failed to enable MFA.'));
         }
     }
 
@@ -138,7 +150,7 @@ class AccountSecurity extends AdminPage
         $this->clearMessages();
 
         if ($this->password === '' || trim($this->code) === '') {
-            $this->fail('请输入当前密码与动态码/恢复码。');
+            $this->fail(__('Please enter your current password and a code or recovery code.'));
 
             return;
         }
@@ -148,11 +160,11 @@ class AccountSecurity extends AdminPage
             $this->status = app(MfaService::class)->status($this->user());
             $this->password = '';
             $this->code = '';
-            $this->notify('双因子认证已关闭。');
+            $this->notify(__('MFA has been disabled.'));
         } catch (AuthException $exception) {
             $this->fail($exception->getMessage());
         } catch (Throwable) {
-            $this->fail('关闭 MFA 失败。');
+            $this->fail(__('Failed to disable MFA.'));
         }
     }
 
@@ -162,11 +174,11 @@ class AccountSecurity extends AdminPage
 
         try {
             app(SessionService::class)->revoke($this->user(), $tokenId, null, null, request()->ip(), 'pc');
-            $this->notify('API 会话已撤销。');
+            $this->notify(__('API session revoked.'));
         } catch (AuthException $exception) {
             $this->fail($exception->getMessage());
         } catch (Throwable) {
-            $this->fail('撤销会话失败。');
+            $this->fail(__('Failed to revoke session.'));
         }
     }
 
@@ -176,9 +188,9 @@ class AccountSecurity extends AdminPage
 
         try {
             $count = app(SessionService::class)->revokeOthers($this->user(), null, null, request()->ip(), 'pc');
-            $this->notify('已撤销 '.$count.' 个 API 会话。');
+            $this->notify(__('Revoked ').$count.__(' API sessions.'));
         } catch (Throwable) {
-            $this->fail('撤销会话失败。');
+            $this->fail(__('Failed to revoke session.'));
         }
     }
 
