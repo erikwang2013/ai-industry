@@ -173,7 +173,7 @@ class RecordServiceTestPermissionsTest extends RecordServiceTestCase
         $this->assertSame(['in_progress', 2], [$transition['record']['status'], $transition['record']['version']]);
 
         $deleted = $this->service->softDelete($ctx, 'demo_item', $id, '系统清理', 2);
-        $this->assertSame(['deleted', 3], [$deleted['record']['record_status'], $deleted['record']['version']]);
+        $this->assertSame(['cancelled', 3], [$deleted['record']['record_status'], $deleted['record']['version']]);
 
         $createLog = OperationLog::query()->where('action', 'record.create')->sole();
         $this->assertSame(['automation', 99, $this->tenant->id, 'DEMO', '1.0.0'], [$createLog->actor_type, $createLog->actor_id, $createLog->tenant_id, $createLog->pack_id, $createLog->pack_version]);
@@ -183,7 +183,7 @@ class RecordServiceTestPermissionsTest extends RecordServiceTestCase
         $this->assertSame(['automation', 99, '系统创建', '系统更新'], [$updateLog->actor_type, $updateLog->actor_id, $updateLog->before_json['title'], $updateLog->after_json['title']]);
 
         $deleteLog = OperationLog::query()->where('action', 'record.delete')->sole();
-        $this->assertSame(['automation', 99, 'deleted', '系统清理'], [$deleteLog->actor_type, $deleteLog->actor_id, $deleteLog->after_json['record_status'], $deleteLog->reason]);
+        $this->assertSame(['automation', 99, 'cancelled', '系统清理'], [$deleteLog->actor_type, $deleteLog->actor_id, $deleteLog->after_json['record_status'], $deleteLog->reason]);
 
         $transitionLog = OperationLog::query()->where('action', 'transition')->where('result', 'success')->sole();
         $this->assertSame(['designing', 'in_progress', 2], [$transitionLog->before_json['status'], $transitionLog->after_json['status'], $transitionLog->after_json['version']]);

@@ -452,4 +452,18 @@ class AttachmentServiceTest extends TestCase
         Storage::forgetDisk('invalid');
         $this->assertSame('oss', $storage->resolveDriver());
     }
+
+    public function test_deleter_with_permission_is_blocked_when_tenant_frozen(): void
+    {
+        $attachment = $this->upload();
+        [$deleter] = $this->makeUserWithRole($this->tenant, 'domain_admin', [
+            'permissions' => ['actions' => ['attachment.delete']],
+        ]);
+
+        $this->tenant->status = 'frozen';
+        $this->tenant->save();
+
+        $this->reject(fn () => $this->service->delete($deleter, $attachment->id), 'TENANT_INACTIVE', 403);
+        $this->assertSame('active', Attachment::query()->findOrFail($attachment->id)->status);
+    }
 }

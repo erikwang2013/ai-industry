@@ -2,6 +2,9 @@
 
 namespace App\Domain\Approval;
 
+use App\Domain\Flow\StateDefinitionNotFoundException;
+use App\Domain\Flow\StateMachineRules;
+use App\Models\ApprovalRecord;
 use App\Models\SysUser;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -36,16 +39,26 @@ class ApprovalService
         private readonly ApprovalActionRecorder $recorder,
         private readonly ApprovalTimeoutProcessor $timeouts,
         private readonly ApprovalQueryService $queries,
+        private readonly ApprovalTransitionService $transitions,
     ) {}
 
     /**
      * @param  array<string, mixed>  $context  route matching conditions
-     * @return array{subject: ApprovalSubject, record: null, idempotent: false, route: array<string, mixed>, approver_ref: string, approver_source: string}
+     * @param  array<string, mixed>  $transitionPayload  cleaned payload for a transition-bound request
+     * @return array{subject: ApprovalSubject, record: array<string, mixed>|null, idempotent: false, route: array<string, mixed>, approver_ref: string, approver_source: string}
      *
      * @throws ApprovalException
      */
-    public function submit(SysUser $submitter, string $businessType, int $businessId, array $context = [], ?string $comment = null): array
-    {
+    public function submit(
+        SysUser $submitter,
+        string $businessType,
+        int $businessId,
+        array $context = [],
+        ?string $comment = null,
+        ?string $transition = null,
+        array $transitionPayload = [],
+        string $actorType = 'human',
+    ): array {
         $tenantId = $this->tenantId($submitter);
         $this->assertActiveUser($submitter);
         $this->assertIdentity($businessType, $businessId);
@@ -53,7 +66,17 @@ class ApprovalService
         $requestId = ApprovalActionRecorder::normalizeRequestId(null);
         $now = CarbonImmutable::now();
 
-        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $submitter, $context, $comment, $requestId, $now): array {
+        if ($transition !== null) {
+            $transitionPayload = $this->transitions->prepare(
+                $tenantId,
+                $businessType,
+                $businessId,
+                $transition,
+                $transitionPayload,
+            );
+        }
+
+        return DB::transaction(function () use ($tenantId, $businessType, $businessId, $submitter, $context, $comment, $requestId, $now, $transition, $transitionPayload, $actorType): array {
             $subject = $this->lockSubject($tenantId, $businessType, $businessId);
             $status = $subject['approval_status'];
 
@@ -70,6 +93,26 @@ class ApprovalService
             $this->subjects->setPending($tenantId, $businessType, $businessId, $resolved['approver_id'], $now);
             $afterSubject = $this->subjects->get($tenantId, $businessType, $businessId) ?? $subject;
             $after = ApprovalActionRecorder::snapshot($afterSubject);
+            $submitRecord = null;
+
+            if ($transition !== null) {
+                // Binding record: the granted approval only authorizes this
+                // transition code and replays the same cleaned payload.
+                $submitRecord = $this->recorder->record(
+                    $tenantId,
+                    $businessType,
+                    $businessId,
+                    $resolved['approver_id'],
+                    StateMachineRules::APPROVAL_SUBMIT_ACTION,
+                    $comment,
+                    $requestId,
+                    null,
+                    ['transition' => $transition, 'payload' => $transitionPayload],
+                    $now,
+                );
+            }
+
+            $relatedApprovalId = $submitRecord instanceof ApprovalRecord ? (int) $submitRecord->id : null;
             $this->recorder->audit(
                 'approval.submit',
                 $businessType,
@@ -79,6 +122,8 @@ class ApprovalService
                 $before,
                 $after,
                 $requestId,
+                $relatedApprovalId,
+                $actorType,
             );
             $this->recorder->emitAction(
                 'submitted',
@@ -88,16 +133,19 @@ class ApprovalService
                 (int) $submitter->id,
                 $requestId,
                 $comment,
-                null,
+                $relatedApprovalId,
                 $afterSubject,
                 $before,
                 $after,
                 ['approver_ref' => $resolved['approver_ref'], 'approver_source' => $resolved['source']],
+                $actorType,
             );
 
             return [
                 'subject' => $afterSubject,
-                'record' => null,
+                'record' => $submitRecord instanceof ApprovalRecord
+                    ? ApprovalActionRecorder::serializeRecord($submitRecord)
+                    : null,
                 'idempotent' => false,
                 'route' => $route,
                 'approver_ref' => $resolved['approver_ref'],
@@ -403,6 +451,13 @@ class ApprovalService
                     return ['subject' => $subject, 'record' => null, 'idempotent' => true];
                 }
 
+                // A transition-bound approval resets approval_status to
+                // not_required when consumed; repeating the approve stays
+                // idempotent for the approver who granted it.
+                if ($status === 'not_required' && $newStatus === 'approved' && $this->approvedByActor($tenantId, $businessType, $businessId, (int) $actor->id)) {
+                    return ['subject' => $subject, 'record' => null, 'idempotent' => true];
+                }
+
                 throw ApprovalException::notPending($status);
             }
 
@@ -412,6 +467,11 @@ class ApprovalService
 
             $requestIdValue = $normalizedRequestId ?? ApprovalActionRecorder::normalizeRequestId(null);
             $before = ApprovalActionRecorder::snapshot($subject);
+            $bound = $action === 'approve' ? $this->boundSubmit($tenantId, $businessType, $businessId) : null;
+            $relatedIds = $bound === null ? null : [
+                'transition' => $bound['transition'],
+                'submit_record_id' => $bound['id'],
+            ];
             $record = $this->recorder->record(
                 $tenantId,
                 $businessType,
@@ -421,12 +481,35 @@ class ApprovalService
                 $comment,
                 $requestIdValue,
                 null,
-                null,
+                $relatedIds,
                 $now,
             );
             $this->subjects->setDecision($tenantId, $businessType, $businessId, $newStatus, $now);
             $afterSubject = $this->subjects->get($tenantId, $businessType, $businessId) ?? $subject;
             $after = ApprovalActionRecorder::snapshot($afterSubject);
+
+            if ($bound !== null) {
+                // Applying the approved transition inside the same transaction;
+                // failures roll the approval decision back.
+                try {
+                    $this->transitions->execute(
+                        $actor,
+                        $businessType,
+                        $businessId,
+                        $bound['transition'],
+                        $bound['payload'],
+                        (int) $record->id,
+                    );
+                } catch (StateDefinitionNotFoundException) {
+                    throw ApprovalException::conflict(
+                        "Approved transition [{$bound['transition']}] could not be applied: state definition is missing.",
+                        ['reason' => 'state_definition_not_found'],
+                    );
+                }
+
+                $afterSubject = $this->subjects->get($tenantId, $businessType, $businessId) ?? $afterSubject;
+            }
+
             $this->recorder->audit(
                 $action === 'approve' ? 'approval.approve' : 'approval.reject',
                 $businessType,
@@ -465,6 +548,51 @@ class ApprovalService
         }
 
         return $tenantId;
+    }
+
+    /**
+     * Latest transition-bound submit record for the business record, if any.
+     *
+     * @return array{id: int, transition: string, payload: array<string, mixed>}|null
+     */
+    private function boundSubmit(int $tenantId, string $businessType, int $businessId): ?array
+    {
+        $record = ApprovalRecord::query()
+            ->where('tenant_id', $tenantId)
+            ->where('business_type', $businessType)
+            ->where('business_id', $businessId)
+            ->where('action', StateMachineRules::APPROVAL_SUBMIT_ACTION)
+            ->whereNotNull('related_ids->transition')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $record instanceof ApprovalRecord) {
+            return null;
+        }
+
+        $related = $record->related_ids;
+        $transition = is_array($related) ? ($related['transition'] ?? null) : null;
+        $payload = is_array($related) && is_array($related['payload'] ?? null) ? $related['payload'] : [];
+
+        if (! is_string($transition) || $transition === '') {
+            return null;
+        }
+
+        /** @var array<string, mixed> $payload */
+        return ['id' => (int) $record->id, 'transition' => $transition, 'payload' => $payload];
+    }
+
+    private function approvedByActor(int $tenantId, string $businessType, int $businessId, int $actorId): bool
+    {
+        $latest = ApprovalRecord::query()
+            ->where('tenant_id', $tenantId)
+            ->where('business_type', $businessType)
+            ->where('business_id', $businessId)
+            ->where('action', 'approve')
+            ->orderByDesc('id')
+            ->first();
+
+        return $latest instanceof ApprovalRecord && (int) $latest->approver_id === $actorId;
     }
 
     private function assertActiveUser(SysUser $user): void

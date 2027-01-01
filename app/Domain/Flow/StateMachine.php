@@ -4,8 +4,10 @@ namespace App\Domain\Flow;
 
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Tenancy\SchemaManager;
+use App\Models\ApprovalRecord;
 use App\Models\SysUser;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -243,9 +245,27 @@ class StateMachine
 
         $newStatus = $transition['to'] === 'same' ? $status : $transition['to'];
         $payloadUpdates = $this->filterPayload($payload, $table, $statusField);
-        $updates = $payloadUpdates;
+        $actionUpdates = $this->transitionActionUpdates(
+            $entityKey,
+            $transition,
+            $table,
+            $record,
+            $status,
+            $statusField,
+            $payloadUpdates,
+            $user,
+        );
+        $fieldUpdates = array_merge($payloadUpdates, $actionUpdates);
+        $updates = $fieldUpdates;
         $updates[$statusField] = $newStatus;
         $updates['version'] = $oldVersion + 1;
+        $consumeApprovalId = $this->approvalIdToConsume($context, $definition, $transition);
+
+        if ($consumeApprovalId !== null && in_array('approval_status', $columns, true)) {
+            // Consuming the approval returns the record to not_required so a
+            // later transition can request approval again.
+            $updates['approval_status'] = 'not_required';
+        }
 
         if (in_array('updated_at', $columns, true)) {
             $updates['updated_at'] = now();
@@ -272,7 +292,7 @@ class StateMachine
         $before = [$statusField => $status, 'version' => $oldVersion];
         $after = [$statusField => $newStatus, 'version' => $oldVersion + 1];
 
-        foreach ($payloadUpdates as $column => $value) {
+        foreach ($fieldUpdates as $column => $value) {
             $before[$column] = $record[$column] ?? null;
             $after[$column] = $value;
         }
@@ -291,6 +311,27 @@ class StateMachine
             ? (is_int($context['actor_id']) ? $context['actor_id'] : null)
             : (int) $user->id;
 
+        if ($consumeApprovalId !== null) {
+            // One-time consumption: a later transition cannot present the same
+            // approval_id again, and a transition-bound approval only authorizes
+            // its requested transition code.
+            ApprovalRecord::create([
+                'tenant_id' => $tenantId,
+                'business_type' => $entityKey,
+                'business_id' => $recordId,
+                'step_no' => 1,
+                'approver_id' => $actorId ?? (int) $user->id,
+                'action' => StateMachineRules::APPROVAL_CONSUME_ACTION,
+                'comment' => null,
+                'request_id' => (string) Str::uuid(),
+                'related_ids' => [
+                    'approval_id' => (string) $consumeApprovalId,
+                    'transition' => $action,
+                ],
+                'acted_at' => now(),
+            ]);
+        }
+
         $eventContext = array_merge($context, [
             'tenant_id' => $tenantId,
             'actor_type' => $actorType,
@@ -298,7 +339,7 @@ class StateMachine
             'transition' => $action,
             'from' => $status,
             'to' => $newStatus,
-            'payload' => $payloadUpdates,
+            'payload' => $fieldUpdates,
         ]);
 
         $this->events->dispatch(new DomainEvent(
@@ -320,6 +361,79 @@ class StateMachine
         );
 
         return $updated;
+    }
+
+    /**
+     * Side-effect fields declared by transition `actions` (freeze/unfreeze
+     * toggle is_frozen/frozen on the same entity; record:<field> fills the
+     * field when the payload did not provide it). Cross-entity actions and
+     * notify:* actions are left to service/automation consumers.
+     *
+     * @param  TransitionDef  $transition
+     * @param  TableInfo  $table
+     * @param  array<string, mixed>  $record
+     * @param  array<string, mixed>  $payloadUpdates
+     * @return array<string, mixed>
+     */
+    private function transitionActionUpdates(
+        string $entityKey,
+        array $transition,
+        array $table,
+        array $record,
+        string $status,
+        string $statusField,
+        array $payloadUpdates,
+        SysUser $user,
+    ): array {
+        $rawActions = $transition['raw']['actions'] ?? null;
+
+        if (! is_array($rawActions)) {
+            return [];
+        }
+
+        $allowedColumns = $table['columns'];
+
+        if ($table['entity_columns'] !== null) {
+            $allowedColumns = array_values(array_intersect($allowedColumns, $table['entity_columns']));
+        }
+
+        $frozenColumn = in_array('is_frozen', $allowedColumns, true)
+            ? 'is_frozen'
+            : (in_array('frozen', $allowedColumns, true) ? 'frozen' : null);
+
+        $updates = [];
+
+        foreach ($rawActions as $declared) {
+            if (! is_string($declared) || ! str_contains($declared, ':')) {
+                continue;
+            }
+
+            [$type, $target] = explode(':', $declared, 2);
+
+            if (($type === 'freeze' || $type === 'unfreeze') && $target === $entityKey && $frozenColumn !== null) {
+                $updates[$frozenColumn] = $type === 'freeze';
+
+                continue;
+            }
+
+            if ($type !== 'record' || ! SchemaManager::isValidColumnIdentifier($target)) {
+                continue;
+            }
+
+            if ($target === $statusField || in_array($target, self::PROTECTED_COLUMNS, true)
+                || ! in_array($target, $allowedColumns, true) || array_key_exists($target, $payloadUpdates)) {
+                continue;
+            }
+
+            $updates[$target] = match (true) {
+                $target === 'pre_rework_status' => $status,
+                $target === 'unfreeze_record' => 'unfrozen_by='.$user->id.' at='.now()->toIso8601String(),
+                str_ends_with($target, '_at') => now(),
+                default => now()->toIso8601String(),
+            };
+        }
+
+        return $updates;
     }
 
     /**
@@ -417,5 +531,28 @@ class StateMachine
         return is_string($actorType) && in_array($actorType, ['human', 'automation', 'ai_agent', 'system'], true)
             ? $actorType
             : 'human';
+    }
+
+    /**
+     * Approval id that must be marked consumed by this transition. The
+     * internal `approved => true` shortcut carries no approval id to consume.
+     *
+     * @param  array<string, mixed>  $context
+     * @param  StateDefinition  $definition
+     * @param  TransitionDef  $transition
+     */
+    private function approvalIdToConsume(array $context, array $definition, array $transition): ?int
+    {
+        if (($context['approved'] ?? null) === true || ! $this->rules->requiresApproval($definition, $transition)) {
+            return null;
+        }
+
+        $approvalId = $context['approval_id'] ?? null;
+
+        if (is_string($approvalId) && ctype_digit($approvalId)) {
+            $approvalId = (int) $approvalId;
+        }
+
+        return is_int($approvalId) && $approvalId > 0 ? $approvalId : null;
     }
 }

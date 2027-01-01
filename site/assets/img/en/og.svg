@@ -20,7 +20,7 @@
   <text x="64" y="238" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="92" font-weight="800" fill="#2E2114" text-anchor="start">AI Industry</text>
   <text x="64" y="330" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="42" font-weight="800" fill="#1F6F86" text-anchor="start">Multi-industry collaboration platform</text>
   <text x="64" y="400" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="600" fill="#6B5A45" text-anchor="start">Common core + pluggable industry packs · Self-hosted</text>
-  <text x="64" y="476" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#6B5A45" text-anchor="start">7 industry packs · B1-B20 tables · 61 AI Agents · 177 automations</text>
+  <text x="64" y="476" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="700" fill="#6B5A45" text-anchor="start">14 industry packs · B1-B20 tables · 103 AI Agents · 317 automations</text>
   <rect x="64" y="524" width="440" height="48" rx="24" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2.5"/>
   <text x="284" y="554" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="14" font-weight="700" fill="#2E2114" text-anchor="middle">PHP 8.5 · Laravel · Filament · PostgreSQL 16</text>
   <image href="pet/xiaoye-onduty.svg" x="856" y="128" width="392" height="392"/>

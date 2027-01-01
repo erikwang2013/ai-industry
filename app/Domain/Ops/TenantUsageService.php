@@ -23,13 +23,13 @@ final class TenantUsageService
      * @var array<string, array{label: string, unit: string}>
      */
     public const METRICS = [
-        'users' => ['label' => '用户数', 'unit' => '人'],
-        'roles' => ['label' => '角色数', 'unit' => '个'],
-        'attachments' => ['label' => '附件数', 'unit' => '个'],
-        'attachments_mb' => ['label' => '附件体积', 'unit' => 'MB'],
-        'operation_logs' => ['label' => '审计日志', 'unit' => '条'],
-        'notification_outbox' => ['label' => '通知发件箱', 'unit' => '条'],
-        'agent_runs' => ['label' => 'Agent 运行', 'unit' => '次'],
+        'users' => ['label' => 'Users', 'unit' => 'users'],
+        'roles' => ['label' => 'Roles', 'unit' => 'items'],
+        'attachments' => ['label' => 'Attachments', 'unit' => 'items'],
+        'attachments_mb' => ['label' => 'Attachment Size', 'unit' => 'MB'],
+        'operation_logs' => ['label' => 'Audit Logs', 'unit' => 'records'],
+        'notification_outbox' => ['label' => 'Notification Outbox', 'unit' => 'records'],
+        'agent_runs' => ['label' => 'Agent Runs', 'unit' => 'runs'],
     ];
 
     public function __construct(
@@ -90,8 +90,8 @@ final class TenantUsageService
 
             $items[] = [
                 'key' => $key,
-                'label' => $meta['label'],
-                'unit' => $meta['unit'],
+                'label' => __($meta['label']),
+                'unit' => __($meta['unit']),
                 'used' => $current,
                 'limit' => $limit,
                 'percent' => $percent,

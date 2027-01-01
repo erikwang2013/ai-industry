@@ -9,29 +9,29 @@
 
         <div class="adm-card">
             <div class="adm-row adm-between">
-                <h2 class="adm-section-title" style="margin: 0;">可见租户（{{ count($tenants) }}）</h2>
+                <h2 class="adm-section-title" style="margin: 0;">{{ __('Visible Tenants (') }}{{ count($tenants) }})</h2>
                 <div class="adm-row">
                     @if ($canCreate)
-                        <a class="adm-btn adm-btn-primary" href="{{ \App\Filament\Pages\TenantWizard::getUrl() }}">新建租户</a>
+                        <a class="adm-btn adm-btn-primary" href="{{ \App\Filament\Pages\TenantWizard::getUrl() }}">{{ __('New Tenant') }}</a>
                     @endif
                 </div>
             </div>
 
             @if ($tenants === [])
-                <div class="adm-empty">暂无可见租户。</div>
+                <div class="adm-empty">{{ __('No visible tenants.') }}</div>
             @else
                 <div class="adm-table-wrap" style="margin-top: 12px;">
                     <table class="adm-table">
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>租户编码</th>
-                                <th>名称</th>
-                                <th>状态</th>
-                                <th>当前行业包</th>
-                                <th>时区</th>
-                                <th>创建时间</th>
-                                <th>操作</th>
+                                <th>{{ __('Tenant Code') }}</th>
+                                <th>{{ __('Name') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Current Pack') }}</th>
+                                <th>{{ __('Timezone') }}</th>
+                                <th>{{ __('Created At') }}</th>
+                                <th>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,7 +42,7 @@
                                     <td>
                                         {{ $tenant['name'] }}
                                         @if ($selectedTenantId === $tenant['id'])
-                                            <span class="adm-badge">当前</span>
+                                            <span class="adm-badge">{{ __('Current') }}</span>
                                         @endif
                                     </td>
                                     <td>
@@ -67,9 +67,9 @@
                                                     class="adm-btn adm-btn-sm"
                                                     wire:click="selectTenant({{ $tenant['id'] }})"
                                                     @disabled($selectedTenantId === $tenant['id'])
-                                                >切换租户</button>
+                                                >{{ __('Switch Tenant') }}</button>
                                             @endif
-                                            <a class="adm-btn adm-btn-sm" href="{{ \App\Filament\Pages\TenantWizard::getUrl(['tenantId' => $tenant['id']]) }}">初始化 / 管理</a>
+                                            <a class="adm-btn adm-btn-sm" href="{{ \App\Filament\Pages\TenantWizard::getUrl(['tenantId' => $tenant['id']]) }}">{{ __('Initialize / Manage') }}</a>
                                         </div>
                                     </td>
                                 </tr>

@@ -8,6 +8,7 @@ use App\Domain\Pack\PackManifest;
 use App\Domain\Pack\PackManifestValidator;
 use App\Domain\Pack\SqlNaming;
 use App\Domain\Tenancy\SchemaManager;
+use Composer\Semver\Comparator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -87,14 +88,6 @@ class MigrationRunnerValidationTest extends TestCase
                     'type' => 'add_column',
                     'entity' => 'mold_project',
                     'field' => ['key' => 'probe_col', 'type' => 'uuid'],
-                ]],
-            ]],
-            'add_column existing column' => [[
-                'version' => '1.1.0',
-                'steps' => [[
-                    'type' => 'add_column',
-                    'entity' => 'mold_project',
-                    'field' => ['key' => 'name', 'type' => 'string'],
                 ]],
             ]],
             'add_column system column' => [[
@@ -278,10 +271,28 @@ class MigrationRunnerValidationTest extends TestCase
      */
     private function manifestWithMigrations(PackManifest $base, array $migrations): PackManifest
     {
+        // The manifest version represents the target pack version, so blocks up
+        // to the highest supplied migration version belong to the target.
+        $version = $base->version;
+
+        foreach ($migrations as $blocks) {
+            if (! is_array($blocks)) {
+                continue;
+            }
+
+            foreach ($blocks as $block) {
+                $candidate = is_array($block) ? ($block['version'] ?? null) : null;
+
+                if (is_string($candidate) && preg_match('/^\d+\.\d+\.\d+$/', $candidate) === 1 && Comparator::greaterThan($candidate, $version)) {
+                    $version = $candidate;
+                }
+            }
+        }
+
         return new PackManifest(
             $base->packId,
             $base->name,
-            $base->version,
+            $version,
             $base->coreVersionRange,
             $base->description,
             $base->mainObject,

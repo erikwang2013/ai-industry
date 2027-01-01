@@ -2,6 +2,7 @@
 
 namespace App\Domain\Config;
 
+use App\Domain\Llm\LlmException;
 use App\Domain\Llm\ProviderCatalog;
 use JsonException;
 
@@ -102,6 +103,72 @@ final class LlmConfigValidator
         }
 
         return true;
+    }
+
+    /**
+     * Build a CURLOPT_RESOLVE entry pinning the URL hostname to a validated
+     * public IP so the HTTP client cannot be DNS-rebound to an internal
+     * address between validation and connect. Returns null when no pinning is
+     * required (literal IP, local catalog loopback provider, private networks
+     * explicitly allowed, or unresolvable hostnames in unit tests).
+     *
+     * @throws LlmException when the host no longer resolves to public IPs
+     */
+    public static function resolvePin(string $url, ?string $providerId = null): ?string
+    {
+        if ((bool) config('llm.allow_private_networks', false)) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+
+        if (! is_array($parts)) {
+            return null;
+        }
+
+        $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
+
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return null;
+        }
+
+        $localProvider = $providerId !== null
+            && ProviderCatalog::get($providerId) !== null
+            && ProviderCatalog::get($providerId)['category'] === 'local';
+
+        if ($localProvider && in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return null;
+        }
+
+        $ips = self::resolveHostIps($host);
+
+        if ($ips === []) {
+            if (function_exists('app') && app()->runningUnitTests()) {
+                return null;
+            }
+
+            throw new LlmException(
+                'LLM_PROVIDER_BLOCKED',
+                'LLM provider ['.($providerId ?? $host).'] does not resolve to a public address.',
+                502,
+            );
+        }
+
+        foreach ($ips as $ip) {
+            if (self::isPublicIp($ip)) {
+                $scheme = strtolower((string) ($parts['scheme'] ?? 'https'));
+                $port = is_int($parts['port'] ?? null) ? (int) $parts['port'] : ($scheme === 'http' ? 80 : 443);
+                $address = str_contains($ip, ':') ? '['.$ip.']' : $ip;
+
+                return $host.':'.$port.':'.$address;
+            }
+        }
+
+        throw new LlmException(
+            'LLM_PROVIDER_BLOCKED',
+            'LLM provider ['.($providerId ?? $host).'] resolves to a non-public address.',
+            502,
+        );
     }
 
     /**

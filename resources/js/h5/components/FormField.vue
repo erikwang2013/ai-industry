@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AttachmentUpload from './AttachmentUpload.vue';
 import { getDictionary, lookupEntity, lookupOne, type LookupOption } from '../lib/business';
@@ -50,7 +51,10 @@ const isJson = computed(() => props.field.type === 'json' || props.field.compone
 
 const textValue = computed(() => (props.modelValue === null || props.modelValue === undefined ? '' : String(props.modelValue)));
 const boolValue = computed(() => props.modelValue === true || props.modelValue === 1 || props.modelValue === '1' || props.modelValue === 'true');
-const datetimeInputValue = computed(() => textValue.value.replace(' ', 'T').slice(0, 16));
+const datetimeInputValue = computed(() => {
+    const normalized = textValue.value.replace(' ', 'T');
+    return normalized.length === 16 ? normalized : normalized.slice(0, 19);
+});
 const describedBy = computed(() => {
     const ids: string[] = [];
     if (props.field.help) ids.push(helpId.value);
@@ -107,6 +111,7 @@ const lookupLoading = ref(false);
 const lookupError = ref('');
 const lookupSearched = ref(false);
 const selectedLabel = ref('');
+const resolvedId = ref<number | null>(null);
 const manualMode = ref(false);
 let lookupTimer: number | null = null;
 let lookupSeq = 0;
@@ -123,9 +128,15 @@ async function resolveSelectedLabel(id: number): Promise<void> {
     const seq = ++lookupSeq;
     try {
         const option = await lookupOne(lookupEntityName.value, id);
-        if (seq === lookupSeq) selectedLabel.value = option ? option.label : `#${id}`;
+        if (seq === lookupSeq) {
+            selectedLabel.value = option ? option.label : `#${id}`;
+            resolvedId.value = id;
+        }
     } catch {
-        if (seq === lookupSeq) selectedLabel.value = `#${id}`;
+        if (seq === lookupSeq) {
+            selectedLabel.value = `#${id}`;
+            resolvedId.value = id;
+        }
     }
 }
 
@@ -165,6 +176,7 @@ function onLookupInput(event: Event): void {
 function applyLookup(option: LookupOption): void {
     lookupSeq += 1;
     selectedLabel.value = option.label;
+    resolvedId.value = option.id;
     lookupKeyword.value = '';
     lookupResults.value = [];
     lookupSearched.value = false;
@@ -175,6 +187,7 @@ function applyLookup(option: LookupOption): void {
 function clearLookup(): void {
     lookupSeq += 1;
     selectedLabel.value = '';
+    resolvedId.value = null;
     lookupKeyword.value = '';
     lookupResults.value = [];
     lookupSearched.value = false;
@@ -199,7 +212,7 @@ function onJsonInput(event: Event): void {
         jsonError.value = '';
         update(parsed);
     } catch {
-        jsonError.value = 'JSON 格式不正确，请检查括号与引号';
+        jsonError.value = t('Invalid JSON format; check brackets and quotes');
         update(raw);
     }
 }
@@ -208,10 +221,10 @@ function onJsonInput(event: Event): void {
 
 function formatScalar(value: unknown): string {
     if (value === null || value === undefined || value === '') return '—';
-    if (typeof value === 'boolean') return value ? '是' : '否';
+    if (typeof value === 'boolean') return value ? t('Yes') : t('No');
     if (Array.isArray(value)) {
         if (value.length === 0) return '—';
-        return value.map((item) => formatScalar(item)).join('、');
+        return value.map((item) => formatScalar(item)).join(', ');
     }
     if (typeof value === 'object') return JSON.stringify(value);
     const text = String(value);
@@ -223,7 +236,7 @@ function formatScalar(value: unknown): string {
 const displayValue = computed(() => {
     if (isAttachment.value) {
         const ids = normalizeAttachmentValue(props.modelValue);
-        return ids.length > 0 ? ids.map((id) => `附件 #${id}`).join('、') : '—';
+        return ids.length > 0 ? ids.map((id) => t('Attachment #{0}', [id])).join(', ') : '—';
     }
     if (isSelect.value) return formatScalar(props.modelValue);
     return formatScalar(props.modelValue);
@@ -244,9 +257,12 @@ onMounted(() => {
     }
     if (isLookup.value || isNumericReference.value) {
         const current = Number(props.modelValue);
-        if (Number.isFinite(current) && current > 0 && selectedLabel.value === '') {
+        if (Number.isFinite(current) && current > 0 && resolvedId.value !== current) {
             if (lookupEntityName.value) void resolveSelectedLabel(current);
-            else selectedLabel.value = `#${current}`;
+            else {
+                selectedLabel.value = `#${current}`;
+                resolvedId.value = current;
+            }
         }
     }
     if (isJson.value) {
@@ -265,9 +281,13 @@ watch(() => props.modelValue, (value) => {
         const id = Number(value);
         if (!Number.isFinite(id) || id <= 0) {
             selectedLabel.value = '';
-        } else if (selectedLabel.value === '' || selectedLabel.value === `#${id}`) {
+            resolvedId.value = null;
+        } else if (resolvedId.value !== id) {
             if (lookupEntityName.value) void resolveSelectedLabel(id);
-            else selectedLabel.value = `#${id}`;
+            else {
+                selectedLabel.value = `#${id}`;
+                resolvedId.value = id;
+            }
         }
     }
 });
@@ -317,7 +337,7 @@ watch(() => props.modelValue, (value) => {
                 :business-id="recordId ?? 0"
                 :field-code="field.key"
                 :accept="field.accept"
-                :multiple="true"
+                :multiple="field.multiple"
                 :max-count="field.max_count"
                 :disabled="isDisabled"
                 @update:model-value="onAttachmentUpdate"
@@ -336,10 +356,10 @@ watch(() => props.modelValue, (value) => {
             </label>
             <div v-if="modelValue !== null && modelValue !== undefined && modelValue !== ''" class="row row-wrap" style="margin-bottom: 6px">
                 <span class="selected-chip">
-                    {{ selectedLabel || '已选择' }}（#{{ modelValue }}）
-                    <button v-if="!isDisabled" type="button" aria-label="清除已选" @click="clearLookup">×</button>
+                    {{ selectedLabel || t('Selected') }}(#{{ modelValue }})
+                    <button v-if="!isDisabled" type="button" :aria-label="t('Clear Selection')" @click="clearLookup">×</button>
                 </span>
-                <button v-if="!isDisabled" type="button" class="link-btn" @click="clearLookup">重新选择</button>
+                <button v-if="!isDisabled" type="button" class="link-btn" @click="clearLookup">{{ t('Select Again') }}</button>
             </div>
             <template v-if="!manualMode">
                 <div class="input-with-btn">
@@ -349,7 +369,7 @@ watch(() => props.modelValue, (value) => {
                         :class="{ 'has-error': Boolean(error) }"
                         type="search"
                         :value="lookupKeyword"
-                        :placeholder="field.placeholder || `输入关键字搜索${field.label}`"
+                        :placeholder="field.placeholder || t('Enter keywords to search {0}', [field.label])"
                         :disabled="isDisabled"
                         :aria-describedby="describedBy"
                         :aria-invalid="error ? 'true' : undefined"
@@ -357,14 +377,14 @@ watch(() => props.modelValue, (value) => {
                         @input="onLookupInput"
                         @keydown.enter.prevent="runLookup"
                     />
-                    <button type="button" class="btn btn-secondary btn-sm" :disabled="isDisabled || lookupLoading" @click="runLookup">搜索</button>
+                    <button type="button" class="btn btn-secondary btn-sm" :disabled="isDisabled || lookupLoading" @click="runLookup">{{ t('Search') }}</button>
                 </div>
-                <p v-if="lookupLoading" class="field-help" role="status">搜索中…</p>
+                <p v-if="lookupLoading" class="field-help" role="status">{{ t('Searching…') }}</p>
                 <p v-else-if="lookupError" class="field-error" role="alert">
                     {{ lookupError }}
-                    <button type="button" class="link-btn" @click="runLookup">重试</button>
+                    <button type="button" class="link-btn" @click="runLookup">{{ t('Retry') }}</button>
                 </p>
-                <div v-else-if="lookupResults.length > 0" class="lookup-results" role="listbox" :aria-label="`${field.label}候选`">
+                <div v-else-if="lookupResults.length > 0" class="lookup-results" role="listbox" :aria-label="t('{0} candidates', [field.label])">
                     <button
                         v-for="option in lookupResults"
                         :key="option.id"
@@ -377,8 +397,8 @@ watch(() => props.modelValue, (value) => {
                         <span v-if="option.sublabel" class="muted small">{{ option.sublabel }}</span>
                     </button>
                 </div>
-                <p v-else-if="lookupSearched && lookupKeyword.trim() !== ''" class="field-help">未找到匹配记录，请调整关键字或直接输入编号</p>
-                <button type="button" class="link-btn" :disabled="isDisabled" @click="manualMode = true">直接输入编号</button>
+                <p v-else-if="lookupSearched && lookupKeyword.trim() !== ''" class="field-help">{{ t('No matching record found; adjust the keyword or enter the code directly') }}</p>
+                <button type="button" class="link-btn" :disabled="isDisabled" @click="manualMode = true">{{ t('Enter Code Directly') }}</button>
             </template>
             <template v-else>
                 <div class="input-with-btn">
@@ -391,14 +411,14 @@ watch(() => props.modelValue, (value) => {
                         min="1"
                         step="1"
                         :value="textValue"
-                        :placeholder="`请输入${field.label}编号`"
+                        :placeholder="t('Please enter {0} code', [field.label])"
                         :disabled="isDisabled"
                         :aria-describedby="describedBy"
                         :aria-invalid="error ? 'true' : undefined"
                         @input="update(($event.target as HTMLInputElement).value)"
                         @blur="emit('blur')"
                     />
-                    <button type="button" class="btn btn-secondary btn-sm" :disabled="isDisabled" @click="manualMode = false">改为搜索</button>
+                    <button type="button" class="btn btn-secondary btn-sm" :disabled="isDisabled" @click="manualMode = false">{{ t('Switch to Search') }}</button>
                 </div>
             </template>
             <p v-if="field.help" :id="helpId" class="field-help">{{ field.help }}</p>
@@ -420,7 +440,7 @@ watch(() => props.modelValue, (value) => {
                 min="1"
                 step="1"
                 :value="textValue"
-                :placeholder="field.placeholder || `请输入${field.label}编号`"
+                :placeholder="field.placeholder || t('Please enter {0} code', [field.label])"
                 :disabled="isDisabled"
                 :aria-describedby="describedBy"
                 :aria-invalid="error ? 'true' : undefined"
@@ -448,14 +468,14 @@ watch(() => props.modelValue, (value) => {
                 @change="update(($event.target as HTMLSelectElement).value)"
                 @blur="emit('blur')"
             >
-                <option value="">{{ dictLoading ? '选项加载中…' : '请选择' }}</option>
+                <option value="">{{ dictLoading ? t('Loading options…') : t('Please select') }}</option>
                 <option v-for="option in selectOptionsWithCurrent" :key="option.code" :value="option.code" :disabled="option.disabled">
                     {{ option.label }}
                 </option>
             </select>
             <p v-if="dictError" class="field-error" role="alert">
-                选项加载失败：{{ dictError }}
-                <button type="button" class="link-btn" @click="loadDictionary">重试</button>
+                {{ t('Failed to load options: ') }}{{ dictError }}
+                <button type="button" class="link-btn" @click="loadDictionary">{{ t('Retry') }}</button>
             </p>
             <p v-if="field.help" :id="helpId" class="field-help">{{ field.help }}</p>
             <p v-if="error" :id="errorId" class="field-error" role="alert">{{ error }}</p>
@@ -496,7 +516,7 @@ watch(() => props.modelValue, (value) => {
                 class="textarea"
                 :class="{ 'has-error': Boolean(displayError) }"
                 :value="jsonText"
-                :placeholder="field.placeholder || '请输入 JSON'"
+                :placeholder="field.placeholder || t('Please enter JSON')"
                 :disabled="isDisabled"
                 :aria-describedby="describedBy"
                 :aria-invalid="displayError ? 'true' : undefined"
@@ -520,6 +540,7 @@ watch(() => props.modelValue, (value) => {
                 class="input"
                 :class="{ 'has-error': Boolean(error) }"
                 :type="isDate ? 'date' : 'datetime-local'"
+                :step="isDateTime ? 1 : undefined"
                 :value="isDate ? textValue : datetimeInputValue"
                 :disabled="isDisabled"
                 :aria-describedby="describedBy"
@@ -536,7 +557,7 @@ watch(() => props.modelValue, (value) => {
             <label class="form-label" :for="inputId">
                 {{ field.label }}
                 <span v-if="field.required" class="required" aria-hidden="true">*</span>
-                <span v-if="field.unit" class="muted small">（{{ field.unit }}）</span>
+                <span v-if="field.unit" class="muted small">({{ field.unit }})</span>
             </label>
             <input
                 :id="inputId"

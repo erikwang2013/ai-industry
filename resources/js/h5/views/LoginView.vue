@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { locale, setLocale, t } from '../lib/i18n';
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
@@ -8,6 +9,11 @@ import { toast } from '../lib/toast';
 
 const route = useRoute();
 const router = useRouter();
+
+function toggleLocale(): void {
+    setLocale(locale.value === 'en' ? 'zh-CN' : 'en');
+    if (typeof window !== 'undefined') window.location.reload();
+}
 
 const tenantCode = ref('');
 const username = ref('');
@@ -19,9 +25,9 @@ const formError = ref('');
 const fieldErrors = reactive({ tenant_code: '', username: '', password: '', mfa_code: '' });
 
 const infoMessage = computed(() => {
-    if (route.query.expired) return '登录已过期，请重新登录';
-    if (route.query.logged_out) return '已安全退出登录';
-    if (route.query.password_changed) return '密码已更新，请使用新密码登录';
+    if (route.query.expired) return t('Login expired; please sign in again');
+    if (route.query.logged_out) return t('Signed out');
+    if (route.query.password_changed) return t('Password updated; sign in with the new password');
     return '';
 });
 
@@ -52,33 +58,33 @@ function applyLoginError(error: unknown): void {
     }
     switch (error.code) {
         case 'INVALID_CREDENTIALS':
-            formError.value = '用户名或密码错误，请重新输入';
+            formError.value = t('Incorrect username or password; please try again');
             break;
         case 'ACCOUNT_LOCKED':
-            formError.value = '账号已被锁定，请稍后重试或联系管理员';
+            formError.value = t('Account is locked; try again later or contact your administrator');
             break;
         case 'MFA_REQUIRED':
-            fieldErrors.mfa_code = '请输入双因子认证动态码';
+            fieldErrors.mfa_code = t('Please enter the MFA code');
             break;
         case 'MFA_INVALID_CODE':
-            fieldErrors.mfa_code = '双因子认证动态码或恢复码不正确';
+            fieldErrors.mfa_code = t('Invalid MFA code or recovery code');
             break;
         case 'MFA_LOCKED':
-            formError.value = '双因子认证尝试过于频繁，请稍后再试';
+            formError.value = t('Too many MFA attempts; please try again later');
             break;
         case 'RATE_LIMITED':
-            formError.value = '登录尝试过于频繁，请稍后再试';
+            formError.value = t('Too many login attempts; please try again later');
             break;
         case 'TENANT_REQUIRED':
-            fieldErrors.tenant_code = '请输入企业编码';
+            fieldErrors.tenant_code = t('Please enter the tenant code');
             break;
         case 'TENANT_NOT_FOUND':
-            fieldErrors.tenant_code = '企业编码不存在，请核对后重试';
+            fieldErrors.tenant_code = t('Tenant code not found; please check and try again');
             break;
         case 'TENANT_TERMINATED':
         case 'TENANT_INACTIVE':
         case 'TENANT_FROZEN':
-            fieldErrors.tenant_code = '该企业当前不可用，请联系管理员';
+            fieldErrors.tenant_code = t('This enterprise is currently unavailable; contact your administrator');
             break;
         default:
             formError.value = errorMessage(error);
@@ -90,11 +96,11 @@ async function onSubmit(): Promise<void> {
     clearErrors();
     let hasError = false;
     if (username.value.trim() === '') {
-        fieldErrors.username = '请输入用户名';
+        fieldErrors.username = t('Please enter your username');
         hasError = true;
     }
     if (password.value === '') {
-        fieldErrors.password = '请输入密码';
+        fieldErrors.password = t('Please enter your password');
         hasError = true;
     }
     if (hasError) return;
@@ -110,7 +116,7 @@ async function onSubmit(): Promise<void> {
         if (result.must_change_password) {
             await router.replace({ path: '/change-password', query: { redirect } });
         } else {
-            toast.success('登录成功');
+            toast.success(t('Signed in'));
             await router.replace(redirect === '/change-password' ? '/todos' : redirect);
         }
     } catch (error) {
@@ -124,9 +130,9 @@ async function onSubmit(): Promise<void> {
 <template>
     <div class="auth-wrap">
         <div class="auth-brand">
-            <div class="auth-logo" aria-hidden="true">智</div>
-            <h1>行业智脑 · 移动工作台</h1>
-            <p>现场扫码、动态表单、审批待办与消息通知</p>
+            <div class="auth-logo" aria-hidden="true">{{ t('AI') }}</div>
+            <h1>{{ t('AI Industry · Mobile Workbench') }}</h1>
+            <p>{{ t('On-site scanning, dynamic forms, approvals and notifications') }}</p>
         </div>
 
         <div class="auth-card">
@@ -135,7 +141,7 @@ async function onSubmit(): Promise<void> {
 
             <form novalidate @submit.prevent="onSubmit">
                 <div class="form-group">
-                    <label class="form-label" for="login-tenant">企业编码（可选）</label>
+                    <label class="form-label" for="login-tenant">{{ t('Tenant code (optional)') }}</label>
                     <input
                         id="login-tenant"
                         v-model="tenantCode"
@@ -145,7 +151,7 @@ async function onSubmit(): Promise<void> {
                         autocomplete="organization"
                         autocapitalize="off"
                         spellcheck="false"
-                        placeholder="未配置默认企业时填写"
+                        :placeholder="t('Fill in when no default tenant is configured')"
                         :aria-invalid="fieldErrors.tenant_code ? 'true' : undefined"
                         aria-describedby="login-tenant-error"
                         @input="fieldErrors.tenant_code = ''"
@@ -155,7 +161,7 @@ async function onSubmit(): Promise<void> {
 
                 <div class="form-group">
                     <label class="form-label" for="login-username">
-                        用户名
+                        {{ t('Username') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <input
@@ -167,7 +173,7 @@ async function onSubmit(): Promise<void> {
                         autocomplete="username"
                         autocapitalize="off"
                         spellcheck="false"
-                        placeholder="请输入用户名"
+                        :placeholder="t('Please enter your username')"
                         required
                         :aria-invalid="fieldErrors.username ? 'true' : undefined"
                         aria-describedby="login-username-error"
@@ -178,7 +184,7 @@ async function onSubmit(): Promise<void> {
 
                 <div class="form-group">
                     <label class="form-label" for="login-password">
-                        密码
+                        {{ t('Password') }}
                         <span class="required" aria-hidden="true">*</span>
                     </label>
                     <div class="input-with-btn">
@@ -189,7 +195,7 @@ async function onSubmit(): Promise<void> {
                             :class="{ 'has-error': Boolean(fieldErrors.password) }"
                             :type="showPassword ? 'text' : 'password'"
                             autocomplete="current-password"
-                            placeholder="请输入密码"
+                            :placeholder="t('Please enter your password')"
                             required
                             :aria-invalid="fieldErrors.password ? 'true' : undefined"
                             aria-describedby="login-password-error"
@@ -198,18 +204,18 @@ async function onSubmit(): Promise<void> {
                         <button
                             type="button"
                             class="btn btn-secondary btn-sm"
-                            :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+                            :aria-label="showPassword ? t('Hide password') : t('Show password')"
                             :aria-pressed="showPassword"
                             @click="showPassword = !showPassword"
                         >
-                            {{ showPassword ? '隐藏' : '显示' }}
+                            {{ showPassword ? t('Hide') : t('Show') }}
                         </button>
                     </div>
                     <p v-if="fieldErrors.password" id="login-password-error" class="field-error" role="alert">{{ fieldErrors.password }}</p>
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="login-mfa-code">双因子认证验证码（已开启时填写）</label>
+                    <label class="form-label" for="login-mfa-code">{{ t('MFA code (required when enabled)') }}</label>
                     <input
                         id="login-mfa-code"
                         v-model="mfaCode"
@@ -218,7 +224,7 @@ async function onSubmit(): Promise<void> {
                         type="text"
                         inputmode="numeric"
                         autocomplete="one-time-code"
-                        placeholder="6 位动态码或恢复码，未开启可留空"
+                        :placeholder="t('6-digit code or recovery code; leave blank if MFA is not enabled')"
                         :aria-invalid="fieldErrors.mfa_code ? 'true' : undefined"
                         aria-describedby="login-mfa-code-error"
                         @input="fieldErrors.mfa_code = ''"
@@ -228,14 +234,17 @@ async function onSubmit(): Promise<void> {
 
                 <button type="submit" class="btn btn-primary btn-block" :disabled="submitting" style="margin-top: 6px">
                     <span v-if="submitting" class="spinner spinner-sm" aria-hidden="true"></span>
-                    {{ submitting ? '登录中…' : '登录' }}
+                    {{ submitting ? t('Signing in…') : t('Sign In') }}
                 </button>
             </form>
         </div>
 
         <p class="auth-footer">
-            登录即表示同意按企业安全策略使用本系统<br />
-            连续多次失败将临时锁定账号 · 首次登录需修改初始密码
+            {{ t('Signing in means you agree to use this system under enterprise security policy') }}<br />
+            {{ t('Multiple consecutive failures temporarily lock the account · initial password must be changed on first sign-in') }}
         </p>
+        <div class="row" style="justify-content: center; margin-top: 12px">
+            <button type="button" class="link-btn" @click="toggleLocale">{{ locale === 'en' ? '\u4e2d\u6587' : 'English' }}</button>
+        </div>
     </div>
 </template>

@@ -22,6 +22,7 @@ use App\Filament\Support\EntityFormAttachments;
 use App\Filament\Support\EntityFormSchema;
 use App\Filament\Support\HasOperationLogDrawer;
 use App\Models\SysUser;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Url;
 use Livewire\WithFileUploads;
@@ -42,7 +43,15 @@ class EntityForm extends AdminPage
 
     protected static ?string $slug = 'entities/form';
 
-    protected static ?string $title = '业务表单';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Business Form');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Business Form');
+    }
 
     protected static bool $shouldRegisterNavigation = false;
 
@@ -111,7 +120,7 @@ class EntityForm extends AdminPage
         }
 
         if (! in_array($this->entity, $keys, true)) {
-            abort(403, '无权访问该业务实体');
+            abort(403, __('No permission to access this entity'));
         }
 
         $formService = app(FormService::class);
@@ -134,10 +143,10 @@ class EntityForm extends AdminPage
 
         if ($schema === null) {
             if ($denied) {
-                abort(403, '无权访问该表单');
+                abort(403, __('No permission to access this form'));
             }
 
-            abort(404, $lastError ?? '该实体尚未配置可用表单');
+            abort(404, $lastError ?? __('No available form is configured for this entity'));
         }
 
         if ($this->recordId > 0) {
@@ -206,7 +215,7 @@ class EntityForm extends AdminPage
         $action = $this->findFormAction($actionCode);
 
         if ($action === null) {
-            $this->mapErrors(['__form' => ['无权执行该操作或操作不存在。']]);
+            $this->mapErrors(['__form' => [__('Not allowed to perform this action or the action does not exist.')]]);
 
             return;
         }
@@ -216,7 +225,7 @@ class EntityForm extends AdminPage
         try {
             app(ActionRegistry::class)->authorizeAction($user, $this->formCode, $actionCode);
         } catch (RbacAccessDeniedException) {
-            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+            $this->mapErrors(['__form' => [__('No permission to perform this action.')]]);
 
             return;
         } catch (FormException $exception) {
@@ -232,7 +241,7 @@ class EntityForm extends AdminPage
         }
 
         if ($collected['errors'] !== []) {
-            $this->errorMessage = '请修正表单错误。';
+            $this->errorMessage = __('Please fix the form errors.');
 
             return;
         }
@@ -247,7 +256,7 @@ class EntityForm extends AdminPage
                 $this->recordId > 0 ? $this->existingRecord : null,
             );
         } catch (RbacAccessDeniedException) {
-            $this->mapErrors(['__form' => ['无权限访问该表单。']]);
+            $this->mapErrors(['__form' => [__('No permission to access this form.')]]);
 
             return;
         } catch (FormException $exception) {
@@ -284,7 +293,7 @@ class EntityForm extends AdminPage
 
             if ($this->recordId > 0) {
                 if ($this->version === null) {
-                    $this->mapErrors(['__form' => ['缺少记录版本号，无法保存。']]);
+                    $this->mapErrors(['__form' => [__('Missing record version; cannot save.')]]);
 
                     return;
                 }
@@ -299,16 +308,16 @@ class EntityForm extends AdminPage
             $attachmentErrors = $this->storeStagedAttachments($user);
             $this->loadAttachments();
             $this->idempotencyKey = (string) Str::uuid();
-            $this->notify('保存成功');
+            $this->notify(__('Saved successfully'));
 
             if ($attachmentErrors !== []) {
                 $this->fieldErrors = $attachmentErrors;
-                $this->fail('记录已保存，但部分附件上传失败。');
+                $this->fail(__('Record saved, but some attachments failed to upload.'));
             }
         } catch (RecordValidationException $exception) {
             $this->mapErrors($exception->errors);
         } catch (RbacAccessDeniedException) {
-            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+            $this->mapErrors(['__form' => [__('No permission to perform this action.')]]);
         } catch (RecordException $exception) {
             $this->mapErrors(['__form' => [$exception->getMessage()]]);
         } catch (FormException|InvalidTransitionException $exception) {
@@ -355,7 +364,7 @@ class EntityForm extends AdminPage
         $code = $this->modalAction;
 
         if ($code === '' || $this->recordId <= 0) {
-            $this->modalError = '请先保存记录后再执行操作。';
+            $this->modalError = __('Please save the record before performing an action.');
 
             return;
         }
@@ -364,9 +373,26 @@ class EntityForm extends AdminPage
         $payload = json_decode($this->modalPayload !== '' ? $this->modalPayload : '{}', true);
 
         if (! is_array($payload)) {
-            $this->modalError = '操作参数必须是 JSON 对象。';
+            $this->modalError = __('Action parameters must be a JSON object.');
 
             return;
+        }
+
+        $approvalId = null;
+
+        if (array_key_exists('approval_id', $payload)) {
+            $rawApprovalId = $payload['approval_id'];
+            unset($payload['approval_id']);
+
+            if (is_int($rawApprovalId) && $rawApprovalId > 0) {
+                $approvalId = $rawApprovalId;
+            } elseif (is_string($rawApprovalId) && ctype_digit($rawApprovalId) && (int) $rawApprovalId > 0) {
+                $approvalId = (int) $rawApprovalId;
+            } else {
+                $this->modalError = __('approval_id must be a positive integer.');
+
+                return;
+            }
         }
 
         try {
@@ -382,20 +408,21 @@ class EntityForm extends AdminPage
                 $payload,
                 $this->version,
                 $this->idempotencyKey,
+                $approvalId === null ? [] : ['approval_id' => $approvalId],
             );
 
             $this->applyRecordResult($result['record'] ?? [], $result['allowed_actions'] ?? []);
             $this->idempotencyKey = (string) Str::uuid();
             $this->closeActionModal();
-            $this->notify('操作已执行');
+            $this->notify(__('Action executed'));
         } catch (RbacAccessDeniedException) {
-            $this->modalError = '无权限执行该操作。';
-            $this->mapErrors(['__form' => ['无权限执行该操作。']]);
+            $this->modalError = __('No permission to perform this action.');
+            $this->mapErrors(['__form' => [__('No permission to perform this action.')]]);
         } catch (InvalidTransitionException $exception) {
             $this->modalError = $exception->getMessage();
             $this->mapErrors(['__form' => [$exception->getMessage()]]);
         } catch (RecordValidationException $exception) {
-            $this->modalError = '操作参数校验失败。';
+            $this->modalError = __('Action parameter validation failed.');
             $this->mapErrors($exception->errors);
         } catch (RecordException $exception) {
             $this->modalError = $exception->getMessage();
@@ -534,7 +561,7 @@ class EntityForm extends AdminPage
         }
 
         if ($this->fieldErrors !== []) {
-            $this->errorMessage = $mapped['firstError'] ?? '请修正表单错误。';
+            $this->errorMessage = $mapped['firstError'] ?? __('Please fix the form errors.');
         }
     }
 }

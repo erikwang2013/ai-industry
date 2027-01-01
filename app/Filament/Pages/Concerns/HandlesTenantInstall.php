@@ -28,7 +28,7 @@ trait HandlesTenantInstall
         $tenant = $this->visibleTenant($this->tenantId);
 
         if (! $tenant instanceof SysTenant) {
-            $this->fail('租户不存在。');
+            $this->fail(__('Tenant not found.'));
 
             return;
         }
@@ -73,7 +73,7 @@ trait HandlesTenantInstall
             $this->applyTenant($fresh);
         }
 
-        $this->notify('包参数已保存：'.($this->appliedParams !== [] ? implode(', ', $this->appliedParams) : '-'));
+        $this->notify(__('Pack parameters saved: ').($this->appliedParams !== [] ? implode(', ', $this->appliedParams) : '-'));
     }
 
     public function goToConfirm(): void
@@ -82,13 +82,13 @@ trait HandlesTenantInstall
         $this->stepErrors = [];
 
         if ($this->tenantId <= 0) {
-            $this->fail('请先完成步骤 1 创建租户。');
+            $this->fail(__('Complete step 1 to create a tenant first.'));
 
             return;
         }
 
         if ($this->packId === '') {
-            $this->fail('请先选择行业包。');
+            $this->fail(__('Please select an industry pack first.'));
 
             return;
         }
@@ -112,7 +112,7 @@ trait HandlesTenantInstall
         $tenant = $this->visibleTenant($this->tenantId);
 
         if (! $tenant instanceof SysTenant || $this->packId === '') {
-            $this->fail($tenant instanceof SysTenant ? '请先选择行业包。' : '租户不存在。');
+            $this->fail($tenant instanceof SysTenant ? __('Please select an industry pack first.') : __('Tenant not found.'));
 
             return;
         }
@@ -142,9 +142,26 @@ trait HandlesTenantInstall
 
         $this->replayed = (bool) $result['replayed'];
         $this->operationId = (int) $result['operation']->id;
+
+        // A failed operation must not pin the idempotency key: rotate it so
+        // clicking confirm again starts a real retry instead of replaying the
+        // failed operation. Successful/pending replays keep the key so double
+        // clicks stay idempotent.
+        $operationStatus = is_string($result['operation']->status ?? null) ? $result['operation']->status : '';
+        $failedReplay = $this->replayed && $operationStatus === 'failed';
+
+        if ($failedReplay) {
+            $this->idempotencyKey = '';
+        }
+
         $this->step = 6;
         $this->refreshOperation();
-        $this->notify($this->replayed ? '已确认安装（幂等重放，未重复派发任务）。' : '安装任务已确认并提交异步执行。');
+
+        if ($failedReplay) {
+            $this->notify(__('The previous installation failed; the confirmation token was reset. Click confirm install again to retry.'));
+        } else {
+            $this->notify($this->replayed ? __('Installation confirmed (idempotent replay; no duplicate job dispatched).') : __('Installation confirmed and submitted for async execution.'));
+        }
     }
 
     public function refreshOperation(): void
@@ -158,7 +175,7 @@ trait HandlesTenantInstall
         }
 
         if ($this->operationId <= 0) {
-            $this->fail('尚未找到安装操作记录。');
+            $this->fail(__('Installation operation record not found yet.'));
 
             return;
         }
@@ -228,15 +245,15 @@ trait HandlesTenantInstall
         $decoded = json_decode($raw, true);
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            $this->stepErrors = ['params' => ['参数必须是合法 JSON 对象。']];
-            $this->fail('参数必须是合法 JSON 对象。');
+            $this->stepErrors = ['params' => [__('Parameters must be valid JSON objects.')]];
+            $this->fail(__('Parameters must be valid JSON objects.'));
 
             return null;
         }
 
         if (! is_array($decoded) || ($decoded !== [] && array_is_list($decoded))) {
-            $this->stepErrors = ['params' => ['参数必须是 JSON 对象。']];
-            $this->fail('参数必须是 JSON 对象。');
+            $this->stepErrors = ['params' => [__('Parameters must be JSON objects.')]];
+            $this->fail(__('Parameters must be JSON objects.'));
 
             return null;
         }

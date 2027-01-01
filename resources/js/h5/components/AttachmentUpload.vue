@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, reactive, ref, watch } from 'vue';
 import { uploadAttachment, deleteAttachment } from '../lib/business';
 import { newId } from '../lib/http';
@@ -47,6 +48,7 @@ const tasks = ref<UploadTask[]>([]);
 const ownedIds = ref<number[]>([]);
 const cameraHint = ref('');
 const downloadingId = ref<number | null>(null);
+const confirmRemoveId = ref<number | null>(null);
 
 const uploading = computed(() => tasks.value.some((task) => task.status === 'uploading'));
 const uploadingCount = computed(() => tasks.value.filter((task) => task.status === 'uploading').length);
@@ -63,7 +65,7 @@ function openFilePicker(): void {
 function openCapture(): void {
     cameraHint.value = '';
     if (!isSecureCameraContext()) {
-        cameraHint.value = '当前不是 HTTPS 安全环境，浏览器可能限制调用摄像头。建议使用 HTTPS 访问，或直接从相册选择照片。';
+        cameraHint.value = t('Not in a secure HTTPS context; the browser may restrict camera access. Use HTTPS or choose a photo from the gallery.');
     }
     captureInput.value?.click();
 }
@@ -94,8 +96,13 @@ async function runTask(task: UploadTask): Promise<void> {
         );
         tasks.value = tasks.value.filter((item) => item.key !== task.key);
         if (!ownedIds.value.includes(attachment.id) && !props.modelValue.includes(attachment.id)) {
-            ownedIds.value = [...ownedIds.value, attachment.id];
-            updateValue([...props.modelValue, attachment.id]);
+            if (props.multiple) {
+                ownedIds.value = [...ownedIds.value, attachment.id];
+                updateValue([...props.modelValue, attachment.id]);
+            } else {
+                ownedIds.value = [attachment.id];
+                updateValue([attachment.id]);
+            }
         }
     } catch (error) {
         task.status = 'error';
@@ -106,7 +113,7 @@ async function runTask(task: UploadTask): Promise<void> {
 function handleFiles(files: FileList | null): void {
     if (!files || files.length === 0) return;
     if (!props.businessType) {
-        emit('error', '缺少业务类型，无法上传附件');
+        emit('error', t('Business type is missing; cannot upload attachments'));
         return;
     }
     let list = Array.from(files);
@@ -114,13 +121,12 @@ function handleFiles(files: FileList | null): void {
     if (props.maxCount !== null) {
         const remaining = props.maxCount - props.modelValue.length - uploadingCount.value;
         if (remaining <= 0) {
-            emit('error', `最多上传 ${props.maxCount} 个附件`);
+            emit('error', t('Upload at most {0} attachments', [props.maxCount]));
             return;
         }
         list = list.slice(0, remaining);
     }
     for (const file of list) {
-        if (props.maxCount === null && !props.multiple) break;
         const task: UploadTask = reactive({
             key: newId('up'),
             name: file.name || 'photo.jpg',
@@ -148,6 +154,7 @@ function removeTask(key: string): void {
 }
 
 function removeAttachment(id: number): void {
+    confirmRemoveId.value = null;
     updateValue(props.modelValue.filter((item) => item !== id));
     if (ownedIds.value.includes(id)) {
         ownedIds.value = ownedIds.value.filter((item) => item !== id);
@@ -180,7 +187,7 @@ async function download(id: number): Promise<void> {
                 :disabled="disabled || uploading || limitReached"
                 @click="openCapture"
             >
-                拍照上传
+                {{ t('Take Photo') }}
             </button>
             <button
                 type="button"
@@ -188,10 +195,10 @@ async function download(id: number): Promise<void> {
                 :disabled="disabled || uploading || limitReached"
                 @click="openFilePicker"
             >
-                选择文件
+                {{ t('Choose File') }}
             </button>
-            <span v-if="uploading" class="muted small" role="status">正在上传…</span>
-            <span v-else-if="maxCount" class="muted small">最多 {{ maxCount }} 个</span>
+            <span v-if="uploading" class="muted small" role="status">{{ t('Uploading…') }}</span>
+            <span v-else-if="maxCount" class="muted small">{{ t('Max') }} {{ maxCount }} {{ t('items') }}</span>
         </div>
         <input
             ref="fileInput"
@@ -216,23 +223,35 @@ async function download(id: number): Promise<void> {
             @change="onInputChange"
         />
         <p v-if="cameraHint" class="banner banner-warning" role="status" style="margin-top: 8px; margin-bottom: 0">{{ cameraHint }}</p>
-        <p v-if="!businessType" class="field-help">未提供业务类型，附件上传暂不可用</p>
+        <p v-if="!businessType" class="field-help">{{ t('Business type is not provided; attachment upload is unavailable') }}</p>
 
         <div v-if="modelValue.length > 0 || tasks.length > 0" class="attach-list">
             <div v-for="id in modelValue" :key="`att-${id}`" class="attach-item">
-                <span class="name">附件 #{{ id }}</span>
+                <span class="name">{{ t('Attachment #') }}{{ id }}</span>
                 <button type="button" class="link-btn" :disabled="downloadingId === id" @click="download(id)">
-                    {{ downloadingId === id ? '下载中…' : '下载' }}
+                    {{ downloadingId === id ? t('Downloading…') : t('Download') }}
                 </button>
+                <template v-if="!disabled && confirmRemoveId === id">
+                    <button
+                        type="button"
+                        class="link-btn"
+                        style="color: var(--h5-danger)"
+                        :aria-label="t('Confirm remove attachment {0}', [id])"
+                        @click="removeAttachment(id)"
+                    >
+                        {{ t('Confirm Remove') }}
+                    </button>
+                    <button type="button" class="link-btn" @click="confirmRemoveId = null">{{ t('Cancel') }}</button>
+                </template>
                 <button
-                    v-if="!disabled"
+                    v-else-if="!disabled"
                     type="button"
                     class="link-btn"
                     style="color: var(--h5-danger)"
-                    :aria-label="`移除附件 ${id}`"
-                    @click="removeAttachment(id)"
+                    :aria-label="t('Remove attachment {0}', [id])"
+                    @click="confirmRemoveId = id"
                 >
-                    移除
+                    {{ t('Remove') }}
                 </button>
             </div>
             <div v-for="task in tasks" :key="task.key" class="attach-item" style="flex-direction: column; align-items: stretch; gap: 4px">
@@ -241,8 +260,8 @@ async function download(id: number): Promise<void> {
                     <span v-if="task.status === 'uploading'" class="muted small">{{ Math.round(task.percent) }}%</span>
                     <template v-else>
                         <span class="row">
-                            <button type="button" class="link-btn" @click="retryTask(task)">重试</button>
-                            <button type="button" class="link-btn" style="color: var(--h5-danger)" @click="removeTask(task.key)">移除</button>
+                            <button type="button" class="link-btn" @click="retryTask(task)">{{ t('Retry') }}</button>
+                            <button type="button" class="link-btn" style="color: var(--h5-danger)" @click="removeTask(task.key)">{{ t('Remove') }}</button>
                         </span>
                     </template>
                 </div>

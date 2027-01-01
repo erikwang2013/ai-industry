@@ -36,6 +36,24 @@ final class RecordStore
     }
 
     /**
+     * Lock a record regardless of record_status (hard-delete path).
+     *
+     * @return array<string, mixed>
+     */
+    public function lockAny(EntitySchema $schema, int $id): array
+    {
+        return $this->requireRecord($schema, $id, false, true);
+    }
+
+    public function deleteById(EntitySchema $schema, int $id): int
+    {
+        return DB::table($schema->qualifiedTable())
+            ->where('tenant_id', $schema->tenantId)
+            ->where($schema->primaryKey, $id)
+            ->delete();
+    }
+
+    /**
      * @param  array<string, mixed>  $row
      */
     public function insert(EntitySchema $schema, array $row): int

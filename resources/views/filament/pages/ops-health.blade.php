@@ -10,29 +10,29 @@
         <div class="adm-card">
             <div class="adm-row adm-between">
                 <h2 class="adm-section-title" style="margin: 0;">
-                    运维健康
+                    {{ __('Operations Health') }}
                     @if (is_array($report) && isset($report['status']))
                         <span class="adm-badge {{ $report['status'] === 'ok' ? 'adm-badge-ok' : ($report['status'] === 'critical' ? 'adm-badge-err' : 'adm-badge-warn') }}">{{ strtoupper((string) $report['status']) }}</span>
                     @endif
                 </h2>
-                <button type="button" class="adm-btn adm-btn-sm" wire:click="refreshHealth">刷新</button>
+                <button type="button" class="adm-btn adm-btn-sm" wire:click="refreshHealth">{{ __('Refresh') }}</button>
             </div>
             @if (is_array($report) && isset($report['time']))
-                <div class="adm-hint">版本 {{ $report['version'] ?? '-' }} · 环境 {{ $report['environment'] ?? '-' }} · 检查时间 {{ $report['time'] ?? '-' }}</div>
+                <div class="adm-hint">{{ __('Version') }} {{ $report['version'] ?? '-' }} {{ __('· Environment') }} {{ $report['environment'] ?? '-' }} {{ __('· Check time') }} {{ $report['time'] ?? '-' }}</div>
             @endif
         </div>
 
         @if (! is_array($report) || ! isset($report['checks']))
-            <div class="adm-card"><div class="adm-empty">暂无健康检查结果。</div></div>
+            <div class="adm-card"><div class="adm-empty">{{ __('No health check results yet.') }}</div></div>
         @else
             <div class="adm-card">
                 <div class="adm-table-wrap">
                     <table class="adm-table">
                         <thead>
                             <tr>
-                                <th>检查项</th>
-                                <th>状态</th>
-                                <th>说明</th>
+                                <th>{{ __('Check') }}</th>
+                                <th>{{ __('Status') }}</th>
+                                <th>{{ __('Description') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -51,13 +51,13 @@
             </div>
 
             <div class="adm-card">
-                <h2 class="adm-section-title">指标</h2>
+                <h2 class="adm-section-title">{{ __('Metric') }}</h2>
                 <div class="adm-table-wrap">
                     <table class="adm-table">
                         <thead>
                             <tr>
-                                <th>指标</th>
-                                <th>值</th>
+                                <th>{{ __('Metric') }}</th>
+                                <th>{{ __('Value') }}</th>
                             </tr>
                         </thead>
                         <tbody>

@@ -3,9 +3,9 @@
         <div class="adm-card">
             <div class="adm-row adm-between">
                 <div class="adm-row">
-                    <a class="adm-link" href="{{ $isEdit ? \App\Filament\Pages\EntityDetail::getUrl(['entity' => $entity, 'recordId' => $recordId]) : \App\Filament\Pages\EntityList::getUrl(['entity' => $entity]) }}">← 返回</a>
-                    <h2 class="adm-section-title" style="margin: 0;">{{ $isEdit ? '编辑' : '新建' }} {{ $entity }}</h2>
-                    <span class="adm-badge adm-badge-muted">表单 {{ $formCode }}</span>
+                    <a class="adm-link" href="{{ $isEdit ? \App\Filament\Pages\EntityDetail::getUrl(['entity' => $entity, 'recordId' => $recordId]) : \App\Filament\Pages\EntityList::getUrl(['entity' => $entity]) }}">{{ __('← Back') }}</a>
+                    <h2 class="adm-section-title" style="margin: 0;">{{ $isEdit ? __('Edit') : __('New') }} {{ $entity }}</h2>
+                    <span class="adm-badge adm-badge-muted">{{ __('Forms') }} {{ $formCode }}</span>
                     @if ($isEdit)
                         <span class="adm-badge">#{{ $recordId }}</span>
                         <span class="adm-badge">v{{ $version ?? '-' }}</span>
@@ -13,7 +13,7 @@
                 </div>
                 <div class="adm-row">
                     @if ($isEdit)
-                        <button type="button" class="adm-btn" wire:click="openLogs('{{ $entity }}', {{ $recordId }})">操作日志</button>
+                        <button type="button" class="adm-btn" wire:click="openLogs('{{ $entity }}', {{ $recordId }})">{{ __('Operation Log') }}</button>
                     @endif
                 </div>
             </div>
@@ -66,13 +66,13 @@
                                                 @if (! empty($attachments[$key]))
                                                     <div class="adm-list">
                                                         @foreach ($attachments[$key] as $attachment)
-                                                            <div class="adm-hint">已上传：{{ $attachment['filename'] }}（{{ $attachment['size_bytes'] }} 字节）</div>
+                                                            <div class="adm-hint">{{ __('Uploaded: ') }}{{ $attachment['filename'] }}({{ $attachment['size_bytes'] }} {{ __(' bytes)') }}</div>
                                                         @endforeach
                                                     </div>
                                                 @endif
                                                 <input id="adm-field-{{ $key }}" class="adm-input" type="file" wire:model="uploads.{{ $key }}">
-                                                <div class="adm-hint" wire:loading wire:target="uploads.{{ $key }}">上传中...</div>
-                                                <div class="adm-hint">文件将在表单保存后关联到该记录。</div>
+                                                <div class="adm-hint" wire:loading wire:target="uploads.{{ $key }}">{{ __('Uploading...') }}</div>
+                                                <div class="adm-hint">{{ __('Files are linked to the record after the form is saved.') }}</div>
                                             @elseif ($field['type'] === 'boolean')
                                                 <label class="adm-check">
                                                     <input id="adm-field-{{ $key }}" type="checkbox" wire:model.live="data.{{ $key }}">
@@ -81,7 +81,7 @@
                                             @elseif ($field['type'] === 'enum' || ($field['type'] === 'string' && $field['options'] !== []))
                                                 <select id="adm-field-{{ $key }}" class="adm-select" wire:model.live="data.{{ $key }}">
                                                     @if (! $field['required'])
-                                                        <option value="">请选择</option>
+                                                        <option value="">{{ __('Please select') }}</option>
                                                     @endif
                                                     @foreach ($field['options'] as $option)
                                                         <option value="{{ $option['code'] }}" @selected((string) $value === (string) $option['code'])>{{ $option['label'] }}</option>
@@ -89,7 +89,7 @@
                                                 </select>
                                             @elseif ($field['type'] === 'reference' && $field['options'] !== [])
                                                 <select id="adm-field-{{ $key }}" class="adm-select" wire:model.live="data.{{ $key }}">
-                                                    <option value="">请选择</option>
+                                                    <option value="">{{ __('Please select') }}</option>
                                                     @foreach ($field['options'] as $option)
                                                         <option value="{{ $option['code'] }}" @selected((string) $value === (string) $option['code'])>{{ $option['label'] }}</option>
                                                     @endforeach
@@ -107,7 +107,7 @@
                                             @elseif ($field['type'] === 'decimal')
                                                 <input id="adm-field-{{ $key }}" class="adm-input" type="number" step="any" wire:model="data.{{ $key }}">
                                             @elseif ($field['type'] === 'reference')
-                                                <input id="adm-field-{{ $key }}" class="adm-input" type="number" min="1" step="1" wire:model="data.{{ $key }}" placeholder="{{ $field['ref'] ? $field['ref'].' ID' : '关联记录 ID' }}">
+                                                <input id="adm-field-{{ $key }}" class="adm-input" type="number" min="1" step="1" wire:model="data.{{ $key }}" placeholder="{{ $field['ref'] ? $field['ref'].' ID' : __('Related record ID') }}">
                                             @else
                                                 <input id="adm-field-{{ $key }}" class="adm-input" type="text" wire:model="data.{{ $key }}">
                                             @endif
@@ -116,7 +116,7 @@
                                                 <div class="adm-hint">{{ $field['help'] }}</div>
                                             @endif
                                             @if (! empty($field['coding_rule']))
-                                                <div class="adm-hint">编码规则：{{ $field['coding_rule'] }}</div>
+                                                <div class="adm-hint">{{ __('Coding rules: ') }}{{ $field['coding_rule'] }}</div>
                                             @endif
                                             @foreach ($errors as $message)
                                                 <div class="adm-error">{{ $message }}</div>
@@ -152,12 +152,12 @@
                         @endif
                     @endforeach
                     @if ($actions === [])
-                        <span class="adm-muted">当前账号没有可执行的表单操作。</span>
+                        <span class="adm-muted">{{ __('No form actions are available for this account.') }}</span>
                     @endif
                 </div>
                 @if ($isEdit && $stateActions !== [])
                     <div class="adm-row">
-                        <span class="adm-muted">状态流转：</span>
+                        <span class="adm-muted">{{ __('State transitions: ') }}</span>
                         @foreach ($stateActions as $transition)
                             <button
                                 type="button"
@@ -171,31 +171,31 @@
             </div>
 
             @if (! $isEdit)
-                <div class="adm-hint" style="margin-top: 8px;">保存成功后可执行状态流转操作。</div>
+                <div class="adm-hint" style="margin-top: 8px;">{{ __('State transitions can be performed after saving.') }}</div>
             @endif
         </div>
 
         @if ($modalAction !== '')
-            <div class="adm-drawer" role="dialog" aria-modal="true" aria-label="执行操作">
+            <div class="adm-drawer" role="dialog" aria-modal="true" aria-label="{{ __('Execute Action') }}">
                 <div class="adm-drawer-panel">
                     <div class="adm-drawer-header">
                         <div>
-                            <strong>执行操作</strong>
+                            <strong>{{ __('Execute Action') }}</strong>
                             <span class="adm-muted">{{ $modalAction }}</span>
                         </div>
-                        <button type="button" class="adm-btn adm-btn-sm" wire:click="closeActionModal">取消</button>
+                        <button type="button" class="adm-btn adm-btn-sm" wire:click="closeActionModal">{{ __('Cancel') }}</button>
                     </div>
                     @if ($modalError)
                         <div class="adm-flash-err" style="margin-bottom: 10px;">{{ $modalError }}</div>
                     @endif
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-action-payload">操作参数（JSON 对象，可留空）</label>
+                        <label class="adm-label" for="adm-action-payload">{{ __('Action Parameters (JSON object, optional)') }}</label>
                         <textarea id="adm-action-payload" class="adm-textarea" rows="6" wire:model="modalPayload"></textarea>
-                        <div class="adm-hint">参数会按实体字段规则校验后交给 RecordService::action 执行。</div>
+                        <div class="adm-hint">{{ __('Parameters are validated against entity field rules and executed via RecordService::action.') }}</div>
                     </div>
                     <div class="adm-row" style="margin-top: 12px;">
-                        <button type="button" class="adm-btn adm-btn-primary" wire:click="confirmAction" wire:loading.attr="disabled">确认执行</button>
-                        <button type="button" class="adm-btn" wire:click="closeActionModal">取消</button>
+                        <button type="button" class="adm-btn adm-btn-primary" wire:click="confirmAction" wire:loading.attr="disabled">{{ __('Confirm Execute') }}</button>
+                        <button type="button" class="adm-btn" wire:click="closeActionModal">{{ __('Cancel') }}</button>
                     </div>
                 </div>
             </div>

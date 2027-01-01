@@ -220,6 +220,10 @@ fi
 current_app_url="$(get_env APP_URL)"
 if [[ "$current_app_url" == https://* ]]; then
     set_env SESSION_SECURE_COOKIE true
+else
+    # Plain-HTTP install: apidoc password login rejects non-HTTPS requests
+    # behind the nginx->fpm hop unless require_https is disabled.
+    set_env APIDOC_REQUIRE_HTTPS false
 fi
 app_version="$(sed -n "s/.*'version' => env('APP_VERSION', '\([^']*\)').*/\1/p" config/app.php | head -n 1)"
 if [[ -n "$app_version" ]]; then
@@ -394,7 +398,7 @@ bootstrap_oss() {
     [[ -z "$oss_bucket" ]] && oss_bucket="ai-industry"
     oss_region="$(get_env OSS_REGION)"
     [[ -z "$oss_region" ]] && oss_region="us-east-1"
-    key_json="$(docker compose exec -T app php -r 'echo json_encode(["access_key"=>$argv[1],"secret_key"=>$argv[2]]);' "$oss_ak" "$oss_sk")"
+    key_json="$(printf '%s\n%s\n' "$oss_ak" "$oss_sk" | docker compose exec -T app php -r '$l = file("php://stdin", FILE_IGNORE_NEW_LINES); echo json_encode(["access_key" => $l[0] ?? "", "secret_key" => $l[1] ?? ""]);')"
     key_tmp="$(mktemp)"
     key_code="$(curl -sS -o "$key_tmp" -w '%{http_code}' -X POST "http://127.0.0.1:${oss_port}/api/v1/access-keys" -H "authorization: Bearer ${token}" -H 'content-type: application/json' --data-binary "$key_json" || true)"
     key_body="$(cat "$key_tmp")"
@@ -408,35 +412,28 @@ bootstrap_oss() {
         return 1
     fi
 
-    bucket_result="$(docker compose exec -T \
-        -e AI_OSS_AK="$oss_ak" \
-        -e AI_OSS_SK="$oss_sk" \
-        -e AI_OSS_BUCKET="$oss_bucket" \
-        -e AI_OSS_REGION="$oss_region" \
-        app php <<'PHP'
-<?php
-require '/var/www/html/vendor/autoload.php';
-$bucket = (string) getenv('AI_OSS_BUCKET');
+    bucket_result="$(printf '%s\n%s\n%s\n%s\n' "$oss_ak" "$oss_sk" "$oss_bucket" "$oss_region" | docker compose exec -T app php -r '
+require "/var/www/html/vendor/autoload.php";
+$l = file("php://stdin", FILE_IGNORE_NEW_LINES);
+$ak = (string) ($l[0] ?? ""); $sk = (string) ($l[1] ?? "");
+$bucket = (string) ($l[2] ?? ""); $region = (string) ($l[3] ?? "") ?: "us-east-1";
 $s3 = new \Aws\S3\S3Client([
-    'version' => 'latest',
-    'region' => getenv('AI_OSS_REGION') ?: 'us-east-1',
-    'endpoint' => 'http://oss:9000',
-    'use_path_style_endpoint' => true,
-    'credentials' => [
-        'key' => (string) getenv('AI_OSS_AK'),
-        'secret' => (string) getenv('AI_OSS_SK'),
-    ],
+    "version" => "latest",
+    "region" => $region,
+    "endpoint" => "http://oss:9000",
+    "use_path_style_endpoint" => true,
+    "credentials" => ["key" => $ak, "secret" => $sk],
 ]);
 try {
-    $s3->headBucket(['Bucket' => $bucket]);
+    $s3->headBucket(["Bucket" => $bucket]);
     echo "bucket-exists\n";
 } catch (\Throwable $e) {
     try {
-        $s3->createBucket(['Bucket' => $bucket]);
+        $s3->createBucket(["Bucket" => $bucket]);
         echo "bucket-created\n";
     } catch (\Throwable $e2) {
-        $code = (string) ($e2->getAwsErrorCode() ?? '');
-        if (str_starts_with($code, 'BucketAlready')) {
+        $code = (string) ($e2->getAwsErrorCode() ?? "");
+        if (str_starts_with($code, "BucketAlready")) {
             echo "bucket-exists\n";
             exit(0);
         }
@@ -444,8 +441,7 @@ try {
         exit(1);
     }
 }
-PHP
-)" || return 1
+')" || return 1
     log "OSS bucket ready: ${oss_bucket} (${bucket_result})"
 }
 

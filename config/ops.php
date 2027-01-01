@@ -30,6 +30,12 @@ return [
 
     'audit_archive_dir' => env('OPS_AUDIT_ARCHIVE_DIR', storage_path('app/audit-archives')),
 
+    // Volumes checked by the disk check (comma-separated); defaults to storage.
+    'disk_paths' => array_values(array_filter(array_map(
+        static fn (string $path): string => trim($path),
+        explode(',', (string) env('OPS_DISK_PATHS', storage_path())),
+    ), static fn (string $path): bool => $path !== '')),
+
     'thresholds' => [
         'queue_backlog' => (int) env('OPS_QUEUE_BACKLOG_WARN', 500),
         'queue_oldest_seconds' => (int) env('OPS_QUEUE_OLDEST_WARN_SECONDS', 600),
@@ -38,6 +44,7 @@ return [
         'outbox_oldest_seconds' => (int) env('OPS_OUTBOX_OLDEST_WARN_SECONDS', 900),
         'heartbeat_stale_seconds' => (int) env('OPS_HEARTBEAT_STALE_SECONDS', 180),
         'backup_age_hours' => (int) env('OPS_BACKUP_AGE_WARN_HOURS', 36),
+        'archive_max_age_minutes' => (int) env('OPS_ARCHIVE_MAX_AGE_MINUTES', 30),
         'disk_free_percent' => (float) env('OPS_DISK_FREE_PERCENT_WARN', 10.0),
     ],
 
@@ -53,13 +60,13 @@ return [
 
     'lifecycle' => [
         'tables' => [
-            'operation_log' => ['label' => '审计日志 B12', 'retention_days' => 1800, 'partitioned' => true],
-            'notification_outbox' => ['label' => '通知发件箱 B9', 'retention_days' => 180, 'partitioned' => false],
-            'agent_run' => ['label' => 'Agent 运行记录 B13', 'retention_days' => 365, 'partitioned' => false],
-            'job_run_state' => ['label' => '幂等/作业状态 B18', 'retention_days' => 90, 'partitioned' => false],
-            'approval_record' => ['label' => '审批记录 B11', 'retention_days' => 1800, 'partitioned' => false],
-            'data_request' => ['label' => '数据主体请求 B16', 'retention_days' => 1825, 'partitioned' => false],
-            'attachment' => ['label' => '附件元数据 B7', 'retention_days' => 1825, 'partitioned' => false],
+            'operation_log' => ['label' => 'Audit Log B12', 'retention_days' => 1800, 'partitioned' => true],
+            'notification_outbox' => ['label' => 'Notification Outbox B9', 'retention_days' => 180, 'partitioned' => false],
+            'agent_run' => ['label' => 'Agent Run Records B13', 'retention_days' => 365, 'partitioned' => false],
+            'job_run_state' => ['label' => 'Idempotency/Job State B18', 'retention_days' => 90, 'partitioned' => false],
+            'approval_record' => ['label' => 'Approval Records B11', 'retention_days' => 1800, 'partitioned' => false],
+            'data_request' => ['label' => 'Data Subject Requests B16', 'retention_days' => 1825, 'partitioned' => false],
+            'attachment' => ['label' => 'Attachment Metadata B7', 'retention_days' => 1825, 'partitioned' => false],
         ],
         'warn_table_mb' => (int) env('OPS_LIFECYCLE_WARN_TABLE_MB', 1024),
     ],

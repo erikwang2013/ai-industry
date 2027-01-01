@@ -1,10 +1,10 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">步骤 8 · 健康检查报告</h3>
-    <div class="adm-hint" style="margin-top: 0;">只读自检 schema、表、列、索引、约束、角色、定义、字典与配置；审计动作 pack.health。</div>
+    <h3 class="adm-section-title">{{ __('Step 8 · Health Check Report') }}</h3>
+    <div class="adm-hint" style="margin-top: 0;">{{ __('Read-only self-check of schemas, tables, columns, indexes, constraints, roles, definitions, dictionaries and configuration; audited as pack.health.') }}</div>
 
     @if (! is_array($health))
         <div class="adm-row" style="margin-top: 12px;">
-            <button type="button" class="adm-btn adm-btn-primary" wire:click="runHealth" wire:loading.attr="disabled" @disabled(! $canRead)>执行健康检查</button>
+            <button type="button" class="adm-btn adm-btn-primary" wire:click="runHealth" wire:loading.attr="disabled" @disabled(! $canRead)>{{ __('Run Health Check') }}</button>
         </div>
     @else
         @php
@@ -14,10 +14,10 @@
         @endphp
 
         <div class="adm-row" style="margin-top: 12px;">
-            <span class="adm-badge {{ $healthOk ? 'adm-badge-ok' : 'adm-badge-err' }}">{{ $healthOk ? '健康检查通过' : '健康检查失败' }}</span>
+            <span class="adm-badge {{ $healthOk ? 'adm-badge-ok' : 'adm-badge-err' }}">{{ $healthOk ? __('Health check passed') : __('Health check failed') }}</span>
             <span class="adm-badge">{{ $health['pack_id'] ?? '-' }} v{{ $health['pack_version'] ?? '-' }}</span>
             <span class="adm-badge adm-badge-muted">binding: {{ $health['binding_status'] ?? '-' }}</span>
-            <span class="adm-muted">检查时间：{{ $health['checked_at'] ?? '-' }}</span>
+            <span class="adm-muted">{{ __('Checked at: ') }}{{ $health['checked_at'] ?? '-' }}</span>
         </div>
 
         @if ($healthErrors !== [])
@@ -30,7 +30,7 @@
 
         <div class="adm-table-wrap" style="margin-top: 12px;">
             <table class="adm-table">
-                <thead><tr><th>检查项</th><th>结果</th><th>详情</th></tr></thead>
+                <thead><tr><th>{{ __('Check') }}</th><th>{{ __('Result') }}</th><th>{{ __('Details') }}</th></tr></thead>
                 <tbody>
                     @forelse ($checks as $check)
                         @php $check = is_array($check) ? $check : []; @endphp
@@ -38,22 +38,22 @@
                             <td class="adm-code">{{ $check['name'] ?? '' }}</td>
                             <td>
                                 <span class="adm-badge {{ ($check['ok'] ?? false) ? 'adm-badge-ok' : 'adm-badge-err' }}">
-                                    {{ ($check['ok'] ?? false) ? '通过' : '失败' }}
+                                    {{ ($check['ok'] ?? false) ? __('Passed') : __('Failed') }}
                                 </span>
                             </td>
                             <td>{{ $check['detail'] ?? '-' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="3">无检查项</td></tr>
+                        <tr><td colspan="3">{{ __('No checks') }}</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
 
         <div class="adm-row" style="margin-top: 14px;">
-            <button type="button" class="adm-btn" wire:click="runHealth" wire:loading.attr="disabled" @disabled(! $canRead)>重新检查</button>
+            <button type="button" class="adm-btn" wire:click="runHealth" wire:loading.attr="disabled" @disabled(! $canRead)>{{ __('Recheck') }}</button>
             <button type="button" class="adm-btn adm-btn-primary" wire:click="goToActivation" wire:loading.attr="disabled" @disabled(! $canRead)>
-                下一步：激活与启动报告（步骤 9）
+                {{ __('Next: Activate & report (step 9)') }}
             </button>
         </div>
     @endif

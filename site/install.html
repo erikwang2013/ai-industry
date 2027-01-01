@@ -38,7 +38,7 @@
   "description": "AI Industry 安装文档：一键安装脚本、本地运行、Docker Compose 部署、关键环境变量、LLM 配置、备份恢复与运维说明。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.13.0",
+  "softwareVersion": "1.15.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -108,7 +108,7 @@
   </tbody></table>
 
   <h2 id="oneclick">1. 一键安装（推荐）</h2>
-  <p>已安装 Docker Engine + Compose v2 的 Linux 主机可执行一条命令完成：获取仓库、生成 <code>.env</code>、构建并启动全部容器、等待 <code>/healthz</code> 就绪、初始化 OSS 访问密钥与 bucket、创建平台管理员并发布 7 个内置行业包（首次构建编译 oss 约 10 分钟）。</p>
+  <p>已安装 Docker Engine + Compose v2 的 Linux 主机可执行一条命令完成：获取仓库、生成 <code>.env</code>、构建并启动全部容器、等待 <code>/healthz</code> 就绪、初始化 OSS 访问密钥与 bucket、创建平台管理员并发布 14 个内置行业包（首次构建编译 oss 约 10 分钟）。</p>
   <pre><code>curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/install.sh | bash
 
 # 已在仓库根目录时
@@ -121,7 +121,7 @@ curl -fsSL https://raw.githubusercontent.com/erikwang2013/ai-industry/main/insta
     <li><strong>生成 <code>.env</code></strong>：从 <code>.env.example</code> 创建并写入 <code>APP_KEY</code>、<code>ENCRYPTION_KEY</code>、数据库 owner/运行角色凭据（<code>DB_SCHEMA_ADMIN_*</code> / <code>DB_RUNTIME_*</code> / <code>DB_SCHEMA_RUNTIME_ROLE</code>）、<code>OPS_METRICS_TOKEN</code>、<code>APIDOC_PASSWORD</code>/<code>APIDOC_SECRET_KEY</code>（启用 <code>APIDOC_AUTH_ENABLE=true</code>）、<code>OSS_ACCESS_KEY_ID</code>/<code>OSS_SECRET_ACCESS_KEY</code>、<code>OSS_BUCKET</code>、<code>BACKUP_PASSPHRASE</code> 与 <code>APP_PORT</code>；全新安装强制 <code>APP_ENV=production</code>、<code>APP_DEBUG=false</code>、<code>LOG_LEVEL=info</code>，HTTPS 时设置 <code>SESSION_SECURE_COOKIE=true</code>；已有 <code>.env</code> 时保留原值，仅补齐缺失项。</li>
     <li><strong>构建并启动</strong>：执行 <code>docker compose up -d --build</code> 启动 nginx、app、worker、scheduler、backup、postgres 与 oss，并轮询 <code>http://127.0.0.1:&lt;port&gt;/healthz</code> 直到就绪。</li>
     <li><strong>初始化对象存储</strong>：读取 oss 管理密码并创建 S3 访问密钥与 bucket；使用 MinIO 或已有 OSS 时可加 <code>--skip-storage</code> 跳过。</li>
-    <li><strong>首次平台初始化</strong>：执行 <code>php artisan system:bootstrap</code>，创建平台租户与 <code>BASE_PLATFORM_ADMIN</code> 平台管理员，并发布 7 个内置行业包（MOLD 最后）；初始密码仅首次打印一次。</li>
+    <li><strong>首次平台初始化</strong>：执行 <code>php artisan system:bootstrap</code>，创建平台租户与 <code>BASE_PLATFORM_ADMIN</code> 平台管理员，并发布 14 个内置行业包（MOLD 最后）；初始密码仅首次打印一次。</li>
   </ol>
   <table><thead><tr><th>参数</th><th>默认</th><th>说明</th></tr></thead><tbody>
 <tr><td><code>--dir &lt;目录&gt;</code></td><td>当前仓库或 <code>./ai-industry</code></td><td>安装目录</td></tr>
@@ -392,7 +392,7 @@ php artisan tenant:usage --tenant=demo --json
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.13.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.15.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

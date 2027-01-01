@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import StateBlock from '../components/StateBlock.vue';
@@ -81,7 +82,7 @@ async function load(reset = false): Promise<void> {
         emitUnreadChanged();
     } catch (err) {
         if (requestId !== reqSeq) return;
-        const message = !networkState.online ? '当前处于离线状态，消息中心需要联网获取，请联网后重试' : errorMessage(err);
+        const message = !networkState.online ? t('Offline; notifications require a network connection. Reconnect and retry.') : errorMessage(err);
         if (reset) {
             error.value = message;
         } else {
@@ -135,7 +136,8 @@ async function markOne(item: NotificationItem): Promise<void> {
         const res = await markNotificationRead(item.id);
         item.readAt = res.readAt;
         item.isUnread = false;
-        total.value = Math.max(0, total.value - 1);
+        // Only the unread-only list shrinks when a message is marked read.
+        if (unreadOnly.value) total.value = Math.max(0, total.value - 1);
         syncUnreadCount();
         emitUnreadChanged();
     } catch (err) {
@@ -159,7 +161,7 @@ async function markAll(): Promise<void> {
         }
         syncUnreadCount();
         emitUnreadChanged();
-        toast.success(res.updated > 0 ? `已将 ${res.updated} 条消息标为已读` : '没有未读消息');
+        toast.success(res.updated > 0 ? t('Marked {0} messages as read', [res.updated]) : t('There are no unread messages'));
         if (unreadOnly.value) await load(true);
     } catch (err) {
         toast.error(errorMessage(err));
@@ -171,7 +173,7 @@ async function markAll(): Promise<void> {
 async function openNotification(item: NotificationItem): Promise<void> {
     const target = targetFor(item);
     if (target && target.type === 'invalid') {
-        toast.error('消息链接不受信任，已阻止跳转');
+        toast.error(t('Message link is untrusted; navigation blocked'));
         return;
     }
     if (target?.type === 'external') {
@@ -183,7 +185,7 @@ async function openNotification(item: NotificationItem): Promise<void> {
     }
     if (item.isUnread) await markOne(item);
     if (!target) {
-        toast.info('该消息暂无关联业务');
+        toast.info(t('This message has no related business record'));
         return;
     }
     if (target.type === 'internal') {
@@ -200,20 +202,20 @@ onMounted(() => {
     <div>
         <div class="row-between" style="margin: 2px 2px 10px">
             <div>
-                <h2 class="page-title" style="margin: 0">消息中心</h2>
-                <p class="muted small">未读消息会同步到导航角标</p>
+                <h2 class="page-title" style="margin: 0">{{ t('Notifications') }}</h2>
+                <p class="muted small">{{ t('Unread messages sync to the navigation badge') }}</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" :disabled="loading" @click="refresh">
-                {{ loading ? '刷新中…' : '刷新' }}
+                {{ loading ? t('Refreshing…') : t('Refresh') }}
             </button>
         </div>
 
-        <div class="filter-chips" role="group" aria-label="未读筛选">
+        <div class="filter-chips" role="group" :aria-label="t('Unread filter')">
             <button type="button" class="filter-chip" :class="{ active: !unreadOnly }" :aria-pressed="!unreadOnly" @click="switchFilter(false)">
-                全部消息
+                {{ t('All Messages') }}
             </button>
             <button type="button" class="filter-chip" :class="{ active: unreadOnly }" :aria-pressed="unreadOnly" @click="switchFilter(true)">
-                仅看未读
+                {{ t('Unread only') }}
             </button>
             <button
                 type="button"
@@ -222,7 +224,7 @@ onMounted(() => {
                 :disabled="markingAll || (!unreadOnly && unreadInView === 0 && total === 0)"
                 @click="markAll"
             >
-                {{ markingAll ? '处理中…' : '全部标为已读' }}
+                {{ markingAll ? t('Processing…') : t('Mark All as Read') }}
             </button>
         </div>
 
@@ -230,22 +232,22 @@ onMounted(() => {
             :loading="loading"
             :error="error"
             :empty="!loading && !error && items.length === 0"
-            :empty-text="unreadOnly ? '暂无未读消息' : '暂无消息通知'"
-            loading-text="正在加载消息…"
+            :empty-text="unreadOnly ? t('No unread messages') : t('No notifications')"
+            :loading-text="t('Loading messages…')"
             @retry="load(true)"
         >
             <article v-for="item in items" :key="item.id" class="notification-item" :class="{ unread: item.isUnread }">
-                <span v-if="item.isUnread" class="unread-dot" aria-label="未读"></span>
+                <span v-if="item.isUnread" class="unread-dot" :aria-label="t('Unread')"></span>
                 <div class="grow">
                     <h3>
                         <button type="button" class="notif-title-btn" @click="openNotification(item)">{{ item.title }}</button>
-                        <span v-if="item.isUnread" class="chip chip-danger">未读</span>
+                        <span v-if="item.isUnread" class="chip chip-danger">{{ t('Unread') }}</span>
                     </h3>
                     <p v-if="item.body" class="notification-body">{{ item.body }}</p>
                     <div class="meta-row" style="margin-top: 6px">
                         <span>{{ formatDateTime(item.createdAt, timezone) }}</span>
                         <span v-if="item.objectRef" class="chip">{{ item.objectRef }}</span>
-                        <span v-if="targetFor(item)?.type === 'invalid'" class="chip chip-warning">链接已拦截</span>
+                        <span v-if="targetFor(item)?.type === 'invalid'" class="chip chip-warning">{{ t('Link blocked') }}</span>
                     </div>
                     <div class="row row-wrap" style="margin-top: 8px">
                         <button
@@ -254,7 +256,7 @@ onMounted(() => {
                             class="btn btn-secondary btn-sm"
                             @click="openNotification(item)"
                         >
-                            {{ targetFor(item)?.type === 'external' ? '查看详情（外部链接）' : '查看详情' }}
+                            {{ targetFor(item)?.type === 'external' ? t('View Details (external link)') : t('View Details') }}
                         </button>
                         <button
                             v-if="item.isUnread"
@@ -263,7 +265,7 @@ onMounted(() => {
                             :disabled="markingIds.includes(item.id)"
                             @click="markOne(item)"
                         >
-                            {{ markingIds.includes(item.id) ? '处理中…' : '标为已读' }}
+                            {{ markingIds.includes(item.id) ? t('Processing…') : t('Mark as Read') }}
                         </button>
                     </div>
                 </div>
@@ -271,15 +273,15 @@ onMounted(() => {
 
             <p v-if="loadMoreError" class="banner banner-danger" role="alert" style="margin: 10px 0 0">
                 {{ loadMoreError }}
-                <button type="button" class="link-btn" @click="load(false)">重试</button>
+                <button type="button" class="link-btn" @click="load(false)">{{ t('Retry') }}</button>
             </p>
             <div v-if="hasMore" style="text-align: center; margin: 12px 0">
                 <button type="button" class="btn btn-secondary" :disabled="loadingMore" @click="load(false)">
-                    {{ loadingMore ? '加载中…' : '加载更多' }}
+                    {{ loadingMore ? t('Loading…') : t('Load More') }}
                 </button>
             </div>
             <p class="muted small" style="text-align: center; margin: 8px 0 4px">
-                共 {{ total }} 条 · 第 {{ page }} / {{ lastPage }} 页
+                {{ t('Total') }} {{ total }} {{ t('  · Page') }} {{ page }} / {{ lastPage }} {{ t('page') }}
             </p>
         </StateBlock>
     </div>

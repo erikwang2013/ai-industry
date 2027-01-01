@@ -49,7 +49,9 @@ BACKUP_ENABLED="${BACKUP_ENABLED:-1}"
 case "$(printf '%s' "$BACKUP_ENABLED" | tr '[:upper:]' '[:lower:]')" in
     0|false|off|no|disabled)
         log "BACKUP_ENABLED=$BACKUP_ENABLED; backup skipped"
-        exit 0
+        # Exit 3 tells the backup loop the run was intentionally skipped so it
+        # does not record a successful backup or prune retention state.
+        exit 3
         ;;
 esac
 resolve_pg_env

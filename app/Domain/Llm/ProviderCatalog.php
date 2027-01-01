@@ -172,7 +172,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'ollama',
-                'name' => 'Ollama 本地模型',
+                'name' => __('Ollama Local Model'),
                 'name_en' => 'Ollama',
                 'category' => 'local',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -184,7 +184,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'deepseek',
-                'name' => 'DeepSeek 深度求索',
+                'name' => __('DeepSeek'),
                 'name_en' => 'DeepSeek',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -196,7 +196,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'qwen',
-                'name' => '通义千问',
+                'name' => __('Qwen (Alibaba Cloud)'),
                 'name_en' => 'Qwen (Aliyun Bailian)',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -208,7 +208,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'zhipu',
-                'name' => '智谱 GLM',
+                'name' => __('Zhipu GLM'),
                 'name_en' => 'Zhipu AI',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -220,7 +220,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'moonshot',
-                'name' => '月之暗面 Kimi',
+                'name' => __('Moonshot Kimi'),
                 'name_en' => 'Moonshot AI',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -232,7 +232,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'doubao',
-                'name' => '火山引擎豆包',
+                'name' => __('Volcengine Doubao'),
                 'name_en' => 'Doubao (Volcengine Ark)',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -244,7 +244,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'hunyuan',
-                'name' => '腾讯混元',
+                'name' => __('Tencent Hunyuan'),
                 'name_en' => 'Tencent Hunyuan',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -256,7 +256,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'baidu_qianfan',
-                'name' => '百度文心（千帆）',
+                'name' => __('Baidu ERNIE (Qianfan)'),
                 'name_en' => 'Baidu Qianfan',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -268,7 +268,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'minimax',
-                'name' => 'MiniMax 稀宇科技',
+                'name' => __('MiniMax'),
                 'name_en' => 'MiniMax',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -280,7 +280,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'siliconflow',
-                'name' => '硅基流动',
+                'name' => __('SiliconFlow'),
                 'name_en' => 'SiliconFlow',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -292,7 +292,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'spark',
-                'name' => '讯飞星火',
+                'name' => __('iFlytek Spark'),
                 'name_en' => 'iFlytek Spark',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -304,7 +304,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'baichuan',
-                'name' => '百川智能',
+                'name' => __('Baichuan AI'),
                 'name_en' => 'Baichuan AI',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -316,7 +316,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'stepfun',
-                'name' => '阶跃星辰',
+                'name' => __('StepFun'),
                 'name_en' => 'StepFun',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -328,7 +328,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'lingyiwanwu',
-                'name' => '零一万物',
+                'name' => __('01.AI'),
                 'name_en' => '01.AI',
                 'category' => 'domestic',
                 'protocol' => self::PROTOCOL_OPENAI,
@@ -340,7 +340,7 @@ final class ProviderCatalog
             ],
             [
                 'id' => 'custom',
-                'name' => '自定义模型服务',
+                'name' => __('Custom Model Service'),
                 'name_en' => 'Custom Provider',
                 'category' => 'custom',
                 'protocol' => self::PROTOCOL_OPENAI,

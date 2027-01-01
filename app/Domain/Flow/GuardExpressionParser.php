@@ -26,7 +26,11 @@ use Closure;
  */
 final class GuardExpressionParser
 {
+    private const MAX_DEPTH = 64;
+
     private int $pos = 0;
+
+    private int $depth = 0;
 
     private bool $skipping = false;
 
@@ -119,12 +123,30 @@ final class GuardExpressionParser
     private function parseNot(): mixed
     {
         if ($this->matchKeyword('not')) {
-            $value = $this->parseNot();
+            $this->enter();
+
+            try {
+                $value = $this->parseNot();
+            } finally {
+                $this->leave();
+            }
 
             return $this->skipping ? false : ! $this->asBool($value, 'not');
         }
 
         return $this->parseComparison();
+    }
+
+    private function enter(): void
+    {
+        if (++$this->depth > self::MAX_DEPTH) {
+            throw new GuardEvaluationException('Guard expression exceeds maximum nesting depth.');
+        }
+    }
+
+    private function leave(): void
+    {
+        $this->depth--;
     }
 
     /**
@@ -198,7 +220,14 @@ final class GuardExpressionParser
 
         if ($token['type'] === '(') {
             $this->pos++;
-            $value = $this->parseOr();
+            $this->enter();
+
+            try {
+                $value = $this->parseOr();
+            } finally {
+                $this->leave();
+            }
+
             $this->expect(')');
 
             return $value;

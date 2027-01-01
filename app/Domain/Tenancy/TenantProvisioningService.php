@@ -117,7 +117,7 @@ final class TenantProvisioningService
                 $role = SysRole::create([
                     'tenant_id' => $tenant->id,
                     'role_code' => self::BASE_ROLE_CODE,
-                    'name' => '租户管理员',
+                    'name' => __('Tenant Administrator'),
                     'archetype' => 'system_admin',
                     'pack_id' => null,
                     'pack_version' => null,

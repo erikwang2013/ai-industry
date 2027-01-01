@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
@@ -10,16 +11,16 @@ const route = useRoute();
 const router = useRouter();
 
 const tabs = [
-    { key: 'todos', to: '/todos', label: '待办' },
-    { key: 'notifications', to: '/notifications', label: '消息' },
-    { key: 'scan', to: '/scan', label: '扫码' },
-    { key: 'me', to: '/me', label: '我的' },
+    { key: 'todos', to: '/todos', label: t('Todos') },
+    { key: 'notifications', to: '/notifications', label: t('Messages') },
+    { key: 'scan', to: '/scan', label: t('Scan') },
+    { key: 'me', to: '/me', label: t('My') },
 ] as const;
 
 type TabKey = typeof tabs[number]['key'];
 
 const unreadCount = ref(0);
-const title = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : '行业智脑'));
+const title = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : t('AI Industry')));
 const activeTab = computed<TabKey | ''>(() => {
     const path = route.path;
     if (path.startsWith('/todos') || path.startsWith('/approvals') || path.startsWith('/forms')) return 'todos';
@@ -51,11 +52,11 @@ async function autoFlush(): Promise<void> {
     if (!auth.isAuthenticated.value || !networkState.online) return;
     const result = await flushQueue(auth.scope.value);
     if (result.succeeded > 0) {
-        toast.success(`已自动提交 ${result.succeeded} 条离线表单`);
+        toast.success(t('Auto-submitted {0} offline forms', [result.succeeded]));
         void refreshUnread();
     }
     if (result.failed > 0) {
-        toast.error(`${result.failed} 条离线表单未通过校验，请到扫码页查看`);
+        toast.error(t('{0} offline forms failed validation; check the Scan page', [result.failed]));
     }
 }
 
@@ -114,14 +115,14 @@ onBeforeUnmount(() => {
 <template>
     <div class="h5-app">
         <header class="app-header" :class="{ 'with-back': showBack }">
-            <button v-if="showBack" type="button" class="header-btn" aria-label="返回" @click="goBack">
+            <button v-if="showBack" type="button" class="header-btn" :aria-label="t('Back')" @click="goBack">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <polyline points="15 18 9 12 15 6" />
                 </svg>
             </button>
             <span v-else class="header-spacer"></span>
             <h1>{{ title }}</h1>
-            <RouterLink to="/notifications" class="header-btn" aria-label="消息中心">
+            <RouterLink to="/notifications" class="header-btn" :aria-label="t('Notifications')">
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
                     <path d="M13.73 21a2 2 0 0 1-3.46 0" />
@@ -131,14 +132,14 @@ onBeforeUnmount(() => {
         </header>
 
         <div v-if="!networkState.online" class="offline-banner" role="status">
-            当前处于离线状态：可继续填写表单，联网后离线队列将自动提交
+            {{ t('Offline: you can keep filling forms; the offline queue submits automatically once online') }}
         </div>
 
         <main class="app-main">
             <slot />
         </main>
 
-        <nav class="bottom-nav" aria-label="主导航">
+        <nav class="bottom-nav" :aria-label="t('Main navigation')">
             <RouterLink
                 v-for="tab in tabs"
                 :key="tab.key"

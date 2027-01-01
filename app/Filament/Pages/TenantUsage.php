@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Ops\TenantUsageService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Throwable;
 
 /**
@@ -17,11 +18,22 @@ class TenantUsage extends AdminPage
 
     protected static ?string $slug = 'tenant-usage';
 
-    protected static ?string $title = '租户用量';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Tenant Usage');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Tenant Usage');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chart-bar';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 11;
 
@@ -44,7 +56,7 @@ class TenantUsage extends AdminPage
         try {
             $this->usage = app(TenantUsageService::class)->usage($this->currentTenantId());
         } catch (Throwable) {
-            $this->fail('加载租户用量失败。');
+            $this->fail(__('Failed to load tenant usage.'));
         }
     }
 

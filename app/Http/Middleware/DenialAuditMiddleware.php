@@ -30,7 +30,7 @@ class DenialAuditMiddleware
         $response = $next($request);
         $status = $response->getStatusCode();
 
-        if (in_array($status, [401, 403, 423], true) && ! $request->is('healthz')) {
+        if (in_array($status, [401, 403, 423], true) && ! $request->is('healthz', 'metrics')) {
             $this->record($request, $response);
         }
 

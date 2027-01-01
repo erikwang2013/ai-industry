@@ -8,6 +8,7 @@ use App\Models\SysUser;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 abstract class AdminController extends Controller
 {
@@ -55,6 +56,16 @@ abstract class AdminController extends Controller
     protected function filterBool(mixed $value): bool
     {
         return filter_var($value, FILTER_VALIDATE_BOOLEAN) === true;
+    }
+
+    /**
+     * Destructive endpoints require explicit secondary confirmation.
+     */
+    protected function requireConfirmation(Request $request): void
+    {
+        if (filter_var($request->input('confirm'), FILTER_VALIDATE_BOOLEAN) !== true) {
+            throw ValidationException::withMessages(['confirm' => [__('Secondary confirmation is required (confirm=true).')]]);
+        }
     }
 
     protected function nullableString(mixed $value): ?string

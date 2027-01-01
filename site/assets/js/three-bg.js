@@ -41,7 +41,7 @@ function init(canvas, THREE) {
   const cyan = 0x2e8fa8;
   const pale = 0xe4f2fb;
 
-  /* 蜂巢网格：六边形蜂窝对应七个行业共用一套底座 */
+  /* 蜂巢网格：六边形蜂窝对应十四个行业共用一套底座 */
   const R = 0.72;
   const w = Math.sqrt(3) * R;
   for (let row = -8; row <= 8; row++) {
@@ -67,7 +67,7 @@ function init(canvas, THREE) {
     }
   }
 
-  /* 中央底座八面体 + 七个代表行业包的旋转线框方块 */
+  /* 中央底座八面体 + 十四个代表行业包的旋转线框方块 */
   const coreGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.35, 0));
   const coreMat = new THREE.LineBasicMaterial({ color: cyan, transparent: true, opacity: 0.65 });
   const core = new THREE.LineSegments(coreGeo, coreMat);
@@ -82,10 +82,10 @@ function init(canvas, THREE) {
 
   const packs = [];
   const boxGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.72, 0.72, 0.72));
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 14; i++) {
     const mat = new THREE.LineBasicMaterial({ color: i % 2 === 0 ? honey : cyan, transparent: true, opacity: 0.6 });
     const mesh = new THREE.LineSegments(boxGeo, mat);
-    const a = (i / 7) * Math.PI * 2;
+    const a = (i / 14) * Math.PI * 2;
     mesh.position.set(Math.cos(a) * 4.4, Math.sin(a) * 4.4, -0.8 + (i % 3) * 0.5);
     mesh.userData = { phase: a, speed: 0.22 + (i % 4) * 0.05, radius: 4.1 + (i % 3) * 0.35, z: mesh.position.z };
     group.add(mesh);

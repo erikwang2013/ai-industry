@@ -1,22 +1,22 @@
 <div class="adm-card">
-    <h3 class="adm-section-title">步骤 2 · 选择行业包</h3>
-    <div class="adm-hint" style="margin-top: 0;">列表由 PackCatalogService 排序（MOLD 排在最后）。选择后可查看清单摘要并生成安装预览。</div>
+    <h3 class="adm-section-title">{{ __('Step 2 · Select Industry Pack') }}</h3>
+    <div class="adm-hint" style="margin-top: 0;">{{ __('List ordered by PackCatalogService (MOLD last). Select a pack to view its summary and generate an installation preview.') }}</div>
 
     @if ($packs === [])
-        <div class="adm-empty">暂无已发布的行业包。</div>
+        <div class="adm-empty">{{ __('No published industry packs.') }}</div>
     @else
         <div class="adm-table-wrap" style="margin-top: 12px;">
             <table class="adm-table">
                 <thead>
                     <tr>
-                        <th>选择</th>
-                        <th>包编码</th>
-                        <th>名称</th>
-                        <th>版本</th>
-                        <th>主实体</th>
-                        <th>初始状态</th>
-                        <th>资源</th>
-                        <th>描述</th>
+                        <th>{{ __('Select') }}</th>
+                        <th>{{ __('Pack Code') }}</th>
+                        <th>{{ __('Name') }}</th>
+                        <th>{{ __('Version') }}</th>
+                        <th>{{ __('Main Entity') }}</th>
+                        <th>{{ __('Initial State') }}</th>
+                        <th>{{ __('Resources') }}</th>
+                        <th>{{ __('Description') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -31,14 +31,14 @@
                                     type="button"
                                     class="adm-btn adm-btn-sm {{ $packId === ($pack['pack_id'] ?? '') ? 'adm-btn-primary' : '' }}"
                                     wire:click="selectPack('{{ $pack['pack_id'] }}', '{{ $pack['version'] ?? '' }}')"
-                                >{{ $packId === ($pack['pack_id'] ?? '') ? '已选择' : '选择' }}</button>
+                                >{{ $packId === ($pack['pack_id'] ?? '') ? __('Selected') : __('Select') }}</button>
                             </td>
                             <td><strong>{{ $pack['pack_id'] }}</strong></td>
                             <td>{{ $pack['name'] ?? '' }}</td>
                             <td>{{ $pack['version'] ?? '' }}</td>
                             <td>{{ $pack['main_entity'] ?? '-' }}</td>
                             <td>{{ $process['initial'] ?? '-' }}</td>
-                            <td>表 {{ $counts['tables'] ?? 0 }} / 角色 {{ $counts['roles'] ?? 0 }} / 表单 {{ $counts['forms'] ?? 0 }} / 自动化 {{ $counts['automations'] ?? 0 }}</td>
+                            <td>{{ __('Table') }} {{ $counts['tables'] ?? 0 }} {{ __('/ Roles') }} {{ $counts['roles'] ?? 0 }} {{ __('/ Forms') }} {{ $counts['forms'] ?? 0 }} {{ __('/ Automations') }} {{ $counts['automations'] ?? 0 }}</td>
                             <td>{{ $pack['description'] ?? '' }}</td>
                         </tr>
                     @endforeach
@@ -53,13 +53,13 @@
             $entities = is_array($detailPart['entities'] ?? null) ? $detailPart['entities'] : [];
             $packProcess = is_array($packDetail['process'] ?? null) ? $packDetail['process'] : [];
             $states = is_array($packProcess['states'] ?? null) ? $packProcess['states'] : [];
-            $detailSections = ['roles' => '角色', 'forms' => '表单', 'automations' => '自动化', 'agents' => 'Agent', 'dashboards' => '看板', 'dictionaries' => '字典', 'coding_rules' => '编码规则'];
+            $detailSections = ['roles' => __('Role'), 'forms' => __('Forms'), 'automations' => __('Automations'), 'agents' => 'Agent', 'dashboards' => __('Dashboards'), 'dictionaries' => __('Dictionary'), 'coding_rules' => __('Coding Rules')];
         @endphp
         <div class="adm-card" style="margin-top: 14px;">
             <div class="adm-row adm-between">
                 <div class="adm-row">
-                    <strong>清单摘要：{{ $packDetail['pack_id'] ?? '' }} v{{ $packDetail['version'] ?? '' }}</strong>
-                    <span class="adm-badge adm-badge-ok">兼容核心 {{ $packDetail['core_version_range'] ?? '-' }}</span>
+                    <strong>{{ __('Manifest Summary: ') }}{{ $packDetail['pack_id'] ?? '' }} v{{ $packDetail['version'] ?? '' }}</strong>
+                    <span class="adm-badge adm-badge-ok">{{ __('Compatible Core') }} {{ $packDetail['core_version_range'] ?? '-' }}</span>
                 </div>
                 <span class="adm-code">{{ $packDetail['manifest_checksum'] ?? '' }}</span>
             </div>
@@ -75,19 +75,19 @@
 
             <div class="adm-grid" style="margin-top: 12px;">
                 <div>
-                    <div class="adm-label">实体（{{ count($entities) }}）</div>
+                    <div class="adm-label">{{ __('Entities (') }}{{ count($entities) }})</div>
                     @foreach ($entities as $entity)
-                        <div class="adm-hint" style="margin-top: 2px;">{{ $entity['key'] ?? '' }} → {{ $entity['table'] ?? '' }}（{{ $entity['fields'] ?? 0 }} 字段）</div>
+                        <div class="adm-hint" style="margin-top: 2px;">{{ $entity['key'] ?? '' }} → {{ $entity['table'] ?? '' }}({{ $entity['fields'] ?? 0 }} {{ __(' fields)') }}</div>
                     @endforeach
                 </div>
                 @foreach ($detailSections as $key => $label)
                     @php $items = is_array($detailPart[$key] ?? null) ? $detailPart[$key] : []; @endphp
                     <div>
-                        <div class="adm-label">{{ $label }}（{{ count($items) }}）</div>
+                        <div class="adm-label">{{ $label }}({{ count($items) }})</div>
                         @forelse ($items as $item)
                             <div class="adm-hint" style="margin-top: 2px;">{{ $item['code'] ?? '' }} · {{ $item['name'] ?? '' }}</div>
                         @empty
-                            <div class="adm-muted">无</div>
+                            <div class="adm-muted">{{ __('None') }}</div>
                         @endforelse
                     </div>
                 @endforeach
@@ -97,7 +97,7 @@
 
     <div class="adm-row" style="margin-top: 14px;">
         <button type="button" class="adm-btn adm-btn-primary" wire:click="goToPreview" wire:loading.attr="disabled" @disabled($packId === '')>
-            下一步：生成预览报告（步骤 3）
+            {{ __('Next: Generate preview report (step 3)') }}
         </button>
     </div>
 </div>

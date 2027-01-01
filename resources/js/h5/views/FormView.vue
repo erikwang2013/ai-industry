@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import FormRenderer from '../components/FormRenderer.vue';
@@ -100,7 +101,7 @@ async function applyScanQuery(sch: FormSchema, current: Record<string, unknown>)
     const tryLookup = async (field: FormField): Promise<'matched' | 'no_match' | 'error'> => {
         const entity = field.ref || field.scope || '';
         if (entity === '') {
-            scanNotice.value = { type: 'warning', text: `字段“${field.label}”未配置 lookup 数据源，请手动填写` };
+            scanNotice.value = { type: 'warning', text: t('Field "{0}" has no lookup data source; please fill manually', [field.label]) };
             return 'no_match';
         }
         try {
@@ -109,13 +110,13 @@ async function applyScanQuery(sch: FormSchema, current: Record<string, unknown>)
                 ?? (page.items.length === 1 ? page.items[0] : null);
             if (exact) {
                 next[field.key] = exact.id;
-                scanNotice.value = { type: 'success', text: `扫码已匹配到${field.label}：${exact.label}（#${exact.id}）` };
+                scanNotice.value = { type: 'success', text: t('Scan matched {0}: {1} (#{2})', [field.label, exact.label, exact.id]) };
                 return 'matched';
             }
-            scanNotice.value = { type: 'warning', text: `扫码结果“${rawValue}”未匹配到${field.label}，请手动搜索选择或重新扫码` };
+            scanNotice.value = { type: 'warning', text: t('Scan result "{0}" did not match {1}; search and select manually or rescan', [rawValue, field.label]) };
             return 'no_match';
         } catch (err) {
-            scanNotice.value = { type: 'warning', text: `查询${field.label}失败（${errorMessage(err)}），请手动选择` };
+            scanNotice.value = { type: 'warning', text: t('Failed to query {0} ({1}); please select manually', [field.label, errorMessage(err)]) };
             return 'error';
         }
     };
@@ -123,29 +124,29 @@ async function applyScanQuery(sch: FormSchema, current: Record<string, unknown>)
     if (scanField !== '' && sch.fields[scanField]) {
         const field = sch.fields[scanField];
         if (field.readonly || field.system || field.computed) {
-            scanNotice.value = { type: 'warning', text: `字段“${field.label}”为只读，无法填入扫码结果` };
+            scanNotice.value = { type: 'warning', text: t('Field "{0}" is read-only; cannot fill the scan result', [field.label]) };
             return next;
         }
         if (isLookupField(field)) {
             await tryLookup(field);
         } else {
             next[field.key] = rawValue;
-            scanNotice.value = { type: 'success', text: `已填入${field.label}：${rawValue}` };
+            scanNotice.value = { type: 'success', text: t('Filled {0}: {1}', [field.label, rawValue]) };
         }
         return next;
     }
 
-    // Auto-match: compare scanned code against lookup/reference fields first.
+    // Auto-match: compare scanned code against lookup/reference fields first;
+    // keep trying remaining reference fields when one does not match.
     for (const key of sch.fieldOrder) {
         const field = sch.fields[key];
         if (!field || !isLookupField(field)) continue;
         if (!(field.ref || field.scope)) continue;
         const outcome = await tryLookup(field);
         if (outcome === 'matched') return next;
-        if (outcome === 'error' || outcome === 'no_match') return next;
     }
 
-    const codePattern = /(code|no|sn|barcode|serial|编号|编码|条码|单号|序列号)/i;
+    const codePattern = /(code|no|sn|barcode|serial|\u7f16\u53f7|\u7f16\u7801|\u6761\u7801|\u5355\u53f7|\u5e8f\u5217\u53f7)/i;
     const textFields = sch.fieldOrder
         .map((key) => sch.fields[key])
         .filter((field): field is FormField => Boolean(field)
@@ -154,9 +155,9 @@ async function applyScanQuery(sch: FormSchema, current: Record<string, unknown>)
     const matched = textFields.find((field) => codePattern.test(field.key) || codePattern.test(field.label)) ?? textFields[0];
     if (matched) {
         next[matched.key] = rawValue;
-        scanNotice.value = { type: 'success', text: `已填入${matched.label}：${rawValue}` };
+        scanNotice.value = { type: 'success', text: t('Filled {0}: {1}', [matched.label, rawValue]) };
     } else {
-        scanNotice.value = { type: 'warning', text: `扫码结果“${rawValue}”未匹配到可填写的字段，请手动填写` };
+        scanNotice.value = { type: 'warning', text: t('Scan result "{0}" did not match any fillable field; please fill manually', [rawValue]) };
     }
     return next;
 }
@@ -178,7 +179,7 @@ async function load(): Promise<void> {
     const code = formCode.value;
     if (code === '') {
         loading.value = false;
-        loadError.value = '缺少表单编码';
+        loadError.value = t('Form code is missing');
         return;
     }
 
@@ -223,7 +224,7 @@ async function load(): Promise<void> {
     } catch (err) {
         loading.value = false;
         loadError.value = !networkState.online
-            ? '当前处于离线状态，且无法加载表单配置。请联网后重试（已保存的草稿不会丢失）。'
+            ? t('Offline and unable to load the form configuration. Reconnect and retry (saved drafts are kept).')
             : errorMessage(err);
     }
 }
@@ -267,7 +268,7 @@ function discardDraft(): void {
     void nextTick(() => {
         ready = true;
     });
-    toast.info('已清除本地草稿');
+    toast.info(t('Local draft cleared'));
 }
 
 /* ---------------------------------- editing -------------------------------- */
@@ -306,7 +307,7 @@ function validateAll(): boolean {
     errors.value = result;
     const invalid = Object.values(result).some((list) => list.length > 0);
     if (invalid) {
-        toast.error('请检查表单中标红的字段');
+        toast.error(t('Check the highlighted fields in the form'));
         void nextTick(() => renderer.value?.focusFirstError(result));
     }
     return !invalid;
@@ -338,7 +339,7 @@ async function queueOffline(actionCode: string, key: string, customMessage?: str
         pendingKey = '';
         successState.value = {
             kind: 'queued',
-            message: customMessage || '当前无网络，已保存到离线待提交队列，联网后将自动提交',
+            message: customMessage || t('No network; saved to the offline submission queue and will auto-submit when online'),
             recordId: sch.recordId,
             version: sch.version,
             allowedActions: [],
@@ -346,7 +347,7 @@ async function queueOffline(actionCode: string, key: string, customMessage?: str
             queueItemId: item.id,
         };
         draftSavedAt.value = Date.now();
-        toast.info('已保存到离线队列');
+        toast.info(t('Saved to offline queue'));
     } catch (err) {
         generalError.value = errorMessage(err);
     }
@@ -364,7 +365,7 @@ function handleSubmitError(err: unknown): void {
             if (Object.keys(mapped).length > 0) {
                 errors.value = { ...errors.value, ...mapped };
                 pendingKey = '';
-                generalError.value = '表单校验未通过，请检查标红字段';
+                generalError.value = t('Form validation failed; check the highlighted fields');
                 void nextTick(() => renderer.value?.focusFirstError(mapped));
                 return;
             }
@@ -372,11 +373,11 @@ function handleSubmitError(err: unknown): void {
             return;
         }
         if (err.code === 'IDEMPOTENCY_IN_PROGRESS' || err.status === 409) {
-            generalError.value = '上一次提交仍在处理中，请稍后重试';
+            generalError.value = t('The previous submission is still in progress; please try again later');
             return;
         }
         if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT' || err.status === 0) {
-            generalError.value = '网络异常，提交结果未确认，请重试（不会重复提交）';
+            generalError.value = t('Network error; submission result unconfirmed. Retry safely (no duplicate submission).');
             return;
         }
         if (err.status >= 500 || err.status === 429) {
@@ -418,7 +419,7 @@ async function handleSubmit(actionCode: string): Promise<void> {
             });
         } catch (err) {
             if (err instanceof ApiError && (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT' || err.status === 0)) {
-                await queueOffline(actionCode, key, '网络异常，已安全保存到离线队列（幂等键已保留），可立即重试或等待自动提交');
+                await queueOffline(actionCode, key, t('Network error; safely saved to the offline queue (idempotency key kept). Retry now or wait for auto-submit.'));
                 return;
             }
             throw err;
@@ -429,7 +430,7 @@ async function handleSubmit(actionCode: string): Promise<void> {
         draftSavedAt.value = null;
         draftRestoredAt.value = null;
 
-        const message = result.message || '提交成功';
+        const message = result.message || t('Submitted');
         const redirect = resolveInternalRedirect(result.redirect);
         const recordId = result.recordId ?? sch.recordId;
         const rawVersion = result.record?.version;
@@ -469,7 +470,7 @@ async function retryQueued(): Promise<void> {
     const state = successState.value;
     if (!state || state.kind !== 'queued' || !state.queueItemId || retrying) return;
     if (flushState.running) {
-        toast.info('正在自动同步离线队列，请稍候');
+        toast.info(t('Auto-syncing the offline queue; please wait'));
         return;
     }
     const id = state.queueItemId;
@@ -477,17 +478,18 @@ async function retryQueued(): Promise<void> {
     try {
         const summary = await retryQueuedItem(scope.value, id);
         const remaining = loadQueue(scope.value).find((item) => item.id === id);
-        if (!remaining && summary.succeeded > 0) {
+        if (!remaining && (summary.succeeded > 0 || summary.attempted === 0)) {
+            // succeeded here or already auto-flushed by AppShell before this click.
             successState.value = {
                 kind: 'submitted',
-                message: '离线表单已提交成功',
+                message: t('Offline form submitted'),
                 recordId: state.recordId,
                 version: state.version,
                 allowedActions: [],
                 redirect: null,
                 queueItemId: null,
             };
-            toast.success('提交成功');
+            toast.success(t('Submitted'));
             return;
         }
         if (remaining && remaining.status === 'failed') {
@@ -499,13 +501,13 @@ async function retryQueued(): Promise<void> {
             }
             successState.value = null;
             errors.value = mapped;
-            generalError.value = remaining.lastError || '提交失败，请检查后重新提交';
-            toast.error('提交失败，请检查标红字段');
+            generalError.value = remaining.lastError || t('Submission failed; check and resubmit');
+            toast.error(t('Submission failed; check the highlighted fields'));
             void nextTick(() => renderer.value?.focusFirstError(mapped));
             return;
         }
         if (!networkState.online || summary.stopped === 'offline' || summary.stopped === 'network') {
-            toast.error('网络仍不可用，已保留在离线队列');
+            toast.error(t('Network still unavailable; kept in the offline queue'));
         }
     } finally {
         retrying = false;
@@ -551,11 +553,11 @@ async function openAllowedAction(action: { code: string; label: string; url?: st
         const version = typeof rawVersion === 'number' ? rawVersion : state.version;
         successState.value = {
             ...state,
-            message: result.message || `已执行：${action.label}`,
+            message: result.message || t('Executed: {0}', [action.label]),
             version,
             allowedActions: result.allowedActions,
         };
-        toast.success(result.message || `${action.label}成功`);
+        toast.success(result.message || t('{0} succeeded', [action.label]));
     } catch (error) {
         toast.error(errorMessage(error));
     } finally {
@@ -572,8 +574,28 @@ watch(
     },
 );
 
+function handleQueueFlushed(event: Event): void {
+    const detail = (event as CustomEvent<{ item?: { id?: string } }>).detail;
+    const state = successState.value;
+    if (!state || state.kind !== 'queued' || !state.queueItemId) return;
+    if (!detail?.item || detail.item.id !== state.queueItemId) return;
+
+    // AppShell auto-flushed this queued submission; reflect the success state.
+    successState.value = {
+        kind: 'submitted',
+        message: t('Offline form submitted'),
+        recordId: state.recordId,
+        version: state.version,
+        allowedActions: [],
+        redirect: null,
+        queueItemId: null,
+    };
+    toast.success(t('Submitted'));
+}
+
 onMounted(() => {
     window.addEventListener('pagehide', flushDraft);
+    window.addEventListener('h5:queue-flushed', handleQueueFlushed);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     void load();
 });
@@ -581,6 +603,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
     flushDraft();
     window.removeEventListener('pagehide', flushDraft);
+    window.removeEventListener('h5:queue-flushed', handleQueueFlushed);
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     ready = false;
     if (saveTimer !== null) {
@@ -592,29 +615,29 @@ onBeforeUnmount(() => {
 
 <template>
     <div>
-        <StateBlock :loading="loading" :error="loadError" loading-text="正在加载表单…" @retry="load">
+        <StateBlock :loading="loading" :error="loadError" :loading-text="t('Loading form…')" @retry="load">
             <template v-if="schema && !successState">
                 <div class="row-between" style="margin: 0 2px 10px; align-items: flex-start">
                     <div>
                         <h2 class="page-title" style="margin: 0">{{ schema.name || schema.code }}</h2>
                         <div class="meta-row" style="margin-top: 4px">
                             <span class="chip" :class="schema.recordId ? 'chip-primary' : 'chip-success'">
-                                {{ schema.recordId ? `编辑 #${schema.recordId}` : '新建' }}
+                                {{ schema.recordId ? t('Edit #{0}', [schema.recordId]) : t('New') }}
                             </span>
-                            <span v-if="schema.version !== null" class="chip">版本 v{{ schema.version }}</span>
-                            <span v-if="draftSavedAt" class="muted small">草稿已保存 {{ clock(draftSavedAt) }}</span>
+                            <span v-if="schema.version !== null" class="chip">{{ t('Version v') }}{{ schema.version }}</span>
+                            <span v-if="draftSavedAt" class="muted small">{{ t('Draft saved') }} {{ clock(draftSavedAt) }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div v-if="scanNotice" class="banner" :class="scanNotice.type === 'success' ? 'banner-success' : 'banner-warning'" role="status">
                     <span>{{ scanNotice.text }}</span>
-                    <button type="button" class="link-btn" @click="scanNotice = null">知道了</button>
+                    <button type="button" class="link-btn" @click="scanNotice = null">{{ t('Got it') }}</button>
                 </div>
 
                 <div v-if="draftRestoredAt" class="banner banner-info" role="status">
-                    <span>已恢复本地草稿（保存于 {{ formatDateTime(new Date(draftRestoredAt).toISOString(), timezone) }}）</span>
-                    <button type="button" class="link-btn" @click="discardDraft">清除草稿</button>
+                    <span>{{ t('Local draft restored (saved at ') }} {{ formatDateTime(new Date(draftRestoredAt).toISOString(), timezone) }})</span>
+                    <button type="button" class="link-btn" @click="discardDraft">{{ t('Clear Draft') }}</button>
                 </div>
 
                 <div v-if="generalError" class="banner banner-danger" role="alert">{{ generalError }}</div>
@@ -645,16 +668,16 @@ onBeforeUnmount(() => {
                         {{ successState.kind === 'submitted' ? '✓' : '⏳' }}
                     </div>
                     <h2 style="font-size: 18px; font-weight: 700; margin-bottom: 6px">
-                        {{ successState.kind === 'submitted' ? '提交成功' : '已保存到离线队列' }}
+                        {{ successState.kind === 'submitted' ? t('Submitted') : t('Saved to offline queue') }}
                     </h2>
                     <p class="muted" style="font-size: 14px">{{ successState.message }}</p>
-                    <p v-if="successState.recordId" class="muted small" style="margin-top: 6px">单据编号：#{{ successState.recordId }}</p>
+                    <p v-if="successState.recordId" class="muted small" style="margin-top: 6px">{{ t('Record ID: #') }}{{ successState.recordId }}</p>
 
                     <div v-if="successState.kind === 'queued'" class="btn-row" style="margin-top: 16px">
                         <button type="button" class="btn btn-primary" :disabled="retrying || !networkState.online" @click="retryQueued">
-                            {{ retrying ? '重试中…' : '立即重试提交' }}
+                            {{ retrying ? t('Retrying…') : t('Retry Submission Now') }}
                         </button>
-                        <RouterLink to="/scan" class="btn btn-secondary">查看离线队列</RouterLink>
+                        <RouterLink to="/scan" class="btn btn-secondary">{{ t('View Offline Queue') }}</RouterLink>
                     </div>
 
                     <div v-if="successState.kind === 'submitted' && successState.allowedActions.length > 0" class="btn-row" style="margin-top: 16px">
@@ -666,7 +689,7 @@ onBeforeUnmount(() => {
                             :disabled="actionBusy !== ''"
                             @click="openAllowedAction(action)"
                         >
-                            {{ actionBusy === action.code ? '处理中…' : action.label }}
+                            {{ actionBusy === action.code ? t('Processing…') : action.label }}
                         </button>
                     </div>
 
@@ -677,9 +700,9 @@ onBeforeUnmount(() => {
                             class="btn btn-secondary"
                             @click="resetForm"
                         >
-                            {{ successState.kind === 'queued' ? '继续填写新表单' : '再填一份' }}
+                            {{ successState.kind === 'queued' ? t('Fill Another New Form') : t('Fill Another') }}
                         </button>
-                        <button type="button" class="btn btn-primary" @click="goTodos">返回待办</button>
+                        <button type="button" class="btn btn-primary" @click="goTodos">{{ t('Return to Todos') }}</button>
                     </div>
                 </div>
             </template>

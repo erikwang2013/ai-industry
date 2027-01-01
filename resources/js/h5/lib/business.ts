@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Business API adapter for Design-03 endpoints (meta/forms/attachments/approvals).
  *
@@ -118,7 +119,7 @@ export function normalizePage<T>(
         : typeof obj.has_more === 'boolean'
             ? obj.has_more
             : Boolean(nextUrl);
-    const lastPage = explicitLast ?? (hasMore ? currentPage + 1 : Math.max(computedLast, hasTotal ? computedLast : 1));
+    const lastPage = explicitLast ?? (hasTotal ? computedLast : hasMore ? currentPage + 1 : Math.max(1, currentPage));
 
     return {
         items,
@@ -458,7 +459,7 @@ export function normalizeAttachment(raw: unknown): AttachmentInfo | null {
     if (id === null || id <= 0) return null;
     return {
         id,
-        filename: str(pick(nested, 'filename', 'original_name', 'name', 'file_name'), `附件 #${id}`),
+        filename: str(pick(nested, 'filename', 'original_name', 'name', 'file_name'), t('Attachment #{0}', [id])),
         size: numOrNull(pick(nested, 'size', 'size_bytes', 'file_size')),
         mime: str(pick(nested, 'mime', 'mime_type', 'content_type'), '') || null,
         url: safeExternalUrl(pick(nested, 'url', 'download_url', 'preview_url')),
@@ -492,17 +493,26 @@ async function uploadDirect(
     const raw = await api.upload<unknown>(endpoints.attachments, form, { onProgress });
     const attachment = normalizeAttachment(raw);
     if (!attachment) {
-        throw new ApiError('UPLOAD_INVALID_RESPONSE', '上传响应缺少附件编号', 500);
+        throw new ApiError('UPLOAD_INVALID_RESPONSE', t('Upload response is missing the attachment ID'), 500);
     }
     return attachment;
 }
 
 function isSafeUploadUrl(raw: string): boolean {
-    if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+    if (raw.includes('\\')) return false;
     try {
         const url = new URL(raw, window.location.origin);
         if (url.protocol === 'https:') return true;
         return url.protocol === 'http:' && url.origin === window.location.origin;
+    } catch {
+        return false;
+    }
+}
+
+function isSameOriginUrl(raw: string): boolean {
+    if (raw.includes('\\')) return false;
+    try {
+        return new URL(raw, window.location.origin).origin === window.location.origin;
     } catch {
         return false;
     }
@@ -544,7 +554,7 @@ async function uploadViaPresign(
     const uploadUrl = str(presign.upload_url ?? presign.url, '');
     const attachmentToken = str(presign.attachment_token ?? presign.token, '');
     if (uploadUrl === '' || attachmentToken === '' || !isSafeUploadUrl(uploadUrl)) {
-        throw new ApiError('UPLOAD_INVALID_RESPONSE', '预签名上传地址无效', 500);
+        throw new ApiError('UPLOAD_INVALID_RESPONSE', t('Invalid presigned upload URL'), 500);
     }
 
     const headers: Record<string, string> = { 'Content-Type': file.type || 'application/octet-stream' };
@@ -555,12 +565,12 @@ async function uploadViaPresign(
             }
         }
     }
-    const sameOrigin = uploadUrl.startsWith('/') || uploadUrl.startsWith(window.location.origin);
+    const sameOrigin = isSameOriginUrl(uploadUrl);
     if (sameOrigin && token) headers.Authorization = `Bearer ${token}`;
 
     const sha256 = await sha256Hex(file);
     if (!sha256) {
-        throw new ApiError('UPLOAD_HASH_UNAVAILABLE', '无法计算文件校验值，改用直传上传', 0, {}, undefined, true);
+        throw new ApiError('UPLOAD_HASH_UNAVAILABLE', t('Unable to compute the file checksum; using direct upload'), 0, {}, undefined, true);
     }
 
     onProgress?.(0);
@@ -568,10 +578,10 @@ async function uploadViaPresign(
     try {
         response = await fetch(uploadUrl, { method: 'PUT', headers, body: file });
     } catch {
-        throw new ApiError('NETWORK_ERROR', '文件上传失败，请检查网络', 0, {}, undefined, true);
+        throw new ApiError('NETWORK_ERROR', t('File upload failed; check your network'), 0, {}, undefined, true);
     }
     if (!response.ok) {
-        throw new ApiError('UPLOAD_FAILED', `文件上传失败（HTTP ${response.status}）`, response.status, {}, undefined, response.status >= 500 || response.status === 429);
+        throw new ApiError('UPLOAD_FAILED', t('File upload failed (HTTP {0})', [response.status]), response.status, {}, undefined, response.status >= 500 || response.status === 429);
     }
     onProgress?.(90);
 
@@ -582,7 +592,7 @@ async function uploadViaPresign(
     });
     onProgress?.(100);
     const attachment = normalizeAttachment(raw);
-    if (!attachment) throw new ApiError('UPLOAD_INVALID_RESPONSE', '上传响应缺少附件编号', 500);
+    if (!attachment) throw new ApiError('UPLOAD_INVALID_RESPONSE', t('Upload response is missing the attachment ID'), 500);
     return attachment;
 }
 
@@ -591,7 +601,7 @@ export async function uploadAttachment(
     meta: AttachmentUploadMeta,
     onProgress?: (percent: number) => void,
 ): Promise<AttachmentInfo> {
-    if (!meta.businessType) throw new ApiError('VALIDATION_FAILED', '缺少业务类型，无法上传附件', 422);
+    if (!meta.businessType) throw new ApiError('VALIDATION_FAILED', t('Business type is missing; cannot upload attachments'), 422);
     const canHash = typeof crypto !== 'undefined' && !!crypto.subtle && typeof crypto.subtle.digest === 'function';
     if (meta.businessId > 0 || !canHash) {
         return uploadDirect(file, meta, onProgress);
@@ -608,7 +618,7 @@ export async function uploadAttachment(
 }
 
 export async function deleteAttachment(id: number): Promise<void> {
-    await api.delete(endpoints.attachmentDelete(id));
+    await api.delete(endpoints.attachmentDelete(id), { body: { confirm: true } });
 }
 
 /** Execute a state-machine/business action on an existing entity record. */
@@ -634,16 +644,16 @@ export async function executeEntityAction(
 export type CardType = 'approval' | 'task' | 'confirmation';
 
 export const CARD_TYPE_LABELS: Record<CardType, string> = {
-    approval: '审批卡',
-    task: '任务卡',
-    confirmation: '确认卡',
+    approval: t('Approval Card'),
+    task: t('Task Card'),
+    confirmation: t('Confirmation Card'),
 };
 
 export function classifyCardType(raw: Record<string, unknown>): CardType {
     const explicit = str(pick(raw, 'card_type', 'cardType', 'kind', 'card_kind'), '').toLowerCase();
-    if (['task', 'todo', '任务', '任务卡'].includes(explicit)) return 'task';
-    if (['confirmation', 'confirm', '确认', '确认卡'].includes(explicit)) return 'confirmation';
-    if (['approval', 'approve', '审批', '审批卡'].includes(explicit)) return 'approval';
+    if (['task', 'todo', t('Tasks'), t('Task Card')].includes(explicit)) return 'task';
+    if (['confirmation', 'confirm', t('Confirm'), t('Confirmation Card')].includes(explicit)) return 'confirmation';
+    if (['approval', 'approve', t('Approval'), t('Approval Card')].includes(explicit)) return 'approval';
     const businessType = str(pick(raw, 'business_type', 'businessType'), '').toLowerCase();
     if (businessType.includes('confirm') || businessType.includes('ack')) return 'confirmation';
     if (businessType.includes('task') || businessType.includes('todo')) return 'task';
@@ -671,19 +681,19 @@ export interface ApprovalCardItem {
 }
 
 const ACTION_LABELS: Record<string, string> = {
-    submit: '提交申请',
-    create: '创建',
-    update: '更新',
-    approve: '通过',
-    reject: '驳回',
-    transfer: '转交',
-    withdraw: '撤回',
-    cancel: '取消',
-    remind: '催办',
-    escalate: '升级',
-    auto_approve: '自动通过',
-    expire: '过期',
-    revive: '重新激活',
+    submit: t('Submit Request'),
+    create: t('Create'),
+    update: t('Update'),
+    approve: t('Approve'),
+    reject: t('Reject'),
+    transfer: t('Transfer'),
+    withdraw: t('Withdraw'),
+    cancel: t('Cancel'),
+    remind: t('Reminder'),
+    escalate: t('Upgrade'),
+    auto_approve: t('Auto-approved'),
+    expire: t('Overdue'),
+    revive: t('Reactivate'),
 };
 
 export function actionLabel(action: string): string {
@@ -725,7 +735,7 @@ export function normalizeApprovalItem(
         id: `${businessType}:${businessId}`,
         businessType,
         businessId,
-        title: title || (businessId > 0 ? `${businessType} #${businessId}` : '业务单据'),
+        title: title || (businessId > 0 ? `${businessType} #${businessId}` : t('Business Record')),
         summary: isRecord(summary) || Array.isArray(summary) ? '' : summary,
         status,
         statusLabel: APPROVAL_STATUS_LABELS[status] ?? str(merged.status_label, status),
@@ -1099,7 +1109,7 @@ export function normalizeNotification(raw: unknown): NotificationItem {
         id,
         ruleId: numOrNull(obj.rule_id),
         templateCode: str(obj.template_code, ''),
-        title: str(pick(obj, 'title', 'subject'), '通知'),
+        title: str(pick(obj, 'title', 'subject'), t('Notification')),
         body: str(obj.body ?? obj.content, ''),
         objectRef: str(pick(obj, 'object_ref', 'objectRef'), ''),
         objectType: str(obj.object_type, ''),
@@ -1214,8 +1224,8 @@ export interface PreferenceUpdate {
 export function validateQuietHours(start: string, end: string, enabled: boolean): string | null {
     if (!enabled) return null;
     const pattern = /^([01]\d|2[0-3]):[0-5]\d$/;
-    if (!pattern.test(start) || !pattern.test(end)) return '免打扰时间格式应为 HH:MM';
-    if (start === end) return '免打扰开始与结束时间不能相同';
+    if (!pattern.test(start) || !pattern.test(end)) return t('Do Not Disturb time must be HH:MM');
+    if (start === end) return t('Do Not Disturb start and end times cannot be the same');
     return null;
 }
 

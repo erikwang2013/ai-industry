@@ -33,7 +33,7 @@ class AttachmentStorage
     public function disk(string $driver): FilesystemAdapter
     {
         if (! in_array($driver, self::DRIVERS, true)) {
-            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, '不支持的存储驱动。');
+            throw new AttachmentException('ATTACHMENT_TOKEN_INVALID', 422, __('Unsupported storage driver.'));
         }
 
         $disk = Storage::disk($driver);
@@ -48,11 +48,11 @@ class AttachmentStorage
         } catch (AttachmentException $error) {
             throw $error;
         } catch (Throwable) {
-            throw new AttachmentException('STORAGE_FAILED', 500, '附件写入存储失败。');
+            throw new AttachmentException('STORAGE_FAILED', 500, __('Failed to write attachment to storage.'));
         }
 
         if ($ok !== true) {
-            throw new AttachmentException('STORAGE_FAILED', 500, '附件写入存储失败。');
+            throw new AttachmentException('STORAGE_FAILED', 500, __('Failed to write attachment to storage.'));
         }
     }
 
@@ -91,18 +91,18 @@ class AttachmentStorage
 
         try {
             if (! $disk->providesTemporaryUrls()) {
-                throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, '当前存储驱动不支持签名下载链接。');
+                throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, __('Current storage driver does not support signed download URLs.'));
             }
 
             $url = $disk->temporaryUrl($path, $expiration);
         } catch (AttachmentException $error) {
             throw $error;
         } catch (Throwable) {
-            throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, '生成附件下载链接失败。');
+            throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, __('Failed to generate attachment download URL.'));
         }
 
         if ($url === '') {
-            throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, '生成附件下载链接失败。');
+            throw new AttachmentException('DOWNLOAD_URL_UNAVAILABLE', 500, __('Failed to generate attachment download URL.'));
         }
 
         return $url;
@@ -114,20 +114,20 @@ class AttachmentStorage
 
         try {
             if (! $disk->providesTemporaryUploadUrls()) {
-                throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, '当前存储驱动不支持预签名上传，请使用直传接口。');
+                throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, __('Current storage driver does not support presigned upload; use the direct upload endpoint.'));
             }
 
             $result = $disk->temporaryUploadUrl($path, $expiration);
         } catch (AttachmentException $error) {
             throw $error;
         } catch (Throwable) {
-            throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, '当前存储驱动不支持预签名上传，请使用直传接口。');
+            throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, __('Current storage driver does not support presigned upload; use the direct upload endpoint.'));
         }
 
         $url = $result['url'] ?? null;
 
         if (! is_string($url) || $url === '') {
-            throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, '当前存储驱动不支持预签名上传，请使用直传接口。');
+            throw new AttachmentException('PRESIGN_UNSUPPORTED', 422, __('Current storage driver does not support presigned upload; use the direct upload endpoint.'));
         }
 
         return $url;

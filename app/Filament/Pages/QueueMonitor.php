@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Ops\QueueMonitorService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use RuntimeException;
 use Throwable;
 
@@ -18,11 +19,22 @@ class QueueMonitor extends AdminPage
 
     protected static ?string $slug = 'queue-monitor';
 
-    protected static ?string $title = '队列与任务监控';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Queue & Job Monitor');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Queue & Job Monitor');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-queue-list';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 10;
 
@@ -56,7 +68,7 @@ class QueueMonitor extends AdminPage
             $this->failed = $service->failedJobs($this->filterQueue);
             $this->failedQueues = $service->failedQueues();
         } catch (Throwable) {
-            $this->fail('加载队列监控信息失败。');
+            $this->fail(__('Failed to load queue monitor data.'));
         }
     }
 
@@ -65,7 +77,7 @@ class QueueMonitor extends AdminPage
         $this->clearMessages();
         $this->filterQueue = '';
         $this->refresh();
-        $this->notify('筛选已重置。');
+        $this->notify(__('Filters reset.'));
     }
 
     public function retryFailedJob(string $uuid): void
@@ -84,15 +96,15 @@ class QueueMonitor extends AdminPage
                 request()->ip(),
             );
             $this->refresh();
-            $this->notify('失败任务已重新入队：'.$result['uuid']);
+            $this->notify(__('Failed job re-queued: ').$result['uuid']);
         } catch (RuntimeException $exception) {
             $this->fail($exception->getMessage() === 'FAILED_JOB_NOT_FOUND'
-                ? '失败任务不存在。'
-                : '重新入队失败，请稍后重试。');
+                ? __('Failed job not found.')
+                : __('Failed to re-queue; please try again later.'));
 
             return;
         } catch (Throwable) {
-            $this->fail('重新入队失败，请稍后重试。');
+            $this->fail(__('Failed to re-queue; please try again later.'));
 
             return;
         }

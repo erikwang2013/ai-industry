@@ -26,24 +26,24 @@
 
                 <div class="adm-toolbar" style="margin-top: 12px;">
                     <div class="adm-field" style="flex: 1 1 240px;">
-                        <label class="adm-label" for="adm-entity-search">搜索</label>
+                        <label class="adm-label" for="adm-entity-search">{{ __('Search') }}</label>
                         <input
                             id="adm-entity-search"
                             class="adm-input"
                             type="search"
-                            placeholder="输入关键字后自动搜索"
+                            placeholder="{{ __('Type keywords to search automatically') }}"
                             wire:model.live.debounce.300ms="search"
                         >
                     </div>
-                    <button type="button" class="adm-btn" wire:click="resetFilters">重置筛选</button>
+                    <button type="button" class="adm-btn" wire:click="resetFilters">{{ __('Reset Filters') }}</button>
                     @if ($canCreate)
-                        <a class="adm-btn adm-btn-primary" href="{{ \App\Filament\Pages\EntityForm::getUrl(['entity' => $entity]) }}">新建{{ $entity }}</a>
+                        <a class="adm-btn adm-btn-primary" href="{{ \App\Filament\Pages\EntityForm::getUrl(['entity' => $entity]) }}">{{ __('New') }}{{ $entity }}</a>
                     @endif
                 </div>
 
                 @if ($search !== '')
                     <div class="adm-hint">
-                        搜索字段：{{ $searchFields !== [] ? implode(', ', $searchFields) : '无' }}
+                        {{ __('Search field: ') }}{{ $searchFields !== [] ? implode(', ', $searchFields) : __('None') }}
                     </div>
                 @endif
             </div>
@@ -51,34 +51,34 @@
             <div class="adm-card">
                 <div class="adm-toolbar">
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-filter-field">筛选字段</label>
+                        <label class="adm-label" for="adm-filter-field">{{ __('Filter Field') }}</label>
                         <select id="adm-filter-field" class="adm-select" wire:model="filterField">
-                            <option value="">请选择字段</option>
+                            <option value="">{{ __('Select a field') }}</option>
                             @foreach ($filterFields as $field)
                                 <option value="{{ $field['key'] }}">{{ $field['label'] }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-filter-op">运算符</label>
+                        <label class="adm-label" for="adm-filter-op">{{ __('Operator') }}</label>
                         <select id="adm-filter-op" class="adm-select" wire:model="filterOp">
-                            <option value="eq">等于</option>
-                            <option value="ne">不等于</option>
-                            <option value="like">包含</option>
-                            <option value="gt">大于</option>
-                            <option value="gte">大于等于</option>
-                            <option value="lt">小于</option>
-                            <option value="lte">小于等于</option>
-                            <option value="in">属于（逗号分隔）</option>
-                            <option value="not_in">不属于（逗号分隔）</option>
-                            <option value="is_null">为空/非空（true/false）</option>
+                            <option value="eq">{{ __('Equal') }}</option>
+                            <option value="ne">{{ __('Not equal') }}</option>
+                            <option value="like">{{ __('In') }}</option>
+                            <option value="gt">{{ __('Greater than') }}</option>
+                            <option value="gte">{{ __('Greater than or equal') }}</option>
+                            <option value="lt">{{ __('Less than') }}</option>
+                            <option value="lte">{{ __('Less than or equal') }}</option>
+                            <option value="in">{{ __('In (comma-separated)') }}</option>
+                            <option value="not_in">{{ __('Not in (comma-separated)') }}</option>
+                            <option value="is_null">{{ __('Empty / not empty (true/false)') }}</option>
                         </select>
                     </div>
                     <div class="adm-field">
-                        <label class="adm-label" for="adm-filter-value">筛选值</label>
+                        <label class="adm-label" for="adm-filter-value">{{ __('Filter Value') }}</label>
                         <input id="adm-filter-value" class="adm-input" type="text" wire:model="filterValue">
                     </div>
-                    <button type="button" class="adm-btn adm-btn-primary" wire:click="addFilter">添加筛选</button>
+                    <button type="button" class="adm-btn adm-btn-primary" wire:click="addFilter">{{ __('Add Filter') }}</button>
                 </div>
 
                 @if ($filters !== [])
@@ -91,7 +91,7 @@
                                     class="adm-link"
                                     style="border: 0; background: none; cursor: pointer; padding: 0 0 0 4px;"
                                     wire:click="removeFilter({{ $index }})"
-                                    aria-label="移除筛选"
+                                    aria-label="{{ __('Remove Filter') }}"
                                 >×</button>
                             </span>
                         @endforeach
@@ -101,7 +101,7 @@
 
             <div class="adm-card">
                 @if ($items === [])
-                    <div class="adm-empty">暂无记录</div>
+                    <div class="adm-empty">{{ __('No records') }}</div>
                 @else
                     <div class="adm-table-wrap">
                         <table class="adm-table">
@@ -110,7 +110,7 @@
                                     @foreach ($columns as $column)
                                         <th>{{ $column['label'] }}</th>
                                     @endforeach
-                                    <th>操作</th>
+                                    <th>{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -132,7 +132,7 @@
                                                 @if ($key === 'record_status')
                                                     <span class="adm-badge {{ $value === 'active' ? 'adm-badge-ok' : 'adm-badge-muted' }}">{{ $value ?? '-' }}</span>
                                                 @elseif (is_bool($value))
-                                                    {{ $value ? '是' : '否' }}
+                                                    {{ $value ? __('Yes') : __('No') }}
                                                 @elseif (is_array($value))
                                                     {{ \Illuminate\Support\Str::limit((string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 60) }}
                                                 @elseif ($value === null || $value === '')
@@ -147,13 +147,13 @@
                                         @endforeach
                                         <td>
                                             <div class="adm-row">
-                                                <a class="adm-link" href="{{ $detailUrl }}">详情</a>
+                                                <a class="adm-link" href="{{ $detailUrl }}">{{ __('Details') }}</a>
                                                 <button
                                                     type="button"
                                                     class="adm-link"
                                                     style="border: 0; background: none; cursor: pointer; padding: 0;"
                                                     wire:click="openLogs('{{ $entity }}', {{ $rowId }})"
-                                                >日志</button>
+                                                >{{ __('Log') }}</button>
                                             </div>
                                         </td>
                                     </tr>
@@ -162,7 +162,7 @@
                         </table>
                     </div>
                     <div class="adm-hint" style="margin-top: 10px;">
-                        最多显示 {{ $limit }} 条记录；请使用搜索或筛选缩小范围。
+                        {{ __('Show at most') }} {{ $limit }} {{ __(' records; use search or filters to narrow the results.') }}
                     </div>
                 @endif
             </div>

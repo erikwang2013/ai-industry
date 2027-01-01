@@ -81,6 +81,42 @@ jobs:
       - name: Build H5
         run: npm run build:h5
 
+      - name: Verify committed H5 bundle matches sources
+        run: git diff --exit-code -- public/h5
+
+
+  security:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Audit all dependencies
+        run: composer audit --no-interaction
+
+      - name: Secret scan and SBOM
+        run: bash scripts/security/security-check.sh
+
+      - name: Shell syntax check for ops scripts
+        run: |
+          bash -n install.sh
+          for f in scripts/ops/*.sh scripts/security/*.sh docker/backup/entrypoint.sh docker/php/entrypoint.sh docker/worker/entrypoint.sh docker/scheduler/entrypoint.sh; do
+            bash -n "$f"
+          done
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck -S warning scripts/ops/*.sh scripts/security/*.sh docker/backup/entrypoint.sh
+          fi
+
 
   docker:
     runs-on: ubuntu-latest

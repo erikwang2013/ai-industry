@@ -34,6 +34,8 @@ x-app: &app
     OSS_USE_PATH_STYLE: ${OSS_USE_PATH_STYLE:-true}
     BACKUP_DIR: /backups
     OPS_DRILL_REPORT_DIR: /backups/drills
+    # Disk check covers the app storage volume and the mounted attachments volume.
+    OPS_DISK_PATHS: ${OPS_DISK_PATHS:-/var/www/html/storage,/var/www/html/storage/app/attachments}
   volumes:
     - attachments:/var/www/html/storage/app/attachments
     - backup-data:/backups:ro
@@ -87,7 +89,9 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    stop_grace_period: 60s
+    # Longer than the worker --timeout=950s so an in-flight job can finish
+    # instead of being SIGKILLed and retried after retry_after.
+    stop_grace_period: 960s
     restart: unless-stopped
 
   scheduler:
@@ -96,7 +100,7 @@ services:
     depends_on:
       app:
         condition: service_healthy
-    stop_grace_period: 30s
+    stop_grace_period: 300s
     restart: unless-stopped
 
   postgres:
@@ -169,6 +173,8 @@ services:
       DRILL_REPORT_DIR: /backups/drills
       DRILL_INTERVAL_SECONDS: ${DRILL_INTERVAL_SECONDS:-604800}
       BACKUP_HEALTH_MAX_AGE_SECONDS: ${BACKUP_HEALTH_MAX_AGE_SECONDS:-172800}
+      BACKUP_ENABLED: ${BACKUP_ENABLED:-1}
+      DISK_MIN_FREE_PERCENT: ${DISK_MIN_FREE_PERCENT:-5}
     volumes:
       - backup-data:/backups
       - postgres-wal-archive:/wal-archive

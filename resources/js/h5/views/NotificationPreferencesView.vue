@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onMounted, ref } from 'vue';
 import StateBlock from '../components/StateBlock.vue';
 import {
@@ -38,7 +39,7 @@ const savedAt = ref<number | null>(null);
 const savedText = computed(() => {
     if (!savedAt.value) return '';
     const d = new Date(savedAt.value);
-    return `已保存 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    return t('Saved at {0}:{1}:{2}', [String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0'), String(d.getSeconds()).padStart(2, '0')]);
 });
 
 function applyPrefs(prefs: NotificationPreference[]): void {
@@ -71,7 +72,7 @@ async function load(): Promise<void> {
         savedAt.value = null;
     } catch (err) {
         error.value = !networkState.online
-            ? '当前处于离线状态，通知偏好需要联网获取，请联网后重试'
+            ? t('Offline; notification preferences require a network connection. Reconnect and retry.')
             : errorMessage(err);
     } finally {
         loading.value = false;
@@ -89,15 +90,15 @@ function mapServerErrors(errors: Record<string, string[]>): { rows: Record<strin
             const index = Number(match[1]);
             const row = rows.value[index];
             if (row) {
-                if (match[2] === 'quiet_hours') rowErr[row.rule_node] = '免打扰时间不符合要求：起止时间需为 HH:MM 且不能相同';
-                else if (match[2] === 'subscribed') rowErr[row.rule_node] = `订阅状态不符合要求：${message}`;
+                if (match[2] === 'quiet_hours') rowErr[row.rule_node] = t('Invalid Do Not Disturb time: use HH:MM and start/end must differ');
+                else if (match[2] === 'subscribed') rowErr[row.rule_node] = t('Invalid subscription state: {0}', [message]);
                 else rowErr[row.rule_node] = message;
                 continue;
             }
         }
         generalParts.push(message);
     }
-    return { rows: rowErr, general: generalParts.join('；') };
+    return { rows: rowErr, general: generalParts.join('; ') };
 }
 
 async function save(): Promise<void> {
@@ -112,7 +113,7 @@ async function save(): Promise<void> {
     }
     rowErrors.value = clientErrors;
     if (Object.keys(clientErrors).length > 0) {
-        toast.error('请检查免打扰时段设置');
+        toast.error(t('Check the Do Not Disturb settings'));
         return;
     }
 
@@ -129,19 +130,19 @@ async function save(): Promise<void> {
         const updated = await updateNotificationPreferences(payload);
         if (updated && updated.length > 0) applyPrefs(updated);
         savedAt.value = Date.now();
-        toast.success('通知偏好已保存');
+        toast.success(t('Notification preferences saved'));
     } catch (err) {
         if (err instanceof ApiError) {
             const mapped = mapServerErrors(err.errors ?? {});
             if (Object.keys(mapped.rows).length > 0) rowErrors.value = mapped.rows;
             if (err.code === 'PREFERENCE_LOCKED') {
-                generalError.value = '必达通知不可关闭，请恢复为开启状态后重新保存';
+                generalError.value = t('Required notifications cannot be disabled; enable again before saving');
             } else if (mapped.general) {
                 generalError.value = mapped.general;
             } else if (Object.keys(mapped.rows).length === 0) {
                 generalError.value = errorMessage(err);
             } else {
-                toast.error('部分通知偏好校验未通过，请检查标红项');
+                toast.error(t('Some notification preferences failed validation; check the highlighted items'));
             }
         } else {
             generalError.value = errorMessage(err);
@@ -160,14 +161,14 @@ onMounted(() => {
     <div>
         <div class="row-between" style="margin: 2px 2px 10px">
             <div>
-                <h2 class="page-title" style="margin: 0">通知偏好</h2>
-                <p class="muted small">按规则节点配置订阅、免打扰时段与通知渠道</p>
+                <h2 class="page-title" style="margin: 0">{{ t('Notification Preferences') }}</h2>
+                <p class="muted small">{{ t('Configure subscriptions, Do Not Disturb hours and channels by rule node') }}</p>
             </div>
-            <button type="button" class="btn btn-secondary btn-sm" :disabled="loading || saving" @click="load">刷新</button>
+            <button type="button" class="btn btn-secondary btn-sm" :disabled="loading || saving" @click="load">{{ t('Refresh') }}</button>
         </div>
 
         <p class="banner banner-info">
-            必达通知（如审批、安全提醒）由企业策略锁定，不可关闭；免打扰时间格式为 HH:MM，开始与结束时间不能相同。
+            {{ t('Required notifications (such as approvals and security alerts) are locked by enterprise policy and cannot be disabled; Do Not Disturb times use HH:MM with different start and end.') }}
         </p>
         <p v-if="generalError" class="banner banner-danger" role="alert">{{ generalError }}</p>
         <p v-if="savedText" class="muted small" role="status" style="margin: 0 2px 8px">{{ savedText }}</p>
@@ -176,21 +177,21 @@ onMounted(() => {
             :loading="loading"
             :error="error"
             :empty="!loading && !error && rows.length === 0"
-            empty-text="暂无可配置的通知规则"
-            loading-text="正在加载通知偏好…"
+            :empty-text="t('No notification rules available to configure')"
+            :loading-text="t('Loading notification preferences…')"
             @retry="load"
         >
             <div v-for="(row, index) in rows" :key="row.rule_node" class="pref-card">
                 <div class="pref-title">
                     <span>{{ row.label }}</span>
-                    <span v-if="row.mandatory || row.locked" class="chip chip-primary">必达 · 已锁定</span>
+                    <span v-if="row.mandatory || row.locked" class="chip chip-primary">{{ t('Required · Locked') }}</span>
                     <span class="muted small">{{ row.rule_node }}</span>
                 </div>
                 <p v-if="row.mandatory_note" class="field-help">{{ row.mandatory_note }}</p>
                 <p v-if="rowErrors[row.rule_node]" class="field-error" role="alert">{{ rowErrors[row.rule_node] }}</p>
 
                 <div class="pref-row">
-                    <label :for="`pref-sub-${index}`">接收该通知</label>
+                    <label :for="`pref-sub-${index}`">{{ t('Receive this notification') }}</label>
                     <label class="switch" style="min-height: 36px">
                         <input
                             :id="`pref-sub-${index}`"
@@ -201,12 +202,12 @@ onMounted(() => {
                             @change="row.subscribed = ($event.target as HTMLInputElement).checked"
                         />
                         <span class="switch-track" aria-hidden="true"></span>
-                        <span class="small">{{ row.mandatory || row.locked ? '必达（不可关闭）' : row.subscribed ? '已开启' : '已关闭' }}</span>
+                        <span class="small">{{ row.mandatory || row.locked ? t('Required (locked)') : row.subscribed ? t('Enabled') : t('Disabled') }}</span>
                     </label>
                 </div>
 
                 <div class="pref-row">
-                    <label :for="`pref-quiet-${index}`">免打扰时段</label>
+                    <label :for="`pref-quiet-${index}`">{{ t('Do Not Disturb Hours') }}</label>
                     <div class="quiet-hours">
                         <label class="switch" style="min-height: 36px">
                             <input
@@ -218,25 +219,25 @@ onMounted(() => {
                                 @change="row.quietEnabled = ($event.target as HTMLInputElement).checked"
                             />
                             <span class="switch-track" aria-hidden="true"></span>
-                            <span class="small">{{ row.quietEnabled ? '开启' : '关闭' }}</span>
+                            <span class="small">{{ row.quietEnabled ? t('Enable') : t('Close') }}</span>
                         </label>
                         <template v-if="row.quietEnabled">
-                            <input v-model="row.quietStart" type="time" :disabled="saving" aria-label="免打扰开始时间" />
-                            <span>至</span>
-                            <input v-model="row.quietEnd" type="time" :disabled="saving" aria-label="免打扰结束时间" />
+                            <input v-model="row.quietStart" type="time" :disabled="saving" :aria-label="t('Do Not Disturb Start')" />
+                            <span>{{ t('to') }}</span>
+                            <input v-model="row.quietEnd" type="time" :disabled="saving" :aria-label="t('Do Not Disturb End')" />
                         </template>
                     </div>
                 </div>
 
                 <div class="pref-row">
-                    <label :for="`pref-primary-${index}`">首选渠道</label>
+                    <label :for="`pref-primary-${index}`">{{ t('Preferred Channel') }}</label>
                     <select :id="`pref-primary-${index}`" v-model="row.preferred_channel" class="select" :disabled="saving || !row.subscribed">
                         <option v-for="channel in NOTIFICATION_CHANNELS" :key="channel" :value="channel">{{ channelLabel(channel) }}</option>
                     </select>
                 </div>
 
                 <div class="pref-row">
-                    <label :for="`pref-fallback-${index}`">备用渠道</label>
+                    <label :for="`pref-fallback-${index}`">{{ t('Fallback Channel') }}</label>
                     <select :id="`pref-fallback-${index}`" v-model="row.fallback_channel" class="select" :disabled="saving || !row.subscribed">
                         <option v-for="channel in NOTIFICATION_CHANNELS" :key="channel" :value="channel">{{ channelLabel(channel) }}</option>
                     </select>
@@ -246,7 +247,7 @@ onMounted(() => {
             <div class="sticky-actions">
                 <button type="button" class="btn btn-primary" :disabled="saving || rows.length === 0" @click="save">
                     <span v-if="saving" class="spinner spinner-sm" aria-hidden="true"></span>
-                    {{ saving ? '保存中…' : '保存通知偏好' }}
+                    {{ saving ? t('Saving…') : t('Save Notification Preferences') }}
                 </button>
             </div>
         </StateBlock>

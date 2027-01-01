@@ -1,3 +1,4 @@
+import { t } from './lib/i18n';
 import { createApp } from 'vue';
 import App from './App.vue';
 import router from './router';
@@ -25,7 +26,7 @@ api.setUnauthorizedHandler(() => {
 const app = createApp(App);
 app.config.errorHandler = (error) => {
     if (import.meta.env.DEV) console.error(error);
-    toast.error('操作出现异常，请稍后重试');
+    toast.error(t('Unexpected error; please try again later'));
 };
 app.use(router);
 app.mount('#app');

@@ -6,6 +6,7 @@ use App\Domain\Auth\Rbac\FieldMasker;
 use App\Domain\Partner\PartnerMasterException;
 use App\Domain\Partner\PartnerMasterService;
 use App\Filament\Support\AdminPage;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -20,11 +21,22 @@ class PartnerAdmin extends AdminPage
 
     protected static ?string $slug = 'partners';
 
-    protected static ?string $title = '往来单位';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Partners');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Partners');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-user-group';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 3;
 
@@ -103,7 +115,7 @@ class PartnerAdmin extends AdminPage
     {
         $this->clearMessages();
         $this->resetForm();
-        $this->notice = '已切换到新增往来单位。';
+        $this->notice = __('Switched to adding a partner.');
     }
 
     public function edit(int $id): void
@@ -183,12 +195,12 @@ class PartnerAdmin extends AdminPage
 
                 return;
             } catch (Throwable) {
-                $this->fail('保存往来单位失败。');
+                $this->fail(__('Failed to save partner.'));
 
                 return;
             }
 
-            $this->notify('往来单位已更新：'.$row->code);
+            $this->notify(__('Partner updated: ').$row->code);
             $this->resetForm();
 
             return;
@@ -212,12 +224,12 @@ class PartnerAdmin extends AdminPage
 
             return;
         } catch (Throwable) {
-            $this->fail('保存往来单位失败。');
+            $this->fail(__('Failed to save partner.'));
 
             return;
         }
 
-        $this->notify('往来单位已创建：'.$row->code);
+        $this->notify(__('Partner created: ').$row->code);
         $this->resetForm();
     }
 
@@ -230,7 +242,7 @@ class PartnerAdmin extends AdminPage
         }
 
         if (! in_array($status, PartnerMasterService::STATUSES, true)) {
-            $this->fail('状态必须为 enabled 或 disabled。');
+            $this->fail(__('Status must be enabled or disabled.'));
 
             return;
         }
@@ -243,7 +255,7 @@ class PartnerAdmin extends AdminPage
             return;
         }
 
-        $this->notify(($status === 'disabled' ? '往来单位已停用：' : '往来单位已启用：').$row->code);
+        $this->notify(($status === 'disabled' ? __('Partner disabled: ') : __('Partner enabled: ')).$row->code);
     }
 
     public function delete(int $id): void
@@ -255,17 +267,23 @@ class PartnerAdmin extends AdminPage
         }
 
         $tenantId = $this->currentTenantId();
+        $hard = $this->ctx()->can('admin:data:destroy', 'data');
 
         try {
             $row = app(PartnerMasterService::class)->find($tenantId, $id);
-            app(PartnerMasterService::class)->delete($tenantId, $id);
+
+            if ($hard) {
+                app(PartnerMasterService::class)->delete($tenantId, $id);
+            } else {
+                app(PartnerMasterService::class)->update($tenantId, $id, ['status' => PartnerMasterService::STATUS_DISABLED]);
+            }
         } catch (PartnerMasterException $exception) {
             $this->fail($exception->getMessage());
 
             return;
         }
 
-        $this->notify('往来单位已删除：'.$row->code);
+        $this->notify(($hard ? __('Partner deleted: ') : __('Partner disabled: ')).$row->code);
 
         if ($this->editingId === $id) {
             $this->resetForm();
@@ -335,7 +353,7 @@ class PartnerAdmin extends AdminPage
                 }
             }
         } catch (Throwable) {
-            $loadError = '加载往来单位失败。';
+            $loadError = __('Failed to load partners.');
         }
 
         return [

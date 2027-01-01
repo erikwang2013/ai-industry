@@ -22,17 +22,17 @@ final class SignatureAttachmentScanner implements AttachmentScanner
     public function scan(string $contents, string $filename, string $mime): void
     {
         if (str_contains($contents, self::EICAR)) {
-            throw new AttachmentScanException('eicar_test', '附件命中病毒测试特征。');
+            throw new AttachmentScanException('eicar_test', __('Attachment matches a virus test signature.'));
         }
 
         foreach (self::EXECUTABLE_MAGICS as $magic) {
             if (str_starts_with($contents, $magic)) {
-                throw new AttachmentScanException('executable_content', '附件包含可执行文件特征。');
+                throw new AttachmentScanException('executable_content', __('Attachment contains executable file signatures.'));
             }
         }
 
         if (stripos($contents, '<?php') !== false || stripos($contents, '<?=') !== false) {
-            throw new AttachmentScanException('embedded_php', '附件包含嵌入式 PHP 代码。');
+            throw new AttachmentScanException('embedded_php', __('Attachment contains embedded PHP code.'));
         }
     }
 }

@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /** Client-side photo compression before upload (keeps weak networks usable). */
 
 export interface CompressOptions {
@@ -30,7 +31,7 @@ function loadImage(file: File): Promise<HTMLImageElement> {
         };
         img.onerror = () => {
             URL.revokeObjectURL(url);
-            reject(new Error('图片解码失败'));
+            reject(new Error(t('Failed to decode image')));
         };
         img.src = url;
     });

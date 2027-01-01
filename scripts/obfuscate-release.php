@@ -44,6 +44,7 @@ $copyPaths = [
     'bootstrap',
     'config',
     'database',
+    'packs',
     'public',
     'resources',
     'routes',

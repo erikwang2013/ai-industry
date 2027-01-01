@@ -98,6 +98,15 @@ class MfaTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.mfa_enabled', true);
 
+        // The enrollment confirmation code cannot be reused for a login within
+        // the same TOTP time step.
+        $this->postJson('/api/v1/auth/login', [
+            'tenant_code' => 'mfa_api',
+            'username' => 'mfa_alice',
+            'password' => self::PASSWORD,
+            'mfa_code' => $code,
+        ])->assertStatus(401)->assertJsonPath('code', 'MFA_INVALID_CODE');
+
         // Login without code is rejected and does not issue a token.
         $this->postJson('/api/v1/auth/login', [
             'tenant_code' => 'mfa_api',
@@ -110,6 +119,8 @@ class MfaTest extends TestCase
             ->where('reason', 'mfa_required')
             ->exists());
 
+        Carbon::setTestNow('2026-12-27 10:00:31');
+        $code = $totp->code($secret);
         $this->postJson('/api/v1/auth/login', [
             'tenant_code' => 'mfa_api',
             'username' => 'mfa_alice',
@@ -125,7 +136,7 @@ class MfaTest extends TestCase
             'mfa_code' => $code,
         ])->assertStatus(401)->assertJsonPath('code', 'MFA_INVALID_CODE');
 
-        Carbon::setTestNow('2026-12-27 10:00:31');
+        Carbon::setTestNow('2026-12-27 10:01:02');
         $nextCode = $totp->code($secret);
         $this->postJson('/api/v1/auth/login', [
             'tenant_code' => 'mfa_api',
@@ -228,6 +239,8 @@ class MfaTest extends TestCase
             ->assertHasErrors(['data.mfa_code']);
         $this->assertGuest('admin');
 
+        // The confirmation code used at enrollment cannot be replayed for login.
+        Carbon::setTestNow('2026-12-27 12:00:31');
         $code = (new TotpService)->code($setup['secret']);
         Livewire::test(AdminLogin::class)
             ->set('data.tenant_code', 'ADMIN_MFA')

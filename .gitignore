@@ -41,3 +41,12 @@ Thumbs.db
 .codex/
 # Claude Flow runtime data
 # Environment variables
+
+# Local tooling / runtime artifacts
+/.agents/
+/.claude/
+/.claude-flow/
+/.swarm/
+/.mcp.json
+/ruvector.db
+/docs/promo/

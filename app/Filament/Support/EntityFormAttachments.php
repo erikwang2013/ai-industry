@@ -109,6 +109,6 @@ final class EntityFormAttachments
             }
         }
 
-        return '附件校验失败。';
+        return __('Attachment validation failed.');
     }
 }

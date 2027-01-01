@@ -203,7 +203,7 @@ class RecordServiceTestIdempotencyTest extends RecordServiceTestCase
         $d1 = $this->service->softDelete($this->user, 'demo_item', $id, '清理', 2, 'delete-replay');
         $d2 = $this->service->softDelete($this->user, 'demo_item', $id, '清理', 2, 'delete-replay');
         $this->assertSame($d1, $d2);
-        $this->assertSame(['deleted', 3], [$d2['record']['record_status'], $d2['record']['version']]);
+        $this->assertSame(['cancelled', 3], [$d2['record']['record_status'], $d2['record']['version']]);
         $this->assertSame(1, OperationLog::query()->where('action', 'record.delete')->count());
         Event::assertDispatchedTimes(DomainEvent::class, 2);
 

@@ -50,6 +50,7 @@ final class OpsHealthService
             'scheduler' => $this->check('scheduler', fn (): array => $this->schedulerCheck($now)),
             'backup' => $this->check('backup', fn (): array => $this->backupCheck($now)),
             'restore_drill' => $this->check('restore_drill', fn (): array => $this->restoreDrillCheck($now)),
+            'archive' => $this->check('archive', fn (): array => $this->archiveCheck($now)),
             'partitions' => $this->check('partitions', fn (): array => $this->partitionCheck($now)),
             'disk' => $this->check('disk', fn (): array => $this->diskCheck()),
             'attachment_scanner' => $this->check('attachment_scanner', fn (): array => $this->scannerCheck()),
@@ -388,34 +389,103 @@ final class OpsHealthService
     }
 
     /**
+     * WAL archiving health (pg_stat_archiver): a failed archive newer than the
+     * last success or a stale archive is warned so operator sees a filling
+     * pg_wal before the postgres volume runs out of space.
+     *
+     * @return array<string, mixed>
+     */
+    private function archiveCheck(CarbonImmutable $now): array
+    {
+        $mode = (string) DB::scalar("select current_setting('archive_mode')");
+
+        if (! in_array($mode, ['on', 'always'], true)) {
+            return ['status' => self::STATUS_SKIPPED, 'message' => 'WAL archiving is off (archive_mode='.$mode.').', 'metrics' => []];
+        }
+
+        $row = DB::selectOne('select archived_count, failed_count, last_archived_time, last_failed_time from pg_stat_archiver');
+        $archived = is_object($row) ? (int) ($row->archived_count ?? 0) : 0;
+        $failed = is_object($row) ? (int) ($row->failed_count ?? 0) : 0;
+        $lastArchived = is_object($row) && is_string($row->last_archived_time ?? null)
+            ? CarbonImmutable::parse($row->last_archived_time) : null;
+        $lastFailed = is_object($row) && is_string($row->last_failed_time ?? null)
+            ? CarbonImmutable::parse($row->last_failed_time) : null;
+
+        $failedPending = $lastFailed !== null && ($lastArchived === null || $lastFailed->greaterThan($lastArchived));
+        $maxAgeSeconds = max(60, (int) config('ops.thresholds.archive_max_age_minutes', 30) * 60);
+        $age = $lastArchived !== null ? max(0, $now->getTimestamp() - $lastArchived->getTimestamp()) : null;
+        $stale = $archived > 0 && $age !== null && $age > $maxAgeSeconds;
+        $warn = $failedPending || $stale || ($archived === 0 && $failed > 0);
+
+        return [
+            'status' => $warn ? self::STATUS_WARN : self::STATUS_OK,
+            'message' => $failedPending
+                ? "WAL archiving is failing (failed_count={$failed})."
+                : ($stale
+                    ? 'Last archived WAL segment is older than the configured threshold.'
+                    : 'WAL archiving is healthy.'),
+            'metrics' => [
+                'archive_archived_count' => $archived,
+                'archive_failed_count' => $failed,
+                'archive_last_archived_age_seconds' => $age ?? -1,
+            ],
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function diskCheck(): array
     {
-        $path = storage_path();
-
         if (! function_exists('disk_free_space') || ! function_exists('disk_total_space')) {
             return ['status' => self::STATUS_SKIPPED, 'message' => 'Disk functions unavailable.', 'metrics' => []];
         }
 
-        $free = @disk_free_space($path);
-        $total = @disk_total_space($path);
+        $configured = config('ops.disk_paths', []);
+        $paths = is_array($configured) && $configured !== [] ? $configured : [storage_path()];
+        $worstPercent = null;
+        $worstPath = null;
+        $metrics = [];
 
-        if (! is_float($free) || ! is_float($total) || $total <= 0) {
+        foreach ($paths as $path) {
+            if (! is_string($path) || $path === '' || ! is_dir($path)) {
+                continue;
+            }
+
+            $free = @disk_free_space($path);
+            $total = @disk_total_space($path);
+
+            if (! is_float($free) || ! is_float($total) || $total <= 0) {
+                continue;
+            }
+
+            $percent = round(($free / $total) * 100, 2);
+            $key = 'disk_free_percent_'.preg_replace('/[^a-zA-Z0-9]+/', '_', trim($path, '/'));
+
+            $metrics[$key] = $percent;
+            $metrics[$key.'_total_bytes'] = (int) $total;
+
+            if ($worstPercent === null || $percent < $worstPercent) {
+                $worstPercent = $percent;
+                $worstPath = $path;
+                $metrics['disk_free_bytes'] = (int) $free;
+                $metrics['disk_total_bytes'] = (int) $total;
+            }
+        }
+
+        if ($worstPercent === null) {
             return ['status' => self::STATUS_SKIPPED, 'message' => 'Unable to read disk space.', 'metrics' => []];
         }
 
-        $percent = round(($free / $total) * 100, 2);
-        $warn = $percent < (float) config('ops.thresholds.disk_free_percent', 10.0);
+        $metrics['disk_free_percent'] = $worstPercent;
+        $warn = $worstPercent < (float) config('ops.thresholds.disk_free_percent', 10.0);
 
         return [
             'status' => $warn ? self::STATUS_WARN : self::STATUS_OK,
-            'message' => $warn ? 'Free disk space is below threshold.' : 'Free disk space is healthy.',
-            'metrics' => [
-                'disk_free_percent' => $percent,
-                'disk_free_bytes' => (int) $free,
-                'disk_total_bytes' => (int) $total,
-            ],
+            'message' => $warn
+                ? "Free disk space is below threshold on [{$worstPath}]."
+                : 'Free disk space is healthy.',
+            'metrics' => $metrics,
         ];
     }
 

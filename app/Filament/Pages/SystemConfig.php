@@ -8,6 +8,7 @@ use App\Domain\Llm\LlmConfigService;
 use App\Filament\Support\AdminPage;
 use App\Filament\Support\ConfigValueMasker;
 use App\Models\SysConfig;
+use Illuminate\Contracts\Support\Htmlable;
 use JsonException;
 use Livewire\Attributes\Url;
 use Throwable;
@@ -23,11 +24,22 @@ class SystemConfig extends AdminPage
 
     protected static ?string $slug = 'system-config';
 
-    protected static ?string $title = '系统参数';
+    public function getTitle(): string|Htmlable
+    {
+        return __('System Parameters');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('System Parameters');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 1;
 
@@ -73,13 +85,13 @@ class SystemConfig extends AdminPage
             ->first();
 
         if (! $row instanceof SysConfig) {
-            $this->fail('系统参数不存在。');
+            $this->fail(__('System parameter not found.'));
 
             return;
         }
 
         if (str_starts_with($row->config_key, 'llm.')) {
-            $this->fail('LLM 配置请通过 LLM 配置接口管理。');
+            $this->fail(__('Manage LLM configuration through the LLM configuration API.'));
 
             return;
         }
@@ -122,7 +134,7 @@ class SystemConfig extends AdminPage
                 ->first();
 
             if (! $existing instanceof SysConfig) {
-                $this->fail('系统参数不存在。');
+                $this->fail(__('System parameter not found.'));
 
                 return;
             }
@@ -133,13 +145,13 @@ class SystemConfig extends AdminPage
         }
 
         if (str_starts_with($key, 'llm.')) {
-            $this->fail('LLM 配置请通过 LLM 配置接口管理。');
+            $this->fail(__('Manage LLM configuration through the LLM configuration API.'));
 
             return;
         }
 
         if ($key === '') {
-            $this->fail('参数键不能为空。');
+            $this->fail(__('Parameter key cannot be empty.'));
 
             return;
         }
@@ -147,13 +159,13 @@ class SystemConfig extends AdminPage
         $raw = trim($this->editValue);
 
         if ($raw === '') {
-            $this->fail('参数值不能为空。');
+            $this->fail(__('Parameter value cannot be empty.'));
 
             return;
         }
 
         if (str_contains($raw, '[REDACTED]')) {
-            $this->fail('参数值包含已脱敏字段，请填写完整的新值。');
+            $this->fail(__('The value contains masked fields; please enter the complete new value.'));
 
             return;
         }
@@ -161,7 +173,7 @@ class SystemConfig extends AdminPage
         try {
             $value = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            $this->fail('参数值必须是合法 JSON（数字、字符串、对象或数组）。');
+            $this->fail(__('Parameter value must be valid JSON (number, string, object or array).'));
 
             return;
         }
@@ -186,7 +198,7 @@ class SystemConfig extends AdminPage
             return;
         }
 
-        $this->notify('系统参数已保存：'.$key);
+        $this->notify(__('System parameter saved: ').$key);
         $this->resetForm();
     }
 

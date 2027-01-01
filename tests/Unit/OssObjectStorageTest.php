@@ -75,7 +75,14 @@ class OssObjectStorageTest extends TestCase
         $this->assertSame('oss.test', parse_url($url, PHP_URL_HOST));
         $this->assertSame(9000, parse_url($url, PHP_URL_PORT));
         $this->assertSame('/ai-industry-test/attachments/report.pdf', parse_url($url, PHP_URL_PATH));
-        $this->assertStringContainsString('X-Amz-Expires=300', $url);
+
+        // The SDK derives X-Amz-Expires from expiration - time(), so the
+        // signed value can be a few seconds short of 300 across a second tick.
+        parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
+        $expires = (int) ($query['X-Amz-Expires'] ?? 0);
+        $this->assertGreaterThanOrEqual(290, $expires);
+        $this->assertLessThanOrEqual(300, $expires);
+
         $this->assertStringContainsString('X-Amz-Credential=AKIATESTEXAMPLE', $url);
         $this->assertStringContainsString('X-Amz-Signature=', $url);
     }

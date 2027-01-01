@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Support\AdminPage;
 use App\Filament\Support\ConfigValueMasker;
 use App\Models\OperationLog;
+use Illuminate\Contracts\Support\Htmlable;
 use Throwable;
 
 /**
@@ -17,11 +18,22 @@ class AuditLogAdmin extends AdminPage
 
     protected static ?string $slug = 'audit-logs';
 
-    protected static ?string $title = '审计日志';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Audit Logs');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Audit Logs');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-document-text';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 9;
 
@@ -59,7 +71,7 @@ class AuditLogAdmin extends AdminPage
 
         if (! $log instanceof OperationLog) {
             $this->detail = null;
-            $this->fail('审计日志不存在。');
+            $this->fail(__('Audit log not found.'));
 
             return;
         }
@@ -134,7 +146,7 @@ class AuditLogAdmin extends AdminPage
                 ];
             }
         } catch (Throwable) {
-            $loadError = '加载审计日志失败。';
+            $loadError = __('Failed to load audit logs.');
         }
 
         return [

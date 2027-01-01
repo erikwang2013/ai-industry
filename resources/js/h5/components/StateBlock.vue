@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 withDefaults(defineProps<{
     loading?: boolean;
     error?: string | null;
@@ -10,9 +11,9 @@ withDefaults(defineProps<{
     loading: false,
     error: null,
     empty: false,
-    emptyText: '暂无数据',
-    loadingText: '加载中…',
-    retryText: '重试',
+    emptyText: t('No data'),
+    loadingText: t('Loading…'),
+    retryText: t('Retry'),
 });
 
 defineEmits<{ retry: [] }>();

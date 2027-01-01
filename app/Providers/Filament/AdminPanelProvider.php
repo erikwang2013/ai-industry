@@ -23,6 +23,7 @@ use App\Filament\Pages\TenantWizard;
 use App\Filament\Pages\WorkCalendarAdmin;
 use App\Http\Middleware\AdminPanelContext;
 use App\Http\Middleware\EnsureFeatureEnabled;
+use App\Http\Middleware\SetLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -49,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(AdminLogin::class)
             ->authGuard('admin')
-            ->brandName('ai-industry 管理后台')
+            ->brandName(__('ai-industry Admin'))
             ->colors([
                 'primary' => Color::Blue,
             ])
@@ -84,6 +85,7 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                SetLocale::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

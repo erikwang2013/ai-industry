@@ -84,6 +84,7 @@ class EntityApiTest extends TestCase
             ['POST', '/api/v1/entities/demo_item'],
             ['GET', '/api/v1/entities/demo_item/1'],
             ['PATCH', '/api/v1/entities/demo_item/1'],
+            ['DELETE', '/api/v1/entities/demo_item/1'],
             ['POST', '/api/v1/entities/demo_item/1/actions/cancel'],
             ['GET', '/api/v1/entities/demo_item/export'],
         ];
@@ -514,6 +515,70 @@ class EntityApiTest extends TestCase
         $this->app['auth']->forgetGuards();
 
         return $this->withToken($user->createToken('entity-api-test')->plainTextToken);
+    }
+
+    public function test_delete_requires_confirmation_and_non_super_can_only_soft_delete(): void
+    {
+        $id = RecordTestKit::seedDemo($this->tenant, ['code' => 'DEL-1', 'title' => '待删']);
+
+        $this->asUser($this->admin)->deleteJson('/api/v1/entities/demo_item/'.$id)
+            ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED')
+            ->assertJsonStructure(['errors' => ['confirm']]);
+
+        $this->asUser($this->admin)->deleteJson('/api/v1/entities/demo_item/'.$id, [
+            'confirm' => true,
+            'hard' => true,
+            'reason' => '越权硬删',
+        ])->assertStatus(403)->assertJsonPath('code', 'FORBIDDEN');
+        $this->assertNotNull(DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $id)->first());
+
+        $soft = $this->asUser($this->admin)->deleteJson('/api/v1/entities/demo_item/'.$id, [
+            'confirm' => true,
+            'reason' => '清理',
+            'record_status' => 'voided',
+        ]);
+        $soft->assertOk()->assertJsonPath('data.deleted', true)->assertJsonPath('data.mode', 'soft');
+
+        $row = DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $id)->first();
+        $this->assertNotNull($row);
+        $this->assertSame(['voided', 2], [$row->record_status, (int) $row->version]);
+        $this->assertSame('清理', $this->lastLog('record.delete')->reason);
+        $this->asUser($this->admin)->getJson('/api/v1/entities/demo_item/'.$id)->assertStatus(404);
+    }
+
+    public function test_super_delete_hard_deletes_only_with_confirmation(): void
+    {
+        $super = $this->roleUser('executive', 'R_SUPER_DEL', [
+            'archetype_defaults' => false,
+            'admin' => ['data' => ['destroy']],
+            'entities' => ['demo_item' => ['read', 'delete']],
+            'field_masks' => ['demo_item' => ['price' => 'allow', 'title' => 'allow']],
+        ]);
+
+        $id = RecordTestKit::seedDemo($this->tenant, ['code' => 'DEL-2', 'title' => '硬删']);
+        $this->asUser($super)->deleteJson('/api/v1/entities/demo_item/'.$id)
+            ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
+        $this->assertNotNull(DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $id)->first());
+
+        $hard = $this->asUser($super)->deleteJson('/api/v1/entities/demo_item/'.$id, [
+            'confirm' => true,
+            'reason' => '合规删除',
+        ]);
+        $hard->assertOk()->assertJsonPath('data.deleted', true)->assertJsonPath('data.mode', 'hard');
+        $this->assertNull(DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $id)->first());
+
+        $log = $this->lastLog('record.force_delete');
+        $this->assertSame('DEL-2', $log->before_json['code'] ?? null);
+        $this->assertTrue($log->after_json['hard_deleted'] ?? false);
+        $this->assertSame('合规删除', $log->reason);
+
+        $second = RecordTestKit::seedDemo($this->tenant, ['code' => 'DEL-3', 'title' => '显式软删']);
+        $this->asUser($super)->deleteJson('/api/v1/entities/demo_item/'.$second, [
+            'confirm' => true,
+            'hard' => false,
+            'reason' => '软删',
+        ])->assertOk()->assertJsonPath('data.mode', 'soft');
+        $this->assertSame('cancelled', DB::table('tenant_'.$this->tenant->id.'.demo_item')->where('id', $second)->value('record_status'));
     }
 
     private function lastLog(string $action, string $result = 'success'): OperationLog

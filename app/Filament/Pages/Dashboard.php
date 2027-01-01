@@ -7,6 +7,7 @@ use App\Domain\Dashboard\DashboardQueryService;
 use App\Domain\Query\QueryException;
 use App\Filament\Support\AdminContext;
 use Filament\Pages\Dashboard as FilamentDashboard;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 
 /**
@@ -18,7 +19,15 @@ class Dashboard extends FilamentDashboard
 {
     protected string $view = 'filament.pages.dashboard';
 
-    protected static ?string $title = '运营看板';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Operations Dashboard');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Operations Dashboard');
+    }
 
     #[Url]
     public string $code = '';
@@ -60,7 +69,7 @@ class Dashboard extends FilamentDashboard
             } elseif (in_array($this->code, $codes, true)) {
                 $activeCode = $this->code;
             } else {
-                $error = '无权访问看板：'.$this->code;
+                $error = __('No permission to access dashboard: ').$this->code;
             }
 
             if ($activeCode !== null) {
@@ -76,7 +85,7 @@ class Dashboard extends FilamentDashboard
                 }
             }
         } elseif ($error === null) {
-            $emptyReason = '当前账号没有可见的看板。请确认角色已启用并具备 dashboard.view 或 dashboard:{code}:view 权限（行业包需包含看板定义）。';
+            $emptyReason = __('No dashboards are visible to this account. Ensure roles are enabled with dashboard.view or dashboard:{code}:view permission (the industry pack must define dashboards).');
         }
 
         return [

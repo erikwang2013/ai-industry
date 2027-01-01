@@ -214,8 +214,10 @@ class PartnerMasterAdminApiTest extends TestCase
             'status' => 'archived',
         ])->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
 
-        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}")
-            ->assertOk()->assertJsonPath('code', 0)->assertJsonPath('data', null);
+        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('code', 0)
+            ->assertJsonPath('data.deleted', true)
+            ->assertJsonPath('data.mode', 'hard');
         $this->assertNull(PartnerMaster::query()->find($partnerId));
 
         $deleteAudit = OperationLog::query()->where('action', 'partner.delete')->firstOrFail();
@@ -261,14 +263,14 @@ class PartnerMasterAdminApiTest extends TestCase
         $this->asUser($admin)->patchJson("/api/v1/admin/partners/{$partnerId}", ['status' => 'disabled'])
             ->assertOk()->assertJsonPath('data.status', 'disabled');
 
-        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}")
+        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
             ->assertStatus(409)->assertJsonPath('code', 'PARTNER_IN_USE');
         $this->assertNotNull(PartnerMaster::query()->find($partnerId));
         $this->assertSame([[$tenant->id, 'USED-001']], $checker->calls);
 
         $checker->count = 0;
-        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}")
-            ->assertOk()->assertJsonPath('code', 0);
+        $this->asUser($admin)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('code', 0)->assertJsonPath('data.mode', 'hard');
         $this->assertNull(PartnerMaster::query()->find($partnerId));
     }
 
@@ -294,7 +296,7 @@ class PartnerMasterAdminApiTest extends TestCase
             ->assertStatus(404)->assertJsonPath('code', 'PARTNER_NOT_FOUND');
         $this->asUser($adminB)->patchJson("/api/v1/admin/partners/{$partnerId}", ['name' => 'Hacked'])
             ->assertStatus(404)->assertJsonPath('code', 'PARTNER_NOT_FOUND');
-        $this->asUser($adminB)->deleteJson("/api/v1/admin/partners/{$partnerId}")
+        $this->asUser($adminB)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
             ->assertStatus(404)->assertJsonPath('code', 'PARTNER_NOT_FOUND');
 
         $this->asUser($adminB)->postJson('/api/v1/admin/partners', [
@@ -312,6 +314,34 @@ class PartnerMasterAdminApiTest extends TestCase
         $this->assertSame($adminB->id, $auditB->actor_id);
         $this->assertIsArray($auditB->after_json);
         $this->assertSame('Tenant B Partner', $auditB->after_json['name']);
+    }
+
+    public function test_partner_delete_requires_confirmation_and_non_super_only_disables(): void
+    {
+        $tenant = $this->makeTenant();
+        $super = $this->admin($tenant);
+        [$softAdmin] = $this->makeUserWithRole($tenant, 'domain_admin', [
+            'permissions' => ['archetype_defaults' => false, 'admin' => ['config' => ['read', 'write']]],
+        ]);
+
+        $created = $this->asUser($super)->postJson('/api/v1/admin/partners', [
+            'code' => 'DEL-SOFT',
+            'type' => 'supplier',
+            'name' => 'Soft Delete Partner',
+        ])->assertOk();
+        $partnerId = (int) $created->json('data.id');
+
+        $this->asUser($softAdmin)->deleteJson("/api/v1/admin/partners/{$partnerId}")
+            ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
+        $this->assertSame('enabled', PartnerMaster::query()->findOrFail($partnerId)->status);
+
+        $this->asUser($softAdmin)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.deleted', true)->assertJsonPath('data.mode', 'soft');
+        $this->assertSame('disabled', PartnerMaster::query()->findOrFail($partnerId)->status);
+
+        $this->asUser($super)->deleteJson("/api/v1/admin/partners/{$partnerId}", ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.mode', 'hard');
+        $this->assertNull(PartnerMaster::query()->find($partnerId));
     }
 
     private function admin(SysTenant $tenant): SysUser

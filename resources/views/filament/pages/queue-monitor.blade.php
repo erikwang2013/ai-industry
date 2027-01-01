@@ -10,37 +10,37 @@
         <div class="adm-card">
             <div class="adm-row adm-between">
                 <h2 class="adm-section-title" style="margin: 0;">
-                    队列与任务监控
+                    {{ __('Queue & Job Monitor') }}
                     @if (is_array($overview) && isset($overview['status']))
                         <span class="adm-badge {{ ($overview['status'] ?? '') === 'ok' ? 'adm-badge-ok' : (($overview['status'] ?? '') === 'critical' ? 'adm-badge-err' : 'adm-badge-warn') }}">{{ strtoupper((string) $overview['status']) }}</span>
                     @endif
                 </h2>
-                <button type="button" class="adm-btn adm-btn-sm" wire:click="refresh">刷新</button>
+                <button type="button" class="adm-btn adm-btn-sm" wire:click="refresh">{{ __('Refresh') }}</button>
             </div>
-            <div class="adm-hint">驱动 {{ $overview['driver'] ?? '-' }} · 状态 {{ $overview['status'] ?? '-' }} · 阈值：积压 {{ $overview['thresholds']['queue_backlog'] ?? '-' }} / 最久等待 {{ $overview['thresholds']['queue_oldest_seconds'] ?? '-' }} 秒 / 24h 失败 {{ $overview['thresholds']['failed_jobs'] ?? '-' }}</div>
+            <div class="adm-hint">{{ __('Driver') }} {{ $overview['driver'] ?? '-' }} {{ __('· Status') }} {{ $overview['status'] ?? '-' }} {{ __('· Threshold: backlog') }} {{ $overview['thresholds']['queue_backlog'] ?? '-' }} {{ __('/ Oldest wait') }} {{ $overview['thresholds']['queue_oldest_seconds'] ?? '-' }} {{ __('sec / 24h failures') }} {{ $overview['thresholds']['failed_jobs'] ?? '-' }}</div>
             @if (! ($overview['available'] ?? true))
-                <div class="adm-empty">当前队列驱动不是 database，队列积压统计已跳过。</div>
+                <div class="adm-empty">{{ __('Current queue driver is not database; queue backlog stats are skipped.') }}</div>
             @else
                 <div class="adm-grid adm-grid-2" style="margin-top: 12px;">
-                    <div><div class="adm-muted">待处理任务</div><div><strong>{{ $overview['pending'] ?? 0 }}</strong></div></div>
-                    <div><div class="adm-muted">最久等待（秒）</div><div><strong>{{ $overview['oldest_seconds'] ?? 0 }}</strong></div></div>
-                    <div><div class="adm-muted">失败任务总数</div><div><strong>{{ $overview['failed_total'] ?? 0 }}</strong></div></div>
-                    <div><div class="adm-muted">24 小时失败</div><div><strong>{{ $overview['failed_24h'] ?? 0 }}</strong></div></div>
-                    <div><div class="adm-muted">7 天失败</div><div><strong>{{ $overview['failed_7d'] ?? 0 }}</strong></div></div>
+                    <div><div class="adm-muted">{{ __('Pending Jobs') }}</div><div><strong>{{ $overview['pending'] ?? 0 }}</strong></div></div>
+                    <div><div class="adm-muted">{{ __('Oldest Wait (seconds)') }}</div><div><strong>{{ $overview['oldest_seconds'] ?? 0 }}</strong></div></div>
+                    <div><div class="adm-muted">{{ __('Total Failed Jobs') }}</div><div><strong>{{ $overview['failed_total'] ?? 0 }}</strong></div></div>
+                    <div><div class="adm-muted">{{ __('24h failures') }}</div><div><strong>{{ $overview['failed_24h'] ?? 0 }}</strong></div></div>
+                    <div><div class="adm-muted">{{ __('7-day failures') }}</div><div><strong>{{ $overview['failed_7d'] ?? 0 }}</strong></div></div>
                 </div>
             @endif
         </div>
 
         @if (($overview['queues'] ?? []) !== [])
             <div class="adm-card">
-                <h2 class="adm-section-title">队列积压</h2>
+                <h2 class="adm-section-title">{{ __('Queue Backlog') }}</h2>
                 <div class="adm-table-wrap">
                     <table class="adm-table">
                         <thead>
                             <tr>
-                                <th>队列</th>
-                                <th>待处理</th>
-                                <th>最久等待（秒）</th>
+                                <th>{{ __('Queue') }}</th>
+                                <th>{{ __('Pending') }}</th>
+                                <th>{{ __('Oldest Wait (seconds)') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -59,33 +59,33 @@
 
         <div class="adm-card">
             <div class="adm-row adm-between">
-                <h2 class="adm-section-title" style="margin: 0;">失败任务（{{ count($failed) }} 条）</h2>
-                <button type="button" class="adm-btn adm-btn-sm" wire:click="resetFilters">重置筛选</button>
+                <h2 class="adm-section-title" style="margin: 0;">{{ __('Failed Jobs (') }}{{ count($failed) }} {{ __(' records)') }}</h2>
+                <button type="button" class="adm-btn adm-btn-sm" wire:click="resetFilters">{{ __('Reset Filters') }}</button>
             </div>
             <div class="adm-toolbar" style="margin-top: 12px;">
                 <div class="adm-field">
-                    <label class="adm-label" for="adm-queue-filter">队列</label>
+                    <label class="adm-label" for="adm-queue-filter">{{ __('Queue') }}</label>
                     <select id="adm-queue-filter" class="adm-select" wire:model.live="filterQueue" wire:change="refresh">
-                        <option value="">全部</option>
+                        <option value="">{{ __('All') }}</option>
                         @foreach ($failedQueues as $queueName)
                             <option value="{{ $queueName }}">{{ $queueName }}</option>
                         @endforeach
                     </select>
                 </div>
             </div>
-            <div class="adm-hint">只展示最近 100 条失败任务；重试会通过 <code>queue:retry</code> 重新入队并写入审计日志（<code>queue.retry</code>），不展示原始载荷与堆栈。</div>
+            <div class="adm-hint">{{ __('Only the latest 100 failed jobs are shown; retry uses') }} <code>queue:retry</code> {{ __('Re-queue and audit (') }}<code>queue.retry</code>{{ __(') without exposing raw payloads or stack traces.') }}</div>
             @if ($failed === [])
-                <div class="adm-empty">暂无失败任务。</div>
+                <div class="adm-empty">{{ __('No failed jobs.') }}</div>
             @else
                 <div class="adm-table-wrap">
                     <table class="adm-table">
                         <thead>
                             <tr>
-                                <th>失败时间</th>
-                                <th>队列</th>
-                                <th>任务</th>
-                                <th>异常摘要</th>
-                                <th>操作</th>
+                                <th>{{ __('Failed At') }}</th>
+                                <th>{{ __('Queue') }}</th>
+                                <th>{{ __('Tasks') }}</th>
+                                <th>{{ __('Error Summary') }}</th>
+                                <th>{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -97,9 +97,9 @@
                                     <td>{{ $row['exception'] ?: '-' }}</td>
                                     <td>
                                         @if ($canRetry)
-                                            <button type="button" class="adm-btn adm-btn-sm" wire:click="retryFailedJob('{{ $row['uuid'] }}')" wire:confirm="确认重试该失败任务？">重试</button>
+                                            <button type="button" class="adm-btn adm-btn-sm" wire:click="retryFailedJob('{{ $row['uuid'] }}')" wire:confirm="{{ __('Retry this failed job?') }}">{{ __('Retry') }}</button>
                                         @else
-                                            <span class="adm-muted">只读</span>
+                                            <span class="adm-muted">{{ __('Read-only') }}</span>
                                         @endif
                                     </td>
                                 </tr>

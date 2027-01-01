@@ -429,6 +429,7 @@ class AuthService
             'tenant_code' => $tenant?->tenant_code,
             'timezone' => $tenant?->timezone,
             'locale' => $tenant?->locale,
+            'user_locale' => $user->locale,
             'must_change_password' => (bool) $user->must_change_password,
             'mfa_enabled' => (bool) $user->mfa_enabled,
             'mfa_setup_required' => $this->mfaPolicy->setupRequired($user),

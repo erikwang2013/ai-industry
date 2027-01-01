@@ -13,12 +13,12 @@ use InvalidArgumentException;
 /**
  * Cache Aside helper for any Laravel cache store, guarding against:
  *
- *  - stampede (击穿): on a miss the rebuild runs under a per-key mutex
+ *  - stampede: on a miss the rebuild runs under a per-key mutex
  *    (lock_prefix . key) with a double-check inside the lock; waiters that
  *    time out return a stale copy when enabled, otherwise follow fail_open.
- *  - penetration (穿透): a loader result of null is cached as a wrapped
+ *  - penetration: a loader result of null is cached as a wrapped
  *    negative entry for negative_ttl seconds (never written to stale).
- *  - avalanche (雪崩): normal writes use ttl + randomInt(jitter) and, when
+ *  - avalanche: normal writes use ttl + randomInt(jitter) and, when
  *    stale_ttl > 0, also write a stale copy (same wrapper, longer TTL) that is
  *    only read as a lock-timeout fallback.
  *

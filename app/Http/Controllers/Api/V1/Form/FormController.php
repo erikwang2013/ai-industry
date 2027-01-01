@@ -6,6 +6,8 @@ use App\Domain\Audit\OperationLogger;
 use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
 use App\Domain\Flow\InvalidTransitionException;
+use App\Domain\Flow\StateDefinitionLoader;
+use App\Domain\Flow\StateDefinitionNotFoundException;
 use App\Domain\Form\ActionRegistry;
 use App\Domain\Form\FormService;
 use App\Domain\Query\RecordApiQuery;
@@ -33,7 +35,7 @@ class FormController extends Controller
 {
     use ResolvesApiActor;
 
-    private const META_KEYS = ['data', 'action', 'action_code', 'id', 'record_id', 'version', 'idempotency_key'];
+    private const META_KEYS = ['data', 'action', 'action_code', 'id', 'record_id', 'version', 'idempotency_key', 'approval_id'];
 
     public function __construct(
         private readonly FormService $forms,
@@ -43,6 +45,7 @@ class FormController extends Controller
         private readonly RecordApiQuery $queries,
         private readonly PermissionService $permissions,
         private readonly OperationLogger $logger,
+        private readonly StateDefinitionLoader $stateDefinitions,
     ) {}
 
     public function submit(Request $request, string $formCode): JsonResponse
@@ -65,6 +68,7 @@ class FormController extends Controller
         $recordId = $this->recordId($body);
         $version = $this->optionalVersion($body);
         $idempotencyKey = $this->idempotencyKey($request, $body);
+        $approvalId = $this->approvalId($body);
 
         try {
             $schema = $this->forms->schema($tenantId, $formCode, $user);
@@ -116,11 +120,13 @@ class FormController extends Controller
         }
 
         $isAction = in_array($type, ['action', 'custom'], true);
+        $stateDefinition = $this->stateDefinition($tenantId, $entity);
+        $isTransitionForm = $stateDefinition !== null && in_array($type, ['approve', 'reject'], true);
 
         try {
             if ($recordId !== null) {
-                $result = $this->updateOrAct($user, $tenantId, $formCode, $entity, $recordId, $actionCode, $isAction, $input, $version, $idempotencyKey);
-            } elseif ($isAction) {
+                $result = $this->updateOrAct($user, $tenantId, $formCode, $entity, $recordId, $actionCode, $type, $stateDefinition, $input, $version, $idempotencyKey, $approvalId);
+            } elseif ($isAction || $isTransitionForm) {
                 throw ValidationException::withMessages(['id' => ['Record id is required for this action.']]);
             } else {
                 $validation = $this->forms->validate($user, $formCode, $input);
@@ -176,6 +182,7 @@ class FormController extends Controller
     }
 
     /**
+     * @param  array<string, mixed>|null  $stateDefinition
      * @param  array<string, mixed>  $input
      * @return array{record: array<string, mixed>, allowed_actions: list<string>, result?: mixed}
      */
@@ -186,10 +193,12 @@ class FormController extends Controller
         string $entity,
         int $recordId,
         string $actionCode,
-        bool $isAction,
+        string $actionType,
+        ?array $stateDefinition,
         array $input,
         ?int $version,
         ?string $idempotencyKey,
+        ?int $approvalId = null,
     ): array {
         $schema = $this->queries->loadSchema($tenantId, $entity);
         $row = DB::table($schema->qualifiedTable())
@@ -213,12 +222,123 @@ class FormController extends Controller
         $validation->throwIfFails();
         $clean = $validation->data();
         $expectedVersion = $version ?? (int) ($existing['version'] ?? 0);
+        $context = $approvalId === null ? [] : ['approval_id' => $approvalId];
 
-        if ($isAction) {
-            return $this->records->action($user, $entity, $recordId, $actionCode, $clean, $expectedVersion, $idempotencyKey);
+        if ($stateDefinition !== null && in_array($actionType, ['approve', 'reject'], true)) {
+            // Approval-type form actions on a stateful entity are state
+            // transitions: never a direct status write (guards and approval
+            // evidence are enforced by the state machine).
+            $statusField = $stateDefinition['status_field'];
+            $transition = $this->resolveFormTransition($stateDefinition, $formCode, $statusField, $clean, $existing, $actionCode);
+            unset($clean[$statusField]);
+
+            return $this->records->action($user, $entity, $recordId, $transition, $clean, $expectedVersion, $idempotencyKey, $context);
+        }
+
+        if (in_array($actionType, ['action', 'custom'], true)) {
+            return $this->records->action($user, $entity, $recordId, $actionCode, $clean, $expectedVersion, $idempotencyKey, $context);
         }
 
         return $this->records->update($user, $entity, $recordId, $clean, max(1, $expectedVersion), $idempotencyKey);
+    }
+
+    /**
+     * Resolve the state transition a status-driven approve/reject form action
+     * targets: the submitted status picks the transition whose target matches
+     * and whose from states include the current status (form-triggered
+     * transitions win when several match).
+     *
+     * @param  array<string, mixed>  $definition
+     * @param  array<string, mixed>  $clean
+     * @param  array<string, mixed>  $existing
+     */
+    private function resolveFormTransition(
+        array $definition,
+        string $formCode,
+        string $statusField,
+        array $clean,
+        array $existing,
+        string $actionCode,
+    ): string {
+        $target = $clean[$statusField] ?? null;
+
+        if (! is_string($target) || $target === '') {
+            throw ValidationException::withMessages([$statusField => ['A target status is required for this form action.']]);
+        }
+
+        $current = is_string($existing[$statusField] ?? null) ? $existing[$statusField] : null;
+        $trigger = 'form:'.$formCode;
+        $candidates = [];
+
+        foreach ($definition['transitions'] as $transition) {
+            if ($transition['to'] !== $target) {
+                continue;
+            }
+
+            $from = $transition['from'];
+
+            if ($current !== null && ! in_array($current, $from, true) && ! in_array('*', $from, true)) {
+                continue;
+            }
+
+            $raw = $transition['raw'];
+            $formBound = is_array($raw) && ($raw['trigger'] ?? null) === $trigger;
+            $candidates[] = ['code' => $transition['code'], 'form' => $formBound];
+        }
+
+        $formBound = array_values(array_filter($candidates, static fn (array $candidate): bool => $candidate['form']));
+
+        if ($formBound !== []) {
+            if (count($formBound) === 1) {
+                return $formBound[0]['code'];
+            }
+
+            throw ValidationException::withMessages([$statusField => ["Form [{$formCode}] action [{$actionCode}] is ambiguous for status [{$target}]."]]);
+        }
+
+        if (count($candidates) === 1) {
+            return $candidates[0]['code'];
+        }
+
+        if ($candidates === []) {
+            throw ValidationException::withMessages([$statusField => ["No state transition to [{$target}] is available for form [{$formCode}]."]]);
+        }
+
+        throw ValidationException::withMessages([$statusField => ["Form [{$formCode}] action [{$actionCode}] is ambiguous for status [{$target}]."]]);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function stateDefinition(int $tenantId, string $entity): ?array
+    {
+        try {
+            return $this->stateDefinitions->load($tenantId, $entity);
+        } catch (StateDefinitionNotFoundException) {
+            return null;
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    private function approvalId(array $body): ?int
+    {
+        if (! array_key_exists('approval_id', $body) || $body['approval_id'] === null) {
+            return null;
+        }
+
+        $raw = $body['approval_id'];
+
+        if (is_int($raw) && $raw > 0) {
+            return $raw;
+        }
+
+        if (is_string($raw) && ctype_digit($raw) && (int) $raw > 0) {
+            return (int) $raw;
+        }
+
+        throw ValidationException::withMessages(['approval_id' => ['approval_id must be a positive integer.']]);
     }
 
     /**

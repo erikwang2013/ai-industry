@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Approval;
 
 use App\Domain\Approval\ApprovalQueryService;
 use App\Domain\Approval\ApprovalService;
+use App\Domain\Attachment\AttachmentPolicy;
 use App\Domain\Auth\Rbac\FieldMasker;
 use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RbacAccessDeniedException;
@@ -46,6 +47,7 @@ class ApprovalController extends Controller
         private readonly QueryService $records,
         private readonly RecordApiQuery $apiQuery,
         private readonly FieldMasker $masker,
+        private readonly AttachmentPolicy $attachmentPolicy,
     ) {}
 
     public function inbox(Request $request): JsonResponse
@@ -97,13 +99,55 @@ class ApprovalController extends Controller
             'subject' => $detail['subject'],
             'business_summary' => $summary,
             'before_after' => $this->beforeAfter($user, $tenantId, $businessType, $businessId),
-            'attachments' => $this->attachments($tenantId, $businessType, $businessId),
+            'attachments' => $this->attachments($user, $tenantId, $businessType, $businessId),
             'ai_summary' => $this->aiSummary($summary),
             'history' => $detail['history'],
             'available_actions' => $detail['available_actions'],
             'allow_transfer' => $detail['allow_transfer'],
             'allow_withdraw' => $detail['allow_withdraw'],
         ]);
+    }
+
+    /**
+     * Request an approval for a state transition that declares
+     * requires_approval. The approval is bound to the transition code and its
+     * cleaned payload; granting it applies the transition atomically.
+     */
+    public function request(Request $request, string $businessType, int $businessId): JsonResponse
+    {
+        $user = $this->authenticatedUser();
+        $this->requireTenant($request, $user);
+
+        if (! QueryDsl::isIdentifier($businessType)) {
+            throw ValidationException::withMessages(['business_type' => ['business_type is invalid.']]);
+        }
+
+        $this->permissions->authorize($user, "entity:{$businessType}:transition", $businessType);
+
+        $body = $this->objectBody($request);
+        $validated = $request->validate([
+            'action' => ['required', 'string', 'regex:/^[a-z][a-z0-9_]{0,62}$/'],
+            'payload' => ['nullable', 'array'],
+            'context' => ['nullable', 'array'],
+            'comment' => ['nullable', 'string', 'max:2000'],
+            'request_id' => ['nullable', 'string'],
+            'idempotency_key' => ['nullable', 'string'],
+        ]);
+
+        $payload = is_array($validated['payload'] ?? null) ? $validated['payload'] : [];
+        $context = is_array($validated['context'] ?? null) ? $validated['context'] : [];
+
+        $result = $this->service->submit(
+            $user,
+            $businessType,
+            $businessId,
+            $context,
+            $this->comment($validated),
+            (string) $validated['action'],
+            $payload,
+        );
+
+        return ApiResponse::success($request, $result);
     }
 
     public function approve(Request $request, string $businessType, int $businessId): JsonResponse
@@ -311,12 +355,16 @@ class ApprovalController extends Controller
         }
 
         $schema = $this->schemaOrNull($tenantId, $businessType);
-        $before = $log->before_json;
-        $after = $log->after_json;
-        if ($schema !== null) {
+
+        if ($schema === null) {
+            // Without an entity schema field masking cannot be applied; fail
+            // closed instead of exposing raw audit values.
+            $before = null;
+            $after = null;
+        } else {
             $rules = array_values($schema->fields);
-            $before = is_array($before) ? $this->masker->mask($user, $schema->entityKey, $before, $rules) : null;
-            $after = is_array($after) ? $this->masker->mask($user, $schema->entityKey, $after, $rules) : null;
+            $before = is_array($log->before_json) ? $this->masker->mask($user, $schema->entityKey, $log->before_json, $rules) : null;
+            $after = is_array($log->after_json) ? $this->masker->mask($user, $schema->entityKey, $log->after_json, $rules) : null;
         }
 
         return [
@@ -346,7 +394,7 @@ class ApprovalController extends Controller
     /**
      * @return list<array<string, mixed>>
      */
-    private function attachments(int $tenantId, string $businessType, int $businessId): array
+    private function attachments(SysUser $user, int $tenantId, string $businessType, int $businessId): array
     {
         $rows = Attachment::query()
             ->where('tenant_id', $tenantId)
@@ -358,8 +406,22 @@ class ApprovalController extends Controller
             ->get();
 
         $items = [];
+        $tenantDenied = $this->attachmentPolicy->readDeniedReason($user, $tenantId) !== null;
+
         foreach ($rows as $row) {
             $id = (int) $row->id;
+            $required = $this->attachmentPolicy->downloadPermissionFor((string) $row->sensitivity_level);
+            $allowed = ! $tenantDenied
+                && ($required === null || $this->permissions->can($user, $required, 'attachment'));
+
+            if (! $allowed) {
+                // Metadata of sensitive attachments the viewer may not download
+                // is withheld; approval participants still see internal ones.
+                $items[] = ['attachment_id' => $id, 'restricted' => true];
+
+                continue;
+            }
+
             $items[] = [
                 'attachment_id' => $id,
                 'field_code' => $row->field_code,

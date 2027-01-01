@@ -1,9 +1,10 @@
+import { t } from './i18n';
 import { api } from './client';
 import { endpoints } from './business';
 import { safeExternalUrl } from './util';
 
 function isSafeDownloadUrl(raw: string): boolean {
-    if (raw.startsWith('/') && !raw.startsWith('//')) return true;
+    if (raw.includes('\\')) return false;
     if (safeExternalUrl(raw)) return true;
     try {
         const url = new URL(raw, window.location.origin);
@@ -41,10 +42,10 @@ export async function downloadAttachment(id: number, fallbackName = 'attachment'
         const obj = result.json && typeof result.json === 'object' ? (result.json as Record<string, unknown>) : {};
         const url = typeof obj.url === 'string' ? obj.url.trim() : '';
         if (url === '' || !isSafeDownloadUrl(url)) {
-            throw new Error('下载地址无效或不受信任');
+            throw new Error(t('Download URL is invalid or untrusted'));
         }
         triggerAnchor(url, url.startsWith('blob:') || /^https?:\/\//i.test(url) ? undefined : fallbackName || result.filename);
         return;
     }
-    throw new Error('下载响应为空');
+    throw new Error(t('Download response is empty'));
 }

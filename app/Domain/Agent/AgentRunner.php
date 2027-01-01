@@ -304,7 +304,7 @@ final class AgentRunner
 
                     $limitNudged = true;
                     $messages[] = ['role' => 'assistant', 'content' => $content];
-                    $messages[] = ['role' => 'user', 'content' => 'Tool round limit reached. Do not call any more tools. Respond now with {"final":{"answer":"...","citations":[]}} or {"final":{"answer":"无相关记录","citations":[],"no_evidence":true}}.'];
+                    $messages[] = ['role' => 'user', 'content' => 'Tool round limit reached. Do not call any more tools. Respond now with {"final":{"answer":"...","citations":[]}} or {"final":{"answer":"'.AgentQaCitations::refusal().'","citations":[],"no_evidence":true}}.'];
 
                     continue;
                 }
@@ -318,7 +318,7 @@ final class AgentRunner
             }
 
             if ($evidence === []) {
-                return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::REFUSAL, 'citations' => []], 'error' => null];
+                return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::refusal(), 'citations' => []], 'error' => null];
             }
 
             $candidate = $this->qaCandidate($parsed, $content);
@@ -363,19 +363,19 @@ final class AgentRunner
                 ];
             }
 
-            if ($candidate['no_evidence'] || $sanitized === AgentQaCitations::REFUSAL) {
-                return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::REFUSAL, 'citations' => []], 'error' => null];
+            if ($candidate['no_evidence'] || $sanitized === AgentQaCitations::refusal()) {
+                return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::refusal(), 'citations' => []], 'error' => null];
             }
 
             if ($retries < $maxRetries) {
                 $retries++;
                 $messages[] = ['role' => 'assistant', 'content' => $content];
-                $messages[] = ['role' => 'user', 'content' => 'Your answer has no citations. Cite at least one record returned by tool results, or return {"final":{"answer":"无相关记录","citations":[],"no_evidence":true}} if no evidence is relevant.'];
+                $messages[] = ['role' => 'user', 'content' => 'Your answer has no citations. Cite at least one record returned by tool results, or return {"final":{"answer":"'.AgentQaCitations::refusal().'","citations":[],"no_evidence":true}} if no evidence is relevant.'];
 
                 continue;
             }
 
-            return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::REFUSAL, 'citations' => []], 'error' => null];
+            return ['status' => 'succeeded', 'output' => ['answer' => AgentQaCitations::refusal(), 'citations' => []], 'error' => null];
         }
     }
 

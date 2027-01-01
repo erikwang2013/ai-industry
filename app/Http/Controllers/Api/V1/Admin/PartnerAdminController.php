@@ -100,15 +100,22 @@ class PartnerAdminController extends AdminController
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        [, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'partner_master');
+        [$user, $tenantId] = $this->authorizeTenant($request, 'admin:config:write', 'partner_master');
+        $this->requireConfirmation($request);
 
         try {
-            $this->partners->delete($tenantId, max(0, (int) $id));
+            if ($this->permissions->can($user, 'admin:data:destroy', 'data')) {
+                $this->partners->delete($tenantId, max(0, (int) $id));
+                $mode = 'hard';
+            } else {
+                $this->partners->update($tenantId, max(0, (int) $id), ['status' => PartnerMasterService::STATUS_DISABLED]);
+                $mode = 'soft';
+            }
         } catch (PartnerMasterException $exception) {
             return $this->error($request, $exception);
         }
 
-        return ApiResponse::success($request, null);
+        return ApiResponse::success($request, ['deleted' => true, 'mode' => $mode, 'id' => max(0, (int) $id)]);
     }
 
     /**

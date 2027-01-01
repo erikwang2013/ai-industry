@@ -24,6 +24,10 @@ entities:
       - {key: unfreeze_record, label: 解冻记录, type: text}
       - {key: ai_summary, label: AI 加工单摘要, type: text, ai: true}
       - {key: remark, label: 备注, type: text}
+      - {key: approval_status, label: 审批状态, type: enum, values: [not_required, pending, approved, rejected, withdrawn, expired]}
+      - {key: approver_id, label: 审批人, type: reference, ref: sys_user}
+      - {key: submitted_at, label: 提交审批时间, type: datetime}
+      - {key: decided_at, label: 审批完成时间, type: datetime}
     validations:
       - {rule: quantity_positive, expr: "quantity > 0"}
       - {rule: unit_price_non_negative, expr: "unit_price is null or unit_price >= 0"}

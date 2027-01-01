@@ -238,6 +238,12 @@ final class MigrationRunner
         $executable = [];
 
         foreach ($blocks as $block) {
+            // Blocks newer than the manifest version describe a future release
+            // and must never run during install/upgrade of the current version.
+            if (Comparator::greaterThan($block['version'], $manifest->version)) {
+                continue;
+            }
+
             $skip = $fromVersion !== null && ! Comparator::greaterThan($block['version'], $fromVersion);
             $blockVersion = $block['version'];
             $withinManifest = $this->versionLte($blockVersion, $manifest->version);

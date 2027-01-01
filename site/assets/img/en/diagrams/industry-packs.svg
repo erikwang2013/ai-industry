@@ -1,77 +1,171 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 648" width="980" height="648" role="img" aria-labelledby="dtitle">
-  <title id="dtitle">Seven launch industry packs</title>
+  <title id="dtitle">14 built-in industry packs</title>
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#1F6F86"/></marker>
-    <marker id="arrh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#F0A81E"/></marker>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#3A2A1A" opacity=".08"/></pattern>
-    
   </defs>
   <rect width="980" height="648" fill="#FFF9EC"/>
   <rect width="980" height="648" fill="url(#dots)"/>
-  
   <rect x="0" y="0" width="980" height="74" fill="#FFF3D6"/>
   <line x1="0" y1="74" x2="980" y2="74" stroke="#3A2A1A" stroke-width="2"/>
   <rect x="28" y="22" width="46" height="28" rx="14" fill="#FFC12B" stroke="#3A2A1A" stroke-width="2"/>
   <text x="51" y="41" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">AI</text>
-  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">Seven launch industry packs</text>
-  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">One metamodel and common core, declaratively applied to each industry</text>
-
-<rect x="36" y="96" width="908" height="138" rx="12" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="36" y="96" width="8" height="138" rx="4" fill="#F0A81E" stroke="none" stroke-width="2"/>
-<text x="54" y="123" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">Common core</text>
-<text x="54" y="147" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">9 metamodel classes · B1-B20 tables</text>
-<text x="54" y="166" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">IP1-IP12 pack engine · INIT1-INIT9 onboarding</text>
-<text x="54" y="185" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">SW1-SW10 controlled switch · S1-S10 tool gateway</text>
-<text x="54" y="204" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">RBAC / approval / notification / audit / dashboards</text>
-<rect x="36" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="36" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="50" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">TEXT</text>
-<text x="234" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Textile</text>
-<text x="50" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">fabric_no / order_no</text>
-<text x="50" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R16 · F32 · A24</text>
-<text x="50" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
-<rect x="266" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="266" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="280" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CONS</text>
-<text x="464" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">3C</text>
-<text x="280" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">work_order_no</text>
-<text x="280" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D35 · R17 · F30 · A26</text>
-<text x="280" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
-<rect x="496" y="268" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="496" y="268" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="510" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">CHGR</text>
-<text x="694" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Charger</text>
-<text x="510" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">batch_no</text>
-<text x="510" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D32 · R18 · F32 · A27</text>
-<text x="510" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY26</text>
-<rect x="726" y="268" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="726" y="268" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="740" y="308" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">LIGHT</text>
-<text x="924" y="308" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Lighting</text>
-<text x="740" y="336" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">order_no</text>
-<text x="740" y="358" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D29 · R17 · F30 · A26</text>
-<text x="740" y="376" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY28</text>
-<rect x="36" y="410" width="212" height="122" rx="14" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="36" y="410" width="212" height="12" rx="6" fill="#2E8FA8" stroke="none" stroke-width="2"/>
-<text x="50" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">FURN</text>
-<text x="234" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Furniture</text>
-<text x="50" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">order_no</text>
-<text x="50" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D31 · R18 · F32 · A27</text>
-<text x="50" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB11 · PY28</text>
-<rect x="266" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="266" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="280" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">DSGN</text>
-<text x="464" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Design</text>
-<text x="280" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">project_no</text>
-<text x="280" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D26 · R14 · F29 · A25</text>
-<text x="280" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G9 · DB10 · PY26</text>
-<rect x="496" y="410" width="212" height="122" rx="14" fill="#FFFDF7" stroke="#3A2A1A" stroke-width="2"/>
-<rect x="496" y="410" width="212" height="12" rx="6" fill="#FFC12B" stroke="none" stroke-width="2"/>
-<text x="510" y="450" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="17" font-weight="800" fill="#2E2114" text-anchor="start">MOLD</text>
-<text x="694" y="450" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="14" font-weight="700" fill="#1F6F86" text-anchor="end">Mold</text>
-<text x="510" y="478" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.5" font-weight="600" fill="#6B5A45" text-anchor="start">mold_no</text>
-<text x="510" y="500" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">D25 · R14 · F26 · A22</text>
-<text x="510" y="518" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="9.8" font-weight="600" fill="#6B5A45" text-anchor="start">G8 · DB9 · PY24</text>
-<rect x="36" y="556" width="908" height="56" rx="14" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
-<text x="490" y="590" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="13" font-weight="800" fill="#2E2114" text-anchor="middle">Total: 209 tables · 114 roles · 211 forms · 177 automations · 61 Agents · 70 dashboards · 184 poka-yoke rules</text>
+  <text x="88" y="38" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="22" font-weight="800" fill="#2E2114" text-anchor="start">14 built-in industry packs</text>
+  <text x="88" y="60" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="500" fill="#6B5A45" text-anchor="start">One metamodel and core, declaratively applied to every industry</text>
+  <rect x="28" y="88" width="924" height="92" rx="12" fill="#FFE9A8" stroke="#3A2A1A" stroke-width="2"/>
+  <rect x="28" y="88" width="8" height="92" rx="4" fill="#F0A81E"/>
+  <text x="48" y="114" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="16" font-weight="800" fill="#2E2114" text-anchor="start">Common core</text>
+  <text x="48" y="136" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">9 metadata kinds · B1-B20 tables</text>
+  <text x="48" y="148" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">IP1-IP12 pack engine · INIT1-INIT9 onboarding</text>
+  <text x="48" y="160" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">SW1-SW10 controlled switching · S1-S10 tool gateway</text>
+  <text x="48" y="172" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.5" font-weight="500" fill="#6B5A45" text-anchor="start">RBAC / approvals / notifications / audit / dashboards</text>
+  <rect x="28.0" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="28.0" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="37.0" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">TEXT</text>
+  <text x="142.4" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Textile</text>
+  <text x="37.0" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Fabric / order no</text>
+  <text x="37.0" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Sampling - purchasing</text>
+  <text x="37.0" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">weaving - dyeing</text>
+  <text x="37.0" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">inspection - packing</text>
+  <text x="37.0" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping</text>
+  <text x="37.0" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">reconciliation</text>
+  <rect x="161.4" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="161.4" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="170.4" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">CONS</text>
+  <text x="275.9" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">3C</text>
+  <text x="170.4" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Work order no</text>
+  <text x="170.4" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">NPI - BOM</text>
+  <text x="170.4" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing - IQC</text>
+  <text x="170.4" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">SMT/assembly</text>
+  <text x="170.4" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">testing - shipping</text>
+  <text x="170.4" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">ECN - traceability</text>
+  <rect x="294.9" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="294.9" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="303.9" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">CHGR</text>
+  <text x="409.3" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Charger</text>
+  <text x="303.9" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Batch no</text>
+  <text x="303.9" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Spec review</text>
+  <text x="303.9" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing - incoming</text>
+  <text x="303.9" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">assembly</text>
+  <text x="303.9" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">burn-in/safety</text>
+  <text x="303.9" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping</text>
+  <text x="303.9" y="334.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">certification</text>
+  <text x="303.9" y="347.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">recall</text>
+  <rect x="428.3" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="428.3" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="437.3" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">LIGHT</text>
+  <text x="542.7" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Lighting</text>
+  <text x="437.3" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="437.3" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Selection/design</text>
+  <text x="437.3" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing - IQC</text>
+  <text x="437.3" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">assembly</text>
+  <text x="437.3" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">burn-in/photometric</text>
+  <text x="437.3" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping</text>
+  <text x="437.3" y="334.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">installation</text>
+  <rect x="561.7" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="561.7" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="570.7" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">FURN</text>
+  <text x="676.1" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Furniture</text>
+  <text x="570.7" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="570.7" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Measuring</text>
+  <text x="570.7" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">order splitting</text>
+  <text x="570.7" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">cutting/edging/drilli</text>
+  <text x="570.7" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">ng</text>
+  <text x="570.7" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">coating/assembly</text>
+  <text x="570.7" y="334.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">packing</text>
+  <text x="570.7" y="347.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">delivery/installation</text>
+  <rect x="695.1" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="695.1" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="704.1" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">DSGN</text>
+  <text x="809.6" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Design</text>
+  <text x="704.1" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Project no</text>
+  <text x="704.1" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Proposal - contract</text>
+  <text x="704.1" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">kickoff - review</text>
+  <text x="704.1" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">delivery/acceptance</text>
+  <text x="704.1" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">payment</text>
+  <text x="704.1" y="322.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">retrospective</text>
+  <rect x="828.6" y="196.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="828.6" y="196.0" width="123.4" height="10" rx="5" fill="#2E8FA8"/>
+  <text x="837.6" y="230.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">HW</text>
+  <text x="943.0" y="230.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#1F6F86" text-anchor="end">Hardware machining</text>
+  <text x="837.6" y="252.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Job no</text>
+  <text x="837.6" y="272.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Drawing review</text>
+  <text x="837.6" y="284.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing</text>
+  <text x="837.6" y="297.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">production - QC</text>
+  <text x="837.6" y="309.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping</text>
+  <rect x="28.0" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="28.0" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="37.0" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">COMP</text>
+  <text x="142.4" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Electronic components</text>
+  <text x="37.0" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="37.0" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Spec confirmation</text>
+  <text x="37.0" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing</text>
+  <text x="37.0" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">production</text>
+  <text x="37.0" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">electrical testing</text>
+  <text x="37.0" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">QC - shipping</text>
+  <rect x="161.4" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="161.4" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="170.4" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">CRAFT</text>
+  <text x="275.9" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Handcrafts</text>
+  <text x="170.4" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="170.4" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Requirements</text>
+  <text x="170.4" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">sampling</text>
+  <text x="170.4" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">material prep</text>
+  <text x="170.4" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">crafting - QC</text>
+  <text x="170.4" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">packing - shipping</text>
+  <rect x="294.9" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="294.9" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="303.9" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">TOY</text>
+  <text x="409.3" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Toy manufacturing</text>
+  <text x="303.9" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="303.9" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Design review</text>
+  <text x="303.9" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing</text>
+  <text x="303.9" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">production</text>
+  <text x="303.9" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">safety testing - QC</text>
+  <text x="303.9" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping - recall</text>
+  <rect x="428.3" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="428.3" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="437.3" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">PKG</text>
+  <text x="542.7" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Packaging</text>
+  <text x="437.3" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="437.3" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Design/proofing</text>
+  <text x="437.3" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing</text>
+  <text x="437.3" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">printing/die-cutting/</text>
+  <text x="437.3" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">gluing</text>
+  <text x="437.3" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">QC - shipping</text>
+  <rect x="561.7" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="561.7" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="570.7" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">MED</text>
+  <text x="676.1" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Medical devices</text>
+  <text x="570.7" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="570.7" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Technical review</text>
+  <text x="570.7" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">purchasing</text>
+  <text x="570.7" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">production</text>
+  <text x="570.7" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">sterilization - QC</text>
+  <text x="570.7" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">release - shipping</text>
+  <text x="570.7" y="514.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">adverse events</text>
+  <rect x="695.1" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="695.1" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="704.1" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">GARM</text>
+  <text x="809.6" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Apparel</text>
+  <text x="704.1" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Order no</text>
+  <text x="704.1" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Sample confirmation</text>
+  <text x="704.1" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">fabric/trim purchasin</text>
+  <text x="704.1" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">g</text>
+  <text x="704.1" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">cutting/sewing/finish</text>
+  <text x="704.1" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">ing</text>
+  <text x="704.1" y="514.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">QC - packing</text>
+  <text x="704.1" y="527.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">shipping</text>
+  <rect x="828.6" y="376.0" width="123.4" height="168" rx="12" fill="#FFFFFF" stroke="#3A2A1A" stroke-width="1.8"/>
+  <rect x="828.6" y="376.0" width="123.4" height="10" rx="5" fill="#F0A81E"/>
+  <text x="837.6" y="410.0" font-family="'DejaVu Sans Mono','Source Han Mono SC',monospace" font-size="15" font-weight="800" fill="#2E2114" text-anchor="start">MOLD</text>
+  <text x="943.0" y="410.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" font-weight="700" fill="#8A5A00" text-anchor="end">Mold</text>
+  <text x="837.6" y="432.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="10.5" font-weight="700" fill="#2E2114" text-anchor="start">Mold no</text>
+  <text x="837.6" y="452.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">Design - purchasing</text>
+  <text x="837.6" y="464.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">receiving - capacity</text>
+  <text x="837.6" y="477.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">programming</text>
+  <text x="837.6" y="489.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">scheduling</text>
+  <text x="837.6" y="502.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">machining</text>
+  <text x="837.6" y="514.5" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">outsourcing - changes</text>
+  <text x="837.6" y="527.0" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="8.6" font-weight="500" fill="#6B5A45" text-anchor="start">delivery</text>
+  <text x="490" y="606" font-family="'Source Han Sans SC','Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11" font-weight="600" fill="#6B5A45" text-anchor="middle">All 14 packs share one metamodel and core, each covering its industry end-to-end workflow.</text>
 </svg>

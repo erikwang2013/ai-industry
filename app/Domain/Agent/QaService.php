@@ -73,7 +73,7 @@ final class QaService
         $output = is_array($run->output_json) ? $run->output_json : [];
         $answer = is_string($output['answer'] ?? null) && trim($output['answer']) !== ''
             ? $output['answer']
-            : AgentQaCitations::REFUSAL;
+            : AgentQaCitations::refusal();
         $citations = $this->normalizeCitations($output['citations'] ?? []);
 
         $this->logger->log(

@@ -176,8 +176,10 @@ class DictionaryAdminApiTest extends TestCase
         ])->assertStatus(422)->assertJsonPath('code', 'DICTIONARY_INVALID');
 
         $designingId = DictionaryItem::query()->where('tenant_id', $tenant->id)->where('item_code', 'designing')->value('id');
-        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/designing')
-            ->assertOk()->assertJsonPath('code', 0)->assertJsonPath('data', null);
+        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/designing', ['confirm' => true])
+            ->assertOk()->assertJsonPath('code', 0)
+            ->assertJsonPath('data.deleted', true)
+            ->assertJsonPath('data.mode', 'hard');
         $this->assertNull(DictionaryItem::query()->find($designingId));
         $deleteAudit = OperationLog::query()
             ->where('action', 'dictionary.delete')
@@ -207,11 +209,11 @@ class DictionaryAdminApiTest extends TestCase
         $used->referenced_count = 2;
         $used->save();
 
-        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/packed')
+        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/packed', ['confirm' => true])
             ->assertStatus(409)->assertJsonPath('code', 'DICTIONARY_ITEM_PROTECTED');
-        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/baseline')
+        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/baseline', ['confirm' => true])
             ->assertStatus(409)->assertJsonPath('code', 'DICTIONARY_ITEM_PROTECTED');
-        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/used')
+        $this->asUser($admin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/used', ['confirm' => true])
             ->assertStatus(409)->assertJsonPath('code', 'DICTIONARY_ITEM_REFERENCED');
 
         $this->assertSame(3, DictionaryItem::query()->where('tenant_id', $tenant->id)->count());
@@ -258,7 +260,7 @@ class DictionaryAdminApiTest extends TestCase
         $this->asUser($adminB)->patchJson('/api/v1/admin/dictionaries/mold_status/items/designing', [
             'item_label' => 'Hacked',
         ])->assertStatus(404)->assertJsonPath('code', 'DICTIONARY_ITEM_NOT_FOUND');
-        $this->asUser($adminB)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/designing')
+        $this->asUser($adminB)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/designing', ['confirm' => true])
             ->assertStatus(404)->assertJsonPath('code', 'DICTIONARY_ITEM_NOT_FOUND');
 
         $this->asUser($adminB)->postJson('/api/v1/admin/dictionaries/mold_status/items', [
@@ -273,6 +275,34 @@ class DictionaryAdminApiTest extends TestCase
             ->firstOrFail();
         $this->assertSame('设计中', $rowA->item_label);
         $this->assertSame(2, DictionaryItem::query()->where('dict_code', 'mold_status')->where('item_code', 'designing')->count());
+    }
+
+    public function test_dictionary_delete_requires_confirmation_and_non_super_only_disables(): void
+    {
+        $tenant = $this->makeTenant();
+        $super = $this->admin($tenant);
+        [$softAdmin] = $this->makeUserWithRole($tenant, 'domain_admin', [
+            'permissions' => ['archetype_defaults' => false, 'admin' => ['config' => ['read', 'write']]],
+        ]);
+
+        $this->asUser($super)->postJson('/api/v1/admin/dictionaries/mold_status/items', [
+            'item_code' => 'soft_del',
+            'item_label' => 'Soft Delete Item',
+        ])->assertOk();
+        $id = DictionaryItem::query()->where('tenant_id', $tenant->id)->where('item_code', 'soft_del')->value('id');
+        $this->assertIsInt($id);
+
+        $this->asUser($softAdmin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/soft_del')
+            ->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
+        $this->assertSame('enabled', DictionaryItem::query()->findOrFail($id)->status);
+
+        $this->asUser($softAdmin)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/soft_del', ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.deleted', true)->assertJsonPath('data.mode', 'soft');
+        $this->assertSame('disabled', DictionaryItem::query()->findOrFail($id)->status);
+
+        $this->asUser($super)->deleteJson('/api/v1/admin/dictionaries/mold_status/items/soft_del', ['confirm' => true])
+            ->assertOk()->assertJsonPath('data.mode', 'hard');
+        $this->assertNull(DictionaryItem::query()->find($id));
     }
 
     private function admin(SysTenant $tenant): SysUser

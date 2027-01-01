@@ -6,6 +6,7 @@ use App\Domain\Calendar\WorkCalendarException;
 use App\Domain\Calendar\WorkCalendarService;
 use App\Filament\Support\AdminPage;
 use App\Models\WorkCalendar;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -20,11 +21,22 @@ class WorkCalendarAdmin extends AdminPage
 
     protected static ?string $slug = 'work-calendar';
 
-    protected static ?string $title = '工作日历';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Work Calendar');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Work Calendar');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 4;
 
@@ -75,7 +87,7 @@ class WorkCalendarAdmin extends AdminPage
     {
         $this->clearMessages();
         $this->resetForm();
-        $this->notice = '已切换到新增/更新日历槽位。';
+        $this->notice = __('Switched to add/update calendar slot.');
     }
 
     public function edit(int $id): void
@@ -87,7 +99,7 @@ class WorkCalendarAdmin extends AdminPage
             ->first();
 
         if (! $row instanceof WorkCalendar) {
-            $this->fail('工作日历记录不存在。');
+            $this->fail(__('Work calendar entry not found.'));
 
             return;
         }
@@ -131,12 +143,12 @@ class WorkCalendarAdmin extends AdminPage
 
             return;
         } catch (Throwable) {
-            $this->fail('保存工作日历失败。');
+            $this->fail(__('Failed to save work calendar.'));
 
             return;
         }
 
-        $this->notify('工作日历已保存：'.$row->date->toDateString().' / '.$row->shift_code);
+        $this->notify(__('Work calendar saved: ').$row->date->toDateString().' / '.$row->shift_code);
         $this->resetForm();
     }
 
@@ -149,14 +161,18 @@ class WorkCalendarAdmin extends AdminPage
         }
 
         try {
-            app(WorkCalendarService::class)->deleteEntry($this->currentTenantId(), $id);
+            app(WorkCalendarService::class)->deleteEntry(
+                $this->currentTenantId(),
+                $id,
+                $this->ctx()->can('admin:data:destroy', 'data'),
+            );
         } catch (WorkCalendarException $exception) {
             $this->fail($exception->getMessage());
 
             return;
         }
 
-        $this->notify('工作日历记录已删除。');
+        $this->notify(__('Work calendar entry deleted.'));
 
         if ($this->editingId === $id) {
             $this->resetForm();

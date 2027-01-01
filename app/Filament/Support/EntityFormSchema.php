@@ -60,7 +60,7 @@ final class EntityFormSchema
             }
 
             $codingRule = is_string($field['coding_rule'] ?? null) ? $field['coding_rule'] : null;
-            // shortcut: coding_rule 自动生成服务尚未合并，暂允许手工填写，服务就绪后恢复只读
+            // shortcut: the automatic coding_rule generator is not merged yet, so manual input is allowed until the service is ready
             $readonly = (bool) ($field['readonly'] ?? false) && $codingRule === null;
 
             $schemaFields[(string) $key] = [
@@ -94,14 +94,14 @@ final class EntityFormSchema
             if ($sectionFields !== []) {
                 $sections[] = [
                     'key' => is_string($section['key'] ?? null) ? $section['key'] : 'section',
-                    'title' => is_string($section['title'] ?? null) && $section['title'] !== '' ? $section['title'] : '基本信息',
+                    'title' => is_string($section['title'] ?? null) && $section['title'] !== '' ? $section['title'] : __('Basic Information'),
                     'fields' => $sectionFields,
                 ];
             }
         }
 
         if ($sections === []) {
-            $sections[] = ['key' => 'main', 'title' => '基本信息', 'fields' => array_keys($schemaFields)];
+            $sections[] = ['key' => 'main', 'title' => __('Basic Information'), 'fields' => array_keys($schemaFields)];
         }
 
         $actions = [];
@@ -124,9 +124,9 @@ final class EntityFormSchema
     public static function actionLabel(string $code): string
     {
         return match ($code) {
-            'submit' => '提交',
-            'save' => '保存',
-            'save_draft' => '保存草稿',
+            'submit' => __('Submit'),
+            'save' => __('Save'),
+            'save_draft' => __('Save Draft'),
             default => $code,
         };
     }
@@ -153,7 +153,7 @@ final class EntityFormSchema
 
             if ($field['type'] === 'datetime' && is_string($value) && $value !== '') {
                 $timestamp = strtotime($value);
-                $value = $timestamp !== false ? date('Y-m-d\TH:i', $timestamp) : $value;
+                $value = $timestamp !== false ? date('Y-m-d\TH:i:s', $timestamp) : $value;
             }
 
             if ($value === null && $field['type'] === 'boolean') {
@@ -264,7 +264,7 @@ final class EntityFormSchema
                 $decoded = json_decode($trimmed, true);
 
                 if (json_last_error() !== JSON_ERROR_NONE) {
-                    $errors[$key][] = 'JSON 格式无效。';
+                    $errors[$key][] = __('Invalid JSON format.');
 
                     continue;
                 }

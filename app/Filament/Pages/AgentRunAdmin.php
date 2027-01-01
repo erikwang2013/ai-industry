@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Support\AdminPage;
 use App\Filament\Support\ConfigValueMasker;
 use App\Models\AgentRun;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 use Throwable;
 
@@ -19,11 +20,22 @@ class AgentRunAdmin extends AdminPage
 
     protected static ?string $slug = 'agent-runs';
 
-    protected static ?string $title = 'Agent 运行记录';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Agent Run Records');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Agent Run Records');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cpu-chip';
 
-    protected static string|\UnitEnum|null $navigationGroup = '系统配置';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('System Configuration');
+    }
 
     protected static ?int $navigationSort = 6;
 
@@ -63,7 +75,7 @@ class AgentRunAdmin extends AdminPage
 
         if (! $run instanceof AgentRun) {
             $this->detail = null;
-            $this->fail('Agent 运行记录不存在。');
+            $this->fail(__('Agent run not found.'));
 
             return;
         }
@@ -117,7 +129,7 @@ class AgentRunAdmin extends AdminPage
                 $rows[] = $this->mapRun($run);
             }
         } catch (Throwable) {
-            $loadError = '加载 Agent 运行记录失败。';
+            $loadError = __('Failed to load agent runs.');
         }
 
         return [

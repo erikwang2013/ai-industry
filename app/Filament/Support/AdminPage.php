@@ -86,7 +86,7 @@ abstract class AdminPage extends Page
 
             return true;
         } catch (RbacAccessDeniedException) {
-            $this->fail('无权限执行该操作。');
+            $this->fail(__('No permission to perform this action.'));
 
             return false;
         }
@@ -109,6 +109,6 @@ abstract class AdminPage extends Page
             }
         }
 
-        return '操作失败。';
+        return __('Operation failed.');
     }
 }

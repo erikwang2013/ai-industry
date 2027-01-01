@@ -153,10 +153,10 @@ class OverrideApiTest extends TestCase
             ->assertJsonPath('data.overrides.0.id', $id);
         $this->asUser($admin)->getJson($base.'?status=bogus')->assertStatus(422)->assertJsonPath('code', 'VALIDATION_FAILED');
 
-        $this->asUser($admin)->deleteJson("{$base}/{$secondId}")->assertOk()
+        $this->asUser($admin)->deleteJson("{$base}/{$secondId}", ['confirm' => true])->assertOk()
             ->assertJsonPath('data.deleted', true)
             ->assertJsonPath('data.id', $secondId);
-        $this->asUser($admin)->deleteJson("{$base}/{$id}")->assertStatus(409)->assertJsonPath('code', 'PACK_OVERRIDE_CONFLICT');
+        $this->asUser($admin)->deleteJson("{$base}/{$id}", ['confirm' => true])->assertStatus(409)->assertJsonPath('code', 'PACK_OVERRIDE_CONFLICT');
 
         $this->asUser($admin)->getJson("{$base}/999999")->assertStatus(404)->assertJsonPath('code', 'PACK_OVERRIDE_NOT_FOUND');
         $this->asUser($admin)->getJson('/api/v1/admin/tenants/999999/overrides')

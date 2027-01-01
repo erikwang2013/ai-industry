@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../lib/i18n';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ApprovalCard from '../components/ApprovalCard.vue';
@@ -39,16 +40,16 @@ const manifestError = ref(false);
 let reqSeq = 0;
 
 const tabs: { key: TabKey; label: string }[] = [
-    { key: 'inbox', label: '待我处理' },
-    { key: 'submitted', label: '我提交的' },
-    { key: 'processed', label: '我已处理' },
+    { key: 'inbox', label: t('My Tasks') },
+    { key: 'submitted', label: t('Submitted by Me') },
+    { key: 'processed', label: t('Processed by Me') },
 ];
 
 const cardTypes: { key: CardType | 'all'; label: string }[] = [
-    { key: 'all', label: '全部类型' },
-    { key: 'approval', label: '审批卡' },
-    { key: 'task', label: '任务卡' },
-    { key: 'confirmation', label: '确认卡' },
+    { key: 'all', label: t('All Types') },
+    { key: 'approval', label: t('Approval Card') },
+    { key: 'task', label: t('Task Card') },
+    { key: 'confirmation', label: t('Confirmation Card') },
 ];
 
 const quickEntries = computed(() => (manifest.value?.quickEntries ?? []).slice(0, 7));
@@ -65,22 +66,22 @@ const displayItems = computed(() => {
 });
 
 const emptyText = computed(() => {
-    if (!networkState.online) return '当前处于离线状态，待办列表需要联网获取';
+    if (!networkState.online) return t('Offline; the todo list requires a network connection.');
     if (cardType.value !== 'all' && (currentData.value?.items.length ?? 0) > 0) {
         return currentData.value?.hasMore
-            ? '当前已加载页中暂无该类型，请点击“加载更多”继续查找'
-            : '当前类型下暂无事项，可切换类型查看';
+            ? t('No items of this type in loaded pages; tap Load More to keep searching')
+            : t('No items of this type; switch type to view others');
     }
-    if (tab.value === 'inbox') return '暂无待处理事项';
-    if (tab.value === 'submitted') return '暂无我提交的事项';
-    return '暂无已处理事项';
+    if (tab.value === 'inbox') return t('No pending items');
+    if (tab.value === 'submitted') return t('No items submitted by me');
+    return t('No processed items');
 });
 
 const totalLabel = computed(() => {
     const data = currentData.value;
     if (!data) return '';
-    if (cardType.value === 'all') return `共 ${data.total} 条`;
-    return `当前类型已加载 ${displayItems.value.length} 条 / 共 ${data.total} 条`;
+    if (cardType.value === 'all') return t('{0} total', [data.total]);
+    return t('Loaded {0} of {1} items for this type', [displayItems.value.length, data.total]);
 });
 
 function mergePage<T>(previous: PageResult<T>, incoming: PageResult<T>): PageResult<T> {
@@ -88,7 +89,7 @@ function mergePage<T>(previous: PageResult<T>, incoming: PageResult<T>): PageRes
 }
 
 function loadErrorText(err: unknown): string {
-    if (!networkState.online) return '当前处于离线状态，待办列表需要联网获取，请联网后重试';
+    if (!networkState.online) return t('Offline; the todo list requires a network connection. Reconnect and retry.');
     return errorMessage(err);
 }
 
@@ -181,22 +182,22 @@ onMounted(() => {
     <div>
         <div class="row-between" style="margin: 2px 2px 10px">
             <div>
-                <h2 class="page-title" style="margin: 0">待办工作台</h2>
-                <p class="muted small">{{ displayName }}，你好</p>
+                <h2 class="page-title" style="margin: 0">{{ t('Todo Workbench') }}</h2>
+                <p class="muted small">{{ displayName }}{{ t(', hello') }}</p>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" :disabled="loading" @click="refresh">
-                {{ loading ? '刷新中…' : '刷新' }}
+                {{ loading ? t('Refreshing…') : t('Refresh') }}
             </button>
         </div>
 
         <div class="section-title">
-            <span>快捷入口</span>
-            <button v-if="manifestError" type="button" class="link-btn" @click="loadManifest">重新加载</button>
+            <span>{{ t('Quick Entry') }}</span>
+            <button v-if="manifestError" type="button" class="link-btn" @click="loadManifest">{{ t('Reload') }}</button>
         </div>
         <div class="quick-grid">
             <RouterLink to="/scan" class="quick-entry">
                 <span class="icon" aria-hidden="true">▣</span>
-                <span>扫码 / 补充</span>
+                <span>{{ t('Scan / Supplement') }}</span>
             </RouterLink>
             <RouterLink
                 v-for="entry in quickEntries"
@@ -209,16 +210,16 @@ onMounted(() => {
             </RouterLink>
             <div v-if="manifestLoading && quickEntries.length === 0" class="quick-entry" aria-hidden="true">
                 <span class="icon">…</span>
-                <span>加载中</span>
+                <span>{{ t('Loading') }}</span>
             </div>
         </div>
 
         <div class="section-title">
-            <span>我的事项</span>
+            <span>{{ t('My Items') }}</span>
             <small v-if="currentData">{{ totalLabel }}</small>
         </div>
 
-        <div class="tabs" role="tablist" aria-label="事项分类">
+        <div class="tabs" role="tablist" :aria-label="t('Category')">
             <button
                 v-for="item in tabs"
                 :key="item.key"
@@ -233,7 +234,7 @@ onMounted(() => {
             </button>
         </div>
 
-        <div class="filter-chips" role="group" aria-label="卡片类型筛选">
+        <div class="filter-chips" role="group" :aria-label="t('Card type filter')">
             <button
                 v-for="item in cardTypes"
                 :key="item.key"
@@ -252,7 +253,7 @@ onMounted(() => {
             :error="error"
             :empty="!loading && !error && displayItems.length === 0"
             :empty-text="emptyText"
-            loading-text="正在加载待办…"
+            :loading-text="t('Loading todos…')"
             @retry="load(true)"
         >
             <ApprovalCard
@@ -264,15 +265,15 @@ onMounted(() => {
             />
             <p v-if="loadMoreError" class="banner banner-danger" role="alert" style="margin: 10px 0 0">
                 {{ loadMoreError }}
-                <button type="button" class="link-btn" @click="loadMore">重试</button>
+                <button type="button" class="link-btn" @click="loadMore">{{ t('Retry') }}</button>
             </p>
             <div v-if="currentData && currentData.hasMore" style="text-align: center; margin: 12px 0">
                 <button type="button" class="btn btn-secondary" :disabled="loadingMore" @click="loadMore">
-                    {{ loadingMore ? '加载中…' : '加载更多' }}
+                    {{ loadingMore ? t('Loading…') : t('Load More') }}
                 </button>
             </div>
             <p v-if="currentData" class="muted small" style="text-align: center; margin: 8px 0 4px">
-                第 {{ currentData.page }} / {{ currentData.lastPage }} 页
+                {{ t('Page') }} {{ currentData.page }} / {{ currentData.lastPage }} {{ t('page') }}
             </p>
         </StateBlock>
     </div>

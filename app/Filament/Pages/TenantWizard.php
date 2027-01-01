@@ -14,6 +14,7 @@ use App\Filament\Support\AdminPage;
 use App\Models\PackOperationRecord;
 use App\Models\SysTenant;
 use App\Models\SysUser;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Url;
 use Throwable;
@@ -36,7 +37,15 @@ class TenantWizard extends AdminPage
 
     protected static ?string $slug = 'tenant-wizard';
 
-    protected static ?string $title = '租户初始化向导';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Tenant Initialization Wizard');
+    }
+
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Tenant Initialization Wizard');
+    }
 
     protected static bool $shouldRegisterNavigation = false;
 
@@ -139,7 +148,7 @@ class TenantWizard extends AdminPage
             $tenant = $this->visibleTenant($this->tenantId);
 
             if (! $tenant instanceof SysTenant) {
-                abort(404, '租户不存在');
+                abort(404, __('Tenant not found'));
             }
 
             $this->applyTenant($tenant);

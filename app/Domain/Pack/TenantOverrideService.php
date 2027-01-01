@@ -37,6 +37,13 @@ final class TenantOverrideService
             ['binding' => $binding, 'manifest' => $manifest] = $this->support->bindingContext($tenantId, true);
             $this->support->validateOrFail($type, $targetRef, $payload, $binding, $manifest, true);
 
+            // Serialize concurrent creates for the same target so the duplicate
+            // check and max(version)+1 cannot race into duplicate versions.
+            DB::selectOne(
+                'select pg_advisory_xact_lock(hashtext(?)::bigint)',
+                ["pack_override:{$tenantId}:{$binding->pack_id}:{$type}:{$targetRef}"],
+            );
+
             $duplicate = TenantPackOverride::query()
                 ->where('tenant_id', $tenantId)
                 ->where('pack_id', $binding->pack_id)

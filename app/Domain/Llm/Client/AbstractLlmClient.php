@@ -2,6 +2,7 @@
 
 namespace App\Domain\Llm\Client;
 
+use App\Domain\Config\LlmConfigValidator;
 use App\Domain\Llm\LlmException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -73,11 +74,21 @@ abstract class AbstractLlmClient implements LlmClientInterface
         string $apiKey,
         string $providerId,
     ): array {
+        $options = ['allow_redirects' => false];
+
+        // Pin the validated public IP to the actual connection so DNS
+        // rebinding between validation and connect cannot reach internal hosts.
+        $resolvePin = LlmConfigValidator::resolvePin($url, $providerId);
+
+        if ($resolvePin !== null && defined('CURLOPT_RESOLVE')) {
+            $options['curl'] = [CURLOPT_RESOLVE => [$resolvePin]];
+        }
+
         try {
             $response = Http::withHeaders($headers)
                 ->timeout($timeout)
                 ->acceptJson()
-                ->withOptions(['allow_redirects' => false])
+                ->withOptions($options)
                 ->post($url, $body);
         } catch (ConnectionException $exception) {
             $message = $this->redact($exception->getMessage(), $apiKey);

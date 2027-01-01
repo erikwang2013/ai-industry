@@ -1,3 +1,4 @@
+import { apiLocale, t } from './i18n';
 /**
  * Lightweight fetch wrapper for the H5 API client.
  *
@@ -134,13 +135,13 @@ export function normalizeFieldErrors(input: unknown): Record<string, string[]> {
 }
 
 function fallbackMessage(status: number): string {
-    if (status === 401) return '登录已失效，请重新登录';
-    if (status === 403) return '无权限执行该操作';
-    if (status === 404) return '请求的资源不存在';
-    if (status === 422) return '请检查填写内容';
-    if (status === 429) return '操作过于频繁，请稍后重试';
-    if (status >= 500) return '服务暂时不可用，请稍后重试';
-    return '请求失败，请稍后重试';
+    if (status === 401) return t('Session expired; please sign in again');
+    if (status === 403) return t('No permission to perform this action');
+    if (status === 404) return t('Requested resource not found');
+    if (status === 422) return t('Check the input');
+    if (status === 429) return t('Too many requests; please try again later');
+    if (status >= 500) return t('Service temporarily unavailable; please try again later');
+    return t('Request failed; please try again later');
 }
 
 /** Default adapter for the design 03 API envelope. Also tolerates plain JSON bodies. */
@@ -271,6 +272,7 @@ export class ApiClient {
             Accept: 'application/json',
             'X-Request-Id': this.generateRequestId(),
             'X-Client': 'h5',
+            'X-Locale': apiLocale(),
             ...(options.headers ?? {}),
         };
 
@@ -346,7 +348,7 @@ export class ApiClient {
             const aborted = (error as { name?: string })?.name === 'AbortError';
             throw new ApiError(
                 aborted ? 'TIMEOUT' : 'NETWORK_ERROR',
-                aborted ? '请求超时，请检查网络后重试' : '网络异常，请检查网络后重试',
+                aborted ? t('Request timed out; check your network and try again') : t('Network error; check your connection and try again'),
                 0,
                 {},
                 undefined,
@@ -450,11 +452,11 @@ export class ApiClient {
 
             xhr.onerror = () => {
                 options.onProgress?.(0);
-                reject(new ApiError('NETWORK_ERROR', '网络异常，请检查网络后重试', 0, {}, undefined, true));
+                reject(new ApiError('NETWORK_ERROR', t('Network error; check your connection and try again'), 0, {}, undefined, true));
             };
 
             xhr.ontimeout = () => {
-                reject(new ApiError('TIMEOUT', '上传超时，请检查网络后重试', 0, {}, undefined, true));
+                reject(new ApiError('TIMEOUT', t('Upload timed out; check your network and try again'), 0, {}, undefined, true));
             };
 
             xhr.send(formData);
@@ -475,7 +477,7 @@ export class ApiClient {
         try {
             response = await this.fetchImpl(this.url(path), { method: 'GET', headers, credentials: 'same-origin' });
         } catch {
-            throw new ApiError('NETWORK_ERROR', '网络异常，请检查网络后重试', 0, {}, undefined, true);
+            throw new ApiError('NETWORK_ERROR', t('Network error; check your connection and try again'), 0, {}, undefined, true);
         }
 
         const contentType = response.headers.get('content-type') ?? '';

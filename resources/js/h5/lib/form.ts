@@ -1,3 +1,4 @@
+import { t } from './i18n';
 /**
  * Dynamic form logic mirroring the backend FormSchema/FormValidator contract:
  * rule parsing, visible_when evaluation, client-side validation (hints only —
@@ -390,13 +391,13 @@ function checkBound(field: FormField, value: unknown, rule: ParsedRule): string 
         if (!Number.isFinite(size)) return null;
     } else if (Array.isArray(value)) {
         size = value.length;
-        unit = ' 项';
+        unit = t(' items');
     } else {
         size = [...String(value ?? '')].length;
-        unit = ' 个字符';
+        unit = t(' characters');
     }
-    if (rule.name === 'max' && size > limit) return `${fieldLabel(field)}最多为 ${limit}${unit}`;
-    if (rule.name === 'min' && size < limit) return `${fieldLabel(field)}最少为 ${limit}${unit}`;
+    if (rule.name === 'max' && size > limit) return t('{0} must be at most {1}{2}', [fieldLabel(field), limit, unit]);
+    if (rule.name === 'min' && size < limit) return t('{0} must be at least {1}{2}', [fieldLabel(field), limit, unit]);
     return null;
 }
 
@@ -412,7 +413,7 @@ function validateField(field: FormField, value: unknown, context: Record<string,
         || parsed.some((rule) => ['attachment_required', 'has_attachment'].includes(rule.name));
 
     if (required && isBlank(value)) {
-        push(field.key, field.type === 'attachment' ? `请上传${label}` : `请填写${label}`);
+        push(field.key, field.type === 'attachment' ? t('Please upload {0}', [label]) : t('Please fill in {0}', [label]));
         return;
     }
     if (isBlank(value)) return;
@@ -421,33 +422,33 @@ function validateField(field: FormField, value: unknown, context: Record<string,
     switch (field.type) {
         case 'string': {
             if (typeof value !== 'string') {
-                push(field.key, `${label}格式不正确`);
+                push(field.key, t('{0} format is invalid', [label]));
                 return;
             }
             const max = field.length ?? 128;
-            if ([...value].length > max) push(field.key, `${label}不能超过 ${max} 个字符`);
+            if ([...value].length > max) push(field.key, t('{0} cannot exceed {1} characters', [label, max]));
             break;
         }
         case 'text':
-            if (typeof value !== 'string') push(field.key, `${label}格式不正确`);
+            if (typeof value !== 'string') push(field.key, t('{0} format is invalid', [label]));
             break;
         case 'integer':
         case 'bigint': {
             const text = String(value).trim();
             if (!/^-?(0|[1-9][0-9]*)$/.test(text) || !Number.isInteger(Number(text))) {
-                push(field.key, `${label}必须为整数`);
+                push(field.key, t('{0} must be an integer', [label]));
                 return;
             }
             if (field.type === 'integer') {
                 const num = Number(text);
-                if (num < -2147483648 || num > 2147483647) push(field.key, `${label}超出整数范围`);
+                if (num < -2147483648 || num > 2147483647) push(field.key, t('{0} is out of integer range', [label]));
             }
             break;
         }
         case 'decimal': {
             const text = String(value).trim();
             if (!/^-?[0-9]+(?:\.[0-9]+)?$/.test(text)) {
-                push(field.key, `${label}必须为数字`);
+                push(field.key, t('{0} must be a number', [label]));
                 return;
             }
             const scale = field.scale ?? 6;
@@ -455,43 +456,43 @@ function validateField(field: FormField, value: unknown, context: Record<string,
             const fraction = text.split('.')[1]?.replace(/0+$/, '') ?? '';
             const integerPart = text.replace(/^-/, '').split('.')[0].replace(/^0+/, '');
             if (fraction.length > scale || integerPart.length > precision - scale) {
-                push(field.key, `${label}最多 ${precision - scale} 位整数、${scale} 位小数`);
+                push(field.key, t('{0} allows at most {1} integer digits and {2} decimal places', [label, precision - scale, scale]));
             }
             break;
         }
         case 'boolean':
             if (![true, false, 0, 1, '0', '1', 'true', 'false'].includes(value as string | number | boolean)) {
-                push(field.key, `${label}必须为是/否`);
+                push(field.key, t('{0} must be yes/no', [label]));
             }
             break;
         case 'date':
-            if (typeof value !== 'string' || !isValidDate(value)) push(field.key, `${label}日期格式应为 YYYY-MM-DD`);
+            if (typeof value !== 'string' || !isValidDate(value)) push(field.key, t('{0} date format must be YYYY-MM-DD', [label]));
             break;
         case 'datetime':
-            if (typeof value !== 'string' || !isValidDateTime(value)) push(field.key, `${label}时间格式不正确`);
+            if (typeof value !== 'string' || !isValidDateTime(value)) push(field.key, t('{0} time format is invalid', [label]));
             break;
         case 'enum': {
             if (typeof value !== 'string') {
-                push(field.key, `${label}格式不正确`);
+                push(field.key, t('{0} format is invalid', [label]));
                 break;
             }
             const allowed = field.values && field.values.length > 0
                 ? field.values
                 : (!field.dictionary && field.options.length > 0 ? field.options.map((option) => option.code) : null);
-            if (allowed && !allowed.includes(value)) push(field.key, `${label}的值不在可选范围内`);
+            if (allowed && !allowed.includes(value)) push(field.key, t('{0} value is not in the allowed range', [label]));
             break;
         }
         case 'reference':
-            if (!positiveId(value)) push(field.key, `请选择有效的${label}`);
+            if (!positiveId(value)) push(field.key, t('Please select a valid {0}', [label]));
             break;
         case 'attachment': {
             const list = Array.isArray(value) ? value : [value];
-            if (list.length === 0 || !list.every(positiveId)) push(field.key, `请上传${label}`);
-            if (field.max_count && list.length > field.max_count) push(field.key, `${label}最多上传 ${field.max_count} 个文件`);
+            if (list.length === 0 || !list.every(positiveId)) push(field.key, t('Please upload {0}', [label]));
+            if (field.max_count && list.length > field.max_count) push(field.key, t('{0} allows at most {1} files', [label, field.max_count]));
             break;
         }
         case 'json':
-            if (typeof value !== 'object') push(field.key, `${label}格式不正确`);
+            if (typeof value !== 'object') push(field.key, t('{0} format is invalid', [label]));
             break;
         default:
             break;
@@ -510,15 +511,15 @@ function validateField(field: FormField, value: unknown, context: Record<string,
                 const limit = Number(rule.params[0]);
                 if (!Number.isFinite(limit)) break;
                 if (Array.isArray(value)) {
-                    if (value.length > limit) push(field.key, `${label}最多 ${limit} 项`);
+                    if (value.length > limit) push(field.key, t('{0} allows at most {1} items', [label, limit]));
                 } else if ([...String(value)].length > limit) {
-                    push(field.key, `${label}不能超过 ${limit} 个字符`);
+                    push(field.key, t('{0} cannot exceed {1} characters', [label, limit]));
                 }
                 break;
             }
             case 'regex': {
                 const regex = phpRegexToJs(rule.params[0] ?? '');
-                if (regex && !regex.test(String(value))) push(field.key, `${label}格式不正确`);
+                if (regex && !regex.test(String(value))) push(field.key, t('{0} format is invalid', [label]));
                 break;
             }
             case 'in': {
@@ -526,14 +527,14 @@ function validateField(field: FormField, value: unknown, context: Record<string,
                     ? rule.params
                     : (field.values ?? []);
                 if (allowed.length > 0 && !allowed.includes(String(value))) {
-                    push(field.key, `${label}必须为：${allowed.join('、')}`);
+                    push(field.key, t('{0} must be one of: {1}', [label, allowed.join(t(', '))]));
                 }
                 break;
             }
             case 'required_fields': {
                 for (const requiredField of rule.params) {
                     if (isBlank(context[requiredField])) {
-                        push(requiredField, `请填写${requiredField}`);
+                        push(requiredField, t('Please fill in {0}', [requiredField]));
                     }
                 }
                 break;
@@ -545,7 +546,7 @@ function validateField(field: FormField, value: unknown, context: Record<string,
                 const left = earlier === field.key ? value : context[earlier];
                 const right = later === field.key ? value : context[later];
                 if (!isBlank(left) && !isBlank(right) && String(right) < String(left)) {
-                    push(field.key, `${label}不能早于${earlier === field.key ? later : earlier}`);
+                    push(field.key, t('{0} cannot be earlier than {1}', [label, earlier === field.key ? later : earlier]));
                 }
                 break;
             }
@@ -553,7 +554,7 @@ function validateField(field: FormField, value: unknown, context: Record<string,
                 const start = context.plan_start;
                 const finish = context.plan_finish;
                 if (!isBlank(start) && !isBlank(finish) && String(finish) < String(start)) {
-                    push('plan_finish', '计划完成时间不能早于计划开始时间');
+                    push('plan_finish', t('Plan finish time cannot be earlier than plan start time'));
                 }
                 break;
             }
@@ -597,10 +598,15 @@ function coerceValue(field: FormField, value: unknown): unknown {
         if (isBlank(value)) return null;
         return /^\d+$/.test(String(value)) ? Number(value) : value;
     }
-    if (['integer', 'bigint', 'decimal'].includes(field.type)) {
+    if (field.type === 'integer') {
         if (isBlank(value)) return null;
         const num = Number(value);
         return Number.isFinite(num) ? num : value;
+    }
+    if (field.type === 'bigint' || field.type === 'decimal') {
+        if (isBlank(value)) return null;
+        // Keep precision: the backend accepts numeric strings for bigint/decimal.
+        return typeof value === 'string' ? value.trim() : String(value);
     }
     if (field.type === 'boolean') {
         return value === true || value === 1 || value === '1' || value === 'true';
@@ -733,7 +739,7 @@ function normalizeSections(raw: unknown, fields: Record<string, FormField>, orde
                 .filter((key) => key !== '' && key in fields);
             sections.push({
                 key: asString(item.key, `section-${sections.length + 1}`),
-                title: asString(item.title ?? item.label ?? item.key, '基本信息'),
+                title: asString(item.title ?? item.label ?? item.key, t('Basic Information')),
                 fields: keys,
                 description: asString(item.description, ''),
             });
@@ -746,13 +752,13 @@ function normalizeSections(raw: unknown, fields: Record<string, FormField>, orde
     if (sections.length === 0) {
         return [{
             key: 'basic',
-            title: '基本信息',
+            title: t('Basic Information'),
             fields: order.filter((key) => key in fields),
             description: '',
         }];
     }
     if (leftovers.length > 0) {
-        sections.push({ key: 'other', title: '其他', fields: leftovers, description: '' });
+        sections.push({ key: 'other', title: t('Other'), fields: leftovers, description: '' });
     }
     return sections;
 }
@@ -781,11 +787,11 @@ export function normalizeFormSchema(raw: unknown, codeFallback = ''): FormSchema
         .filter(isRecord)
         .map((action) => ({
             code: asString(action.code, 'submit'),
-            label: asString(action.label, asString(action.code, '提交')),
+            label: asString(action.label, asString(action.code, t('Submit'))),
             type: asString(action.type, 'submit'),
         }));
     if (actions.length === 0) {
-        actions.push({ code: 'submit', label: '提交', type: 'submit' });
+        actions.push({ code: 'submit', label: t('Submit'), type: 'submit' });
     }
 
     const record = isRecord(data.record) ? data.record : null;

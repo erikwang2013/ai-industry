@@ -38,7 +38,7 @@
   "description": "AI Industry 功能特性：通用底座 + 可插拔行业包，覆盖多租户隔离、动态表单与流程、自动化与通知、AI Agent 与问答、看板、数据治理、管理端与 H5/PWA、安全与运维能力。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.13.0",
+  "softwareVersion": "1.15.0",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -86,7 +86,7 @@
   <div class="container doc-hero-inner">
     <div>
       <p class="eyebrow">功能特性</p>
-      <h1>从通用底座到七个行业包</h1>
+      <h1>从通用底座到十四个行业包</h1>
       <p class="lead">AI Industry 将跨行业共性能力沉淀为通用底座，用声明式行业包承载行业差异，支持多租户隔离、流程自动化、AI 辅助与完整运维治理。</p>
       <div class="doc-actions">
         <a class="btn btn--ghost" href="install.html">查看安装文档</a>
@@ -107,13 +107,14 @@
 <tr><td><strong>看板与数据查询</strong></td><td>安全查询白名单与参数化查询、看板查询服务、查询缓存与下钻，结合租户覆盖层呈现业务指标。</td></tr>
 <tr><td><strong>导入与数据治理</strong></td><td>CSV 模板、预检与事务导入；数据请求与处理时间线；留存扫描、归档导出与脱敏校验。</td></tr>
 <tr><td><strong>管理端与移动 H5/PWA</strong></td><td>Filament 管理端 <code>/admin</code> 与 Vue 3 H5/PWA <code>/h5</code>，覆盖动态表单、审批待办、消息中心、扫码拍照、账号安全与弱网重试。</td></tr>
+<tr><td><strong>多语言与删除治理</strong></td><td>界面与接口文案以英文为基础语言并内置中文（zh_CN）翻译，支持 API X-Locale / 用户语言偏好与 H5、管理端中英文切换；业务记录默认软删除，仅持有 admin:data:destroy 超级权限可物理删除，所有删除接口与界面均需二次确认；订单冻结/解冻（锁单）动作随状态迁移执行，冻结记录写保护（423 RECORD_FROZEN）。</td></tr>
 <tr><td><strong>安全与权限</strong></td><td>RBAC、行级数据范围、字段脱敏、MFA/TOTP 双因子（策略 fail-closed 与独立限流）、API 会话管理、强制改密与密码重置命令、改密撤销其他会话、登录错误统一与账号锁定保护、敏感字段（含往来主数据联系方式）落库加密、LLM 端点私网/元数据地址防护（含域名解析与短写 IP）、附件恶意文件扫描与按业务记录下载鉴权、默认鉴权的接口文档、CORS 白名单、仅追加审计日志。</td></tr>
 <tr><td><strong>可观测性与运维</strong></td><td>健康检查与 Prometheus 指标（安装脚本生成令牌）、队列与任务监控、租户用量与配额、备份/PITR（WAL 归档按保留期清理、容器日志轮转、备份健康检查与自动恢复演练、附件卷归档）、日志分区、审计归档与业务关停开关。</td></tr>
   </tbody></table>
 
-  <h2 id="packs">2. 七个行业包</h2>
-  <p>七个行业包共用同一套通用底座与元模型，按行业声明主对象、业务流程、角色、表单、自动化、Agent 与看板。</p>
-  <div class="diagram-frame"><img src="assets/img/zh/diagrams/industry-packs.svg" alt="七个行业包总览图" width="980" height="648" loading="lazy"></div>
+  <h2 id="packs">2. 十四个行业包</h2>
+  <p>十四个行业包共用同一套通用底座与元模型，按行业声明主对象、业务流程、角色、表单、自动化、Agent 与看板。</p>
+  <div class="diagram-frame"><img src="assets/img/zh/diagrams/industry-packs.svg" alt="十四个行业包总览图" width="980" height="648" loading="lazy"></div>
   <table><thead><tr><th>包</th><th>行业</th><th>主对象</th><th>典型业务场景</th></tr></thead><tbody>
 <tr><td><strong>TEXT</strong></td><td>纺织</td><td><code>布号 / 订单号</code></td><td>缸号与卷号追溯、打样与染整配方、验布、外发染厂验收</td></tr>
 <tr><td><strong>CONS</strong></td><td>3C</td><td><code>工单号</code></td><td>NPI 关口、BOM/ECN、IQC 抽检、SMT/组装追溯、出货核对与返修</td></tr>
@@ -121,6 +122,13 @@
 <tr><td><strong>LIGHT</strong></td><td>照明灯具</td><td><code>订单号</code></td><td>选型设计、分档领料、光电测试、老化、工程安装验收</td></tr>
 <tr><td><strong>FURN</strong></td><td>家具</td><td><code>订单号</code></td><td>量尺拆单、板件尺寸校验、工序报工、外协与安装验收</td></tr>
 <tr><td><strong>DSGN</strong></td><td>设计</td><td><code>项目号</code></td><td>合同回款节点、评审与修改轮次、范围变更、交付验收</td></tr>
+<tr><td><strong>HW</strong></td><td>五金加工制造</td><td><code>加工单号</code></td><td>图纸评审、下料冲压/CNC/焊接与表面处理外协、质检出货</td></tr>
+<tr><td><strong>COMP</strong></td><td>元器件</td><td><code>订单号</code></td><td>规格确认、BOM 与来料、电性能测试、可靠性抽检、出货追溯</td></tr>
+<tr><td><strong>CRAFT</strong></td><td>手工品</td><td><code>订单号</code></td><td>需求确认、打样、备料、手作工序、质检包装、定制出货</td></tr>
+<tr><td><strong>TOY</strong></td><td>玩具制造</td><td><code>订单号</code></td><td>设计评审、安规测试、来料与过程质检、出货与召回追溯</td></tr>
+<tr><td><strong>PKG</strong></td><td>包装</td><td><code>订单号</code></td><td>设计打样、印刷模切糊盒、来料与成品检验、出货</td></tr>
+<tr><td><strong>MED</strong></td><td>医疗器械</td><td><code>订单号</code></td><td>技术评审、灭菌与放行、批号追溯、不良事件处理</td></tr>
+<tr><td><strong>GARM</strong></td><td>服装</td><td><code>订单号</code></td><td>样衣确认、面辅料采购、裁剪车缝后整、质检包装出货</td></tr>
 <tr><td><strong>MOLD</strong></td><td>模具</td><td><code>模号</code></td><td>设计任务与定料、分批收货齐套、排程与交期、外发、大文件版本</td></tr>
   </tbody></table>
 
@@ -174,7 +182,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.13.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.15.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>

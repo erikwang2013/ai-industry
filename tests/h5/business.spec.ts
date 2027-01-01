@@ -53,6 +53,11 @@ describe('normalizers', () => {
         const fromLaravel = normalizePage({ data: [{ id: 1 }], total: 1, current_page: 1, per_page: 20, next_page_url: null }, (item) => (item as { id: number }).id);
         expect(fromLaravel.hasMore).toBe(false);
         expect(fromLaravel.lastPage).toBe(1);
+
+        // Without an explicit last_page, total/page_size drives the page count.
+        const todos = normalizePage({ items: [{ id: 1 }], total: 45, page: 1, page_size: 20 }, (item) => (item as { id: number }).id);
+        expect(todos.lastPage).toBe(3);
+        expect(todos.hasMore).toBe(true);
     });
 
     it('normalizes manifest forms with quick entries', () => {

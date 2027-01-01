@@ -27,6 +27,10 @@ class SchemaManagerRoleSeparationTest extends TestCase
 
     private const RUNTIME_ROLE = 'runtime_itest';
 
+    private const ADMIN_PASSWORD = 'SchemaAdminItestPassw0rd';
+
+    private const RUNTIME_PASSWORD = 'RuntimeItestPassw0rd';
+
     private const TENANT_ID = 880001;
 
     private const ARCHIVE_SCHEMA = 'archive_880001_20261225T120000Z';
@@ -48,8 +52,8 @@ class SchemaManagerRoleSeparationTest extends TestCase
         $this->dropRoleIfExists(self::RUNTIME_ROLE);
         $this->dropRoleIfExists(self::ADMIN_ROLE);
 
-        DB::statement('create role "'.self::ADMIN_ROLE.'" login createrole');
-        DB::statement('create role "'.self::RUNTIME_ROLE.'" login');
+        DB::statement('create role "'.self::ADMIN_ROLE.'" login createrole password \''.self::ADMIN_PASSWORD.'\'');
+        DB::statement('create role "'.self::RUNTIME_ROLE.'" login password \''.self::RUNTIME_PASSWORD.'\'');
 
         $database = DB::connection()->getDatabaseName();
         SchemaManager::assertIdentifier($database, 'database');
@@ -60,7 +64,7 @@ class SchemaManagerRoleSeparationTest extends TestCase
         $this->assertIsArray($base);
         $this->assertSame('pgsql', $base['driver']);
         $base['username'] = self::ADMIN_ROLE;
-        $base['password'] = '';
+        $base['password'] = self::ADMIN_PASSWORD;
 
         config([
             'database.connections.schema_admin' => $base,

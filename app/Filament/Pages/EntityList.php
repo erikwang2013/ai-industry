@@ -11,6 +11,7 @@ use App\Domain\Record\RecordException;
 use App\Filament\Support\AdminPage;
 use App\Filament\Support\EntityCatalog;
 use App\Filament\Support\HasOperationLogDrawer;
+use Illuminate\Contracts\Support\Htmlable;
 use Livewire\Attributes\Url;
 
 /**
@@ -26,13 +27,22 @@ class EntityList extends AdminPage
 
     protected static ?string $slug = 'entities';
 
-    protected static ?string $title = '业务数据';
+    public function getTitle(): string|Htmlable
+    {
+        return __('Business Data');
+    }
 
-    protected static ?string $navigationLabel = '业务数据';
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Business Data');
+    }
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-table-cells';
 
-    protected static string|\UnitEnum|null $navigationGroup = '业务数据';
+    public static function getNavigationGroup(): string|\UnitEnum|null
+    {
+        return __('Business Data');
+    }
 
     protected static ?int $navigationSort = 10;
 
@@ -104,7 +114,7 @@ class EntityList extends AdminPage
         $requested = $this->entity !== '' ? $this->entity : (string) request()->query('entity', '');
 
         if ($requested !== '' && ! in_array($requested, $keys, true)) {
-            abort(403, '无权访问该业务实体');
+            abort(403, __('No permission to access this entity'));
         }
 
         if ($keys === []) {
@@ -118,7 +128,7 @@ class EntityList extends AdminPage
                 'filterFields' => [],
                 'canCreate' => false,
                 'error' => null,
-                'emptyReason' => '当前账号没有可访问的业务实体。请确认租户已安装行业包并授予实体读取权限。',
+                'emptyReason' => __('No business entities are accessible to this account. Ensure the tenant has an industry pack installed and entity read permissions granted.'),
             ];
         }
 
@@ -147,7 +157,7 @@ class EntityList extends AdminPage
 
             if ($search !== '') {
                 if ($searchFieldKeys === []) {
-                    throw QueryException::validation(['search' => ['该实体没有可搜索的文本字段。']]);
+                    throw QueryException::validation(['search' => [__('This entity has no searchable text fields.')]]);
                 }
 
                 $options['search'] = $search;
@@ -168,7 +178,7 @@ class EntityList extends AdminPage
             $items = $result['items'];
             $columns = $this->columns($schema, $items);
         } catch (RbacAccessDeniedException) {
-            abort(403, '无权访问该业务实体');
+            abort(403, __('No permission to access this entity'));
         } catch (QueryException $exception) {
             if ($exception->httpStatus === 403) {
                 abort(403, $exception->getMessage());
@@ -264,7 +274,7 @@ class EntityList extends AdminPage
             $type = $types[$field];
 
             if ($op === 'is_null') {
-                $value = in_array(strtolower((string) $raw), ['1', 'true', 'yes', '是'], true);
+                $value = in_array(strtolower((string) $raw), ['1', 'true', 'yes', __('Yes')], true);
             } elseif (in_array($op, ['in', 'not_in'], true)) {
                 $parts = array_values(array_filter(array_map('trim', explode(',', (string) $raw)), static fn (string $v): bool => $v !== ''));
                 $value = array_map(fn (string $v): mixed => $this->castValue($v, $type), $parts);
@@ -287,11 +297,11 @@ class EntityList extends AdminPage
         if ($type === 'boolean') {
             $lower = strtolower($value);
 
-            if (in_array($lower, ['1', 'true', 'yes', '是'], true)) {
+            if (in_array($lower, ['1', 'true', 'yes', __('Yes')], true)) {
                 return true;
             }
 
-            if (in_array($lower, ['0', 'false', 'no', '否'], true)) {
+            if (in_array($lower, ['0', 'false', 'no', __('No')], true)) {
                 return false;
             }
         }

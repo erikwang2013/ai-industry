@@ -120,8 +120,11 @@ psql_error() {
 drop_drill_db() {
     [ -n "$DRILL_DB" ] || return 0
     [ "$DRILL_DB_DROPPED" = "0" ] || return 0
-    psql -X -q -w -d postgres -c "drop database if exists \"$DRILL_DB\" with (force)" >/dev/null 2>&1
-    DRILL_DB_DROPPED=1
+    if psql -X -q -w -d postgres -c "drop database if exists \"$DRILL_DB\" with (force)" >/dev/null 2>&1; then
+        DRILL_DB_DROPPED=1
+        return 0
+    fi
+    return 1
 }
 
 cleanup() {
