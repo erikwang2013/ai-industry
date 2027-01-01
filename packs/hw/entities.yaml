@@ -1,0 +1,359 @@
+# 实体定义（HW）：14 张包内表（D1-D14）。
+# 系统列（id/tenant_id/record_status/version/created_at/created_by/updated_at/updated_by）由 DDL 生成器追加，
+# 此处不重复声明；记录状态（有效/取消/作废）枚举值见 HW.record_status。
+entities:
+  # D1 加工单主表：加工单号主线键，状态枚举对应 states.yaml 的 8 个状态
+  - key: hw_job
+    table_name: hw_job
+    label: 加工单主表
+    code: D1
+    fields:
+      - {key: job_no, label: 加工单号, type: string, length: 32, required: true, unique: true, coding_rule: job_no}
+      - {key: customer_id, label: 客户, type: reference, ref: core_partner_master, required: true}
+      - {key: customer_order_no, label: 客户订单号, type: string, length: 64}
+      - {key: product_name, label: 产品名称, type: string, length: 128, required: true}
+      - {key: material, label: 材质要求, type: string, length: 128}
+      - {key: surface_treatment, label: 表面处理, type: enum, dictionary: HW.surface_treatment}
+      - {key: quantity, label: 加工数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: unit_price, label: 单价, type: decimal, precision: 12, scale: 2}
+      - {key: delivery_date, label: 要求交期, type: date, required: true}
+      - {key: pm_id, label: 项目经理, type: reference, ref: sys_user, required: true}
+      - {key: status, label: 当前状态, type: enum, dictionary: HW.order_status, required: true}
+      - {key: is_frozen, label: 冻结状态, type: boolean}
+      - {key: unfreeze_record, label: 解冻记录, type: text}
+      - {key: ai_summary, label: AI 加工单摘要, type: text, ai: true}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+      - {rule: unit_price_non_negative, expr: "unit_price is null or unit_price >= 0"}
+    indexes:
+      - {name: idx_hw_job_status, columns: [status]}
+      - {name: idx_hw_job_pm, columns: [pm_id]}
+      - {name: idx_hw_job_customer, columns: [customer_id]}
+      - {name: idx_hw_job_delivery_date, columns: [delivery_date]}
+    unique_keys:
+      - columns: [job_no]
+    business_keys: [job_no]
+
+  # D2 图纸工艺评审表
+  - key: hw_drawing_review
+    table_name: hw_drawing_review
+    label: 图纸工艺评审表
+    code: D2
+    fields:
+      - {key: review_no, label: 评审单号, type: string, length: 32, required: true, unique: true, coding_rule: review_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: drawing_version, label: 图纸版本, type: string, length: 32}
+      - {key: drawing_attachment, label: 图纸附件, type: attachment}
+      - {key: process_route, label: 工艺路线, type: text}
+      - {key: reviewer_id, label: 评审人, type: reference, ref: sys_user, required: true}
+      - {key: review_status, label: 评审状态, type: enum, dictionary: HW.review_status, required: true}
+      - {key: review_date, label: 评审日期, type: date}
+      - {key: dfm_conclusion, label: DFM 结论, type: text}
+      - {key: review_ai_summary, label: AI 评审摘要, type: text, ai: true}
+    indexes:
+      - {name: idx_hw_drawing_review_job, columns: [job_id]}
+      - {name: idx_hw_drawing_review_status, columns: [review_status]}
+    unique_keys:
+      - columns: [review_no]
+    business_keys: [review_no]
+
+  # D3 物料清单表（BOM）
+  - key: hw_bom
+    table_name: hw_bom
+    label: 物料清单表
+    code: D3
+    fields:
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: material_code, label: 物料编码, type: string, length: 32, required: true}
+      - {key: material_name, label: 物料名称, type: string, length: 128, required: true}
+      - {key: material_category, label: 物料类别, type: enum, dictionary: HW.material_category, required: true}
+      - {key: spec, label: 规格, type: string, length: 128}
+      - {key: quantity, label: 用量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: loss_rate, label: 损耗率（%）, type: decimal, precision: 5, scale: 2}
+      - {key: supplier_id, label: 默认供应商, type: reference, ref: core_partner_master}
+      - {key: remark, label: 备注, type: text}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_hw_bom_job, columns: [job_id]}
+    unique_keys:
+      - columns: [job_id, material_code]
+
+  # D4 采购单表
+  - key: hw_purchase_order
+    table_name: hw_purchase_order
+    label: 采购单表
+    code: D4
+    fields:
+      - {key: po_no, label: 采购单号, type: string, length: 32, required: true, unique: true, coding_rule: po_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: purchase_category, label: 采购分类, type: enum, dictionary: HW.purchase_category, required: true}
+      - {key: buyer_id, label: 采购员, type: reference, ref: sys_user, required: true}
+      - {key: supplier_id, label: 供应商, type: reference, ref: core_partner_master}
+      - {key: material_name, label: 物料名称, type: string, length: 128, required: true}
+      - {key: quantity, label: 数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: unit, label: 单位, type: string, length: 16, required: true}
+      - {key: order_date, label: 下单日期, type: date}
+      - {key: plan_delivery_date, label: 计划交期, type: date, required: true}
+      - {key: arrival_status, label: 到货状态, type: enum, dictionary: HW.arrival_status, required: true}
+      - {key: attachments, label: 采购单附件, type: attachment}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_hw_purchase_order_plan_delivery, columns: [plan_delivery_date]}
+      - {name: idx_hw_purchase_order_arrival, columns: [arrival_status]}
+      - {name: idx_hw_purchase_order_job, columns: [job_id]}
+    unique_keys:
+      - columns: [po_no]
+    business_keys: [po_no]
+
+  # D5 来料检验表（IQC）
+  - key: hw_incoming_inspection
+    table_name: hw_incoming_inspection
+    label: 来料检验表
+    code: D5
+    fields:
+      - {key: inspection_no, label: 检验单号, type: string, length: 32, required: true, unique: true, coding_rule: inspection_no}
+      - {key: purchase_order_id, label: 采购单, type: reference, ref: hw_purchase_order, required: true}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: batch_no, label: 批次号, type: string, length: 32, required: true}
+      - {key: sample_qty, label: 抽检数量, type: integer, required: true}
+      - {key: qualified_qty, label: 合格数量, type: integer}
+      - {key: defect_qty, label: 不良数量, type: integer}
+      - {key: result, label: 检验结果, type: enum, dictionary: HW.inspection_result, required: true}
+      - {key: defect_desc, label: 不良描述, type: text}
+      - {key: inspector_id, label: 检验员, type: reference, ref: sys_user, required: true}
+      - {key: inspected_at, label: 检验时间, type: datetime, required: true}
+      - {key: attachments, label: 检验报告附件, type: attachment}
+    validations:
+      - {rule: sample_qty_positive, expr: "sample_qty > 0"}
+      - {rule: defect_within_sample, expr: "defect_qty is null or sample_qty is null or defect_qty <= sample_qty"}
+    indexes:
+      - {name: idx_hw_iqc_purchase_order, columns: [purchase_order_id]}
+      - {name: idx_hw_iqc_job, columns: [job_id]}
+    unique_keys:
+      - columns: [purchase_order_id, batch_no]
+
+  # D6 生产任务表（工序派工与报工）
+  - key: hw_production_task
+    table_name: hw_production_task
+    label: 生产任务表
+    code: D6
+    fields:
+      - {key: task_no, label: 任务单号, type: string, length: 32, required: true, unique: true, coding_rule: task_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: process_code, label: 工序, type: enum, dictionary: HW.process_code, required: true}
+      - {key: assignee_id, label: 负责人, type: reference, ref: sys_user, required: true}
+      - {key: equipment_id, label: 设备, type: reference, ref: hw_equipment}
+      - {key: plan_qty, label: 计划数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: completed_qty, label: 完成数量, type: decimal, precision: 12, scale: 3}
+      - {key: defect_qty, label: 不良数量, type: decimal, precision: 12, scale: 3}
+      - {key: plan_start, label: 计划开始, type: datetime, required: true}
+      - {key: plan_finish, label: 计划完成, type: datetime, required: true}
+      - {key: actual_start, label: 实际开始, type: datetime}
+      - {key: actual_finish, label: 实际完成, type: datetime}
+      - {key: status, label: 任务状态, type: enum, dictionary: HW.task_status, required: true}
+      - {key: overdue_status, label: 超时状态, type: enum, values: [normal, near_due, overdue]}
+      - {key: exception_note, label: 异常说明, type: text}
+    validations:
+      - {rule: plan_finish_gte_plan_start, expr: "plan_finish >= plan_start"}
+      - {rule: actual_finish_gte_actual_start, expr: "actual_finish is null or actual_start is null or actual_finish >= actual_start"}
+    indexes:
+      - {name: idx_hw_production_task_job, columns: [job_id]}
+      - {name: idx_hw_production_task_assignee_finish, columns: [assignee_id, plan_finish]}
+      - {name: idx_hw_production_task_overdue, columns: [overdue_status]}
+    unique_keys:
+      - columns: [task_no]
+    business_keys: [task_no]
+
+  # D7 设备台账表
+  - key: hw_equipment
+    table_name: hw_equipment
+    label: 设备台账表
+    code: D7
+    fields:
+      - {key: equipment_no, label: 设备编号, type: string, length: 32, required: true, unique: true}
+      - {key: equipment_type, label: 设备类型, type: enum, dictionary: HW.equipment_type, required: true}
+      - {key: capacity_hours, label: 每日可用工时, type: decimal, precision: 8, scale: 2}
+      - {key: status, label: 设备状态, type: enum, dictionary: HW.equipment_status, required: true}
+      - {key: next_maintenance_date, label: 下次保养日期, type: date}
+      - {key: owner_id, label: 设备负责人, type: reference, ref: sys_user}
+    indexes:
+      - {name: idx_hw_equipment_type, columns: [equipment_type]}
+      - {name: idx_hw_equipment_status, columns: [status]}
+    unique_keys:
+      - columns: [equipment_no]
+    business_keys: [equipment_no]
+
+  # D8 外协加工表
+  - key: hw_outsourcing
+    table_name: hw_outsourcing
+    label: 外协加工表
+    code: D8
+    fields:
+      - {key: outsourcing_no, label: 外协单号, type: string, length: 32, required: true, unique: true, coding_rule: outsourcing_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: outsource_type, label: 外协类型, type: enum, dictionary: HW.outsource_type, required: true}
+      - {key: supplier_id, label: 外协供应商, type: reference, ref: core_partner_master}
+      - {key: content, label: 外协内容, type: text, required: true}
+      - {key: quantity, label: 发出数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: sent_date, label: 发出日期, type: date, required: true}
+      - {key: plan_return_date, label: 计划回厂日期, type: date, required: true}
+      - {key: actual_return_date, label: 实际回厂日期, type: date}
+      - {key: return_qty, label: 回厂数量, type: decimal, precision: 12, scale: 3}
+      - {key: qc_result, label: 回厂质检结果, type: enum, dictionary: HW.qc_result, required: true}
+      - {key: owner_id, label: 负责人, type: reference, ref: sys_user, required: true}
+      - {key: exception_note, label: 异常说明, type: text}
+      - {key: attachments, label: 附件, type: attachment}
+    validations:
+      - {rule: plan_return_gte_sent, expr: "plan_return_date >= sent_date"}
+      - {rule: actual_return_gte_sent, expr: "actual_return_date is null or actual_return_date >= sent_date"}
+    indexes:
+      - {name: idx_hw_outsourcing_job, columns: [job_id]}
+      - {name: idx_hw_outsourcing_plan_return, columns: [plan_return_date]}
+      - {name: idx_hw_outsourcing_owner, columns: [owner_id]}
+    unique_keys:
+      - columns: [outsourcing_no]
+    business_keys: [outsourcing_no]
+
+  # D9 质检记录表
+  - key: hw_qc_record
+    table_name: hw_qc_record
+    label: 质检记录表
+    code: D9
+    fields:
+      - {key: qc_no, label: 质检单号, type: string, length: 32, required: true, unique: true, coding_rule: qc_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: task_id, label: 生产任务, type: reference, ref: hw_production_task}
+      - {key: qc_type, label: 质检类型, type: enum, dictionary: HW.qc_type, required: true}
+      - {key: sample_qty, label: 抽检数量, type: integer, required: true}
+      - {key: qualified_qty, label: 合格数量, type: integer}
+      - {key: defect_qty, label: 不良数量, type: integer}
+      - {key: defect_type, label: 不良类型, type: enum, dictionary: HW.defect_type}
+      - {key: result, label: 质检结果, type: enum, dictionary: HW.qc_result, required: true}
+      - {key: disposition, label: 处置方式, type: enum, dictionary: HW.qc_disposition}
+      - {key: inspector_id, label: 检验员, type: reference, ref: sys_user, required: true}
+      - {key: inspected_at, label: 检验时间, type: datetime, required: true}
+      - {key: attachments, label: 附件, type: attachment}
+    validations:
+      - {rule: sample_qty_positive, expr: "sample_qty > 0"}
+      - {rule: defect_within_sample, expr: "defect_qty is null or sample_qty is null or defect_qty <= sample_qty"}
+    indexes:
+      - {name: idx_hw_qc_record_job, columns: [job_id]}
+      - {name: idx_hw_qc_record_result, columns: [result]}
+      - {name: idx_hw_qc_record_type, columns: [qc_type]}
+    unique_keys:
+      - columns: [qc_no]
+    business_keys: [qc_no]
+
+  # D10 返工报废记录表
+  - key: hw_rework_record
+    table_name: hw_rework_record
+    label: 返工报废记录表
+    code: D10
+    fields:
+      - {key: rework_no, label: 返工单号, type: string, length: 32, required: true, unique: true, coding_rule: rework_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: source_type, label: 来源类型, type: enum, dictionary: HW.rework_source, required: true}
+      - {key: quantity, label: 返工数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: reason, label: 返工原因, type: text, required: true}
+      - {key: responsibility, label: 责任方, type: enum, dictionary: HW.responsibility}
+      - {key: plan_finish, label: 计划完成, type: date}
+      - {key: actual_finish, label: 实际完成, type: date}
+      - {key: status, label: 返工状态, type: enum, dictionary: HW.rework_status, required: true}
+      - {key: cost, label: 返工费用, type: decimal, precision: 12, scale: 2}
+      - {key: owner_id, label: 负责人, type: reference, ref: sys_user}
+      - {key: attachments, label: 附件, type: attachment}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_hw_rework_record_job, columns: [job_id]}
+      - {name: idx_hw_rework_record_status, columns: [status]}
+    unique_keys:
+      - columns: [rework_no]
+    business_keys: [rework_no]
+
+  # D11 出货单表
+  - key: hw_shipment
+    table_name: hw_shipment
+    label: 出货单表
+    code: D11
+    fields:
+      - {key: shipment_no, label: 出货单号, type: string, length: 32, required: true, unique: true, coding_rule: shipment_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job, required: true}
+      - {key: quantity, label: 出货数量, type: decimal, precision: 12, scale: 3, required: true}
+      - {key: packages, label: 箱数, type: integer}
+      - {key: packing_list, label: 装箱单, type: attachment}
+      - {key: logistics_no, label: 物流单号, type: string, length: 64}
+      - {key: ship_date, label: 出货日期, type: date}
+      - {key: sign_status, label: 签收状态, type: enum, dictionary: HW.sign_status, required: true}
+      - {key: signed_at, label: 签收时间, type: datetime}
+      - {key: receiver_id, label: 签收人, type: reference, ref: sys_user}
+      - {key: qc_record_id, label: 出货质检单, type: reference, ref: hw_qc_record}
+    validations:
+      - {rule: quantity_positive, expr: "quantity > 0"}
+    indexes:
+      - {name: idx_hw_shipment_job, columns: [job_id]}
+      - {name: idx_hw_shipment_sign, columns: [sign_status]}
+    unique_keys:
+      - columns: [shipment_no]
+    business_keys: [shipment_no]
+
+  # D12 客诉与售后表
+  - key: hw_complaint
+    table_name: hw_complaint
+    label: 客诉与售后表
+    code: D12
+    fields:
+      - {key: complaint_no, label: 客诉单号, type: string, length: 32, required: true, unique: true, coding_rule: complaint_no}
+      - {key: job_id, label: 加工单, type: reference, ref: hw_job}
+      - {key: customer_id, label: 客户, type: reference, ref: core_partner_master}
+      - {key: complaint_type, label: 客诉类型, type: enum, dictionary: HW.complaint_type, required: true}
+      - {key: severity, label: 严重程度, type: enum, dictionary: HW.severity, required: true}
+      - {key: description, label: 问题描述, type: text, required: true}
+      - {key: measure, label: 处理措施, type: text}
+      - {key: status, label: 客诉状态, type: enum, dictionary: HW.complaint_status, required: true}
+      - {key: responsibility, label: 责任方, type: enum, dictionary: HW.responsibility}
+      - {key: close_confirmed_by, label: 关闭确认人, type: reference, ref: sys_user}
+      - {key: closed_at, label: 关闭时间, type: datetime}
+      - {key: attachments, label: 附件, type: attachment}
+      - {key: ai_summary, label: AI 客诉摘要, type: text, ai: true}
+    indexes:
+      - {name: idx_hw_complaint_job, columns: [job_id]}
+      - {name: idx_hw_complaint_status, columns: [status]}
+    unique_keys:
+      - columns: [complaint_no]
+    business_keys: [complaint_no]
+
+  # D13 工序字典表（支撑）
+  - key: hw_process_dict
+    table_name: hw_process_dict
+    label: 工序字典表
+    code: D13
+    fields:
+      - {key: process_code, label: 工序编码, type: string, length: 32, required: true, unique: true}
+      - {key: process_name, label: 工序名称, type: string, length: 64, required: true}
+      - {key: standard_hours, label: 标准工时（小时）, type: decimal, precision: 8, scale: 2}
+      - {key: enabled, label: 启用状态, type: boolean}
+      - {key: remark, label: 备注, type: text}
+    unique_keys:
+      - columns: [process_code]
+    business_keys: [process_code]
+
+  # D14 通知规则与阈值表（支撑）
+  - key: hw_notification_rule
+    table_name: hw_notification_rule
+    label: 通知规则与阈值表
+    code: D14
+    fields:
+      - {key: rule_code, label: 规则编码, type: string, length: 32, required: true, unique: true}
+      - {key: name, label: 规则名称, type: string, length: 64, required: true}
+      - {key: threshold_days, label: 提前提醒天数, type: integer}
+      - {key: enabled, label: 启用状态, type: boolean}
+      - {key: remark, label: 备注, type: text}
+    unique_keys:
+      - columns: [rule_code]
+    business_keys: [rule_code]

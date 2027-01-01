@@ -43,13 +43,13 @@ class SystemBootstrapTest extends TestCase
         $this->assertTrue($user->must_change_password);
         $this->assertTrue($user->roles()->whereKey($role->id)->exists());
 
-        $this->assertSame(7, PackRegistry::query()->where('status', 'published')->count());
+        $this->assertSame(14, PackRegistry::query()->where('status', 'published')->count());
         $packIds = PackRegistry::query()->where('status', 'published')->pluck('pack_id')->all();
-        foreach (['TEXT', 'CONS', 'CHGR', 'LIGHT', 'FURN', 'DSGN', 'MOLD'] as $packId) {
+        foreach (['TEXT', 'CONS', 'CHGR', 'LIGHT', 'FURN', 'DSGN', 'HW', 'COMP', 'CRAFT', 'TOY', 'PKG', 'MED', 'GARM', 'MOLD'] as $packId) {
             $this->assertContains($packId, $packIds);
         }
-        $this->assertSame(7, count($payload['packs']['published']));
-        $this->assertSame(7, $payload['packs']['registry_total']);
+        $this->assertSame(14, count($payload['packs']['published']));
+        $this->assertSame(14, $payload['packs']['registry_total']);
 
         $audit = OperationLog::query()->where('action', 'system.bootstrap')->where('tenant_id', $tenant->id)->first();
         $this->assertInstanceOf(OperationLog::class, $audit);

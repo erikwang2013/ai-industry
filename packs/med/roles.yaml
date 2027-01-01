@@ -1,0 +1,296 @@
+# 角色（MED R1-R12）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R8/R10/R11/R12 为 all；R2 按 pm_id owner_or_org；R9 按 operator_id self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read, export]
+        med_tech_review: [read, export]
+        med_bom: [read, export]
+        med_purchase_order: [read, export]
+        med_iqc: [read, export]
+        med_production_task: [read, export]
+        med_equipment: [read, export]
+        med_sterilization: [read, export]
+        med_qc_record: [read, export]
+        med_release_record: [read, export]
+        med_rework_record: [read, export]
+        med_shipment: [read, export]
+        med_complaint: [read, export]
+        med_notification_rule: [read]
+      forms: [F18, F19, F22]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - complaint.close
+        - complaint.create
+        - equipment.manage
+        - inspection.create
+        - notification.preference
+        - notification_rule.manage
+        - order.create
+        - order.suspend
+        - order.unfreeze
+        - qc.create
+        - release.approve
+        - release.manage
+        - rework.create
+        - shipment.create
+        - shipment.sign
+        - sterilization.create
+        - task.assign
+        - task.report
+        - tech_review.submit
+  - code: R2
+    name: 销售/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        med_order: [read, create, update]
+        med_tech_review: [read]
+        med_production_task: [read]
+        med_sterilization: [read]
+        med_qc_record: [read]
+        med_shipment: [read, create, update]
+        med_complaint: [read, create, update]
+      forms: [F1, F15, F16, F17, F19]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - notification.preference
+        - order.create
+        - order.suspend
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 工艺/注册工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_tech_review: [read, create, update]
+        med_bom: [read, create, update]
+      forms: [F2, F3, F4]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - notification.preference
+        - tech_review.submit
+  - code: R4
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read, update]
+        med_tech_review: [read, create, update]
+        med_bom: [read, create, update]
+        med_purchase_order: [read]
+        med_iqc: [read]
+        med_production_task: [read, create, update, assign]
+        med_equipment: [read, create, update]
+        med_sterilization: [read]
+        med_qc_record: [read]
+        med_release_record: [read, create, update]
+        med_rework_record: [read, create, update]
+        med_shipment: [read]
+        med_complaint: [read]
+        med_notification_rule: [read]
+      forms: [F2, F3, F4, F8, F9, F10, F13, F14, F22]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - equipment.manage
+        - notification.preference
+        - release.approve
+        - release.manage
+        - rework.create
+        - task.assign
+        - task.report
+        - tech_review.submit
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_bom: [read]
+        med_purchase_order: [read, create, update]
+        med_iqc: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_bom: [read]
+        med_purchase_order: [read, update]
+        med_iqc: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 质检员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_production_task: [read]
+        med_sterilization: [read, create, update]
+        med_qc_record: [read, create, update]
+        med_release_record: [read, create, update]
+        med_rework_record: [read, create]
+        med_complaint: [read, create, update]
+      forms: [F11, F12, F13, F14, F17, F18]
+      dashboards: [DB2, DB3, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - qc.create
+        - release.manage
+        - rework.create
+        - sterilization.create
+  - code: R8
+    name: 生产操作工/班组长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        med_order: [read]
+        med_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R9
+    name: 灭菌/设备负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: operator_id}
+    permissions:
+      entities:
+        med_order: [read]
+        med_equipment: [read, create, update]
+        med_sterilization: [read, create, update]
+      forms: [F10, F11]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - equipment.manage
+        - notification.preference
+        - sterilization.create
+  - code: R10
+    name: 仓库/出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_release_record: [read]
+        med_shipment: [read, create, update]
+      forms: [F15, F16]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - shipment.create
+        - shipment.sign
+  - code: R11
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read, update]
+        med_notification_rule: [read, create, update]
+        med_tech_review: [read]
+        med_equipment: [read]
+      forms: [F20, F21]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - notification_rule.manage
+        - order.unfreeze
+  - code: R12
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        med_order: [read]
+        med_tech_review: [read]
+        med_bom: [read]
+        med_purchase_order: [read]
+        med_iqc: [read]
+        med_production_task: [read]
+        med_equipment: [read]
+        med_sterilization: [read]
+        med_qc_record: [read]
+        med_release_record: [read]
+        med_rework_record: [read]
+        med_shipment: [read]
+        med_complaint: [read]
+        med_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

@@ -1,0 +1,289 @@
+# 角色（CRAFT R1-R12）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R9/R11/R12 为 all；R2 按 owner_id owner_or_org；R8 按 artisan_id self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read, export]
+        craft_sample: [read, export]
+        craft_material: [read, export]
+        craft_purchase_order: [read, export]
+        craft_iqc: [read, export]
+        craft_production_task: [read, export]
+        craft_qc_record: [read, export]
+        craft_rework_record: [read, export]
+        craft_packing: [read, export]
+        craft_shipment: [read, export]
+        craft_complaint: [read, export]
+        craft_process_dict: [read]
+        craft_notification_rule: [read]
+      forms: [F16, F17, F22]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - complaint.close
+        - complaint.create
+        - inspection.create
+        - notification.preference
+        - notification_rule.manage
+        - order.change
+        - order.create
+        - order.suspend
+        - order.unfreeze
+        - packing.create
+        - process.manage
+        - purchase.create
+        - purchase.receive
+        - qc.create
+        - rework.create
+        - sample.confirm
+        - sample.create
+        - sample.revise
+        - shipment.create
+        - shipment.sign
+        - task.assign
+        - task.report
+        - material.manage
+  - code: R2
+    name: 客服/销售
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: owner_id}
+    permissions:
+      entities:
+        craft_order: [read, create, update]
+        craft_sample: [read, update]
+        craft_production_task: [read]
+        craft_qc_record: [read]
+        craft_shipment: [read, create, update]
+        craft_complaint: [read, create, update]
+      forms: [F1, F3, F13, F14, F15, F17, F22]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - notification.preference
+        - order.change
+        - order.create
+        - order.suspend
+        - sample.confirm
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 设计师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_sample: [read, create, update]
+        craft_material: [read, create, update]
+        craft_process_dict: [read, create, update]
+      forms: [F2, F3, F4, F19, F21]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - material.manage
+        - notification.preference
+        - process.manage
+        - sample.confirm
+        - sample.create
+        - sample.revise
+  - code: R4
+    name: 手作主管/生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read, update]
+        craft_sample: [read]
+        craft_material: [read, create, update]
+        craft_purchase_order: [read]
+        craft_iqc: [read]
+        craft_production_task: [read, create, update, assign]
+        craft_qc_record: [read]
+        craft_rework_record: [read, create, update]
+        craft_packing: [read]
+        craft_shipment: [read]
+        craft_complaint: [read]
+        craft_process_dict: [read, create, update]
+        craft_notification_rule: [read]
+      forms: [F4, F8, F9, F11, F19]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - material.manage
+        - notification.preference
+        - process.manage
+        - rework.create
+        - task.assign
+        - task.report
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_material: [read]
+        craft_purchase_order: [read, create, update]
+        craft_iqc: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_material: [read]
+        craft_purchase_order: [read, update]
+        craft_iqc: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 质检员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_production_task: [read]
+        craft_qc_record: [read, create, update]
+        craft_rework_record: [read, create]
+        craft_complaint: [read, create, update]
+      forms: [F10, F11, F15, F16]
+      dashboards: [DB3, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - qc.create
+        - rework.create
+  - code: R8
+    name: 手作艺人/操作工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: artisan_id}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R9
+    name: 包装出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_qc_record: [read]
+        craft_packing: [read, create]
+        craft_shipment: [read, create, update]
+      forms: [F12, F13, F14]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - packing.create
+        - shipment.create
+        - shipment.sign
+  - code: R10
+    name: 财务/出纳
+    archetype: operator
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read, export]
+        craft_rework_record: [read, export]
+      forms: []
+      dashboards: []
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+  - code: R11
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read, update]
+        craft_notification_rule: [read, create, update]
+        craft_process_dict: [read]
+        craft_sample: [read]
+      forms: [F18, F20]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - notification_rule.manage
+        - order.unfreeze
+  - code: R12
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        craft_order: [read]
+        craft_sample: [read]
+        craft_material: [read]
+        craft_purchase_order: [read]
+        craft_iqc: [read]
+        craft_production_task: [read]
+        craft_qc_record: [read]
+        craft_rework_record: [read]
+        craft_packing: [read]
+        craft_shipment: [read]
+        craft_complaint: [read]
+        craft_process_dict: [read]
+        craft_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

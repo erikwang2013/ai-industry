@@ -1,0 +1,193 @@
+# 枚举字典（PKG.*）：与 entities.yaml 中 enum dictionary 引用一一对应。
+dictionaries:
+  - code: PKG.order_status
+    name: 订单主状态
+    items:
+      - {code: design_reviewing, label: 设计打样中}
+      - {code: procurement, label: 采购中}
+      - {code: in_production, label: 生产中}
+      - {code: pending_qc, label: 待质检}
+      - {code: pending_shipment, label: 待出货}
+      - {code: completed, label: 已完成}
+      - {code: paused, label: 已暂停}
+      - {code: terminated, label: 已终止}
+  - code: PKG.package_type
+    name: 包装类型
+    items:
+      - {code: carton, label: 瓦楞纸箱}
+      - {code: color_box, label: 彩盒}
+      - {code: bag, label: 包装袋}
+      - {code: label, label: 标签}
+      - {code: other, label: 其他}
+  - code: PKG.print_process
+    name: 印刷工艺
+    items:
+      - {code: offset, label: 胶印}
+      - {code: gravure, label: 凹印}
+      - {code: flexo, label: 柔印}
+      - {code: digital, label: 数码印刷}
+      - {code: other, label: 其他}
+  - code: PKG.proof_status
+    name: 打样确认状态
+    items:
+      - {code: draft, label: 草稿}
+      - {code: sent_to_customer, label: 已送客户确认}
+      - {code: confirmed, label: 已确认}
+      - {code: needs_revision, label: 需修改}
+      - {code: rejected, label: 已驳回}
+  - code: PKG.material_category
+    name: 物料类别
+    items:
+      - {code: paper, label: 原纸}
+      - {code: ink, label: 油墨}
+      - {code: glue, label: 胶水}
+      - {code: film, label: 覆膜}
+      - {code: plate, label: 印版}
+      - {code: package, label: 包材}
+      - {code: other, label: 其他}
+  - code: PKG.purchase_category
+    name: 采购分类
+    items:
+      - {code: main_material, label: 主材}
+      - {code: auxiliary, label: 辅料}
+      - {code: packaging, label: 包材}
+      - {code: consumable, label: 耗材}
+      - {code: other, label: 其他}
+  - code: PKG.arrival_status
+    name: 采购到货状态
+    items:
+      - {code: not_arrived, label: 未到货}
+      - {code: partial, label: 部分到货}
+      - {code: arrived, label: 已到齐}
+  - code: PKG.inspection_result
+    name: 来料检验结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: PKG.process_code
+    name: 生产工序
+    items:
+      - {code: printing, label: 印刷}
+      - {code: laminating, label: 覆膜}
+      - {code: die_cutting, label: 模切}
+      - {code: gluing, label: 糊盒}
+      - {code: folding, label: 折页}
+      - {code: packing, label: 包装}
+  - code: PKG.task_status
+    name: 生产任务状态
+    items:
+      - {code: not_started, label: 未开始}
+      - {code: in_progress, label: 进行中}
+      - {code: completed, label: 已完成}
+      - {code: paused_exception, label: 异常暂停}
+      - {code: cancelled, label: 已取消}
+  - code: PKG.equipment_type
+    name: 设备类型
+    items:
+      - {code: printing_press, label: 印刷机}
+      - {code: laminator, label: 覆膜机}
+      - {code: die_cutter, label: 模切机}
+      - {code: gluer, label: 糊盒机}
+      - {code: folder, label: 折页机}
+      - {code: other, label: 其他}
+  - code: PKG.equipment_status
+    name: 设备状态
+    items:
+      - {code: idle, label: 空闲}
+      - {code: running, label: 运行中}
+      - {code: maintenance, label: 保养维修}
+      - {code: disabled, label: 停用}
+  - code: PKG.outsource_type
+    name: 外协类型
+    items:
+      - {code: laminating, label: 覆膜外协}
+      - {code: foil_stamping, label: 烫金}
+      - {code: uv_coating, label: 局部 UV}
+      - {code: die_cutting, label: 模切外协}
+      - {code: gluing, label: 糊盒外协}
+      - {code: other, label: 其他}
+  - code: PKG.qc_result
+    name: 质检结果
+    items:
+      - {code: pending, label: 待检}
+      - {code: passed, label: 合格}
+      - {code: failed, label: 不合格}
+      - {code: concession, label: 让步接收}
+  - code: PKG.qc_type
+    name: 质检类型
+    items:
+      - {code: first_article, label: 首件检验}
+      - {code: patrol, label: 巡检}
+      - {code: final, label: 成品检验}
+      - {code: outgoing, label: 出货检验}
+  - code: PKG.defect_type
+    name: 不良类型
+    items:
+      - {code: color_diff, label: 色差}
+      - {code: print_defect, label: 印刷缺陷}
+      - {code: dimension, label: 尺寸超差}
+      - {code: glue_failure, label: 粘合不良}
+      - {code: scratch, label: 划伤}
+      - {code: other, label: 其他}
+  - code: PKG.qc_disposition
+    name: 质检处置
+    items:
+      - {code: rework, label: 返工}
+      - {code: scrap, label: 报废}
+      - {code: concession, label: 让步接收}
+      - {code: recheck, label: 复检}
+  - code: PKG.rework_source
+    name: 返工来源
+    items:
+      - {code: incoming, label: 来料}
+      - {code: process, label: 过程}
+      - {code: final, label: 成品}
+      - {code: outsourcing, label: 外协}
+      - {code: complaint, label: 客诉}
+  - code: PKG.responsibility
+    name: 责任方
+    items:
+      - {code: supplier, label: 供应商}
+      - {code: outsourcing, label: 外协方}
+      - {code: company, label: 公司内部}
+      - {code: customer, label: 客户}
+  - code: PKG.rework_status
+    name: 返工状态
+    items:
+      - {code: pending, label: 待处理}
+      - {code: in_progress, label: 处理中}
+      - {code: done, label: 已完成}
+      - {code: cancelled, label: 已取消}
+  - code: PKG.sign_status
+    name: 出货签收状态
+    items:
+      - {code: pending, label: 待签收}
+      - {code: signed, label: 已签收}
+      - {code: exception, label: 签收异常}
+  - code: PKG.complaint_type
+    name: 客诉类型
+    items:
+      - {code: quality, label: 质量}
+      - {code: delivery, label: 交期}
+      - {code: quantity, label: 数量}
+      - {code: other, label: 其他}
+  - code: PKG.severity
+    name: 严重程度
+    items:
+      - {code: minor, label: 一般}
+      - {code: major, label: 严重}
+      - {code: critical, label: 致命}
+  - code: PKG.complaint_status
+    name: 客诉状态
+    items:
+      - {code: open, label: 待处理}
+      - {code: processing, label: 处理中}
+      - {code: closed, label: 已关闭}
+  - code: PKG.record_status
+    name: 记录状态
+    items:
+      - {code: active, label: 有效}
+      - {code: cancelled, label: 已取消}
+      - {code: voided, label: 已作废}

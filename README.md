@@ -304,7 +304,7 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 
 ## 首批行业包
 
-> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → 其他 → MOLD`，**MOLD 始终排在最后**；下表展示顺序将 MOLD 置于最后（文档编号保持原编号）。
+> 行业包目录/API 排序固定为 `TEXT → CONS → CHGR → LIGHT → FURN → DSGN → HW → COMP → CRAFT → TOY → PKG → MED → GARM → 其他 → MOLD`，**MOLD 始终排在最后**；下表展示顺序将 MOLD 置于最后（文档编号保持原编号）。
 
 | 编号 | 行业包 | 包标识 | 主对象（主线键） | 文档 |
 |------|--------|--------|------------------|------|
@@ -314,6 +314,13 @@ curl -sS -X POST http://127.0.0.1:8000/api/v1/llm/chat -H "Authorization: Bearer
 | 05 | 照明灯具 | LIGHT | 订单号（order_no）/产品型号 | [`docs/industry-packs/05-照明灯具行业包.md`](docs/industry-packs/05-照明灯具行业包.md) |
 | 06 | 家具 | FURN | 订单号（order_no） | [`docs/industry-packs/06-家具行业包.md`](docs/industry-packs/06-家具行业包.md) |
 | 07 | 设计 | DSGN | 项目号（project_no） | [`docs/industry-packs/07-设计行业包.md`](docs/industry-packs/07-设计行业包.md) |
+| 08 | 五金加工制造 | HW | 加工单号（job_no） | [`docs/industry-packs/08-五金加工制造行业包.md`](docs/industry-packs/08-五金加工制造行业包.md) |
+| 09 | 元器件 | COMP | 订单号（order_no） | [`docs/industry-packs/09-元器件行业包.md`](docs/industry-packs/09-元器件行业包.md) |
+| 10 | 手工品 | CRAFT | 订单号（order_no） | [`docs/industry-packs/10-手工品行业包.md`](docs/industry-packs/10-手工品行业包.md) |
+| 11 | 玩具制造 | TOY | 订单号（order_no） | [`docs/industry-packs/11-玩具制造行业包.md`](docs/industry-packs/11-玩具制造行业包.md) |
+| 12 | 包装 | PKG | 订单号（order_no） | [`docs/industry-packs/12-包装行业包.md`](docs/industry-packs/12-包装行业包.md) |
+| 13 | 医疗器械 | MED | 订单号（order_no） | [`docs/industry-packs/13-医疗器械行业包.md`](docs/industry-packs/13-医疗器械行业包.md) |
+| 14 | 服装 | GARM | 订单号（order_no） | [`docs/industry-packs/14-服装行业包.md`](docs/industry-packs/14-服装行业包.md) |
 | 01 | 模具 | MOLD | 模号（mold_no） | [`docs/industry-packs/01-模具行业包.md`](docs/industry-packs/01-模具行业包.md) |
 
 每个行业包均按同一详略模板给出：行业定位、端到端流程与状态机、数据表字典（D 系列，通用支撑映射 B 表）、角色与入口（R 系列）、表单与卡片（F 系列）、自动化触发（A 系列）、AI Agents（G 系列）、看板与 AI 问答（DB 系列）、编码规则/字典/样例数据、防呆规则（PY 系列）、初始化套用与验收清单、行业默认参数与决策、专属二期扩展、仓库落地差异。
@@ -431,7 +438,7 @@ ai-industry/
 ├── docker/backup/               # 备份/PITR 服务入口脚本
 ├── docs/
 │   ├── design/                  # 00-04 详细功能设计（含各批次实现补充）
-│   ├── industry-packs/          # 01-07 行业包完整配置
+│   ├── industry-packs/          # 01-14 行业包完整配置
 │   ├── ops/                     # backup-restore.md、partitioning.md、feature-switches.md 运维手册
 │   ├── pet/                     # 小业（Xiaoye）中英文图集
 │   ├── diagrams/                # README 架构/功能/请求周期/生命周期 SVG（zh / en）
@@ -475,7 +482,7 @@ ai-industry/
 
 ## 适用行业
 
-首批覆盖 7 个行业包，每个行业包可独立启用：
+已内置 14 个行业包，每个行业包可独立启用：
 
 1. **纺织**：织造/印染/后整理，布号/订单主线，打样-采购-织造-印染-验布-出货
 2. **3C**：消费电子/配件/智能硬件制造，工单主线，NPI-BOM-采购-IQC-SMT/组装-测试-出货-ECN/追溯
@@ -484,8 +491,15 @@ ai-industry/
 5. **家具**：定制/板式/实木/软体家具，订单主线，量尺-拆单-开料封边打孔-涂装组装-包装-配送安装
 6. **设计**：品牌/平面/工业/空间/UI 设计服务，项目主线，商机提案-合同-立项-设计评审-交付验收-回款
 7. **模具**：注塑/压铸/冲压/吹塑等模具制造，模号主线，设计-采购-加工-外发-交付全流程
+8. **五金加工制造**：五金件下料/冲压/CNC/焊接/表面处理外协，加工单主线，图纸评审-采购-生产-质检-出货
+9. **元器件**：电阻/电容/电感/连接器等电子元器件制造，订单主线，规格确认-采购-生产-电性能测试-质检-出货
+10. **手工品**：木艺/陶艺/织绣等手工艺品定制，订单主线，需求确认-打样-备料-手作-质检-包装-出货
+11. **玩具制造**：毛绒/塑胶/电子/益智玩具制造，订单主线，设计评审-采购-生产-安规测试-质检-出货-召回
+12. **包装**：瓦楞纸箱/彩盒/包装袋/标签印刷制造，订单主线，设计打样-采购-印刷模切糊盒-质检-出货
+13. **医疗器械**：医疗器械研发制造，订单主线，技术评审-采购-生产-灭菌-质检-放行-出货-不良事件
+14. **服装**：服装设计打样与生产制造，订单主线，样衣确认-面辅料采购-裁剪车缝后整-质检-包装出货
 
-后续可按行业包规范扩展更多行业（如五金、包装、医疗器械、服装等）。
+后续可按行业包规范扩展更多行业。
 
 ## 安装与使用
 
@@ -726,7 +740,7 @@ php scripts/obfuscate-release.php [output-dir]   # 默认输出 build/obfuscated
 
 - 架构 / 功能 / 请求周期 / 生命周期图：`docs/diagrams/zh/` 与 `docs/diagrams/en/`（上述嵌入式 SVG）
 - 运维手册：`docs/ops/backup-restore.md`（备份/PITR/恢复演练）、`docs/ops/partitioning.md`（日志分区与存储巡检）、`docs/ops/feature-switches.md`（业务关停开关）、`docs/ops/observability.md`（健康/指标/告警）、`docs/ops/security.md`（MFA/扫描/审计导出/安全门禁）与 `docs/ops/data-lifecycle.md`（高增长表生命周期）；`docs/ops/runbooks.md`（值班/发布回滚/故障/安全事件）、`docs/ops/performance.md`（k6 压测与容量基线）、`docs/ops/uat.md`（UAT 与上线验收）；监控/告警/仪表盘模板位于 `deploy/monitoring/`
-- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：首批 7 个行业包完整配置
+- `docs/industry-packs/02-纺织行业包.md` ~ `docs/industry-packs/07-设计行业包.md`、`docs/industry-packs/08-五金加工制造行业包.md` ~ `docs/industry-packs/14-服装行业包.md`、`docs/industry-packs/01-模具行业包.md`（展示置后）：14 个行业包完整配置
 - 开发规划、详细功能设计与开发任务规划（`docs/通用底座-项目规划与功能拆分.md`、`docs/design/`、`docs/开发任务规划.md`）仅保存在仓库中，不发布到静态站点；中英双语静态站点（`site/`）仅展示公开产品介绍、功能特性、一键安装与使用说明，统一在 `main` 分支维护：<https://github.com/erikwang2013/ai-industry>
 - 接口文档：应用运行后访问 `/apidoc`（生产环境需开启鉴权或网关拦截）
 - 关联仓库：[`../ai-industry-saas`](../ai-industry-saas)（多平台版：钉钉 / 企业微信 / 飞书）

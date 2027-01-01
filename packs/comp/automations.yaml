@@ -1,0 +1,323 @@
+# 自动化（COMP A1-A20）：触发器仅使用引擎支持的事件/定时/手工类型。
+# 事件名与 RecordService 事件 <entity>.<created|updated> 对齐（业务语义经 conditions 判定）。
+# shortcut: 复杂跨表分支（多采购齐套判定、测试结论回写、外协按类型路由、成本汇总）由服务层实现，
+# 声明式规则以通知/状态迁移/待办创建近似，并在各规则注释标明待补项。
+automations:
+  - code: A1
+    name: 订单创建初始化
+    trigger:
+      type: event
+      event: comp_order.created
+    actions:
+      - type: notify
+        rule_node: A1.order_created
+        recipients: [R3, R4]
+      - type: create_record
+        entity: comp_spec_confirmation
+        data:
+          order_id: "${record.id}"
+          spec_no: "GG-${record.id}"
+          confirm_status: pending
+          engineer_id: "${record.pm_id}"
+    idempotency: "order_created:${record.id}"
+
+  - code: A2
+    name: 规格确认超时提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: comp_spec_confirmation
+        time_field: sent_at
+        filters:
+          confirm_status: pending
+        overdue_only: true
+    conditions:
+      - "confirm_status == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A2.spec_remind
+        recipients: [R4]
+    idempotency: "${now}"
+
+  - code: A3
+    name: 规格确认通过进入采购
+    trigger:
+      type: event
+      event: comp_spec_confirmation.updated
+    conditions:
+      - "confirm_status == 'confirmed'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: spec_confirmed
+      - type: notify
+        rule_node: A3.spec_confirmed
+        recipients: [R5]
+    idempotency: "spec_confirmed:${record.id}"
+
+  - code: A4
+    name: 物料清单确认通知
+    trigger:
+      type: event
+      event: comp_bom.created
+    actions:
+      - type: notify
+        rule_node: A4.bom_created
+        recipients: [R5, R4]
+    idempotency: "bom_created:${record.id}"
+
+  - code: A5
+    name: 采购单创建通知
+    trigger:
+      type: event
+      event: comp_purchase_order.created
+    actions:
+      - type: notify
+        rule_node: A5.purchase_created
+        recipients: [R5, R6]
+    idempotency: "purchase_created:${record.id}"
+
+  - code: A6
+    name: 采购到货超期扫描
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: comp_purchase_order
+        time_field: plan_delivery_date
+        filters:
+          arrival_status: not_arrived
+        overdue_only: true
+    conditions:
+      - "arrival_status in ('not_arrived', 'partial')"
+    actions:
+      - type: notify
+        rule_node: A6.purchase_overdue
+        recipients: [R4, R5]
+    idempotency: "${now}"
+    # shortcut: 分批到货累计校验与到货状态自动回写由服务层/F6 实现，当前按到期扫描提醒。
+
+  - code: A7
+    name: 来料不合格通知
+    trigger:
+      type: event
+      event: comp_iqc.created
+    conditions:
+      - "result == 'failed'"
+    actions:
+      - type: notify
+        rule_node: A7.iqc_failed
+        recipients: [R4, R5, R7]
+    idempotency: "iqc_failed:${record.id}"
+
+  - code: A8
+    name: 采购到齐开始生产
+    trigger:
+      type: event
+      event: comp_purchase_order.updated
+    conditions:
+      - "arrival_status == 'arrived'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: start_production
+      - type: notify
+        rule_node: A8.materials_ready
+        recipients: [R4]
+    idempotency: "materials_ready:${record.id}"
+    # shortcut: 多采购单齐套判定（全部到齐且 IQC 合格）由服务层校验，当前以单采购单到齐触发。
+
+  - code: A9
+    name: 工序超时扫描
+    trigger:
+      type: schedule
+      cron: "*/30 * * * *"
+      scan:
+        entity: comp_production_task
+        time_field: plan_finish
+        filters:
+          overdue_status: normal
+        overdue_only: true
+    conditions:
+      - "overdue_status != 'overdue'"
+    actions:
+      - type: notify
+        rule_node: A9.task_overdue
+        recipients: [R4, R8]
+    idempotency: "${now}"
+    # shortcut: overdue_status 按厂历回写（normal/near_due/overdue）由定时服务实现，当前仅提醒。
+
+  - code: A10
+    name: 设备校准到期提醒
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+      scan:
+        entity: comp_equipment
+        time_field: next_calibration_date
+        advance_days_expr: threshold.calibration_remind_days
+        overdue_only: false
+    thresholds:
+      calibration_remind_days: 7
+    conditions:
+      - "status != 'disabled'"
+    actions:
+      - type: notify
+        rule_node: A10.equipment_calibration
+        recipients: [R4]
+    idempotency: "${now}"
+
+  - code: A11
+    name: 外协发出通知
+    trigger:
+      type: event
+      event: comp_outsourcing.created
+    actions:
+      - type: notify
+        rule_node: A11.outsourcing_sent
+        recipients: [R9, R4]
+    idempotency: "outsourcing_sent:${record.id}"
+
+  - code: A12
+    name: 外协回厂超期提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: comp_outsourcing
+        time_field: plan_return_date
+        filters:
+          qc_result: pending
+        overdue_only: true
+    conditions:
+      - "qc_result == 'pending'"
+    actions:
+      - type: notify
+        rule_node: A12.outsourcing_overdue
+        recipients: [R9, R4]
+    idempotency: "${now}"
+
+  - code: A13
+    name: 测试不合格通知
+    trigger:
+      type: event
+      event: comp_test_record.created
+    conditions:
+      - "result == 'failed'"
+    actions:
+      - type: notify
+        rule_node: A13.test_failed
+        recipients: [R4, R7]
+    idempotency: "test_failed:${record.id}"
+
+  - code: A14
+    name: 质检合格转待出货
+    trigger:
+      type: event
+      event: comp_qc_record.updated
+    conditions:
+      - "result == 'passed'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: qc_passed
+      - type: notify
+        rule_node: A14.qc_passed
+        recipients: [R2]
+    idempotency: "qc_passed:${record.id}"
+
+  - code: A15
+    name: 生产完工提交电性能测试
+    trigger:
+      type: event
+      event: comp_production_task.updated
+    conditions:
+      - "status == 'completed'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: submit_test
+      - type: notify
+        rule_node: A15.production_done
+        recipients: [R7]
+    idempotency: "production_done:${record.id}"
+    # shortcut: 末道工序完工判定（全部任务 completed）由服务层校验，当前按单任务完成触发。
+
+  - code: A16
+    name: 电性能测试合格转质检
+    trigger:
+      type: event
+      event: comp_test_record.updated
+    conditions:
+      - "result == 'passed'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: test_passed
+      - type: notify
+        rule_node: A16.test_passed
+        recipients: [R7]
+    idempotency: "test_passed:${record.id}"
+
+  - code: A17
+    name: 出货签收完成
+    trigger:
+      type: event
+      event: comp_shipment.updated
+    conditions:
+      - "sign_status == 'signed'"
+    actions:
+      - type: transition
+        entity: comp_order
+        id: "${record.order_id}"
+        action: confirm_delivery
+      - type: notify
+        rule_node: A17.shipment_signed
+        recipients: [R1, R2]
+    idempotency: "shipment_signed:${record.id}"
+
+  - code: A18
+    name: 客诉登记通知
+    trigger:
+      type: event
+      event: comp_complaint.created
+    actions:
+      - type: notify
+        rule_node: A18.complaint_created
+        recipients: [R1, R2, R7]
+    idempotency: "complaint_created:${record.id}"
+
+  - code: A19
+    name: 客诉超期提醒
+    trigger:
+      type: schedule
+      cron: "0 9 * * *"
+      scan:
+        entity: comp_complaint
+        time_field: created_at
+        filters:
+          status: open
+        overdue_only: true
+    conditions:
+      - "status != 'closed'"
+    actions:
+      - type: notify
+        rule_node: A19.complaint_overdue
+        recipients: [R1]
+    idempotency: "${now}"
+
+  - code: A20
+    name: 每日经营摘要
+    trigger:
+      type: schedule
+      cron: "0 8 * * *"
+    actions:
+      - type: invoke_agent
+        agent: G1
+    idempotency: "${now}"

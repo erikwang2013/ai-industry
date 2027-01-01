@@ -1,0 +1,288 @@
+# 看板（HW DB1-DB7）：全部查询走 Query DSL，仅引用 pack 内真实实体/字段/枚举值。
+# 各看板 roles 与 roles.yaml permissions.dashboards 双向一致；
+# shortcut: 成本与设备利用率仅基于包内实体现有字段统计，B15 厂历/B17 供应商主数据聚合待底座只读接口扩展。
+dashboards:
+  - code: DB1
+    name: 加工单全流程总览
+    roles: [R1, R2, R4, R11, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: job_total
+        type: stat
+        title: 加工单总数
+        query:
+          entity: hw_job
+          aggregates: [{fn: count, field: null, as: job_count}]
+      - key: job_status
+        type: bar
+        title: 加工单状态分布
+        query:
+          entity: hw_job
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: job_count}]
+          order_by: [[status, asc]]
+          limit: 20
+        drilldown:
+          route: /hw/jobs
+          params: {status: "$status"}
+      - key: active_jobs
+        type: stat
+        title: 在制加工单数
+        query:
+          entity: hw_job
+          filters: [{field: status, op: not_in, value: [completed, terminated, paused]}]
+          aggregates: [{fn: count, field: null, as: active_jobs}]
+      - key: overdue_tasks
+        type: bar
+        title: 超时工序分布
+        query:
+          entity: hw_production_task
+          filters: [{field: overdue_status, op: eq, value: overdue}]
+          group_by: [process_code]
+          aggregates: [{fn: count, field: null, as: overdue_tasks}]
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+        drilldown:
+          route: /hw/tasks
+          params: {overdue_status: "overdue"}
+
+  - code: DB2
+    name: 生产进度与设备
+    roles: [R1, R4, R8, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: task_total
+        type: stat
+        title: 生产任务总数
+        query:
+          entity: hw_production_task
+          aggregates: [{fn: count, field: null, as: task_count}]
+      - key: tasks_by_status
+        type: bar
+        title: 任务状态分布
+        query:
+          entity: hw_production_task
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: task_count}]
+          order_by: [[status, asc]]
+          limit: 20
+      - key: overdue_by_assignee
+        type: bar
+        title: 负责人超时任务
+        query:
+          entity: hw_production_task
+          filters: [{field: overdue_status, op: eq, value: overdue}]
+          group_by: [assignee_id]
+          aggregates: [{fn: count, field: null, as: overdue_tasks}]
+          order_by: [[overdue_tasks, desc]]
+          limit: 20
+      - key: tasks_by_process
+        type: pie
+        title: 工序任务分布
+        query:
+          entity: hw_production_task
+          group_by: [process_code]
+          aggregates: [{fn: count, field: null, as: task_count}]
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: equipment_by_status
+        type: pie
+        title: 设备状态分布
+        query:
+          entity: hw_equipment
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: equipment_count}]
+          order_by: [[equipment_count, desc]]
+          limit: 20
+
+  - code: DB3
+    name: 质量与返工
+    roles: [R1, R4, R7, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: qc_total
+        type: stat
+        title: 质检记录数
+        query:
+          entity: hw_qc_record
+          aggregates: [{fn: count, field: null, as: qc_count}]
+      - key: qc_by_result
+        type: pie
+        title: 质检结果分布
+        query:
+          entity: hw_qc_record
+          group_by: [result]
+          aggregates: [{fn: count, field: null, as: qc_count}]
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: qc_by_type
+        type: bar
+        title: 质检类型分布
+        query:
+          entity: hw_qc_record
+          group_by: [qc_type]
+          aggregates: [{fn: count, field: null, as: qc_count}]
+          order_by: [[qc_count, desc]]
+          limit: 20
+      - key: rework_total
+        type: stat
+        title: 返工记录数
+        query:
+          entity: hw_rework_record
+          aggregates: [{fn: count, field: null, as: rework_count}]
+      - key: rework_by_status
+        type: bar
+        title: 返工状态分布
+        query:
+          entity: hw_rework_record
+          group_by: [status]
+          aggregates: [{fn: count, field: null, as: rework_count}]
+          order_by: [[rework_count, desc]]
+          limit: 20
+
+  - code: DB4
+    name: 采购与来料
+    roles: [R1, R4, R5, R6, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: po_total
+        type: stat
+        title: 采购单总数
+        query:
+          entity: hw_purchase_order
+          aggregates: [{fn: count, field: null, as: po_count}]
+      - key: po_by_arrival
+        type: pie
+        title: 采购到货状态分布
+        query:
+          entity: hw_purchase_order
+          group_by: [arrival_status]
+          aggregates: [{fn: count, field: null, as: po_count}]
+          order_by: [[po_count, desc]]
+          limit: 20
+      - key: iqc_total
+        type: stat
+        title: 来料检验记录数
+        query:
+          entity: hw_incoming_inspection
+          aggregates: [{fn: count, field: null, as: inspection_count}]
+      - key: iqc_by_result
+        type: bar
+        title: 来料检验结果分布
+        query:
+          entity: hw_incoming_inspection
+          group_by: [result]
+          aggregates: [{fn: count, field: null, as: inspection_count}]
+          order_by: [[inspection_count, desc]]
+          limit: 20
+
+  - code: DB5
+    name: 外协与交付
+    roles: [R1, R2, R4, R9, R10, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: outsourcing_total
+        type: stat
+        title: 外协单总数
+        query:
+          entity: hw_outsourcing
+          aggregates: [{fn: count, field: null, as: outsourcing_count}]
+      - key: outsourcing_by_type
+        type: pie
+        title: 外协类型分布
+        query:
+          entity: hw_outsourcing
+          group_by: [outsource_type]
+          aggregates: [{fn: count, field: null, as: outsourcing_count}]
+          order_by: [[outsourcing_count, desc]]
+          limit: 20
+      - key: shipment_total
+        type: stat
+        title: 出货单总数
+        query:
+          entity: hw_shipment
+          aggregates: [{fn: count, field: null, as: shipment_count}]
+      - key: shipment_by_sign
+        type: bar
+        title: 出货签收状态分布
+        query:
+          entity: hw_shipment
+          group_by: [sign_status]
+          aggregates: [{fn: count, field: null, as: shipment_count}]
+          order_by: [[shipment_count, desc]]
+          limit: 20
+
+  - code: DB6
+    name: 客诉与成本
+    roles: [R1, R2, R7, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: complaint_total
+        type: stat
+        title: 客诉总数
+        query:
+          entity: hw_complaint
+          aggregates: [{fn: count, field: null, as: complaint_count}]
+      - key: complaint_by_type
+        type: bar
+        title: 客诉类型分布
+        query:
+          entity: hw_complaint
+          group_by: [complaint_type]
+          aggregates: [{fn: count, field: null, as: complaint_count}]
+          order_by: [[complaint_count, desc]]
+          limit: 20
+      - key: complaint_by_severity
+        type: pie
+        title: 客诉严重程度分布
+        query:
+          entity: hw_complaint
+          group_by: [severity]
+          aggregates: [{fn: count, field: null, as: complaint_count}]
+          order_by: [[complaint_count, desc]]
+          limit: 20
+      - key: rework_cost
+        type: stat
+        title: 返工费用合计
+        query:
+          entity: hw_rework_record
+          aggregates: [{fn: sum, field: cost, as: rework_cost}]
+
+  - code: DB7
+    name: 工序与设备效率
+    roles: [R1, R3, R4, R12]
+    layout: {columns: 2}
+    widgets:
+      - key: tasks_by_process
+        type: bar
+        title: 工序任务量
+        query:
+          entity: hw_production_task
+          group_by: [process_code]
+          aggregates: [{fn: count, field: null, as: task_count}]
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: completed_qty_by_process
+        type: bar
+        title: 工序完成数量
+        query:
+          entity: hw_production_task
+          group_by: [process_code]
+          aggregates: [{fn: sum, field: completed_qty, as: completed_total}]
+          order_by: [[completed_total, desc]]
+          limit: 20
+      - key: tasks_by_overdue
+        type: bar
+        title: 任务超时状态分布
+        query:
+          entity: hw_production_task
+          group_by: [overdue_status]
+          aggregates: [{fn: count, field: null, as: task_count}]
+          order_by: [[task_count, desc]]
+          limit: 20
+      - key: equipment_count
+        type: stat
+        title: 设备总数
+        query:
+          entity: hw_equipment
+          aggregates: [{fn: count, field: null, as: equipment_count}]

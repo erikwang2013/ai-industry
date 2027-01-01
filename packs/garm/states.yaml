@@ -1,0 +1,117 @@
+# 主状态机（GARM）：状态码与 GARM.order_status 字典一一对应；F1 创建后进入初始状态 sampling。
+# 说明：
+# - 状态流转由自动化（A4/A5/A8/A11/A13/A15）与表单（F17 暂停/终止/重开）驱动。
+# - 子单据（样衣/面辅料/采购/任务/质检/返工/外协/包装/出货/客诉）取消或作废为 record_status 逻辑删除。
+# - 暂停/终止为敏感状态，迁移必须 requires_approval: true；重开统一回到 sampling。
+main_entity: garm_order
+status_field: status
+initial: sampling
+states:
+  - code: sampling
+    label: 打样中
+    allows_edit: true
+  - code: pending_sample_confirm
+    label: 待样衣确认
+    allows_edit: true
+  - code: material_procurement
+    label: 备料中
+    allows_edit: true
+  - code: in_production
+    label: 生产中
+    allows_edit: true
+  - code: pending_qc
+    label: 待质检
+    allows_edit: true
+  - code: pending_shipment
+    label: 待出货
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # A4：样衣提交客户确认
+  - code: submit_sample
+    from: [sampling]
+    to: pending_sample_confirm
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A4
+  # A5：样衣确认通过，进入备料中
+  - code: confirm_sample
+    from: [pending_sample_confirm]
+    to: material_procurement
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A5
+  # A8：备料完成，开始生产
+  - code: start_production
+    from: [material_procurement]
+    to: in_production
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A8
+  # A11：生产任务完成，提交质检
+  - code: submit_qc
+    from: [in_production]
+    to: pending_qc
+    guard: not_frozen
+    actions:
+      - notify:R7
+    trigger: automation:A11
+  # A13：质检合格，进入待出货
+  - code: qc_passed
+    from: [pending_qc]
+    to: pending_shipment
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A13
+  # A15：客户签收完成，订单完成并冻结
+  - code: confirm_delivery
+    from: [pending_shipment]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:garm_order
+      - notify:R1
+    trigger: automation:A15
+  # F17：订单暂停（需审批），进入敏感状态
+  - code: pause_job
+    from: [sampling, pending_sample_confirm, material_procurement, in_production, pending_qc, pending_shipment]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F17
+  # F17：订单终止（需审批），终态且敏感
+  - code: terminate_job
+    from: [sampling, pending_sample_confirm, material_procurement, in_production, pending_qc, pending_shipment]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F17
+  # F17：暂停/终止后重开（需审批），统一回到打样中
+  - code: resume_job
+    from: [paused, terminated]
+    to: sampling
+    requires_approval: true
+    actions:
+      - unfreeze:garm_order
+      - notify:initiator
+    trigger: form:F17

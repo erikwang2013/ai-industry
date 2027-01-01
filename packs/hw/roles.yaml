@@ -1,0 +1,301 @@
+# 角色（HW R1-R12）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R10/R11/R12 为 all；R2 按 pm_id owner_or_org；R8 按 assignee_id self；R9 按 owner_id self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read, export]
+        hw_drawing_review: [read, export]
+        hw_bom: [read, export]
+        hw_purchase_order: [read, export]
+        hw_incoming_inspection: [read, export]
+        hw_production_task: [read, export]
+        hw_equipment: [read, export]
+        hw_outsourcing: [read, export]
+        hw_qc_record: [read, export]
+        hw_rework_record: [read, export]
+        hw_shipment: [read, export]
+        hw_complaint: [read, export]
+        hw_process_dict: [read]
+        hw_notification_rule: [read]
+      forms: [F18, F19]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - complaint.close
+        - complaint.create
+        - equipment.manage
+        - inspection.create
+        - job.create
+        - job.suspend
+        - job.unfreeze
+        - notification.preference
+        - notification_rule.manage
+        - outsourcing.accept
+        - outsourcing.manage
+        - process.manage
+        - purchase.create
+        - purchase.receive
+        - qc.create
+        - rework.create
+        - review.submit
+        - shipment.create
+        - shipment.sign
+        - task.assign
+        - task.report
+  - code: R2
+    name: 业务员/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        hw_job: [read, create, update]
+        hw_drawing_review: [read]
+        hw_production_task: [read]
+        hw_qc_record: [read]
+        hw_outsourcing: [read]
+        hw_shipment: [read, create, update]
+        hw_complaint: [read, create, update]
+      forms: [F1, F15, F16, F17, F19]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - job.create
+        - job.suspend
+        - notification.preference
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 工艺工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_drawing_review: [read, create, update]
+        hw_bom: [read, create, update]
+        hw_production_task: [read]
+        hw_qc_record: [read]
+        hw_process_dict: [read, create, update]
+      forms: [F2, F3, F4, F20]
+      dashboards: [DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - notification.preference
+        - process.manage
+        - review.submit
+  - code: R4
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read, update]
+        hw_drawing_review: [read, create, update]
+        hw_bom: [read, create, update]
+        hw_purchase_order: [read]
+        hw_incoming_inspection: [read]
+        hw_production_task: [read, create, update, assign]
+        hw_equipment: [read, create, update]
+        hw_outsourcing: [read, create, update]
+        hw_qc_record: [read]
+        hw_rework_record: [read, create, update]
+        hw_shipment: [read]
+        hw_complaint: [read]
+        hw_process_dict: [read, create, update]
+        hw_notification_rule: [read]
+      forms: [F2, F3, F4, F8, F9, F10, F11, F14, F20]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - equipment.manage
+        - notification.preference
+        - outsourcing.manage
+        - process.manage
+        - review.submit
+        - rework.create
+        - task.assign
+        - task.report
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_bom: [read]
+        hw_purchase_order: [read, create, update]
+        hw_incoming_inspection: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_bom: [read]
+        hw_purchase_order: [read, update]
+        hw_incoming_inspection: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 质检员/QC
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_production_task: [read]
+        hw_outsourcing: [read]
+        hw_qc_record: [read, create, update]
+        hw_rework_record: [read, create]
+        hw_complaint: [read, create, update]
+      forms: [F12, F13, F14, F17, F18]
+      dashboards: [DB3, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - outsourcing.accept
+        - qc.create
+        - rework.create
+  - code: R8
+    name: 生产班组长/操作工
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R9
+    name: 外协负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: owner_id}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_outsourcing: [read, create, update]
+        hw_qc_record: [read]
+      forms: [F11, F12]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - outsourcing.accept
+        - outsourcing.manage
+  - code: R10
+    name: 仓库/出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_qc_record: [read]
+        hw_shipment: [read, create, update]
+      forms: [F15, F16]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - shipment.create
+        - shipment.sign
+  - code: R11
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read, update]
+        hw_notification_rule: [read, create, update]
+        hw_process_dict: [read]
+        hw_equipment: [read]
+        hw_drawing_review: [read]
+      forms: [F21, F22]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - job.unfreeze
+        - notification.preference
+        - notification_rule.manage
+  - code: R12
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        hw_job: [read]
+        hw_drawing_review: [read]
+        hw_bom: [read]
+        hw_purchase_order: [read]
+        hw_incoming_inspection: [read]
+        hw_production_task: [read]
+        hw_equipment: [read]
+        hw_outsourcing: [read]
+        hw_qc_record: [read]
+        hw_rework_record: [read]
+        hw_shipment: [read]
+        hw_complaint: [read]
+        hw_process_dict: [read]
+        hw_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

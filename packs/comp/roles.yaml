@@ -1,0 +1,309 @@
+# 角色（COMP R1-R12）：
+# - permissions.forms 与 forms.yaml 各表单 roles 双向一致；permissions.dashboards 与 dashboards.yaml 各看板 roles 双向一致。
+# - 自定义动作以 <group>.<action> 授予 permissions.actions，供表单 actions[].permission 引用。
+# - 数据范围：R1/R3/R4/R5/R6/R7/R9/R10/R11/R12 为 all；R2 按 pm_id owner_or_org；R8 按 assignee_id self。
+roles:
+  - code: R1
+    name: 老板/总经理
+    archetype: executive
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read, export]
+        comp_spec_confirmation: [read, export]
+        comp_bom: [read, export]
+        comp_purchase_order: [read, export]
+        comp_iqc: [read, export]
+        comp_production_task: [read, export]
+        comp_equipment: [read, export]
+        comp_outsourcing: [read, export]
+        comp_test_record: [read, export]
+        comp_qc_record: [read, export]
+        comp_rework_record: [read, export]
+        comp_shipment: [read, export]
+        comp_complaint: [read, export]
+        comp_process_dict: [read]
+        comp_notification_rule: [read]
+      forms: [F19, F20]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - complaint.close
+        - complaint.create
+        - equipment.manage
+        - inspection.create
+        - notification.preference
+        - notification_rule.manage
+        - order.create
+        - order.suspend
+        - order.unfreeze
+        - outsourcing.accept
+        - outsourcing.manage
+        - process.manage
+        - purchase.create
+        - purchase.receive
+        - qc.create
+        - rework.create
+        - shipment.create
+        - shipment.sign
+        - spec.submit
+        - task.assign
+        - task.report
+        - test.create
+  - code: R2
+    name: 销售/客户经理
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: owner_or_org, owner_field: pm_id}
+    permissions:
+      entities:
+        comp_order: [read, create, update]
+        comp_spec_confirmation: [read]
+        comp_production_task: [read]
+        comp_test_record: [read]
+        comp_qc_record: [read]
+        comp_outsourcing: [read]
+        comp_shipment: [read, create, update]
+        comp_complaint: [read, create, update]
+      forms: [F1, F16, F17, F18, F20]
+      dashboards: [DB1, DB5, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.create
+        - notification.preference
+        - order.create
+        - order.suspend
+        - shipment.create
+        - shipment.sign
+  - code: R3
+    name: 产品工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_spec_confirmation: [read, create, update]
+        comp_bom: [read, create, update]
+        comp_production_task: [read]
+        comp_test_record: [read]
+        comp_process_dict: [read, create, update]
+      forms: [F2, F3, F4, F21]
+      dashboards: [DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - notification.preference
+        - process.manage
+        - spec.submit
+  - code: R4
+    name: 生产经理
+    archetype: domain_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read, update]
+        comp_spec_confirmation: [read, create, update]
+        comp_bom: [read, create, update]
+        comp_purchase_order: [read]
+        comp_iqc: [read]
+        comp_production_task: [read, create, update, assign]
+        comp_equipment: [read, create, update]
+        comp_outsourcing: [read, create, update]
+        comp_test_record: [read]
+        comp_qc_record: [read]
+        comp_rework_record: [read, create, update]
+        comp_shipment: [read]
+        comp_complaint: [read]
+        comp_process_dict: [read, create, update]
+        comp_notification_rule: [read]
+      forms: [F2, F3, F4, F8, F9, F10, F11, F15, F21]
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB7]
+      actions:
+        - account.logout_all
+        - account.profile
+        - approval.approve
+        - approval.reject
+        - bom.manage
+        - equipment.manage
+        - notification.preference
+        - outsourcing.manage
+        - process.manage
+        - rework.create
+        - spec.submit
+        - task.assign
+        - task.report
+  - code: R5
+    name: 采购员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_bom: [read]
+        comp_purchase_order: [read, create, update]
+        comp_iqc: [read]
+      forms: [F5, F6]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - purchase.create
+        - purchase.receive
+  - code: R6
+    name: 仓管/来料检验员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_bom: [read]
+        comp_purchase_order: [read, update]
+        comp_iqc: [read, create]
+      forms: [F6, F7]
+      dashboards: [DB4]
+      actions:
+        - account.logout_all
+        - account.profile
+        - inspection.create
+        - notification.preference
+        - purchase.receive
+  - code: R7
+    name: 测试/质量工程师
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_production_task: [read]
+        comp_outsourcing: [read]
+        comp_test_record: [read, create, update]
+        comp_qc_record: [read, create, update]
+        comp_rework_record: [read, create]
+        comp_complaint: [read, create, update]
+      forms: [F12, F13, F14, F15, F18, F19]
+      dashboards: [DB2, DB3, DB6]
+      actions:
+        - account.logout_all
+        - account.profile
+        - complaint.close
+        - complaint.create
+        - notification.preference
+        - outsourcing.accept
+        - qc.create
+        - rework.create
+        - test.create
+  - code: R8
+    name: 生产操作工/班组长
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: self, owner_field: assignee_id}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_production_task: [read, update]
+      forms: [F9]
+      dashboards: [DB2]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - task.report
+  - code: R9
+    name: 外协/设备负责人
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_outsourcing: [read, create, update]
+        comp_equipment: [read, update]
+        comp_qc_record: [read]
+      forms: [F11, F12]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - outsourcing.accept
+        - outsourcing.manage
+  - code: R10
+    name: 仓库/出货员
+    archetype: operator
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_qc_record: [read]
+        comp_shipment: [read, create, update]
+      forms: [F16, F17]
+      dashboards: [DB5]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - shipment.create
+        - shipment.sign
+  - code: R11
+    name: 系统管理员
+    archetype: system_admin
+    entries: [pc, h5]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read, update]
+        comp_notification_rule: [read, create, update]
+        comp_process_dict: [read]
+        comp_equipment: [read]
+        comp_spec_confirmation: [read]
+      forms: [F22, F23]
+      dashboards: [DB1]
+      actions:
+        - account.logout_all
+        - account.profile
+        - notification.preference
+        - notification_rule.manage
+        - order.unfreeze
+  - code: R12
+    name: 只读观察者
+    archetype: observer
+    entries: [pc]
+    data_scope: {type: all}
+    permissions:
+      entities:
+        comp_order: [read]
+        comp_spec_confirmation: [read]
+        comp_bom: [read]
+        comp_purchase_order: [read]
+        comp_iqc: [read]
+        comp_production_task: [read]
+        comp_equipment: [read]
+        comp_outsourcing: [read]
+        comp_test_record: [read]
+        comp_qc_record: [read]
+        comp_rework_record: [read]
+        comp_shipment: [read]
+        comp_complaint: [read]
+        comp_process_dict: [read]
+        comp_notification_rule: [read]
+      forms: []
+      dashboards: [DB1, DB2, DB3, DB4, DB5, DB6, DB7]
+      actions:
+        - account.profile
+        - notification.preference

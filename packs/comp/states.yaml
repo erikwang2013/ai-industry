@@ -1,0 +1,117 @@
+# 主状态机（COMP）：状态码与 COMP.order_status 字典一一对应；F1 创建后进入初始状态 spec_confirming。
+# 说明：
+# - 状态流转由自动化（A3/A8/A14/A15/A16/A17）与表单（F20 暂停/终止/重开）驱动。
+# - 子单据（规格/采购/任务/外协/测试/质检/返工/出货/客诉）取消或作废为 record_status 逻辑删除。
+# - 暂停/终止为敏感状态，迁移必须 requires_approval: true；重开统一回到 spec_confirming。
+main_entity: comp_order
+status_field: status
+initial: spec_confirming
+states:
+  - code: spec_confirming
+    label: 规格确认中
+    allows_edit: true
+  - code: procurement
+    label: 采购中
+    allows_edit: true
+  - code: in_production
+    label: 生产中
+    allows_edit: true
+  - code: pending_test
+    label: 待电性能测试
+    allows_edit: true
+  - code: pending_qc
+    label: 待质检
+    allows_edit: true
+  - code: pending_shipment
+    label: 待出货
+    allows_edit: true
+  - code: completed
+    label: 已完成
+    is_terminal: true
+  - code: paused
+    label: 已暂停
+    is_exception: true
+    sensitive: true
+    allows_edit: true
+  - code: terminated
+    label: 已终止
+    is_terminal: true
+    is_exception: true
+    sensitive: true
+transitions:
+  # A3：规格承认书客户确认通过，进入采购中
+  - code: spec_confirmed
+    from: [spec_confirming]
+    to: procurement
+    guard: not_frozen
+    actions:
+      - notify:R5
+    trigger: automation:A3
+  # A8：采购到齐，开始生产
+  - code: start_production
+    from: [procurement]
+    to: in_production
+    guard: not_frozen
+    actions:
+      - notify:R4
+    trigger: automation:A8
+  # A15：生产任务完成，提交电性能测试
+  - code: submit_test
+    from: [in_production]
+    to: pending_test
+    guard: not_frozen
+    actions:
+      - notify:R7
+    trigger: automation:A15
+  # A16：电性能测试合格，进入待质检
+  - code: test_passed
+    from: [pending_test]
+    to: pending_qc
+    guard: not_frozen
+    actions:
+      - notify:R7
+    trigger: automation:A16
+  # A14：质检合格，进入待出货
+  - code: qc_passed
+    from: [pending_qc]
+    to: pending_shipment
+    guard: not_frozen
+    actions:
+      - notify:R2
+    trigger: automation:A14
+  # A17：客户签收完成，订单完成并冻结
+  - code: confirm_delivery
+    from: [pending_shipment]
+    to: completed
+    guard: not_frozen
+    actions:
+      - freeze:comp_order
+      - notify:R1
+    trigger: automation:A17
+  # F20：订单暂停（需审批），进入敏感状态
+  - code: pause_job
+    from: [spec_confirming, procurement, in_production, pending_test, pending_qc, pending_shipment]
+    to: paused
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+  # F20：订单终止（需审批），终态且敏感
+  - code: terminate_job
+    from: [spec_confirming, procurement, in_production, pending_test, pending_qc, pending_shipment]
+    to: terminated
+    requires_approval: true
+    guard: not_frozen
+    actions:
+      - notify:initiator
+    trigger: form:F20
+  # F20：暂停/终止后重开（需审批），统一回到规格确认中
+  - code: resume_job
+    from: [paused, terminated]
+    to: spec_confirming
+    requires_approval: true
+    actions:
+      - unfreeze:comp_order
+      - notify:initiator
+    trigger: form:F20

@@ -1,0 +1,360 @@
+# 表单（GARM F1-F22）：
+# - 字段仅引用 entities.yaml 声明的实体字段（含系统列）；自定义动作以显式 permission（<group>.<action>）授权，
+#   对应权限在 roles.yaml 的 permissions.actions 中授予；roles 与 roles.yaml permissions.forms 双向一致。
+# - on_success 指向文档自动化；实际事件触发仍以 automations.yaml 的事件/定时/手工触发器为准。
+forms:
+  - code: F1
+    name: 订单登记
+    entity: garm_order
+    mode: create
+    title_field: order_no
+    roles: [R2]
+    sections:
+      - title: 客户与款式
+        fields: [order_no, customer_id, style_no, style_name, category, season]
+      - title: 数量与交期
+        fields: [quantity, unit, unit_price, amount, delivery_date, pm_id, remark]
+    validations:
+      - {field: quantity, rule: positive}
+      - {field: delivery_date, rule: required}
+    actions:
+      - {code: submit_order, type: submit, permission: order.create, on_success: automation:A1}
+    submit_api: POST /api/v1/garm/forms/F1
+
+  - code: F2
+    name: 打样单登记
+    entity: garm_sample
+    mode: create
+    title_field: sample_no
+    roles: [R3]
+    sections:
+      - title: 打样信息
+        fields: [sample_no, order_id, sample_round, sample_type, pattern_attachment, sample_status, pattern_maker_id]
+    validations:
+      - {field: sample_no, rule: required}
+    actions:
+      - {code: submit_sample, type: submit, permission: sample.create, on_success: automation:A2}
+    submit_api: POST /api/v1/garm/forms/F2
+
+  - code: F3
+    name: 样衣确认
+    entity: garm_sample
+    mode: update
+    title_field: sample_no
+    roles: [R2, R3]
+    sections:
+      - title: 确认信息
+        fields: [sample_status, confirmed_at, customer_feedback, remark]
+    validations:
+      - {field: sample_status, rule: required}
+    actions:
+      - {code: approve_sample, type: approve, permission: sample.confirm, on_success: automation:A5}
+      - {code: reject_sample, type: reject, permission: sample.revise}
+    submit_api: POST /api/v1/garm/forms/F3
+
+  - code: F4
+    name: 面辅料清单维护
+    entity: garm_bom
+    mode: create
+    title_field: material_name
+    roles: [R3, R4]
+    sections:
+      - title: 物料信息
+        fields: [order_id, material_code, material_name, material_category, spec, color_no]
+      - title: 用量与供应商
+        fields: [quantity, unit, loss_rate, supplier_id, remark]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_bom, type: submit, permission: bom.manage}
+    submit_api: POST /api/v1/garm/forms/F4
+
+  - code: F5
+    name: 采购下单
+    entity: garm_purchase_order
+    mode: create
+    title_field: po_no
+    roles: [R5]
+    sections:
+      - title: 采购单信息
+        fields: [po_no, order_id, purchase_category, buyer_id, supplier_id, material_name, color_no]
+      - title: 数量与交期
+        fields: [quantity, unit, order_date, plan_delivery_date, arrival_status, attachments]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_po, type: submit, permission: purchase.create, on_success: automation:A6}
+    submit_api: POST /api/v1/garm/forms/F5
+
+  - code: F6
+    name: 采购到货登记
+    entity: garm_purchase_order
+    mode: update
+    title_field: po_no
+    roles: [R5, R6]
+    sections:
+      - title: 到货信息
+        fields: [arrival_status, plan_delivery_date, attachments]
+    validations:
+      - {field: arrival_status, rule: required}
+    actions:
+      - {code: receive_goods, type: update, permission: purchase.receive, on_success: automation:A8}
+    submit_api: POST /api/v1/garm/forms/F6
+
+  - code: F7
+    name: 来料检验
+    entity: garm_iqc
+    mode: create
+    title_field: inspection_no
+    roles: [R6]
+    sections:
+      - title: 检验批次
+        fields: [inspection_no, purchase_order_id, order_id, batch_no]
+      - title: 检验结果
+        fields: [sample_qty, qualified_qty, defect_qty, result, defect_desc, inspector_id, inspected_at, attachments]
+    validations:
+      - {field: sample_qty, rule: positive}
+    actions:
+      - {code: submit_iqc, type: submit, permission: inspection.create}
+    submit_api: POST /api/v1/garm/forms/F7
+
+  - code: F8
+    name: 生产任务派工
+    entity: garm_production_task
+    mode: create
+    title_field: task_no
+    roles: [R4]
+    sections:
+      - title: 任务信息
+        fields: [task_no, order_id, process_code, assignee_id]
+      - title: 计划排程
+        fields: [plan_qty, plan_start, plan_finish]
+    validations:
+      - {field: plan_finish, rule: plan_finish_gte_plan_start}
+    actions:
+      - {code: assign_task, type: submit, permission: task.assign}
+    submit_api: POST /api/v1/garm/forms/F8
+
+  - code: F9
+    name: 工序报工
+    entity: garm_production_task
+    mode: update
+    title_field: task_no
+    roles: [R4, R8]
+    sections:
+      - title: 报工信息
+        fields: [completed_qty, defect_qty, actual_start, actual_finish, status]
+      - title: 异常与超时
+        fields: [overdue_status, exception_note]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: report_task, type: update, permission: task.report, on_success: automation:A11}
+    submit_api: POST /api/v1/garm/forms/F9
+
+  - code: F10
+    name: 质检记录
+    entity: garm_qc_record
+    mode: create
+    title_field: qc_no
+    roles: [R7]
+    sections:
+      - title: 检验信息
+        fields: [qc_no, order_id, task_id, qc_type, sample_qty, qualified_qty, defect_qty, defect_type]
+      - title: 判定与附件
+        fields: [result, disposition, inspector_id, inspected_at, attachments]
+    validations:
+      - {field: sample_qty, rule: positive}
+      - {field: result, rule: required}
+    actions:
+      - {code: submit_qc, type: submit, permission: qc.create, on_success: automation:A13}
+    submit_api: POST /api/v1/garm/forms/F10
+
+  - code: F11
+    name: 返工返修登记
+    entity: garm_rework_record
+    mode: create
+    title_field: rework_no
+    roles: [R4, R7]
+    sections:
+      - title: 返工信息
+        fields: [rework_no, order_id, source_type, quantity, reason, responsibility]
+      - title: 计划与费用
+        fields: [plan_finish, status, cost, owner_id, attachments]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_rework, type: submit, permission: rework.create, on_success: automation:A16}
+    submit_api: POST /api/v1/garm/forms/F11
+
+  - code: F12
+    name: 外协发出
+    entity: garm_outsourcing
+    mode: create
+    title_field: outsourcing_no
+    roles: [R4, R9]
+    sections:
+      - title: 外协信息
+        fields: [outsourcing_no, order_id, outsource_type, supplier_id, content, quantity, sent_date, plan_return_date, owner_id]
+      - title: 附件
+        fields: [attachments]
+    validations:
+      - {field: quantity, rule: positive}
+      - {field: plan_return_date, rule: plan_return_gte_sent}
+    actions:
+      - {code: submit_outsourcing, type: submit, permission: outsourcing.manage, on_success: automation:A10}
+    submit_api: POST /api/v1/garm/forms/F12
+
+  - code: F13
+    name: 外协回厂验收
+    entity: garm_outsourcing
+    mode: update
+    title_field: outsourcing_no
+    roles: [R7, R9]
+    sections:
+      - title: 回厂信息
+        fields: [actual_return_date, return_qty, qc_result, exception_note, attachments]
+    validations:
+      - {field: qc_result, rule: required}
+    actions:
+      - {code: accept_outsourcing, type: update, permission: outsourcing.accept}
+    submit_api: POST /api/v1/garm/forms/F13
+
+  - code: F14
+    name: 包装记录
+    entity: garm_packing
+    mode: create
+    title_field: packing_no
+    roles: [R10]
+    sections:
+      - title: 包装信息
+        fields: [packing_no, order_id, quantity, packing_type, packer_id, packed_at, packing_list, remark]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_packing, type: submit, permission: packing.create, on_success: automation:A14}
+    submit_api: POST /api/v1/garm/forms/F14
+
+  - code: F15
+    name: 出货登记
+    entity: garm_shipment
+    mode: create
+    title_field: shipment_no
+    roles: [R2, R10]
+    sections:
+      - title: 出货信息
+        fields: [shipment_no, order_id, quantity, packages, packing_list, logistics_no]
+      - title: 签收与质检
+        fields: [ship_date, sign_status, qc_record_id]
+    validations:
+      - {field: quantity, rule: positive}
+    actions:
+      - {code: submit_shipment, type: submit, permission: shipment.create}
+    submit_api: POST /api/v1/garm/forms/F15
+
+  - code: F16
+    name: 出货签收确认
+    entity: garm_shipment
+    mode: update
+    title_field: shipment_no
+    roles: [R2, R10]
+    sections:
+      - title: 签收信息
+        fields: [sign_status, signed_at, receiver_id, logistics_no]
+    validations:
+      - {field: sign_status, rule: required}
+    actions:
+      - {code: confirm_sign, type: update, permission: shipment.sign, on_success: automation:A15}
+    submit_api: POST /api/v1/garm/forms/F16
+
+  - code: F17
+    name: 订单暂停/终止/重开
+    entity: garm_order
+    mode: update
+    title_field: order_no
+    roles: [R1, R2]
+    sections:
+      - title: 状态变更
+        fields: [status, is_frozen, unfreeze_record, remark]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: submit_status_change, type: approve, permission: order.suspend}
+    submit_api: POST /api/v1/garm/forms/F17
+
+  - code: F18
+    name: 订单解冻更正
+    entity: garm_order
+    mode: update
+    title_field: order_no
+    roles: [R11]
+    sections:
+      - title: 解冻信息
+        fields: [is_frozen, unfreeze_record, remark]
+    validations:
+      - {field: unfreeze_record, rule: required}
+    actions:
+      - {code: unfreeze_order, type: update, permission: order.unfreeze}
+    submit_api: POST /api/v1/garm/forms/F18
+
+  - code: F19
+    name: 通知规则配置
+    entity: garm_notification_rule
+    mode: create
+    title_field: name
+    roles: [R11]
+    sections:
+      - title: 规则信息
+        fields: [rule_code, name, threshold_days, enabled, remark]
+    validations:
+      - {field: rule_code, rule: required}
+    actions:
+      - {code: save_rule, type: submit, permission: notification_rule.manage}
+    submit_api: POST /api/v1/garm/forms/F19
+
+  - code: F20
+    name: 样衣重做登记
+    entity: garm_sample
+    mode: update
+    title_field: sample_no
+    roles: [R3]
+    sections:
+      - title: 重做信息
+        fields: [sample_round, pattern_attachment, customer_feedback, sample_status]
+    validations:
+      - {field: sample_status, rule: required}
+    actions:
+      - {code: revise_sample, type: update, permission: sample.revise}
+    submit_api: POST /api/v1/garm/forms/F20
+
+  - code: F21
+    name: 客诉登记
+    entity: garm_complaint
+    mode: create
+    title_field: complaint_no
+    roles: [R2, R7]
+    sections:
+      - title: 客诉信息
+        fields: [complaint_no, order_id, customer_id, complaint_type, severity, description]
+      - title: 状态与附件
+        fields: [status, attachments]
+    validations:
+      - {field: description, rule: required}
+    actions:
+      - {code: submit_complaint, type: submit, permission: complaint.create, on_success: automation:A17}
+    submit_api: POST /api/v1/garm/forms/F21
+
+  - code: F22
+    name: 客诉处理关闭
+    entity: garm_complaint
+    mode: update
+    title_field: complaint_no
+    roles: [R1, R7]
+    sections:
+      - title: 处理与关闭
+        fields: [measure, status, responsibility, close_confirmed_by, closed_at]
+    validations:
+      - {field: status, rule: required}
+    actions:
+      - {code: close_complaint, type: approve, permission: complaint.close, on_success: automation:A18}
+    submit_api: POST /api/v1/garm/forms/F22

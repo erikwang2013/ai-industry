@@ -1,0 +1,47 @@
+# 包装行业包（PKG）v1.0.0：依据 docs/design/01-行业包引擎与选行业切换.md §1.2。
+# 完整声明 entities/states/roles/forms/automations/agents(+prompts/schemas)/dashboards
+# 及校验所需的 dictionaries/coding_rules；counts 与入口文件解析数量一致。
+pack_id: PKG
+name: 包装行业包
+version: 1.0.0
+core_version: ">=1.0.0 <2.0.0"
+description: 包装印刷制造全流程协同
+main_object:
+  key: order_no
+  label: 订单号
+  entity: pkg_order
+counts:
+  tables: 13
+  roles: 12
+  forms: 22
+  automations: 20
+  agents: 6
+  dashboards: 7
+entrypoints:
+  entities: entities.yaml
+  states: states.yaml
+  roles: roles.yaml
+  forms: forms.yaml
+  automations: automations.yaml
+  agents: agents.yaml
+  dashboards: dashboards.yaml
+  dictionaries: dictionaries.yaml
+  coding_rules: coding_rules.yaml
+capabilities_required:
+  - approval
+  - notification
+  - attachment
+  - dashboard
+  - agent
+  - import
+  - schedule
+  - archive
+  - audit
+  - dictionary
+  - coding_rule
+  - work_calendar
+  - partner_master
+  - data_request
+  - state_machine
+schema_compat: postgres16
+signature: null
