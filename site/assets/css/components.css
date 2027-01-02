@@ -201,11 +201,12 @@
 .quick-card--steps { background: var(--card); }
 .quick-card--term { background: var(--ink); color: #f8edda; }
 .quick-card--term p { color: #cdbfa7; }
+.quick-card pre { overflow-x: auto; max-width: 100%; }
 .quick-card h3 { font-size: 20px; }
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 10px; }
 .steps li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 14px; min-width: 0; }
-.steps li > div { min-width: 0; }
-.steps code, .quick-card > p code { overflow-wrap: anywhere; }
+.steps li > div { min-width: 0; overflow-wrap: anywhere; }
+.quick-card > p code { overflow-wrap: anywhere; }
 .steps li::before {
   counter-increment: step;
   content: counter(step);
@@ -313,10 +314,12 @@
 .release-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .release-list { display: grid; gap: 12px; margin-bottom: clamp(48px, 7vw, 90px); }
 .release-item {
+  min-width: 0;
   padding: 16px 18px;
   border: 2px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--card);
+  overflow-wrap: anywhere;
 }
 .release-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .release-item .ver { font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -361,6 +364,7 @@ body.lightbox-open { overflow: hidden; }
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   max-width: none;
   max-height: none;
   margin: 0;
@@ -445,7 +449,7 @@ body.lightbox-open { overflow: hidden; }
   transform: rotate(2deg);
 }
 .nf-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.nf-mini { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
+.nf-mini { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
 /* 页脚 */
 .site-footer { background: var(--ink); color: #f2e6d2; padding: clamp(44px, 6vw, 72px) 0 24px; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 0.7fr)); gap: clamp(20px, 4vw, 48px); }
@@ -500,11 +504,11 @@ body.lightbox-open { overflow: hidden; }
 .doc .diagram-frame { margin: 1.4em 0; }
 .doc .diagram-frame img { border: 0; border-radius: 0; }
 
-/* 移动端文档表格：首列不折行，避免逐字竖排 */
+/* 移动端文档表格：首列保底宽度避免逐字竖排；长标识符允许折行 */
 @media (max-width: 620px) {
   .doc table { font-size: 13px; }
   .doc th, .doc td { padding: 6px 8px; }
-  .doc td:first-child, .doc th:first-child { white-space: nowrap; }
+  .doc td:first-child, .doc th:first-child { min-width: 6em; }
 }
 
 
