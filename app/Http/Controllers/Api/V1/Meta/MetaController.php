@@ -11,6 +11,7 @@ use App\Domain\Config\DictionaryException;
 use App\Domain\Config\DictionaryService;
 use App\Domain\Form\FormException;
 use App\Domain\Form\FormService;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Query\QueryDsl;
 use App\Domain\Query\QueryService;
 use App\Domain\Query\RecordApiQuery;
@@ -69,7 +70,7 @@ class MetaController extends Controller
             $label = $definitions[$key]['label'] ?? $definitions[$key]['name'] ?? $definitions[$key]['title'] ?? $key;
             $entities[] = [
                 'key' => $key,
-                'label' => is_string($label) && $label !== '' ? $label : $key,
+                'label' => is_string($label) && $label !== '' ? (string) PackI18n::t($label) : $key,
                 'actions' => $verbs,
             ];
             if (in_array('transition', $verbs, true)) {
@@ -129,13 +130,13 @@ class MetaController extends Controller
         $pack = $registry === null ? null : [
             'pack_id' => (string) $registry->pack_id,
             'pack_version' => (string) $registry->version,
-            'name' => (string) $registry->name,
-            'description' => is_string($manifest['description'] ?? null) ? $manifest['description'] : null,
+            'name' => (string) PackI18n::t($registry->name),
+            'description' => is_string($manifest['description'] ?? null) ? (string) PackI18n::t($manifest['description']) : null,
         ];
 
         return ApiResponse::success($request, [
             'pack' => $pack,
-            'main_object' => $manifest['main_object'] ?? null,
+            'main_object' => is_array($manifest['main_object'] ?? null) ? PackI18n::apply($manifest['main_object'], ['label', 'name']) : ($manifest['main_object'] ?? null),
             'entities' => $entities,
             'forms' => $forms,
             'dictionaries' => $dictionaryCodes,
@@ -327,9 +328,9 @@ class MetaController extends Controller
         foreach ($items as $item) {
             $payload[] = [
                 'code' => $item->item_code,
-                'label' => $item->item_label,
+                'label' => PackI18n::t($item->item_label),
                 'item_code' => $item->item_code,
-                'item_label' => $item->item_label,
+                'item_label' => PackI18n::t($item->item_label),
                 'sort' => (int) $item->sort,
                 'status' => $item->status,
                 'source' => $item->source,
@@ -518,7 +519,7 @@ class MetaController extends Controller
     {
         foreach (['label', 'title', 'name'] as $key) {
             if (is_string($definition[$key] ?? null) && trim($definition[$key]) !== '') {
-                return $definition[$key];
+                return (string) PackI18n::t($definition[$key]);
             }
         }
 

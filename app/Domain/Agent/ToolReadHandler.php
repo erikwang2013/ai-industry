@@ -4,6 +4,7 @@ namespace App\Domain\Agent;
 
 use App\Domain\Calendar\WorkCalendarService;
 use App\Domain\Config\DictionaryService;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Query\QueryDsl;
 use App\Domain\Query\QueryException;
 use App\Domain\Query\QueryService;
@@ -189,7 +190,7 @@ final class ToolReadHandler
         foreach ($items as $item) {
             $out[] = [
                 'item_code' => $item->item_code,
-                'item_label' => $item->item_label,
+                'item_label' => (string) PackI18n::t($item->item_label),
                 'sort' => (int) $item->sort,
                 'status' => $item->status,
             ];

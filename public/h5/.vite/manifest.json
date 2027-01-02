@@ -1,14 +1,14 @@
 {
-  "_AttachmentUpload-CawK-BSW.js": {
-    "file": "assets/AttachmentUpload-CawK-BSW.js",
+  "_AttachmentUpload-DHKrIK1r.js": {
+    "file": "assets/AttachmentUpload-DHKrIK1r.js",
     "name": "AttachmentUpload",
     "imports": [
       "resources/js/h5/main.ts",
-      "_download-Dc1z4qWN.js"
+      "_download-B4Xv6ZK9.js"
     ]
   },
-  "_StateBlock-O_gdXDfP.js": {
-    "file": "assets/StateBlock-O_gdXDfP.js",
+  "_StateBlock-DG4ahd2V.js": {
+    "file": "assets/StateBlock-DG4ahd2V.js",
     "name": "StateBlock",
     "imports": [
       "resources/js/h5/main.ts"
@@ -18,19 +18,26 @@
     "file": "assets/a11y-B7CdXbQq.js",
     "name": "a11y"
   },
-  "_download-Dc1z4qWN.js": {
-    "file": "assets/download-Dc1z4qWN.js",
+  "_download-B4Xv6ZK9.js": {
+    "file": "assets/download-B4Xv6ZK9.js",
     "name": "download",
     "imports": [
       "resources/js/h5/main.ts"
     ]
   },
+  "resources/js/h5/lib/i18n-zh-CN.ts": {
+    "file": "assets/i18n-zh-CN-D_Dl__Xw.js",
+    "name": "i18n-zh-CN",
+    "src": "resources/js/h5/lib/i18n-zh-CN.ts",
+    "isDynamicEntry": true
+  },
   "resources/js/h5/main.ts": {
-    "file": "assets/main-BBxwMqYE.js",
+    "file": "assets/main-3bDTL_2m.js",
     "name": "main",
     "src": "resources/js/h5/main.ts",
     "isEntry": true,
     "dynamicImports": [
+      "resources/js/h5/lib/i18n-zh-CN.ts",
       "resources/js/h5/views/LoginView.vue",
       "resources/js/h5/views/ChangePasswordView.vue",
       "resources/js/h5/views/TodosView.vue",
@@ -47,19 +54,19 @@
     ]
   },
   "resources/js/h5/views/ApprovalDetailView.vue": {
-    "file": "assets/ApprovalDetailView-DJf8Fre3.js",
+    "file": "assets/ApprovalDetailView-BdpnQCtX.js",
     "name": "ApprovalDetailView",
     "src": "resources/js/h5/views/ApprovalDetailView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_StateBlock-O_gdXDfP.js",
+      "_StateBlock-DG4ahd2V.js",
       "_a11y-B7CdXbQq.js",
-      "_download-Dc1z4qWN.js"
+      "_download-B4Xv6ZK9.js"
     ]
   },
   "resources/js/h5/views/ChangePasswordView.vue": {
-    "file": "assets/ChangePasswordView-Cuij8KWY.js",
+    "file": "assets/ChangePasswordView-B-zW1FIb.js",
     "name": "ChangePasswordView",
     "src": "resources/js/h5/views/ChangePasswordView.vue",
     "isDynamicEntry": true,
@@ -68,18 +75,18 @@
     ]
   },
   "resources/js/h5/views/FormView.vue": {
-    "file": "assets/FormView-Duqu3u53.js",
+    "file": "assets/FormView-B_gYIa2V.js",
     "name": "FormView",
     "src": "resources/js/h5/views/FormView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_AttachmentUpload-CawK-BSW.js",
-      "_StateBlock-O_gdXDfP.js"
+      "_AttachmentUpload-DHKrIK1r.js",
+      "_StateBlock-DG4ahd2V.js"
     ]
   },
   "resources/js/h5/views/LoginView.vue": {
-    "file": "assets/LoginView-DXFXoOoC.js",
+    "file": "assets/LoginView-7v2KCL6_.js",
     "name": "LoginView",
     "src": "resources/js/h5/views/LoginView.vue",
     "isDynamicEntry": true,
@@ -88,7 +95,7 @@
     ]
   },
   "resources/js/h5/views/NotFoundView.vue": {
-    "file": "assets/NotFoundView-Dq6xDMJ1.js",
+    "file": "assets/NotFoundView-C6xPZBoL.js",
     "name": "NotFoundView",
     "src": "resources/js/h5/views/NotFoundView.vue",
     "isDynamicEntry": true,
@@ -97,27 +104,27 @@
     ]
   },
   "resources/js/h5/views/NotificationPreferencesView.vue": {
-    "file": "assets/NotificationPreferencesView-D3TrlTFE.js",
+    "file": "assets/NotificationPreferencesView-D8-gdbjA.js",
     "name": "NotificationPreferencesView",
     "src": "resources/js/h5/views/NotificationPreferencesView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_StateBlock-O_gdXDfP.js"
+      "_StateBlock-DG4ahd2V.js"
     ]
   },
   "resources/js/h5/views/NotificationsView.vue": {
-    "file": "assets/NotificationsView-DfUBPcWV.js",
+    "file": "assets/NotificationsView-CTxRnxsO.js",
     "name": "NotificationsView",
     "src": "resources/js/h5/views/NotificationsView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_StateBlock-O_gdXDfP.js"
+      "_StateBlock-DG4ahd2V.js"
     ]
   },
   "resources/js/h5/views/ProfileView.vue": {
-    "file": "assets/ProfileView-BjXnxG01.js",
+    "file": "assets/ProfileView-B6ndkOSd.js",
     "name": "ProfileView",
     "src": "resources/js/h5/views/ProfileView.vue",
     "isDynamicEntry": true,
@@ -127,24 +134,24 @@
     ]
   },
   "resources/js/h5/views/ScanView.vue": {
-    "file": "assets/ScanView-DymaPD4A.js",
+    "file": "assets/ScanView-BgYpqRkv.js",
     "name": "ScanView",
     "src": "resources/js/h5/views/ScanView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_AttachmentUpload-CawK-BSW.js",
-      "_download-Dc1z4qWN.js"
+      "_AttachmentUpload-DHKrIK1r.js",
+      "_download-B4Xv6ZK9.js"
     ]
   },
   "resources/js/h5/views/TodosView.vue": {
-    "file": "assets/TodosView-FE-1PNjx.js",
+    "file": "assets/TodosView-3uNpHEXX.js",
     "name": "TodosView",
     "src": "resources/js/h5/views/TodosView.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/h5/main.ts",
-      "_StateBlock-O_gdXDfP.js"
+      "_StateBlock-DG4ahd2V.js"
     ]
   }
 }

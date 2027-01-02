@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { nextTick } from 'vue';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import ApprovalCard from '@h5/components/ApprovalCard.vue';
@@ -7,6 +8,7 @@ import ToastHost from '@h5/components/ToastHost.vue';
 import LoginView from '@h5/views/LoginView.vue';
 import { auth } from '@h5/lib/auth';
 import type { ApprovalCardItem } from '@h5/lib/business';
+import { setLocale } from '@h5/lib/i18n';
 import { showToast, toast, toastState } from '@h5/lib/toast';
 
 function approvalItem(patch: Partial<ApprovalCardItem> = {}): ApprovalCardItem {
@@ -57,6 +59,23 @@ describe('ApprovalCard', () => {
         expect(task.find('.summary').exists()).toBe(false);
         expect(task.text()).not.toContain('申请人');
         expect(task.text()).not.toContain('待升级');
+    });
+
+    it('updates labels reactively when the locale switches', async () => {
+        const wrapper = mount(ApprovalCard, { props: { item: approvalItem() } });
+        expect(wrapper.text()).toContain('待审批');
+        expect(wrapper.text()).toContain('审批卡');
+
+        setLocale('en', false);
+        await nextTick();
+        expect(wrapper.text()).toContain('Pending Approval');
+        expect(wrapper.text()).toContain('Approval Card');
+        expect(wrapper.text()).toContain('Applicant: ');
+
+        setLocale('zh-CN', false);
+        await nextTick();
+        expect(wrapper.text()).toContain('待审批');
+        wrapper.unmount();
     });
 });
 
@@ -201,6 +220,21 @@ describe('LoginView', () => {
         expect(auth.isAuthenticated.value).toBe(false);
         expect(setup.router.currentRoute.value.path).toBe('/login');
         expect(sessionStorage.getItem('h5:session')).toBeNull();
+    });
+
+    it('switches language reactively on the login page without reloading', async () => {
+        const fetchMock = vi.fn();
+        vi.stubGlobal('fetch', fetchMock);
+        const setup = await mountLogin();
+        expect(setup.wrapper.text()).toContain('登录');
+
+        await setup.wrapper.find('.link-btn').trigger('click');
+        await flushPromises();
+
+        expect(setup.wrapper.text()).toContain('Sign In');
+        expect(setup.wrapper.text()).toContain('Username');
+        expect(fetchMock).not.toHaveBeenCalled();
+        setLocale('zh-CN', false);
     });
 
     it('asks for an MFA code and sends it when the account has MFA enabled', async () => {

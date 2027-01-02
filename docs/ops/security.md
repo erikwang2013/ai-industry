@@ -101,9 +101,10 @@ BASE_URL=http://127.0.0.1:8000 METRICS_TOKEN=... bash scripts/security/dast-smok
 
 ## 8. 多语言与区域设置
 
-- **英文基础 + zh_CN**：应用源码与管理端/H5 文案以英文为 key（`__()` / 前端 `t()`），简体中文翻译在 `lang/zh_CN.json` 与 `resources/js/h5/lib/i18n-zh-CN.ts`；缺失翻译回退英文。
+- **英文基础 + zh_CN**：应用源码与管理端/H5 文案以英文为 key（`__()` / 前端 `t()`），简体中文翻译在 `lang/zh_CN.json`、`lang/zh_CN/validation.php`（覆盖 Laravel 全部内置校验规则）与 `lang/zh_CN/{auth,passwords,pagination}.php`、`resources/js/h5/lib/i18n-zh-CN.ts`；缺失翻译回退英文。配置注释（`config/security.php`、`config/plugin/erikwang2013/encryptable/app.php`、`config/app.php` 等）统一为英文。
 - **解析顺序**：`SetLocale` 按 `X-Locale` 请求头 / `?locale=`（管理端写入 session）→ 用户 `sys_user.locale` → 租户 `sys_tenant.locale` → API 请求的 `Accept-Language` → `config('app.locale')`（`.env` 默认 `en`）解析；`PATCH /api/v1/me/locale` 校验 `en` / `zh_CN` 并写审计上下文用户偏好，`/me` 与登录响应包含 `user_locale`。
-- **界面切换**：H5 登录页与个人中心提供中/英文切换（本地存储 + API 偏好保存 + 刷新页面应用）；Filament 管理端上下文栏与登录页提供切换链接（session 持久化）。行业包业务元数据（字段/状态/角色/提示词等租户数据）仍按包声明展示中文内容，不随 UI locale 翻译。
+- **界面切换**：H5 登录页与个人中心切换即时生效（响应式重算文案/页面标题/状态标签，不再整页刷新；本地存储 + `PATCH /api/v1/me/locale` 保存服务端偏好，服务端偏好仅在浏览器无本地选择时应用）；中文词典拆为独立异步 chunk（`i18n-zh-CN`）按需加载，英文用户不下载。Filament 管理端上下文栏与登录页提供切换链接（session 持久化）。
+- **行业包元数据与提示词**：`PackI18n` 在输出层按 UI locale 翻译行业包业务元数据（字段标签/帮助/占位符、表单/分组/动作、字典项、状态/角色/看板/Agent 名称、主对象、行业包名称与描述等），英文词典位于 `packs/<pack>/i18n/en.json`（14 包齐全），YAML 源码与已安装定义保持中文源，未命中词条回退中文；英文 locale 下 `PromptRegistry` 优先读取 `packs/<pack>/prompts/en/<file>` 英文提示词（103 个提示词齐全），缺失时回退中文提示词。
 
 ## v1.13.0 安全加固补充
 

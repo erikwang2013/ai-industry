@@ -1,33 +1,40 @@
 import { t } from './i18n';
 import { ApiError } from './http';
 
-const ERROR_MESSAGES: Record<string, string> = {
-    INVALID_CREDENTIALS: t('Incorrect username or password'),
-    ACCOUNT_LOCKED: t('Account locked after multiple failed sign-ins; try again later or contact your administrator'),
-    TENANT_REQUIRED: t('This username belongs to multiple tenants; enter the tenant code'),
-    TENANT_NOT_FOUND: t('Tenant not found; check the tenant code'),
-    TENANT_TERMINATED: t('Tenant terminated; cannot sign in'),
-    TENANT_INACTIVE: t('Tenant is not active; contact your administrator'),
-    TENANT_FROZEN: t('Tenant is frozen; write operations are unavailable'),
-    RATE_LIMITED: t('Too many requests; please try again later'),
-    UNAUTHENTICATED: t('Session expired; please sign in again'),
-    FORBIDDEN: t('No permission to perform this action'),
-    NOT_FOUND: t('Requested resource not found'),
-    VALIDATION_FAILED: t('Check the input'),
-    INVALID_TRANSITION: t('The current state has changed; refresh and try again'),
-    CONFLICT: t('Data has changed; refresh and try again'),
-    IDEMPOTENCY_IN_PROGRESS: t('The request is still processing; confirm the result later'),
-    INTERNAL: t('Service temporarily unavailable; please try again later'),
-    NETWORK_ERROR: t('Network error; check your connection and try again'),
-    TIMEOUT: t('Request timed out; check your network and try again'),
-    INVALID_OLD_PASSWORD: t('Current password is incorrect'),
-    PASSWORD_POLICY_VIOLATION: t('New password does not meet the password policy'),
-    PASSWORD_REUSED: t('New password was used recently; choose another'),
-    PREFERENCE_LOCKED: t('Required notifications cannot be disabled'),
-    SELF_APPROVAL_FORBIDDEN: t('Cannot approve your own submission'),
-    APPROVAL_NOT_PENDING: t('This approval has been processed or its state has changed'),
-    APPROVAL_NOT_FOUND: t('Approval record not found'),
+const ERROR_KEYS: Record<string, string> = {
+    INVALID_CREDENTIALS: 'Incorrect username or password',
+    ACCOUNT_LOCKED: 'Account locked after multiple failed sign-ins; try again later or contact your administrator',
+    TENANT_REQUIRED: 'This username belongs to multiple tenants; enter the tenant code',
+    TENANT_NOT_FOUND: 'Tenant not found; check the tenant code',
+    TENANT_TERMINATED: 'Tenant terminated; cannot sign in',
+    TENANT_INACTIVE: 'Tenant is not active; contact your administrator',
+    TENANT_FROZEN: 'Tenant is frozen; write operations are unavailable',
+    RATE_LIMITED: 'Too many requests; please try again later',
+    UNAUTHENTICATED: 'Session expired; please sign in again',
+    FORBIDDEN: 'No permission to perform this action',
+    NOT_FOUND: 'Requested resource not found',
+    VALIDATION_FAILED: 'Check the input',
+    INVALID_TRANSITION: 'The current state has changed; refresh and try again',
+    CONFLICT: 'Data has changed; refresh and try again',
+    IDEMPOTENCY_IN_PROGRESS: 'The request is still processing; confirm the result later',
+    INTERNAL: 'Service temporarily unavailable; please try again later',
+    NETWORK_ERROR: 'Network error; check your connection and try again',
+    TIMEOUT: 'Request timed out; check your network and try again',
+    INVALID_OLD_PASSWORD: 'Current password is incorrect',
+    PASSWORD_POLICY_VIOLATION: 'New password does not meet the password policy',
+    PASSWORD_REUSED: 'New password was used recently; choose another',
+    PREFERENCE_LOCKED: 'Required notifications cannot be disabled',
+    SELF_APPROVAL_FORBIDDEN: 'Cannot approve your own submission',
+    APPROVAL_NOT_PENDING: 'This approval has been processed or its state has changed',
+    APPROVAL_NOT_FOUND: 'Approval record not found',
 };
+
+/** Reactive label map: reading a key re-evaluates t() so locale switches update live. */
+export function localizedLabels(keys: Record<string, string>): Record<string, string> {
+    return new Proxy({} as Record<string, string>, {
+        get: (_target, prop) => (typeof prop === 'string' && keys[prop] ? t(keys[prop]) : undefined),
+    });
+}
 
 export function errorMessage(error: unknown): string {
     if (error instanceof ApiError) {
@@ -35,10 +42,10 @@ export function errorMessage(error: unknown): string {
             const first = error.firstError();
             return first && !/^Field \[/.test(first) ? first : t('Check the input');
         }
-        const mapped = ERROR_MESSAGES[error.code];
-        if (mapped) return mapped;
+        const key = ERROR_KEYS[error.code];
+        if (key) return t(key);
         if (error.status === 423) return t('Tenant or account is locked; try again later');
-        if (error.status === 429) return ERROR_MESSAGES.RATE_LIMITED;
+        if (error.status === 429) return t(ERROR_KEYS.RATE_LIMITED);
         return error.message || t('Request failed; please try again later');
     }
     if (error instanceof Error && error.message) {
@@ -130,30 +137,34 @@ function formatDateObject(date: Date, timezone?: string | null): string {
     }
 }
 
-export const CHANNEL_LABELS: Record<string, string> = {
-    inapp: t('In-app Message'),
-    wecom: t('WeCom'),
-    wechat: t('WeChat Service Account'),
-    smtp: t('Mail'),
-    sms: t('SMS'),
+const CHANNEL_KEYS: Record<string, string> = {
+    inapp: 'In-app Message',
+    wecom: 'WeCom',
+    wechat: 'WeChat Service Account',
+    smtp: 'Mail',
+    sms: 'SMS',
 };
 
-export const APPROVAL_STATUS_LABELS: Record<string, string> = {
-    not_required: t('No approval required'),
-    pending: t('Pending Approval'),
-    approved: t('Approved'),
-    rejected: t('Rejected'),
-    withdrawn: t('Withdrawn'),
-    transferred: t('Transferred'),
-    processed: t('Processed'),
-    expired: t('Expired'),
+const APPROVAL_STATUS_KEYS: Record<string, string> = {
+    not_required: 'No approval required',
+    pending: 'Pending Approval',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    withdrawn: 'Withdrawn',
+    transferred: 'Transferred',
+    processed: 'Processed',
+    expired: 'Expired',
 };
 
-export const TIMEOUT_LABELS: Record<string, string> = {
-    ok: t('Normal'),
-    remind_due: t('Reminder Due'),
-    escalate_due: t('Pending Upgrade'),
+const TIMEOUT_KEYS: Record<string, string> = {
+    ok: 'Normal',
+    remind_due: 'Reminder Due',
+    escalate_due: 'Pending Upgrade',
 };
+
+export const CHANNEL_LABELS = localizedLabels(CHANNEL_KEYS);
+export const APPROVAL_STATUS_LABELS = localizedLabels(APPROVAL_STATUS_KEYS);
+export const TIMEOUT_LABELS = localizedLabels(TIMEOUT_KEYS);
 
 export function statusLabel(status: unknown): string {
     if (typeof status !== 'string' || status === '') return t('Unknown status');
@@ -163,6 +174,11 @@ export function statusLabel(status: unknown): string {
 export function channelLabel(channel: unknown): string {
     if (typeof channel !== 'string' || channel === '') return t('Not specified');
     return CHANNEL_LABELS[channel] ?? channel;
+}
+
+export function timeoutLabel(state: unknown): string {
+    if (typeof state !== 'string' || state === '') return '';
+    return TIMEOUT_LABELS[state] ?? state;
 }
 
 export function formatBytes(bytes: unknown): string {

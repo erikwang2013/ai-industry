@@ -11,7 +11,7 @@ import { api } from './client';
 import { ApiError, newId, normalizeFieldErrors } from './http';
 import { buildSubmitValues, normalizeFormSchema, type FormSchema } from './form';
 import { getRuntimeConfig } from './runtime';
-import { APPROVAL_STATUS_LABELS, TIMEOUT_LABELS, safeExternalUrl, statusLabel } from './util';
+import { APPROVAL_STATUS_LABELS, localizedLabels, safeExternalUrl, statusLabel, timeoutLabel } from './util';
 
 export const endpoints = {
     manifest: '/meta/manifest',
@@ -643,11 +643,17 @@ export async function executeEntityAction(
 
 export type CardType = 'approval' | 'task' | 'confirmation';
 
-export const CARD_TYPE_LABELS: Record<CardType, string> = {
-    approval: t('Approval Card'),
-    task: t('Task Card'),
-    confirmation: t('Confirmation Card'),
+const CARD_TYPE_KEYS: Record<CardType, string> = {
+    approval: 'Approval Card',
+    task: 'Task Card',
+    confirmation: 'Confirmation Card',
 };
+
+export const CARD_TYPE_LABELS: Record<CardType, string> = localizedLabels(CARD_TYPE_KEYS) as Record<CardType, string>;
+
+export function cardTypeLabel(type: string): string {
+    return type in CARD_TYPE_KEYS ? t(CARD_TYPE_KEYS[type as CardType]) : type;
+}
 
 export function classifyCardType(raw: Record<string, unknown>): CardType {
     const explicit = str(pick(raw, 'card_type', 'cardType', 'kind', 'card_kind'), '').toLowerCase();
@@ -680,24 +686,29 @@ export interface ApprovalCardItem {
     raw: Record<string, unknown>;
 }
 
-const ACTION_LABELS: Record<string, string> = {
-    submit: t('Submit Request'),
-    create: t('Create'),
-    update: t('Update'),
-    approve: t('Approve'),
-    reject: t('Reject'),
-    transfer: t('Transfer'),
-    withdraw: t('Withdraw'),
-    cancel: t('Cancel'),
-    remind: t('Reminder'),
-    escalate: t('Upgrade'),
-    auto_approve: t('Auto-approved'),
-    expire: t('Overdue'),
-    revive: t('Reactivate'),
+const ACTION_KEYS: Record<string, string> = {
+    submit: 'Submit Request',
+    create: 'Create',
+    update: 'Update',
+    approve: 'Approve',
+    reject: 'Reject',
+    transfer: 'Transfer',
+    withdraw: 'Withdraw',
+    cancel: 'Cancel',
+    remind: 'Reminder',
+    escalate: 'Upgrade',
+    auto_approve: 'Auto-approved',
+    expire: 'Overdue',
+    revive: 'Reactivate',
 };
 
 export function actionLabel(action: string): string {
-    return ACTION_LABELS[action] ?? action;
+    return ACTION_KEYS[action] ? t(ACTION_KEYS[action]) : action;
+}
+
+export function historyActionLabel(item: HistoryItem): string {
+    const mapped = actionLabel(item.action);
+    return mapped !== item.action ? mapped : (item.actionLabel || item.action);
 }
 
 export function normalizeApprovalItem(
@@ -740,9 +751,9 @@ export function normalizeApprovalItem(
         status,
         statusLabel: APPROVAL_STATUS_LABELS[status] ?? str(merged.status_label, status),
         timeoutState,
-        timeoutLabel: TIMEOUT_LABELS[timeoutState] ?? timeoutState,
+        timeoutLabel: timeoutLabel(timeoutState),
         cardType,
-        cardLabel: CARD_TYPE_LABELS[cardType],
+        cardLabel: cardTypeLabel(cardType),
         submitterName: str(pick(merged, 'submitter_name', 'applicant_name', 'creator_name'), str(pick(submitter, 'name', 'username'), '')),
         nodeName: str(pick(merged, 'node_name', 'current_node_name', 'step_name', 'current_step'), ''),
         submittedAt: str(pick(merged, 'submitted_at', 'created_at', 'applied_at'), ''),

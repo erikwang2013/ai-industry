@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use App\Domain\Auth\Rbac\PermissionService;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Record\EntitySchemaLoader;
 use App\Domain\Record\RecordException;
 use App\Models\PackInstalledDefinition;
@@ -86,7 +87,7 @@ final class EntityCatalog
     public static function fieldLabel(string $key, array $definition): string
     {
         return is_string($definition['label'] ?? null) && $definition['label'] !== ''
-            ? $definition['label']
+            ? (string) PackI18n::t($definition['label'])
             : $key;
     }
 }

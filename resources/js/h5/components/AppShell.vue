@@ -10,17 +10,17 @@ import { toast } from '../lib/toast';
 const route = useRoute();
 const router = useRouter();
 
-const tabs = [
-    { key: 'todos', to: '/todos', label: t('Todos') },
-    { key: 'notifications', to: '/notifications', label: t('Messages') },
-    { key: 'scan', to: '/scan', label: t('Scan') },
-    { key: 'me', to: '/me', label: t('My') },
-] as const;
+const tabs = computed(() => [
+    { key: 'todos' as const, to: '/todos', label: t('Todos') },
+    { key: 'notifications' as const, to: '/notifications', label: t('Messages') },
+    { key: 'scan' as const, to: '/scan', label: t('Scan') },
+    { key: 'me' as const, to: '/me', label: t('My') },
+]);
 
-type TabKey = typeof tabs[number]['key'];
+type TabKey = 'todos' | 'notifications' | 'scan' | 'me';
 
 const unreadCount = ref(0);
-const title = computed(() => (typeof route.meta.title === 'string' ? route.meta.title : t('AI Industry')));
+const title = computed(() => (typeof route.meta.titleKey === 'string' ? t(route.meta.titleKey) : t('AI Industry')));
 const activeTab = computed<TabKey | ''>(() => {
     const path = route.path;
     if (path.startsWith('/todos') || path.startsWith('/approvals') || path.startsWith('/forms')) return 'todos';

@@ -6,10 +6,11 @@ import StateBlock from '../components/StateBlock.vue';
 import { trapTabKey } from '../lib/a11y';
 import { auth } from '../lib/auth';
 import {
-    CARD_TYPE_LABELS,
     canPerform,
+    cardTypeLabel as cardTypeLabelOf,
     classifyCardType,
     getApprovalDetail,
+    historyActionLabel,
     normalizeAttachment,
     performApprovalAction,
     type ApprovalActionCode,
@@ -19,7 +20,7 @@ import { downloadAttachment } from '../lib/download';
 import { ApiError, newId } from '../lib/http';
 import { networkState } from '../lib/offline';
 import { toast } from '../lib/toast';
-import { TIMEOUT_LABELS, errorMessage, formatBytes, formatDateTime } from '../lib/util';
+import { errorMessage, formatBytes, formatDateTime, statusLabel, timeoutLabel } from '../lib/util';
 
 const route = useRoute();
 const timezone = auth.timezone;
@@ -52,19 +53,19 @@ function restoreFocus(): void {
     }
 }
 
-const ACTION_META: Record<ApprovalActionCode, { label: string; title: string; confirm: string; danger?: boolean }> = {
+const ACTION_META = computed<Record<ApprovalActionCode, { label: string; title: string; confirm: string; danger?: boolean }>>(() => ({
     approve: { label: t('Approve'), title: t('Approve Request'), confirm: t('Confirm Approve') },
     reject: { label: t('Reject'), title: t('Reject Request'), confirm: t('Confirm Reject'), danger: true },
     transfer: { label: t('Transfer'), title: t('Transfer Approval'), confirm: t('Confirm Transfer') },
     withdraw: { label: t('Withdraw'), title: t('Withdraw Request'), confirm: t('Confirm Withdrawal') },
-};
+}));
 
 const actions = computed<ApprovalActionCode[]>(() => {
     if (!detail.value) return [];
     return (['approve', 'reject', 'transfer', 'withdraw'] as ApprovalActionCode[]).filter((action) => canPerform(detail.value as ApprovalDetail, action));
 });
 
-const cardTypeLabel = computed(() => (detail.value ? CARD_TYPE_LABELS[classifyCardType(detail.value.subject.raw)] : ''));
+const cardTypeLabel = computed(() => (detail.value ? cardTypeLabelOf(classifyCardType(detail.value.subject.raw)) : ''));
 const timeoutState = computed(() => {
     const raw = detail.value?.subject.raw.timeout_state;
     return typeof raw === 'string' ? raw : '';
@@ -153,7 +154,7 @@ async function submitAction(): Promise<void> {
             },
             sheetKey,
         );
-        toast.success(result.message || t('{0} succeeded', [ACTION_META[action].label]));
+        toast.success(result.message || t('{0} succeeded', [ACTION_META.value[action].label]));
         actionSheet.value = null;
         void nextTick(restoreFocus);
         await load();
@@ -218,9 +219,9 @@ onMounted(() => {
                 <div class="card">
                     <div class="row row-wrap" style="margin-bottom: 8px">
                         <span class="chip chip-primary">{{ cardTypeLabel }}</span>
-                        <span class="chip" :class="`status-${detail.subject.approvalStatus}`">{{ detail.subject.statusLabel }}</span>
+                        <span class="chip" :class="`status-${detail.subject.approvalStatus}`">{{ statusLabel(detail.subject.approvalStatus) }}</span>
                         <span v-if="timeoutState && timeoutState !== 'ok'" class="chip chip-danger">
-                            {{ TIMEOUT_LABELS[timeoutState] ?? timeoutState }}
+                            {{ timeoutLabel(timeoutState) }}
                         </span>
                         <span v-if="detail.subject.version !== null" class="chip">{{ t('Version v') }}{{ detail.subject.version }}</span>
                     </div>
@@ -295,7 +296,7 @@ onMounted(() => {
                     <div v-if="detail.history.length === 0" class="muted small">{{ t('No approval history') }}</div>
                     <div v-for="item in detail.history" :key="item.id" class="timeline-item">
                         <div class="head">
-                            <span>{{ item.actionLabel }}</span>
+                            <span>{{ historyActionLabel(item) }}</span>
                             <span v-if="item.actorName" class="muted small">{{ item.actorName }}</span>
                             <span v-if="item.nodeName" class="chip">{{ item.nodeName }}</span>
                             <span class="muted small" style="margin-left: auto">{{ formatDateTime(item.createdAt, timezone) }}</span>

@@ -1,4 +1,4 @@
-import { t } from './i18n';
+import { hasStoredLocale, normalizeLocale, preloadLocale, setLocale, t } from './i18n';
 import { computed, reactive } from 'vue';
 import { clearDictionaryCache } from './business';
 import { api, bindTokenGetter } from './client';
@@ -30,6 +30,7 @@ export interface AuthUser extends ScopeUser {
     tenant_code?: string | null;
     timezone?: string | null;
     locale?: string | null;
+    user_locale?: string | null;
     must_change_password?: boolean;
     roles?: AuthRole[];
 }
@@ -62,6 +63,15 @@ export const authState = reactive<{
 
 bindTokenGetter(() => authState.token);
 
+/** Apply the server-side preference only when this browser has no explicit choice. */
+async function applyServerLocale(user: AuthUser | null): Promise<void> {
+    if (!user || hasStoredLocale()) return;
+    const preference = normalizeLocale(user.user_locale ?? user.locale ?? null);
+    if (!preference) return;
+    if (preference === 'zh-CN') await preloadLocale(preference);
+    if (!hasStoredLocale()) setLocale(preference, false);
+}
+
 export const auth = {
     state: authState,
     isAuthenticated: computed(() => typeof authState.token === 'string' && authState.token !== ''),
@@ -77,6 +87,7 @@ export const auth = {
             authState.expiresAt = stored.expiresAt;
             authState.user = (stored.user as AuthUser | null) ?? null;
             if (authState.user) purgeOtherScopes(userScope(authState.user));
+            void applyServerLocale(authState.user);
         }
         authState.ready = true;
     },
@@ -119,6 +130,7 @@ export const auth = {
         authState.user = user;
         auth.persist();
         purgeOtherScopes(userScope(user));
+        void applyServerLocale(user);
 
         return {
             token: data.token,
@@ -134,6 +146,7 @@ export const auth = {
         if (user && typeof user === 'object') {
             authState.user = user;
             auth.persist();
+            void applyServerLocale(user);
             return user;
         }
         return authState.user;

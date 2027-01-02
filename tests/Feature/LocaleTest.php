@@ -50,6 +50,35 @@ class LocaleTest extends TestCase
         );
     }
 
+    public function test_rare_validation_rules_and_framework_messages_have_zh_cn_translations(): void
+    {
+        app()->setLocale('zh_CN');
+        $validator = $this->app['validator']->make(
+            ['amount' => 'abc', 'flag' => 'maybe', 'code' => 'x', 'tags' => 'abc', 'qty' => 'abc'],
+            [
+                'amount' => 'decimal:2',
+                'flag' => 'prohibited_if:code,x',
+                'code' => 'starts_with:A,B',
+                'tags' => 'list',
+                'qty' => 'accepted_if:code,x',
+            ],
+        );
+        $messages = $validator->errors()->toArray();
+
+        $this->assertSame(['amount 必须保留 2 位小数。'], $messages['amount']);
+        $this->assertSame(['当 code 为 x 时 flag 禁止填写。'], $messages['flag']);
+        $this->assertSame(['code 必须以以下任一项开头：A, B。'], $messages['code']);
+        $this->assertSame(['tags 必须是列表。'], $messages['tags']);
+        $this->assertSame(['当 code 为 x 时 qty 必须接受。'], $messages['qty']);
+        $this->assertSame('用户名或密码不正确。', __('auth.failed'));
+        $this->assertStringContainsString('下一页', __('pagination.next'));
+
+        app()->setLocale('en');
+        $english = $this->app['validator']->make(['amount' => 'abc'], ['amount' => 'decimal:2'])->errors()->toArray();
+        $this->assertSame('The amount field must have 2 decimal places.', $english['amount'][0]);
+        $this->assertSame('These credentials do not match our records.', __('auth.failed'));
+    }
+
     public function test_user_locale_preference_update_and_default_resolution(): void
     {
         $tenant = $this->makeTenant();

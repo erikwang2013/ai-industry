@@ -8,6 +8,7 @@ use App\Domain\Auth\Rbac\RolePermissionMatcher;
 use App\Domain\Form\ActionRegistry;
 use App\Domain\Form\FieldRuleParser;
 use App\Domain\Form\FormException;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Tenancy\SchemaManager;
 use App\Models\PackInstalledDefinition;
 use App\Models\PackRegistry;
@@ -170,7 +171,7 @@ class FormSchema
 
         return [
             'code' => $formCode,
-            'name' => is_string($body['name'] ?? null) ? $body['name'] : $formCode,
+            'name' => is_string($body['name'] ?? null) ? (string) PackI18n::t($body['name']) : $formCode,
             'entity' => $entityKey,
             'entity_table' => $entityTable,
             'schema_name' => $schemaName,
@@ -328,7 +329,7 @@ class FormSchema
 
             $index++;
             $key = is_string($section['key'] ?? null) && $section['key'] !== '' ? $section['key'] : 'section_'.$index;
-            $title = is_string($section['title'] ?? null) && $section['title'] !== '' ? $section['title'] : $key;
+            $title = is_string($section['title'] ?? null) && $section['title'] !== '' ? (string) PackI18n::t($section['title']) : $key;
             $fields = [];
 
             foreach ((is_array($section['fields'] ?? null) ? $section['fields'] : []) as $fieldKey) {
@@ -420,6 +421,10 @@ class FormSchema
 
             if ($user !== null && ! $this->permissions->can($user, $permission, $formCode, null, ['kind' => 'form'])) {
                 continue;
+            }
+
+            if (isset($descriptor['label']) && is_string($descriptor['label'])) {
+                $descriptor['label'] = PackI18n::t($descriptor['label']);
             }
 
             $actions[] = $descriptor;
