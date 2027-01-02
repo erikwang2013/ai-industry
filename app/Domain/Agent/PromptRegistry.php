@@ -4,6 +4,7 @@ namespace App\Domain\Agent;
 
 use App\Domain\Audit\OperationLogger;
 use App\Domain\Config\ConfigService;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Pack\PackPath;
 use App\Models\PackRegistry;
 
@@ -408,6 +409,27 @@ final class PromptRegistry
             throw new AgentException('AGENT_ASSET_INVALID', 'Agent asset path must be a safe pack-relative path.');
         }
 
+        if (PackI18n::isEnglish() && str_starts_with($path, 'prompts/') && ! str_starts_with($path, 'prompts/en/')) {
+            $englishPath = 'prompts/en/'.substr($path, strlen('prompts/'));
+
+            if (PackPath::isSafeRelative($englishPath)) {
+                try {
+                    $english = $this->readPackAsset($englishPath, $packId, $packVersion);
+                } catch (AgentException) {
+                    $english = null;
+                }
+
+                if (is_string($english) && trim($english) !== '') {
+                    return $english;
+                }
+            }
+        }
+
+        return $this->readPackAsset($path, $packId, $packVersion);
+    }
+
+    private function readPackAsset(string $path, string $packId, string $packVersion): mixed
+    {
         $registry = PackRegistry::query()
             ->where('pack_id', $packId)
             ->where('version', $packVersion)

@@ -3,10 +3,10 @@
 use Erikwang2013\Encryptable\Support\PreviousKeysParser;
 
 /**
- * 多框架共用的插件布局主配置：顶层 {@code key} / {@code cipher}。
+ * Shared plugin-layout main configuration for multiple frameworks: top-level {@code key} / {@code cipher}.
  *
- * - Webman：置于 {@code config/plugin/{vendor}/{package}/app.php}，读取 {@code config('plugin.{vendor}.{package}.app.*')}。
- * - Laravel / Lumen / ThinkPHP：同路径，由本包在启动时合并或注入到 {@code encryptable.*}。
+ * - Webman: placed at {@code config/plugin/{vendor}/{package}/app.php}, read via {@code config('plugin.{vendor}.{package}.app.*')}.
+ * - Laravel / Lumen / ThinkPHP: same path; merged or injected into {@code encryptable.*} by this package at boot.
  *
  * @see https://webman.workerman.net/doc/en/plugin/create.html
  */

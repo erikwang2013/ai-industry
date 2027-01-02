@@ -26,3 +26,7 @@
 
 ## v1.15.0 能力补充
 - 多语言（英文基础语言 + zh_CN 翻译；API X-Locale/用户 locale，H5 与管理端中英文切换）；删除治理与二次确认（业务记录默认软删、admin:data:destroy 可硬删）；订单冻结/解冻（锁单）与冻结记录写保护。
+
+## v1.15.1 限制项修复
+- 行业包业务元数据（字段/表单/字典/状态/角色/看板/Agent）英文词典 `packs/<pack>/i18n/en.json`，英文提示词 `packs/<pack>/prompts/en/*.md`；Laravel 校验/认证/分页框架文案补齐 zh_CN；H5 语言切换即时生效且中文词典按需加载。
+- English dictionaries for industry-pack business metadata and English prompt assets; complete zh_CN Laravel validation/framework messages; reactive H5 language switching with on-demand Chinese dictionary chunk.

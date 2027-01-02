@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@h5/lib/http';
+import { setLocale } from '@h5/lib/i18n';
 import {
     channelLabel,
     errorMessage,
@@ -99,6 +100,20 @@ describe('formatting helpers', () => {
         expect(formatDateTime('not-a-date')).toBe('not-a-date');
         expect(formatDateTime(null)).toBe('—');
         expect(formatDateTime('', 'UTC')).toBe('—');
+    });
+
+    it('recomputes error and status labels after a locale switch', () => {
+        setLocale('en', false);
+        expect(errorMessage(new ApiError('INVALID_CREDENTIALS', 'bad', 401))).toBe('Incorrect username or password');
+        expect(channelLabel('wecom')).toBe('WeCom');
+        expect(statusLabel('pending')).toBe('Pending Approval');
+        expect(channelLabel('')).toBe('Not specified');
+
+        setLocale('zh-CN', false);
+        expect(errorMessage(new ApiError('INVALID_CREDENTIALS', 'bad', 401))).toBe('用户名或密码错误');
+        expect(channelLabel('wecom')).toBe('企业微信');
+        expect(statusLabel('pending')).toBe('待审批');
+        expect(channelLabel('')).toBe('不指定');
     });
 
     it('formats bytes and labels', () => {

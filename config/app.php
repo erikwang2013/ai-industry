@@ -25,7 +25,7 @@ return [
     |
     */
 
-    'version' => env('APP_VERSION', '1.15.0'),
+    'version' => env('APP_VERSION', '1.15.1'),
 
     /*
     |--------------------------------------------------------------------------
@@ -45,7 +45,7 @@ return [
     | Core Version
     |--------------------------------------------------------------------------
     |
-    | Version of the generic base (底座) checked against pack manifest
+    | Version of the generic base (foundation) checked against pack manifest
     | core_version constraints by PackManifestValidator.
     |
     */

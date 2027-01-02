@@ -39,18 +39,18 @@ const manifestLoading = ref(true);
 const manifestError = ref(false);
 let reqSeq = 0;
 
-const tabs: { key: TabKey; label: string }[] = [
+const tabs = computed<{ key: TabKey; label: string }[]>(() => [
     { key: 'inbox', label: t('My Tasks') },
     { key: 'submitted', label: t('Submitted by Me') },
     { key: 'processed', label: t('Processed by Me') },
-];
+]);
 
-const cardTypes: { key: CardType | 'all'; label: string }[] = [
+const cardTypes = computed<{ key: CardType | 'all'; label: string }[]>(() => [
     { key: 'all', label: t('All Types') },
     { key: 'approval', label: t('Approval Card') },
     { key: 'task', label: t('Task Card') },
     { key: 'confirmation', label: t('Confirmation Card') },
-];
+]);
 
 const quickEntries = computed(() => (manifest.value?.quickEntries ?? []).slice(0, 7));
 

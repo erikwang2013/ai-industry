@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { locale, setLocale, t } from '../lib/i18n';
+import { locale, preloadLocale, setLocale, t } from '../lib/i18n';
 import { computed, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { auth } from '../lib/auth';
@@ -10,9 +10,10 @@ import { toast } from '../lib/toast';
 const route = useRoute();
 const router = useRouter();
 
-function toggleLocale(): void {
-    setLocale(locale.value === 'en' ? 'zh-CN' : 'en');
-    if (typeof window !== 'undefined') window.location.reload();
+async function toggleLocale(): Promise<void> {
+    const next = locale.value === 'en' ? 'zh-CN' : 'en';
+    await preloadLocale(next);
+    setLocale(next);
 }
 
 const tenantCode = ref('');

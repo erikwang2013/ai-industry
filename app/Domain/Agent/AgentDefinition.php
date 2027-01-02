@@ -2,6 +2,8 @@
 
 namespace App\Domain\Agent;
 
+use App\Domain\Pack\PackI18n;
+
 /**
  * Normalized, validated tenant agent definition loaded from
  * core.erik_pack_installed_definition (def_type=agent) with B14 overrides
@@ -125,7 +127,7 @@ final class AgentDefinition
     {
         return [
             'code' => $this->code,
-            'name' => $this->name,
+            'name' => (string) PackI18n::t($this->name),
             'enabled' => $this->enabled,
             'triggers' => $this->triggers,
             'qa_roles' => $this->qaRoles,

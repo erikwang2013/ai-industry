@@ -5,6 +5,7 @@ namespace App\Domain\Meta;
 use App\Domain\Config\DictionaryService;
 use App\Domain\Form\FieldRuleParser;
 use App\Domain\Form\FormException;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Tenancy\EntityDefinition;
 
 /**
@@ -85,9 +86,14 @@ class FormFieldSchema
 
         $field = $override;
         $field['key'] = $fieldKey;
-        $field['label'] = is_string($override['label'] ?? null) && $override['label'] !== ''
+        $field['label'] = PackI18n::t(is_string($override['label'] ?? null) && $override['label'] !== ''
             ? $override['label']
-            : (is_string($definition['label'] ?? null) ? $definition['label'] : $fieldKey);
+            : (is_string($definition['label'] ?? null) ? $definition['label'] : $fieldKey));
+        foreach (['help', 'placeholder', 'title', 'description'] as $textKey) {
+            if (isset($field[$textKey]) && is_string($field[$textKey])) {
+                $field[$textKey] = PackI18n::t($field[$textKey]);
+            }
+        }
         $field['type'] = $type;
         $field['component'] = $this->componentFor($definition, $type, $dictionary, $override);
         $field['required'] = $required;
@@ -128,7 +134,7 @@ class FormFieldSchema
                 $options = [];
 
                 foreach ($this->dictionaries->listItems($tenantId, $dictionary) as $item) {
-                    $options[] = ['code' => (string) $item->item_code, 'label' => (string) $item->item_label];
+                    $options[] = ['code' => (string) $item->item_code, 'label' => (string) PackI18n::t($item->item_label)];
                 }
 
                 $dictionaryCache[$dictionary] = $options;

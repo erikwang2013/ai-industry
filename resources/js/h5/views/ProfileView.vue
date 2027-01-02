@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SUPPORTED_LOCALES, locale, setLocale, t } from '../lib/i18n';
+import { SUPPORTED_LOCALES, locale, preloadLocale, setLocale, t } from '../lib/i18n';
 import { computed, nextTick, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { trapTabKey } from '../lib/a11y';
@@ -133,6 +133,7 @@ async function disableMfa(): Promise<void> {
 }
 
 async function switchLocale(code: string): Promise<void> {
+    await preloadLocale(code);
     const next = setLocale(code);
     try {
         if (auth.isAuthenticated.value) {
@@ -141,7 +142,6 @@ async function switchLocale(code: string): Promise<void> {
     } catch {
         // Keep the local choice even if the preference API call fails.
     }
-    if (typeof window !== 'undefined') window.location.reload();
 }
 
 onMounted(() => {

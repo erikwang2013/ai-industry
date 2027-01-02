@@ -3,6 +3,7 @@
 namespace App\Domain\Auth\V1;
 
 use App\Domain\Audit\OperationLogger;
+use App\Domain\Pack\PackI18n;
 use App\Models\SysRole;
 use App\Models\SysTenant;
 use App\Models\SysUser;
@@ -436,7 +437,7 @@ class AuthService
             'roles' => $user->roles->map(static fn (SysRole $role): array => [
                 'id' => $role->id,
                 'role_code' => $role->role_code,
-                'name' => $role->name,
+                'name' => (string) PackI18n::t($role->name),
                 'archetype' => $role->archetype,
                 'is_readonly' => (bool) $role->is_readonly,
             ])->values()->all(),

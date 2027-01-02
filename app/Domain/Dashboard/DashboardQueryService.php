@@ -7,6 +7,7 @@ use App\Domain\Auth\Rbac\PermissionService;
 use App\Domain\Auth\Rbac\RolePermissionMatcher;
 use App\Domain\Cache\SafeCache;
 use App\Domain\Feature\FeatureFlagService;
+use App\Domain\Pack\PackI18n;
 use App\Domain\Query\QueryException;
 use App\Domain\Query\QueryService;
 use App\Domain\Query\QueryValue;
@@ -51,7 +52,7 @@ class DashboardQueryService
             }
             $visible[] = [
                 'code' => (string) $definition['code'],
-                'name' => (string) $definition['name'],
+                'name' => (string) PackI18n::t($definition['name']),
                 'layout' => is_array($definition['layout']) ? $definition['layout'] : [],
             ];
         }
@@ -233,7 +234,7 @@ class DashboardQueryService
             $widgetOut = [
                 'key' => (string) ($widget['key'] ?? ''),
                 'type' => (string) ($widget['type'] ?? 'table'),
-                'title' => (string) ($widget['title'] ?? ''),
+                'title' => (string) PackI18n::t($widget['title'] ?? ''),
                 'data' => $this->widgetData($result),
                 'total' => count($result['rows']),
             ];

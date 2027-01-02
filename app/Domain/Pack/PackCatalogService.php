@@ -66,7 +66,7 @@ final class PackCatalogService
 
             $stateList[] = [
                 'code' => $state['code'],
-                'label' => is_string($state['label'] ?? null) ? $state['label'] : $state['code'],
+                'label' => is_string($state['label'] ?? null) ? (string) PackI18n::t($state['label']) : $state['code'],
                 'is_terminal' => ($state['is_terminal'] ?? false) === true,
             ];
         }
@@ -116,16 +116,16 @@ final class PackCatalogService
 
         return (array) $this->paths->redact([
             'pack_id' => $row->pack_id,
-            'name' => $row->name,
+            'name' => (string) PackI18n::t($row->name),
             'version' => $row->version,
-            'description' => $manifest->description,
+            'description' => (string) PackI18n::t($manifest->description),
             'status' => $row->status,
             'core_version_range' => $row->core_version_range,
             'schema_compat' => $manifest->schemaCompat,
             'manifest_checksum' => $row->manifest_checksum,
             'main_entity' => $mainEntity,
             'main_table' => $mainTable,
-            'main_object' => $manifest->mainObject,
+            'main_object' => PackI18n::apply($manifest->mainObject, ['label', 'name', 'title', 'description']),
             'capabilities_required' => $manifest->capabilitiesRequired,
             'published_at' => $row->published_at?->toIso8601String(),
             'process' => [
@@ -197,7 +197,7 @@ final class PackCatalogService
 
             $result[] = [
                 'code' => $code,
-                'name' => is_string($item['name'] ?? null) ? $item['name'] : $code,
+                'name' => is_string($item['name'] ?? null) ? (string) PackI18n::t($item['name']) : $code,
             ];
         }
 
@@ -218,7 +218,7 @@ final class PackCatalogService
 
         return [
             'code' => is_string($first['code'] ?? null) ? $first['code'] : null,
-            'name' => is_string($first['name'] ?? null) ? $first['name'] : null,
+            'name' => is_string($first['name'] ?? null) ? (string) PackI18n::t($first['name']) : null,
         ];
     }
 }

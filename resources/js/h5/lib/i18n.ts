@@ -1,7 +1,10 @@
 import { ref } from 'vue';
-import zhCN from './i18n-zh-CN';
 
 export type Locale = 'en' | 'zh-CN';
+
+let dictionary: Record<string, string> | null = null;
+let dictionaryLoad: Promise<void> | null = null;
+export const revision = ref(0);
 
 export const SUPPORTED_LOCALES: ReadonlyArray<{ code: Locale; label: string }> = [
     { code: 'en', label: 'English' },
@@ -45,6 +48,40 @@ export function getLocale(): Locale {
     return locale.value;
 }
 
+export function hasStoredLocale(): boolean {
+    try {
+        return typeof localStorage !== 'undefined' && normalizeLocale(localStorage.getItem(STORAGE_KEY)) !== null;
+    } catch {
+        return false;
+    }
+}
+
+/** Load the zh-CN dictionary chunk on demand so English users never download it. */
+export async function preloadLocale(next: string): Promise<void> {
+    const normalized = normalizeLocale(next) ?? 'en';
+    if (normalized !== 'zh-CN' || dictionary !== null) return;
+    if (dictionaryLoad === null) {
+        dictionaryLoad = import('./i18n-zh-CN')
+            .then((mod) => {
+                dictionary = mod.default;
+                revision.value += 1;
+            })
+            .catch(() => {
+                // Dictionary chunk failed to load; English source keys stay usable.
+            })
+            .finally(() => {
+                dictionaryLoad = null;
+            });
+    }
+    await dictionaryLoad;
+}
+
+/** Test helper: inject a dictionary without waiting for the dynamic import. */
+export function primeTranslations(entries: Record<string, string>): void {
+    dictionary = entries;
+    revision.value += 1;
+}
+
 /** Locale header value accepted by the Laravel SetLocale middleware. */
 export function apiLocale(): string {
     return locale.value === 'zh-CN' ? 'zh_CN' : 'en';
@@ -52,6 +89,7 @@ export function apiLocale(): string {
 
 export function setLocale(next: string, persist = true): Locale {
     const normalized = normalizeLocale(next) ?? 'en';
+    if (normalized === 'zh-CN' && dictionary === null) void preloadLocale('zh-CN');
     locale.value = normalized;
     if (persist) {
         try {
@@ -71,7 +109,8 @@ export function t(
     key: string,
     params?: Record<string, string | number> | Array<string | number>,
 ): string {
-    const template = locale.value === 'zh-CN' ? (zhCN[key] ?? key) : key;
+    void revision.value;
+    const template = locale.value === 'zh-CN' ? (dictionary?.[key] ?? key) : key;
     if (!params) return template;
     if (Array.isArray(params)) {
         return template.replace(/\{(\d+)\}/g, (match, index: string) =>

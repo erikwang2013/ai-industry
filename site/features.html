@@ -38,7 +38,7 @@
   "description": "AI Industry 功能特性：通用底座 + 可插拔行业包，覆盖多租户隔离、动态表单与流程、自动化与通知、AI Agent 与问答、看板、数据治理、管理端与 H5/PWA、安全与运维能力。",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Web, Linux",
-  "softwareVersion": "1.15.0",
+  "softwareVersion": "1.15.1",
   "inLanguage": "zh-CN",
   "author": {
     "@type": "Person",
@@ -107,7 +107,7 @@
 <tr><td><strong>看板与数据查询</strong></td><td>安全查询白名单与参数化查询、看板查询服务、查询缓存与下钻，结合租户覆盖层呈现业务指标。</td></tr>
 <tr><td><strong>导入与数据治理</strong></td><td>CSV 模板、预检与事务导入；数据请求与处理时间线；留存扫描、归档导出与脱敏校验。</td></tr>
 <tr><td><strong>管理端与移动 H5/PWA</strong></td><td>Filament 管理端 <code>/admin</code> 与 Vue 3 H5/PWA <code>/h5</code>，覆盖动态表单、审批待办、消息中心、扫码拍照、账号安全与弱网重试。</td></tr>
-<tr><td><strong>多语言与删除治理</strong></td><td>界面与接口文案以英文为基础语言并内置中文（zh_CN）翻译，支持 API X-Locale / 用户语言偏好与 H5、管理端中英文切换；业务记录默认软删除，仅持有 admin:data:destroy 超级权限可物理删除，所有删除接口与界面均需二次确认；订单冻结/解冻（锁单）动作随状态迁移执行，冻结记录写保护（423 RECORD_FROZEN）。</td></tr>
+<tr><td><strong>多语言与删除治理</strong></td><td>界面与接口文案以英文为基础语言并内置中文（zh_CN）完整翻译（含 Laravel 全部内置校验规则、行业包业务元数据与提示词英文词典），支持 API X-Locale / 用户语言偏好与 H5、管理端中英文切换（H5 切换即时生效、中文词典按需加载）；业务记录默认软删除，仅持有 admin:data:destroy 超级权限可物理删除，所有删除接口与界面均需二次确认；订单冻结/解冻（锁单）动作随状态迁移执行，冻结记录写保护（423 RECORD_FROZEN）。</td></tr>
 <tr><td><strong>安全与权限</strong></td><td>RBAC、行级数据范围、字段脱敏、MFA/TOTP 双因子（策略 fail-closed 与独立限流）、API 会话管理、强制改密与密码重置命令、改密撤销其他会话、登录错误统一与账号锁定保护、敏感字段（含往来主数据联系方式）落库加密、LLM 端点私网/元数据地址防护（含域名解析与短写 IP）、附件恶意文件扫描与按业务记录下载鉴权、默认鉴权的接口文档、CORS 白名单、仅追加审计日志。</td></tr>
 <tr><td><strong>可观测性与运维</strong></td><td>健康检查与 Prometheus 指标（安装脚本生成令牌）、队列与任务监控、租户用量与配额、备份/PITR（WAL 归档按保留期清理、容器日志轮转、备份健康检查与自动恢复演练、附件卷归档）、日志分区、审计归档与业务关停开关。</td></tr>
   </tbody></table>
@@ -182,7 +182,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.15.0 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
+      <span>© <span data-year>2026</span> erik · 代码许可 Apache-2.0 · v1.15.1 · 商业授权联系 <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></span>
     </div>
   </div>
 </footer>
